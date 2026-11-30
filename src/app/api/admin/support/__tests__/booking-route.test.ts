@@ -61,7 +61,6 @@ import { captureAPIError } from "@/lib/sentry";
 
 type Ctx = { stage?: string; extra?: Record<string, unknown>; fingerprint?: string[] };
 const reports = () => vi.mocked(captureAPIError).mock.calls.map(([e, ctx]) => ({ message: String(e), ...(ctx as Ctx) }));
-const reportedStages = () => reports().map((r) => r.stage);
 const queriesOn = (table: string) => state.queries.filter((q) => q.table === table);
 
 const ID = "11111111-1111-4111-8111-111111111111";
