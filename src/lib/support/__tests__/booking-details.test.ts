@@ -80,6 +80,17 @@ describe("toSupportBookingDetails", () => {
     expect(d.protection).toEqual({ plan: "basic", price: 7 });
   });
 
+  it("money columns as numbers (what supabase-js returns in production) give the same figures", () => {
+    // Checked against the real database Nov 30: DECIMAL columns arrive as numbers, not strings.
+    const d = toSupportBookingDetails(
+      row({ grand_total: 100, triply_service_fee: 5, protection_plan_price: 7, due_at_location: 20, discount_amount: 10 }),
+      "pat@example.com"
+    );
+    expect(d.money.paidOnline).toBe(82);
+    expect(d.protection).toEqual({ plan: "basic", price: 7 });
+    expect(toSupportBookingDetails(row({ grand_total: Number.NaN }), "x@y.com").money.paidOnline).toBeNull();
+  });
+
   it("missing or garbage grand total, or a negative sum, is null (not a believable $0.00)", () => {
     expect(toSupportBookingDetails(row({ grand_total: null }), "x@y.com").money.paidOnline).toBeNull();
     expect(toSupportBookingDetails(row({ grand_total: "abc" }), "x@y.com").money.paidOnline).toBeNull();
