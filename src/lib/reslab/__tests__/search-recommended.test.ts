@@ -32,6 +32,7 @@ const db = vi.hoisted(() => ({ from: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: vi.fn(async () => db) }));
 
 import { searchParking, __resetLocationListCacheForTests } from "../search";
+import { ReslabError } from "@/lib/reslab/client";
 import { __resetAvailabilityLogWarnStateForTests } from "@/lib/availability/log";
 import { __resetSearchEventsLogWarnStateForTests } from "@/lib/search-events/log";
 
@@ -167,6 +168,34 @@ describe("searchParking — own-airport results", () => {
     await expect(search("JFK")).rejects.toThrow(/pricing unavailable for all/);
     await new Promise((r) => setTimeout(r, 0));
     expect(searchEventRow()).toMatchObject({ degraded: false, results_count: 0 });
+  });
+
+  it("an own lot below its minimum stay counts like a sold-out one: the others sold out too → the full list, flagged, not degraded", async () => {
+    reslabMock.getMinPrice.mockImplementation(async (id: number) => {
+      if (id === 275) {
+        throw new ReslabError(400, 'API request failed: {"errors":[],"message":"Minimum Booking Days is 7","status_code":400}');
+      }
+      return minPrice(LOTS[id].total, [561, 428].includes(id));
+    });
+    const r = await search("JFK");
+    expect(r.ownAirportFallback).toBe(true);
+    expect(r.degraded).toBe(false);
+    // The Flushing lots in JFK's radius that LGA is closer to (388 is outside it).
+    expect(new Set(order(r))).toEqual(new Set([112, 159]));
+  });
+
+  it("an own lot below its minimum stay beside a priced one: the own list, not degraded, with its badge", async () => {
+    reslabMock.getMinPrice.mockImplementation(async (id: number) => {
+      if (id === 275) {
+        throw new ReslabError(400, 'API request failed: {"errors":[],"message":"Minimum Booking Days is 7","status_code":400}');
+      }
+      return minPrice(LOTS[id].total);
+    });
+    const r = await search("JFK");
+    expect(order(r)).toEqual([561, 428]);
+    expect(r.degraded).toBe(false);
+    expect(r.ownAirportFallback).toBeUndefined();
+    expect(badgesOf(r, 561)).toContain("lowest_total");
   });
 
   it("the normal case is not flagged as a fallback", async () => {
