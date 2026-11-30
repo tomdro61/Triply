@@ -5,6 +5,8 @@
 import { describe, it, expect } from "vitest";
 import {
   bookingFailureMessage,
+  cancellationHeadline,
+  chargeLine,
   parseBookingAnswer,
   toSupportBookingDetails,
   type SupportBookingRow,
@@ -137,6 +139,53 @@ describe("toSupportBookingDetails", () => {
     expect(c.cancellation).toEqual({ reason: "lot_sold_out", note: "Lot full", noteUnavailable: false, by: "admin" });
     const r = toSupportBookingDetails(row({ status: "refunded" }), "a@b.com", { note: null, unavailable: true });
     expect(r.cancellation).toEqual({ reason: null, note: null, noteUnavailable: true, by: null });
+  });
+});
+
+describe("chargeLine", () => {
+  const d = (over: Partial<SupportBookingRow> = {}) => toSupportBookingDetails(row(over), "pat@example.com");
+
+  it("a live booking: 'Paid online' with the figure, no note", () => {
+    expect(chargeLine(d())).toEqual({ label: "Paid online", amount: 82, note: null });
+  });
+
+  it("a cancelled or refunded booking: the ORIGINAL charge, and the refund is in Stripe", () => {
+    for (const status of ["cancelled", "refunded"]) {
+      const line = chargeLine(d({ status }));
+      expect(line.label).toBe("Original charge");
+      expect(line.amount).toBe(82);
+      expect(line.note).toMatch(/refund amount isn't shown here/i);
+    }
+  });
+
+  it("a failed payment shows no amount: nothing was captured", () => {
+    const line = chargeLine(d({ status: "payment_failed" }));
+    expect(line.amount).toBeNull();
+    expect(line.note).toMatch(/not captured/i);
+  });
+
+  it("figures that don't add up show no amount, and say so", () => {
+    const line = chargeLine(d({ grand_total: "1.00" }));
+    expect(line.amount).toBeNull();
+    expect(line.note).toMatch(/don't add up/i);
+  });
+});
+
+describe("cancellationHeadline", () => {
+  it("a cancel by an admin or the customer cancelled the lot reservation: no caution", () => {
+    expect(cancellationHeadline("refunded", "admin")).toEqual({ title: "Cancelled and refunded by admin", caution: null });
+    expect(cancellationHeadline("refunded", "customer")).toEqual({ title: "Cancelled and refunded by customer", caution: null });
+    expect(cancellationHeadline("cancelled", "admin")).toEqual({ title: "Cancelled by admin", caution: null });
+    expect(cancellationHeadline("cancelled", null)).toEqual({ title: "Cancelled", caution: null });
+  });
+
+  it("a refund made outside the app (webhook 'system') or with no canceller warns the lot may still hold it", () => {
+    const system = cancellationHeadline("refunded", "system");
+    expect(system.title).toBe("Refunded outside the app (Stripe)");
+    expect(system.caution).toMatch(/confirm it with the lot/i);
+    const unknown = cancellationHeadline("refunded", null);
+    expect(unknown.title).toBe("Refunded");
+    expect(unknown.caution).toMatch(/confirm it with the lot/i);
   });
 });
 

@@ -198,6 +198,54 @@ export function toSupportBookingDetails(
 }
 
 /**
+ * The money line, worded for what support may tell a customer. The figure is
+ * rebuilt from the booking row, so it is the ORIGINAL charge: a refund is
+ * usually smaller (an admin cancel keeps the service fee, the Park Guard
+ * wholesale is withheld, a Stripe-dashboard refund can be any amount) and is
+ * not stored here. A failed payment was never captured.
+ */
+export function chargeLine(b: Pick<SupportBookingDetails, "status" | "cancellation" | "money">): {
+  label: string;
+  amount: number | null;
+  note: string | null;
+} {
+  if (b.status === "payment_failed") {
+    return { label: "Paid online", amount: null, note: "Not captured (the payment failed). Check Stripe." };
+  }
+  if (b.money.paidOnline === null) {
+    return {
+      label: "Paid online",
+      amount: null,
+      note: "The booking's figures don't add up. Check the charge in Stripe before quoting an amount.",
+    };
+  }
+  if (b.cancellation) {
+    return {
+      label: "Original charge",
+      amount: b.money.paidOnline,
+      note: "The refund amount isn't shown here. Check Stripe before quoting it.",
+    };
+  }
+  return { label: "Paid online", amount: b.money.paidOnline, note: null };
+}
+
+/**
+ * The cancellation heading. Only the admin and self-cancel routes cancel the
+ * reservation with the lot; "system" is the Stripe webhook recording a refund
+ * made outside the app (dashboard, dispute, partner), which cancels nothing
+ * at ResLab. A refund with no recorded canceller may be the same.
+ */
+export function cancellationHeadline(status: string | null, by: string | null): { title: string; caution: string | null } {
+  if (status !== "refunded") return { title: by ? `Cancelled by ${by}` : "Cancelled", caution: null };
+  if (by === "admin" || by === "customer") return { title: `Cancelled and refunded by ${by}`, caution: null };
+  return {
+    title: by === "system" ? "Refunded outside the app (Stripe)" : "Refunded",
+    caution:
+      "Nothing records that the reservation with the lot was cancelled. Confirm it with the lot before telling the customer it is.",
+  };
+}
+
+/**
  * The route's answer, checked on the client: anything that isn't exactly
  * { booking: SupportBookingDetails | null } is a failure, never "no booking",
  * and never a half-object that crashes the panel while rendering.

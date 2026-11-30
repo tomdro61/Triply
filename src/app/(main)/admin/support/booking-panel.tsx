@@ -8,6 +8,8 @@ import { CANCELLATION_REASON_LABELS, type CancellationReason } from "@/lib/cance
 import { captureAPIError } from "@/lib/sentry";
 import {
   bookingFailureMessage,
+  cancellationHeadline,
+  chargeLine,
   parseBookingAnswer,
   type SupportBookingDetails,
 } from "@/lib/support/booking-details";
@@ -106,6 +108,8 @@ export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticket
   }
 
   const status = b.status ?? "unknown";
+  const charge = chargeLine(b);
+  const headline = b.cancellation ? cancellationHeadline(b.status, b.cancellation.by) : null;
   return (
     <div className="mt-4 rounded-lg border border-gray-200 p-4 text-sm">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -160,22 +164,29 @@ export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticket
         {b.locationAddress && <Row label="Address">{b.locationAddress}</Row>}
         <Row label="Check-in">{formatDateTime(b.checkIn)}</Row>
         <Row label="Check-out">{formatDateTime(b.checkOut)}</Row>
-        <Row label="Customer">{b.customer.name}</Row>
-        <Row label="Phone">{b.customer.phone ?? "—"}</Row>
+        {/* From the customer record: for a signed-in booker that is the account
+            holder, who may have booked for someone else. */}
+        <Row label="Name on file">{b.customer.name}</Row>
+        <Row label="Phone on file">{b.customer.phone ?? "—"}</Row>
         <Row label="Vehicle">
           {b.vehicle.description ?? "—"}
           {b.vehicle.sizeLabel && ` (${b.vehicle.sizeLabel})`}
         </Row>
         <Row label="Plate">{b.vehicle.plate ?? "—"}</Row>
-        <Row label="Paid online">
-          {b.money.paidOnline === null ? (
-            <span className="text-red-600">Not recorded. Check Bookings before quoting an amount.</span>
-          ) : (
-            formatPrice(b.money.paidOnline)
+        <Row label={charge.label}>
+          {charge.amount !== null && formatPrice(charge.amount)}
+          {charge.note && (
+            <span className={charge.amount === null ? "text-red-600" : "text-gray-500"}>
+              {charge.amount !== null && " · "}
+              {charge.note}
+            </span>
           )}
         </Row>
-        {b.money.dueAtLocation > 0 && <Row label="Due at lot">{formatPrice(b.money.dueAtLocation)}</Row>}
-        {b.money.atLotEstimate > 0 && <Row label="Vehicle surcharge at lot (est.)">{formatPrice(b.money.atLotEstimate)}</Row>}
+        {/* Nothing is collected at the lot for a cancelled booking. */}
+        {!b.cancellation && b.money.dueAtLocation > 0 && <Row label="Due at lot">{formatPrice(b.money.dueAtLocation)}</Row>}
+        {!b.cancellation && b.money.atLotEstimate > 0 && (
+          <Row label="Vehicle surcharge at lot (est.)">{formatPrice(b.money.atLotEstimate)}</Row>
+        )}
         {b.money.promoCode && (
           <Row label="Promo">
             {b.money.promoCode}
@@ -190,11 +201,11 @@ export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticket
         <Row label="Booked">{b.bookedAt ? formatDateTime(b.bookedAt) : "—"}</Row>
       </div>
 
-      {b.cancellation && (
+      {b.cancellation && headline && (
         <div className="mt-3 rounded-lg bg-red-50 p-3 text-red-800">
-          <span className="font-medium">{status === "refunded" ? "Cancelled and refunded" : "Cancelled"}</span>
-          {b.cancellation.by && ` by ${b.cancellation.by}`}
+          <span className="font-medium">{headline.title}</span>
           {b.cancellation.reason && ` — ${reasonLabel(b.cancellation.reason)}`}
+          {headline.caution && <div className="mt-1 font-medium text-red-700">{headline.caution}</div>}
           {b.cancellation.note && <div className="mt-1 whitespace-pre-wrap text-red-700">{b.cancellation.note}</div>}
           {b.cancellation.noteUnavailable && (
             <div className="mt-1 text-red-700">The staff note couldn&apos;t be loaded. See the booking in Bookings.</div>
