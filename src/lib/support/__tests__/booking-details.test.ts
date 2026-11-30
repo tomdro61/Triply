@@ -3,7 +3,10 @@
  * modal's figure, and the email check is what drives the "verify first" warning.
  */
 import { describe, it, expect } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import {
+  SUPPORT_BOOKING_COLUMNS,
   bookingFailureMessage,
   cancellationHeadline,
   chargeLine,
@@ -37,6 +40,35 @@ const row = (over: Partial<SupportBookingRow> = {}): SupportBookingRow => ({
   ...over,
 });
 
+describe("SUPPORT_BOOKING_COLUMNS", () => {
+  // The route's fake database can't catch a misspelled column; a real one
+  // answers 400 and every panel shows an error. Each column must be created
+  // somewhere in supabase/migrations (CREATE TABLE bookings or ADD COLUMN).
+  it("every selected bookings column exists in a migration", () => {
+    const dir = fileURLToPath(new URL("../../../../supabase/migrations/", import.meta.url));
+    const sql = readdirSync(dir)
+      .filter((f) => f.endsWith(".sql"))
+      .map((f) => readFileSync(`${dir}${f}`, "utf8"))
+      .join("\n");
+    const columns = SUPPORT_BOOKING_COLUMNS.replace(/customers\([^)]*\)/, "")
+      .split(",")
+      .map((c) => c.trim())
+      .filter(Boolean);
+    expect(columns.length).toBeGreaterThan(20);
+    // Every field the mapper reads (the fixture row below has them all) must be
+    // SELECTED: a fake database returns the fixture whatever is selected, so a
+    // column dropped from the string (e.g. livemode, which isTestBooking needs)
+    // would pass every route test and read as undefined in production.
+    for (const key of Object.keys(row()).filter((k) => k !== "customers")) {
+      expect(columns, `selected ${key}`).toContain(key);
+    }
+    for (const col of columns) {
+      const declared = new RegExp(`(ADD COLUMN (IF NOT EXISTS )?${col}\\b|^\\s+${col}\\s+[A-Z])`, "m");
+      expect(sql, `column ${col}`).toMatch(declared);
+    }
+  });
+});
+
 describe("toSupportBookingDetails", () => {
   it("paid online = grand total + service fee + premium − due at lot − discount", () => {
     const d = toSupportBookingDetails(row(), "pat@example.com");
@@ -52,20 +84,24 @@ describe("toSupportBookingDetails", () => {
     expect(toSupportBookingDetails(row({ grand_total: "1.00" }), "x@y.com").money.paidOnline).toBeNull();
   });
 
-  it("a true $0.00 booking is $0.00, not 'not recorded' (float error below zero)", () => {
-    // 0.01 + 2.11 - 2.12 is -4.4e-16 in floating point.
+  it("a sum that is exactly 0 is $0.00, not 'doesn't add up' (float error below zero)", () => {
+    // 0.01 + 2.11 - 2.12 is -4.4e-16 in floating point: round to cents first.
     const d = toSupportBookingDetails(
       row({ grand_total: "0.01", triply_service_fee: "2.11", protection_plan_price: null, due_at_location: "2.12", discount_amount: null }),
       "x@y.com"
     );
     expect(d.money.paidOnline).toBe(0);
     expect(Object.is(d.money.paidOnline, -0)).toBe(false);
-    // 100% promo
-    const promo = toSupportBookingDetails(
-      row({ grand_total: "40.00", triply_service_fee: null, protection_plan_price: null, due_at_location: null, discount_amount: "40.00" }),
-      "x@y.com"
-    );
-    expect(promo.money.paidOnline).toBe(0);
+  });
+
+  it("the sign check is on the cent: -0.01 doesn't add up, -0.004 rounds to $0.00", () => {
+    const at = (due: string) =>
+      toSupportBookingDetails(
+        row({ grand_total: "10.00", triply_service_fee: null, protection_plan_price: null, discount_amount: null, due_at_location: due }),
+        "x@y.com"
+      ).money.paidOnline;
+    expect(at("10.01")).toBeNull();
+    expect(at("10.004")).toBe(0);
   });
 
   it("optional parts absent count as 0, like the Bookings modal", () => {
@@ -109,6 +145,10 @@ describe("toSupportBookingDetails", () => {
     );
     expect(direct.inventorySource).toBe("direct");
     expect(direct.money.atLotEstimate).toBe(16.05);
+    // Paid AT the lot, so never part of what was paid online.
+    expect(direct.money.paidOnline).toBe(82);
+    // A row with no inventory_source is a ResLab row (the column predates direct lots).
+    expect(toSupportBookingDetails(row({ inventory_source: null }), "pat@example.com").inventorySource).toBe("reslab");
     const reslab = toSupportBookingDetails(row({ vehicle_surcharge_cents: 1500 }), "pat@example.com");
     expect(reslab.money.atLotEstimate).toBe(0);
   });
