@@ -10,6 +10,7 @@ import {
   bookingFailureMessage,
   cancellationHeadline,
   chargeLine,
+  isActiveStatus,
   parseBookingAnswer,
   toSupportBookingDetails,
   type SupportBookingRow,
@@ -198,6 +199,12 @@ describe("chargeLine", () => {
     }
   });
 
+  it("a disputed booking: the original charge, and no refund promised while the chargeback is open", () => {
+    const line = chargeLine(d({ status: "disputed" }));
+    expect(line).toMatchObject({ label: "Original charge", amount: 82 });
+    expect(line.note).toMatch(/chargeback is open/i);
+  });
+
   it("a failed payment shows no amount: nothing was captured", () => {
     const line = chargeLine(d({ status: "payment_failed" }));
     expect(line.amount).toBeNull();
@@ -212,20 +219,31 @@ describe("chargeLine", () => {
 });
 
 describe("cancellationHeadline", () => {
-  it("a cancel by an admin or the customer cancelled the lot reservation: no caution", () => {
-    expect(cancellationHeadline("refunded", "admin")).toEqual({ title: "Cancelled and refunded by admin", caution: null });
-    expect(cancellationHeadline("refunded", "customer")).toEqual({ title: "Cancelled and refunded by customer", caution: null });
-    expect(cancellationHeadline("cancelled", "admin")).toEqual({ title: "Cancelled by admin", caution: null });
-    expect(cancellationHeadline("cancelled", null)).toEqual({ title: "Cancelled", caution: null });
+  it("states what the row records for an in-app cancel (admin or customer), with no caution", () => {
+    expect(cancellationHeadline("refunded", "admin", "reslab")).toEqual({ title: "Cancelled and refunded by admin", caution: null });
+    expect(cancellationHeadline("refunded", "customer", "reslab")).toEqual({ title: "Cancelled and refunded by customer", caution: null });
+    expect(cancellationHeadline("cancelled", "admin", "reslab")).toEqual({ title: "Cancelled by admin", caution: null });
+    expect(cancellationHeadline("cancelled", null, "reslab")).toEqual({ title: "Cancelled", caution: null });
   });
 
-  it("a refund made outside the app (webhook 'system') or with no canceller warns the lot may still hold it", () => {
-    const system = cancellationHeadline("refunded", "system");
+  it("a ResLab booking refunded outside the app (webhook 'system') or with no canceller: the lot may still hold it", () => {
+    const system = cancellationHeadline("refunded", "system", "reslab");
     expect(system.title).toBe("Refunded outside the app (Stripe)");
     expect(system.caution).toMatch(/confirm it with the lot/i);
-    const unknown = cancellationHeadline("refunded", null);
+    const unknown = cancellationHeadline("refunded", null, "reslab");
     expect(unknown.title).toBe("Refunded");
     expect(unknown.caution).toMatch(/confirm it with the lot/i);
+  });
+
+  it("a direct lot refunded outside the app gets no caution: the webhook sends the lot its cancel notice", () => {
+    expect(cancellationHeadline("refunded", "system", "direct")).toEqual({ title: "Refunded outside the app (Stripe)", caution: null });
+  });
+});
+
+describe("isActiveStatus", () => {
+  it("only a confirmed booking can still be used (and cancelled by an admin)", () => {
+    expect(isActiveStatus("confirmed")).toBe(true);
+    for (const s of ["cancelled", "refunded", "disputed", "payment_failed", "completed", null]) expect(isActiveStatus(s)).toBe(false);
   });
 });
 

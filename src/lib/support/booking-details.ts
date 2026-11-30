@@ -213,6 +213,13 @@ export function chargeLine(b: Pick<SupportBookingDetails, "status" | "cancellati
   if (b.status === "payment_failed") {
     return { label: "Paid online", amount: null, note: "Not captured (the payment failed). Check Stripe." };
   }
+  if (b.status === "disputed") {
+    return {
+      label: "Original charge",
+      amount: b.money.paidOnline,
+      note: "A chargeback is open on this charge. Don't promise a refund; see the dispute in Stripe.",
+    };
+  }
   if (b.money.paidOnline === null) {
     return {
       label: "Paid online",
@@ -231,19 +238,40 @@ export function chargeLine(b: Pick<SupportBookingDetails, "status" | "cancellati
 }
 
 /**
- * The cancellation heading. Only the admin and self-cancel routes cancel the
- * reservation with the lot; "system" is the Stripe webhook recording a refund
- * made outside the app (dashboard, dispute, partner), which cancels nothing
- * at ResLab. A refund with no recorded canceller may be the same.
+ * The cancellation heading: what the row records, nothing more. It never says
+ * the reservation with the lot was released, because no row column records
+ * that: the admin cancel route still refunds and sets the status when the
+ * ResLab cancel fails (the admin sees a one-off partial-cancel message).
+ *
+ * "system" is the Stripe webhook recording a refund made outside the app
+ * (dashboard, dispute, partner): for a ResLab lot nothing cancelled the
+ * reservation at all, so say so. A refund with no recorded canceller may be
+ * the same. A direct lot is different: that webhook sends the lot its cancel
+ * notice itself (failures alert separately), so no caution there.
  */
-export function cancellationHeadline(status: string | null, by: string | null): { title: string; caution: string | null } {
+export function cancellationHeadline(
+  status: string | null,
+  by: string | null,
+  inventorySource: "direct" | "reslab"
+): { title: string; caution: string | null } {
   if (status !== "refunded") return { title: by ? `Cancelled by ${by}` : "Cancelled", caution: null };
   if (by === "admin" || by === "customer") return { title: `Cancelled and refunded by ${by}`, caution: null };
   return {
     title: by === "system" ? "Refunded outside the app (Stripe)" : "Refunded",
     caution:
-      "Nothing records that the reservation with the lot was cancelled. Confirm it with the lot before telling the customer it is.",
+      inventorySource === "direct"
+        ? null
+        : "Nothing records that the reservation with the lot was cancelled. Confirm it with the lot before telling the customer it is.",
   };
+}
+
+/**
+ * Statuses where the booking can still be used: only these show what is due
+ * at the lot and the "Cancel or refund" link (the admin cancel route refuses
+ * any other status).
+ */
+export function isActiveStatus(status: string | null): boolean {
+  return status === "confirmed";
 }
 
 /**

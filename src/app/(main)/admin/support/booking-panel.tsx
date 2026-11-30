@@ -10,6 +10,7 @@ import {
   bookingFailureMessage,
   cancellationHeadline,
   chargeLine,
+  isActiveStatus,
   parseBookingAnswer,
   type SupportBookingDetails,
 } from "@/lib/support/booking-details";
@@ -122,7 +123,8 @@ export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticket
 
   const status = b.status ?? "unknown";
   const charge = chargeLine(b);
-  const headline = b.cancellation ? cancellationHeadline(b.status, b.cancellation.by) : null;
+  const headline = b.cancellation ? cancellationHeadline(b.status, b.cancellation.by, b.inventorySource) : null;
+  const active = isActiveStatus(b.status);
   return (
     <div className="mt-4 rounded-lg border border-gray-200 p-4 text-sm">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -144,7 +146,7 @@ export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticket
           target="_blank"
           className="inline-flex items-center gap-1 text-xs font-medium text-brand-orange hover:underline"
         >
-          {b.isTest ? "Find it in Bookings (Test bookings filter)" : "Cancel or refund in Bookings"}{" "}
+          {b.isTest ? "Find it in Bookings (Test bookings filter)" : active ? "Cancel or refund in Bookings" : "Open Bookings"}{" "}
           <ExternalLink className="h-3 w-3" />
         </Link>
       </div>
@@ -195,9 +197,9 @@ export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticket
             </span>
           )}
         </Row>
-        {/* Nothing is collected at the lot for a cancelled booking. */}
-        {!b.cancellation && b.money.dueAtLocation > 0 && <Row label="Due at lot">{formatPrice(b.money.dueAtLocation)}</Row>}
-        {!b.cancellation && b.money.atLotEstimate > 0 && (
+        {/* Only a booking that can still be used has anything to collect at the lot. */}
+        {active && b.money.dueAtLocation > 0 && <Row label="Due at lot">{formatPrice(b.money.dueAtLocation)}</Row>}
+        {active && b.money.atLotEstimate > 0 && (
           <Row label="Vehicle surcharge at lot (est.)">{formatPrice(b.money.atLotEstimate)}</Row>
         )}
         {b.money.promoCode && (
