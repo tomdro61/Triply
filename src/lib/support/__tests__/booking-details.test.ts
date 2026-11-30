@@ -11,6 +11,7 @@ import {
   cancellationHeadline,
   chargeLine,
   isActiveStatus,
+  lotMayCollect,
   parseBookingAnswer,
   toSupportBookingDetails,
   type SupportBookingRow,
@@ -199,10 +200,13 @@ describe("chargeLine", () => {
     }
   });
 
-  it("a disputed booking: the original charge, and no refund promised while the chargeback is open", () => {
+  it("a disputed booking: the original charge, and staff check the dispute (it may have closed) before any promise", () => {
     const line = chargeLine(d({ status: "disputed" }));
     expect(line).toMatchObject({ label: "Original charge", amount: 82 });
-    expect(line.note).toMatch(/chargeback is open/i);
+    expect(line.note).toMatch(/dispute was filed.*may have closed/i);
+    expect(line.note).not.toMatch(/is open/i);
+    // Figures that don't add up are still said on a disputed row.
+    expect(chargeLine(d({ status: "disputed", grand_total: "1.00" })).note).toMatch(/don't add up/i);
   });
 
   it("a failed payment shows no amount: nothing was captured", () => {
@@ -240,10 +244,16 @@ describe("cancellationHeadline", () => {
   });
 });
 
-describe("isActiveStatus", () => {
-  it("only a confirmed booking can still be used (and cancelled by an admin)", () => {
+describe("isActiveStatus / lotMayCollect", () => {
+  it("only a confirmed booking can be cancelled by an admin", () => {
     expect(isActiveStatus("confirmed")).toBe(true);
     for (const s of ["cancelled", "refunded", "disputed", "payment_failed", "completed", null]) expect(isActiveStatus(s)).toBe(false);
+  });
+
+  it("the lot may still collect on a confirmed or disputed booking (a dispute cancels nothing at the lot)", () => {
+    expect(lotMayCollect("confirmed")).toBe(true);
+    expect(lotMayCollect("disputed")).toBe(true);
+    for (const s of ["cancelled", "refunded", "payment_failed", "completed", null]) expect(lotMayCollect(s)).toBe(false);
   });
 });
 

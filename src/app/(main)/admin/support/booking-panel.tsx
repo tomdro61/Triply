@@ -11,6 +11,7 @@ import {
   cancellationHeadline,
   chargeLine,
   isActiveStatus,
+  lotMayCollect,
   parseBookingAnswer,
   type SupportBookingDetails,
 } from "@/lib/support/booking-details";
@@ -125,6 +126,7 @@ export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticket
   const charge = chargeLine(b);
   const headline = b.cancellation ? cancellationHeadline(b.status, b.cancellation.by, b.inventorySource) : null;
   const active = isActiveStatus(b.status);
+  const collects = lotMayCollect(b.status);
   return (
     <div className="mt-4 rounded-lg border border-gray-200 p-4 text-sm">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -197,9 +199,8 @@ export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticket
             </span>
           )}
         </Row>
-        {/* Only a booking that can still be used has anything to collect at the lot. */}
-        {active && b.money.dueAtLocation > 0 && <Row label="Due at lot">{formatPrice(b.money.dueAtLocation)}</Row>}
-        {active && b.money.atLotEstimate > 0 && (
+        {collects && b.money.dueAtLocation > 0 && <Row label="Due at lot">{formatPrice(b.money.dueAtLocation)}</Row>}
+        {collects && b.money.atLotEstimate > 0 && (
           <Row label="Vehicle surcharge at lot (est.)">{formatPrice(b.money.atLotEstimate)}</Row>
         )}
         {b.money.promoCode && (

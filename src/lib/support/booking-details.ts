@@ -214,10 +214,14 @@ export function chargeLine(b: Pick<SupportBookingDetails, "status" | "cancellati
     return { label: "Paid online", amount: null, note: "Not captured (the payment failed). Check Stripe." };
   }
   if (b.status === "disputed") {
+    // Nothing moves a booking off "disputed" when the dispute closes (won,
+    // lost, an inquiry that never became a chargeback), so don't say it is open.
     return {
       label: "Original charge",
       amount: b.money.paidOnline,
-      note: "A chargeback is open on this charge. Don't promise a refund; see the dispute in Stripe.",
+      note:
+        "A dispute was filed on this charge; it may have closed since. Check it in Stripe before promising or refusing a refund." +
+        (b.money.paidOnline === null ? " The booking's figures also don't add up." : ""),
     };
   }
   if (b.money.paidOnline === null) {
@@ -265,13 +269,18 @@ export function cancellationHeadline(
   };
 }
 
-/**
- * Statuses where the booking can still be used: only these show what is due
- * at the lot and the "Cancel or refund" link (the admin cancel route refuses
- * any other status).
- */
+/** Only a confirmed booking gets the "Cancel or refund" link: the admin cancel route refuses any other status. */
 export function isActiveStatus(status: string | null): boolean {
   return status === "confirmed";
+}
+
+/**
+ * Whether the lot may still collect what is due there: a confirmed booking,
+ * or a disputed one (a dispute cancels nothing at the lot). Not after a
+ * cancel or a failed payment, nor once the stay is completed.
+ */
+export function lotMayCollect(status: string | null): boolean {
+  return status === "confirmed" || status === "disputed";
 }
 
 /**
