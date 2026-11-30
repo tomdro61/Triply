@@ -399,7 +399,10 @@ describe("getLotFromReslab with an exchange rate set", () => {
 });
 
 describe("searchParking: a lot whose minimum stay is longer than the search", () => {
-  const search = () => searchParking({ airport: "TEST-NY", checkin: "2026-12-02", checkout: "2026-12-10", source: "search" });
+  // 3 nights at the default 10:00 to 14:00: 4 billed days, so "is 7" and "is 6" are real refusals.
+  const search = () => searchParking({ airport: "TEST-NY", checkin: "2026-12-02", checkout: "2026-12-05", source: "search" });
+  // 8 nights: 9 billed days, already longer than a minimum of 7.
+  const longSearch = () => searchParking({ airport: "TEST-NY", checkin: "2026-12-02", checkout: "2026-12-10", source: "search" });
   /** Exactly what client.ts throws for ResLab's answer (seen Nov 30, 2026 on YUL lot 434 and CVG lot 130). */
   const belowMinimum = (days: number) =>
     new ReslabError(
@@ -448,15 +451,38 @@ describe("searchParking: a lot whose minimum stay is longer than the search", ()
     expect(reports(MIN_STAY)).toHaveLength(1);
   });
 
-  it("two refusing lots in one search are each reported; a repeat search inside 6 hours reports nothing new", async () => {
+  it("two refusing lots in one search are each reported; nothing new until 6 hours have passed", async () => {
     reslabMock.searchLocations.mockResolvedValue([location(1), location(434), location(130)]);
-    withRefusals({ 434: 7, 130: 4 });
+    withRefusals({ 434: 7, 130: 6 });
     await search();
     await search();
-    expect(reports(MIN_STAY).map((c) => c[1].fingerprint.slice(1)).sort()).toEqual([["130", "4"], ["434", "7"]]);
+    expect(reports(MIN_STAY).map((c) => c[1].fingerprint.slice(1)).sort()).toEqual([["130", "6"], ["434", "7"]]);
+    // 5 h 59 min later: still quiet.
+    vi.setSystemTime(new Date("2026-11-22T20:59:00Z"));
+    await search();
+    expect(reports(MIN_STAY)).toHaveLength(2);
     vi.setSystemTime(new Date("2026-11-22T21:01:00Z"));
     await search();
     expect(reports(MIN_STAY)).toHaveLength(4);
+  });
+
+  it("the same lot naming a new minimum is a new event, inside the quiet period", async () => {
+    reslabMock.searchLocations.mockResolvedValue([location(1), location(434)]);
+    withRefusals({ 434: 7 });
+    await search();
+    withRefusals({ 434: 5 });
+    await search();
+    expect(reports(MIN_STAY).map((c) => c[1].fingerprint.slice(1))).toEqual([["434", "7"], ["434", "5"]]);
+  });
+
+  it("an answer naming a minimum the window already meets contradicts ResLab's rule: a failure, degraded, under its own reason", async () => {
+    reslabMock.searchLocations.mockResolvedValue([location(1), location(434)]);
+    withRefusals({ 434: 7 });
+    const r = await longSearch();
+    expect(r.results.map((l) => l.reslabLocationId)).toEqual([1]);
+    expect(r.degraded).toBe(true);
+    expect(reports(MIN_STAY)).toHaveLength(0);
+    expect(String(reports(DEGRADED)[0]?.[0])).toContain("min_stay_mismatch");
   });
 
   it("any other ResLab 400 is still a pricing failure: degraded, in the shared report", async () => {
@@ -482,7 +508,7 @@ describe("searchParking: a lot whose minimum stay is longer than the search", ()
 
   it("nothing priced because every lot refuses: the same 502 as before, naming the reason, recorded as degraded", async () => {
     reslabMock.searchLocations.mockResolvedValue([location(434), location(130)]);
-    withRefusals({ 434: 7, 130: 4 });
+    withRefusals({ 434: 7, 130: 6 });
     await expect(search()).rejects.toThrow(/pricing unavailable for all 2 TEST-NY location\(s\); 2 failed \(below_minimum_stay ×2\)/);
     await flush();
     expect(searchEventRow()).toMatchObject({ degraded: true, results_count: 0 });

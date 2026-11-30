@@ -317,7 +317,7 @@ describe("searchParking — direct lots ON", () => {
   it("the only ResLab lot refuses a stay below its minimum, a direct lot can be shown: answered as ResLab unavailable, as before", async () => {
     reslabMock.searchLocations.mockResolvedValue([fixtureLocation(1)]);
     reslabMock.getMinPrice.mockRejectedValue(
-      new ReslabError(400, 'API request failed: {"errors":[],"message":"Minimum Booking Days is 7","status_code":400}')
+      new ReslabError(400, 'API request failed: {"errors":[],"message":"Minimum Booking Days is 30","status_code":400}')
     );
     directRows([directLotRow()]);
 

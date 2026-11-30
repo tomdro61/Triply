@@ -173,7 +173,7 @@ describe("searchParking — own-airport results", () => {
   it("an own lot below its minimum stay counts like a sold-out one: the others sold out too → the full list, flagged, not degraded", async () => {
     reslabMock.getMinPrice.mockImplementation(async (id: number) => {
       if (id === 275) {
-        throw new ReslabError(400, 'API request failed: {"errors":[],"message":"Minimum Booking Days is 7","status_code":400}');
+        throw new ReslabError(400, 'API request failed: {"errors":[],"message":"Minimum Booking Days is 30","status_code":400}');
       }
       return minPrice(LOTS[id].total, [561, 428].includes(id));
     });
@@ -187,7 +187,7 @@ describe("searchParking — own-airport results", () => {
   it("an own lot below its minimum stay beside a priced one: the own list, not degraded, with its badge", async () => {
     reslabMock.getMinPrice.mockImplementation(async (id: number) => {
       if (id === 275) {
-        throw new ReslabError(400, 'API request failed: {"errors":[],"message":"Minimum Booking Days is 7","status_code":400}');
+        throw new ReslabError(400, 'API request failed: {"errors":[],"message":"Minimum Booking Days is 30","status_code":400}');
       }
       return minPrice(LOTS[id].total);
     });
@@ -196,6 +196,29 @@ describe("searchParking — own-airport results", () => {
     expect(r.degraded).toBe(false);
     expect(r.ownAirportFallback).toBeUndefined();
     expect(badgesOf(r, 561)).toContain("lowest_total");
+  });
+
+  const BELOW_MINIMUM = () =>
+    new ReslabError(400, 'API request failed: {"errors":[],"message":"Minimum Booking Days is 30","status_code":400}');
+
+  it("nothing priced: an own lot below its minimum, every other lot sold out: the 502 as before, the row degraded", async () => {
+    reslabMock.getMinPrice.mockImplementation(async (id: number) => {
+      if (id === 275) throw BELOW_MINIMUM();
+      return minPrice(LOTS[id].total, true);
+    });
+    await expect(search("JFK")).rejects.toThrow(/pricing unavailable for all .*below_minimum_stay ×1/);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(searchEventRow()).toMatchObject({ degraded: true, results_count: 0 });
+  });
+
+  it("nothing priced: own lots sold out and ANOTHER airport's lot below its minimum: the 502, the row not degraded (as for a failure there)", async () => {
+    reslabMock.getMinPrice.mockImplementation(async (id: number) => {
+      if (id === 159) throw BELOW_MINIMUM(); // an LGA lot, hidden at JFK
+      return minPrice(LOTS[id].total, true);
+    });
+    await expect(search("JFK")).rejects.toThrow(/pricing unavailable for all .*below_minimum_stay ×1/);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(searchEventRow()).toMatchObject({ degraded: false, results_count: 0 });
   });
 
   it("the normal case is not flagged as a fallback", async () => {

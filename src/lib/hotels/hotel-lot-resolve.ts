@@ -440,8 +440,9 @@ export type ParkingQuoteOutcome =
  * ResLab's min-price refusals we recognise. Patterns from messages already
  * seen in production ("Minimum number of hours before parking reservation is
  * N", "Please choose a date in the future", "Bookings only accepted within N
- * days"); the minimum-stay wording is a best guess until V3 reads it live on
- * lots 304 and 323. An unrecognised 4xx is hidden and reported once per
+ * days"). The minimum-stay wording seen live (Nov 30, 2026) is "Minimum
+ * Booking Days is N" (src/lib/reslab/refusal.ts), which the min_stay pattern
+ * below matches. An unrecognised 4xx is hidden and reported once per
  * message — never treated as success.
  */
 export function classifyParkingRefusal(message: string): KnownParkingRefusal | null {
