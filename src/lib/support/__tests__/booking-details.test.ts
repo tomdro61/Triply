@@ -14,6 +14,8 @@ const row = (over: Partial<SupportBookingRow> = {}): SupportBookingRow => ({
   id: "b1",
   reslab_reservation_number: "RTL123",
   status: "confirmed",
+  livemode: true,
+  reslab_location_id: 300,
   inventory_source: "reslab",
   location_name: "Lot A",
   location_address: "1 Airport Rd",
@@ -107,6 +109,16 @@ describe("toSupportBookingDetails", () => {
     expect(direct.money.atLotEstimate).toBe(16.05);
     const reslab = toSupportBookingDetails(row({ vehicle_surcharge_cents: 1500 }), "pat@example.com");
     expect(reslab.money.atLotEstimate).toBe(0);
+  });
+
+  it("flags a test booking: Stripe test mode or a test lot; NULL livemode and direct rows are live", () => {
+    expect(toSupportBookingDetails(row(), "a@b.com").isTest).toBe(false);
+    expect(toSupportBookingDetails(row({ livemode: false }), "a@b.com").isTest).toBe(true);
+    expect(toSupportBookingDetails(row({ reslab_location_id: 194 }), "a@b.com").isTest).toBe(true);
+    // Pre-015 rows have NULL livemode and are real bookings.
+    expect(toSupportBookingDetails(row({ livemode: null }), "a@b.com").isTest).toBe(false);
+    // Direct lots have no ResLab lot id.
+    expect(toSupportBookingDetails(row({ inventory_source: "direct", reslab_location_id: null }), "a@b.com").isTest).toBe(false);
   });
 
   it("no protection plan or 'none' → null", () => {

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isTestBooking } from "@/config/admin";
 import { parseMoneyColumn } from "@/lib/utils/money";
 
 /**
@@ -12,9 +13,11 @@ import { parseMoneyColumn } from "@/lib/utils/money";
  * NOT the staff cancellation note: it lives in `booking_cancellation_notes`
  * (migration 032), service-role only, because customers can read every column
  * of their own bookings row. The route reads it separately.
+ * `livemode` and `reslab_location_id` decide isTestBooking: staging and
+ * previews write to this same table, so a ticket's number can reach a test row.
  */
 export const SUPPORT_BOOKING_COLUMNS =
-  "id, reslab_reservation_number, status, inventory_source, location_name, location_address, airport_code, check_in, check_out, subtotal, grand_total, triply_service_fee, due_at_location, discount_amount, promo_code, protection_plan, protection_plan_price, vehicle_info, vehicle_size_label, vehicle_surcharge_cents, vehicle_surcharge_tax_cents, cancellation_reason, cancelled_by, created_at, customers(email, first_name, last_name, phone)";
+  "id, reslab_reservation_number, status, livemode, reslab_location_id, inventory_source, location_name, location_address, airport_code, check_in, check_out, subtotal, grand_total, triply_service_fee, due_at_location, discount_amount, promo_code, protection_plan, protection_plan_price, vehicle_info, vehicle_size_label, vehicle_surcharge_cents, vehicle_surcharge_tax_cents, cancellation_reason, cancelled_by, created_at, customers(email, first_name, last_name, phone)";
 
 type Money = string | number | null | undefined;
 
@@ -22,6 +25,9 @@ export interface SupportBookingRow {
   id: string;
   reslab_reservation_number: string;
   status: string | null;
+  /** Required (not optional), so a fixture or select that drops them fails to compile. */
+  livemode: boolean | null;
+  reslab_location_id: number | null;
   inventory_source?: string | null;
   location_name: string;
   location_address?: string | null;
@@ -60,6 +66,11 @@ export interface SupportBookingDetails {
   id: string;
   reservationNumber: string;
   status: string | null;
+  /**
+   * A staging / Stripe test-mode booking, or one at a test lot (isTestBooking).
+   * Not real money, and hidden by the Bookings page's default "live" filter.
+   */
+  isTest: boolean;
   inventorySource: "direct" | "reslab";
   locationName: string;
   locationAddress: string | null;
@@ -160,6 +171,7 @@ export function toSupportBookingDetails(
     id: row.id,
     reservationNumber: row.reslab_reservation_number,
     status: row.status,
+    isTest: isTestBooking(row),
     inventorySource: direct ? "direct" : "reslab",
     locationName: row.location_name,
     locationAddress: clean(row.location_address),
@@ -194,6 +206,7 @@ const detailsSchema = z.object({
   id: z.string(),
   reservationNumber: z.string(),
   status: z.string().nullable(),
+  isTest: z.boolean(),
   inventorySource: z.enum(["direct", "reslab"]),
   locationName: z.string(),
   locationAddress: z.string().nullable(),

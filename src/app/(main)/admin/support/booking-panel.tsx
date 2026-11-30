@@ -118,15 +118,29 @@ export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticket
           {b.inventorySource === "direct" && (
             <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-semibold text-purple-700">Direct lot</span>
           )}
+          {b.isTest && (
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Test booking</span>
+          )}
         </div>
         <Link
           href="/admin/bookings"
           target="_blank"
           className="inline-flex items-center gap-1 text-xs font-medium text-brand-orange hover:underline"
         >
-          Cancel or refund in Bookings <ExternalLink className="h-3 w-3" />
+          {b.isTest ? "Find it in Bookings (Test bookings filter)" : "Cancel or refund in Bookings"}{" "}
+          <ExternalLink className="h-3 w-3" />
         </Link>
       </div>
+
+      {b.isTest && (
+        <div className="mb-3 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            This is a test booking (Stripe test mode or a test lot): no real money moved. On the live site, a real customer
+            quoting this number has probably mistyped it; ask them to check it.
+          </span>
+        </div>
+      )}
 
       {!b.emailMatchesTicket && (
         <div className="mb-3 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-red-700">

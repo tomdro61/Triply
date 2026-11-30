@@ -22,7 +22,9 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/sentry", () => ({ captureAPIError: vi.fn() }));
-vi.mock("@/config/admin", () => ({
+// Only the admin list is replaced; isTestBooking stays the real rule.
+vi.mock("@/config/admin", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/config/admin")>()),
   isAdminEmail: (e?: string | null) => !!e && ["vin@triplypro.com", "tom@triplypro.com"].includes(e.toLowerCase()),
 }));
 vi.mock("@/lib/supabase/server", () => ({
@@ -59,6 +61,8 @@ const BOOKING = {
   id: "b1",
   reslab_reservation_number: "RTL123",
   status: "confirmed",
+  livemode: true,
+  reslab_location_id: 300,
   location_name: "Lot A",
   check_in: "2026-12-01 08:00:00",
   check_out: "2026-12-05 18:00:00",
@@ -158,6 +162,13 @@ describe("GET /api/admin/support/[id]/booking", () => {
     expect(res.status).toBe(200);
     expect((await res.json()).booking.cancellation).toMatchObject({ note: null, noteUnavailable: true });
     expect(reportedStages()).toContain("cancellation_note");
+  });
+
+  it("selects livemode and the lot id, and flags a staging (test-mode) booking", async () => {
+    state.booking = { ...BOOKING, livemode: false };
+    const body = await (await call()).json();
+    for (const cols of state.bookingSelects) expect(cols).toMatch(/\blivemode\b.*\breslab_location_id\b/);
+    expect(body.booking.isTest).toBe(true);
   });
 
   it("a normal booking reports nothing to Sentry", async () => {
