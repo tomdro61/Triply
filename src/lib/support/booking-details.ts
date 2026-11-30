@@ -83,10 +83,10 @@ export interface SupportBookingDetails {
   vehicle: { description: string | null; plate: string | null; sizeLabel: string | null };
   money: {
     /**
-     * What Stripe charged: the same sum the Bookings modal shows as "Paid
-     * online". null when grand_total is missing or unreadable, or the sum
-     * comes out negative: the panel says "not recorded" instead of a
-     * believable $0.00.
+     * The charge rebuilt from the row: the same sum the Bookings modal shows as
+     * "Paid online" (not read from Stripe). null when grand_total is unreadable
+     * or the sum comes out negative, where the modal shows $0.00: the panel
+     * says the figures don't add up instead of a believable $0.00.
      */
     paidOnline: number | null;
     dueAtLocation: number;
@@ -141,18 +141,19 @@ export function toSupportBookingDetails(
   const ownerEmail = clean(c?.email);
   const name = [clean(c?.first_name), clean(c?.last_name)].filter(Boolean).join(" ");
 
-  // "Paid online", exactly as the /admin/bookings modal computes it:
-  // grand_total (ResLab parking total, pre-discount) + Triply service fee +
-  // protection premium − due at location − promo discount. The optional
+  // "Paid online", the /admin/bookings modal's sum: grand_total (the parking
+  // total before the promo; on a direct lot, subtotal + tax) + Triply service
+  // fee + protection premium − due at location − promo discount. The optional
   // parts count as 0 when absent (as in the modal); grand_total must be there.
+  // One difference: the modal floors a negative sum at $0.00, this returns null.
   const serviceFee = parseMoneyColumn(row.triply_service_fee);
   const premium = parseMoneyColumn(row.protection_plan_price);
   const dueAtLocation = parseMoneyColumn(row.due_at_location);
   const discount = parseMoneyColumn(row.discount_amount);
   const grandTotal = strictMoney(row.grand_total);
   const sum = grandTotal === null ? null : grandTotal + serviceFee + premium - dueAtLocation - discount;
-  // Round to cents BEFORE the sign check: a true $0.00 booking (100% promo, or
-  // all due at the lot) can come out as -4e-16 in floating point.
+  // Round to cents BEFORE the sign check: a sum that should be exactly 0 can
+  // come out as -4e-16 in floating point.
   const cents = sum === null ? null : Math.round(sum * 100) / 100;
   const paidOnline = cents === null || cents < 0 ? null : cents === 0 ? 0 : cents;
   const direct = row.inventory_source === "direct";
@@ -246,9 +247,9 @@ export function cancellationHeadline(status: string | null, by: string | null): 
 }
 
 /**
- * The route's answer, checked on the client: anything that isn't exactly
- * { booking: SupportBookingDetails | null } is a failure, never "no booking",
- * and never a half-object that crashes the panel while rendering.
+ * The route's answer, checked on the client: a missing field or a wrong type
+ * is a failure (extra fields are dropped), never "no booking", and never a
+ * half-object that crashes the panel while rendering.
  */
 const detailsSchema = z.object({
   id: z.string(),
