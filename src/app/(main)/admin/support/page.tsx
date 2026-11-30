@@ -114,6 +114,9 @@ export default function AdminSupportPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Ticket | null>(null);
+  // Bumped by the Refresh button: part of the booking panel's key, so Refresh
+  // reloads the open ticket's booking too (the ticket id alone doesn't change).
+  const [panelReload, setPanelReload] = useState(0);
   const [saving, setSaving] = useState(false);
   const [notesDraft, setNotesDraft] = useState("");
   // The ticket version (updated_at) the notes draft was based on. A notes save
@@ -227,7 +230,11 @@ export default function AdminSupportPage() {
           <p className="text-gray-600">Contact-form requests. Every customer already got an instant reply.</p>
         </div>
         <button
-          onClick={() => load()}
+          onClick={() => {
+            // Also reload the open ticket's booking panel (it is keyed on this).
+            setPanelReload((n) => n + 1);
+            load();
+          }}
           className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
         >
           <RefreshCw className="h-4 w-4" /> Refresh
@@ -395,7 +402,7 @@ export default function AdminSupportPage() {
               </div>
 
               <SupportBookingPanel
-                key={selected.id}
+                key={`${selected.id}:${panelReload}`}
                 ticketId={selected.id}
                 hasReservationNumber={!!selected.reservation_number || !!selected.booking_id}
               />

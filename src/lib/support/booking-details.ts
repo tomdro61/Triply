@@ -302,5 +302,5 @@ export function bookingFailureMessage(status: number): string {
   if (status === 401) return "Your session expired. Sign in again, then reopen the ticket.";
   if (status === 403) return "Only team admins can see bookings here.";
   if (status === 404) return "This ticket no longer exists. Refresh the list.";
-  return `Couldn't load the booking (error ${status}). Refresh to try again, or look it up in Bookings.`;
+  return `Couldn't load the booking (error ${status}). Try again, or look it up in Bookings.`;
 }

@@ -44,12 +44,15 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 /**
  * The booking behind a support ticket, shown in the ticket panel so the team
- * can answer without looking it up on /admin/bookings. Render it with
- * `key={ticketId}` so switching tickets starts from "loading", never from the
- * previous ticket's booking.
+ * can answer without looking it up on /admin/bookings. Render it with a key
+ * that includes the ticket id, so switching tickets starts from "loading",
+ * never from the previous ticket's booking (the page adds its Refresh count,
+ * so Refresh reloads it too).
  */
 export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticketId: string; hasReservationNumber: boolean }) {
   const [load, setLoad] = useState<LoadState>({ state: "loading" });
+  // Bumped by "Try again" to re-run the fetch below.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!hasReservationNumber) return;
@@ -67,20 +70,20 @@ export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticket
         const parsed = parseBookingAnswer(data);
         if (!parsed.ok) {
           report("Support booking panel got a 200 that isn't a booking answer", res.status);
-          setLoad({ state: "error", message: "Unexpected answer from the server. Refresh to try again, or look it up in Bookings." });
+          setLoad({ state: "error", message: "Unexpected answer from the server. Try again, or look it up in Bookings." });
           return;
         }
         setLoad({ state: "ready", booking: parsed.booking });
       } catch (e) {
         if (cancelled) return;
         report(`Support booking panel fetch failed: ${e instanceof Error ? e.message : String(e)}`);
-        setLoad({ state: "error", message: "Couldn't reach the server. Check your connection and refresh." });
+        setLoad({ state: "error", message: "Couldn't reach the server. Check your connection and try again." });
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [ticketId, hasReservationNumber]);
+  }, [ticketId, hasReservationNumber, attempt]);
 
   if (!hasReservationNumber) return null;
 
@@ -93,8 +96,18 @@ export function SupportBookingPanel({ ticketId, hasReservationNumber }: { ticket
   }
   if (load.state === "error") {
     return (
-      <div className="mt-4 flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-        <AlertTriangle className="h-4 w-4" /> {load.message}
+      <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <AlertTriangle className="h-4 w-4 shrink-0" /> <span className="flex-1">{load.message}</span>
+        <button
+          type="button"
+          onClick={() => {
+            setLoad({ state: "loading" });
+            setAttempt((n) => n + 1);
+          }}
+          className="rounded-lg border border-red-300 bg-white px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+        >
+          Try again
+        </button>
       </div>
     );
   }
