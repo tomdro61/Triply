@@ -1,7 +1,7 @@
 {
   "code": "MKE",
   "fullName": "Milwaukee Mitchell International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-11-30",
   "overview": {
     "location": "South side of Milwaukee, Wisconsin — about 5.8 miles south of downtown Milwaukee, between I-41/I-94 and Howell Avenue (WI 38). Renamed from 'General Mitchell International' in February 2019; the FAA and U.S. government still use the old name.",
     "iataCode": "MKE",
@@ -229,9 +229,9 @@
       "phone": "414-481-2400",
       "notes": "Lowest sellable rate at MKE on 2026-10-16 ($47.28 grand total for a 7-night Nov 2-9 stay, 8 billed days; same on Nov 9-16 and 16-23). Minimum booking 2 days. No shuttle 1-4 AM. Listing name is 'Royle Hotel' but its own description says 'Royce Hotel' — verify spelling before publishing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 228
     },
     {
@@ -249,16 +249,16 @@
       "phone": "414-769-2100",
       "notes": "$61.44 grand total for Nov 2-9 (8 billed days), same on all three test weeks. No shuttle 12-4 AM.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 229
     },
     {
       "name": "Crowne Plaza Milwaukee Airport",
       "slug": "crowne-plaza-milwaukee-airport",
-      "dailyRate": 8.70,
-      "reservationRate": 8.70,
+      "dailyRate": 7.44,
+      "reservationRate": 7.44,
       "parkingType": "Self-park (hotel lot)",
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "shuttleInfo": "4:00 AM-11:00 PM on demand; no shuttle 11:00 PM-4:00 AM. Check in at the front desk before parking (a vehicle waiver form is required). For pickup call 414-764-5300. First come, first served — airline crews get priority; arrive 20-30 minutes earlier than you'd like to leave.",
@@ -269,16 +269,16 @@
       "phone": "414-764-5300",
       "notes": "$69.58 grand total for Nov 2-9 (8 billed days). Minimum booking 2 days. Crew members get shuttle priority — build in a buffer. Good pick for oversized vehicles. No shuttle 11 PM-4 AM.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 152
     },
     {
       "name": "ExecPark Valet Parking & Shuttle",
       "slug": "execpark-valet-parking-shuttle",
-      "dailyRate": 13.94,
-      "reservationRate": 13.94,
+      "dailyRate": 14.5,
+      "reservationRate": 14.5,
       "parkingType": "Valet (fenced, well-lit lot)",
       "amenities": ["24/7 Front Desk", "Valet", "Security", "Wheelchair Access"],
       "shuttleInfo": "24/7 on-demand pickup from the airport. Stop outside the office doors to check in (have your email confirmation ready), then ride the shuttle to your airline's ticket counter. On return, call ExecPark after claiming luggage.",
@@ -289,9 +289,9 @@
       "phone": "(414) 747-1000",
       "notes": "$103.45 grand total for Nov 2-9 (8 billed days). Lot accepts arrivals only 2:30 AM-7 PM CST — closed for drop-off 7 PM-2:30 AM (office 24/7). Only Triply MKE lot with 24/7 shuttle and winter snow clearing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 399
     }
   ],

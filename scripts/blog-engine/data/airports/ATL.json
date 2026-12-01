@@ -1,7 +1,7 @@
 {
   "code": "ATL",
   "fullName": "Hartsfield-Jackson Atlanta International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-11-30",
   "overview": {
     "location": "College Park, Georgia — 7 miles south of downtown Atlanta",
     "iataCode": "ATL",
@@ -255,7 +255,7 @@
       "freeCancellation": true,
       "notes": "Best off-site option for covered/indoor parking. 24/7 shuttle to BOTH terminals is a major advantage. EV charging available. Book online for best rates (~$8.99/day).",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "The Parking Spot 1 (ATL)",
@@ -271,7 +271,7 @@
       "freeCancellation": true,
       "notes": "Formerly Park N Fly. Domestic shuttle every 5-7 min is very frequent. International Terminal shuttle only every 30 min — plan accordingly. Nearby Jiffy Lube, car wash, and pet boarding at The Parking Spot Plus.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "WallyPark Premier (ATL)",
@@ -288,7 +288,7 @@
       "rating": "4.5/5",
       "notes": "Pre-book online for $7.49/day — one of the cheapest off-site rates. 24/7 shuttle. Valet service available for premium convenience. Car detailing service while you travel.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "FastPark & Relax (ATL)",
@@ -304,7 +304,7 @@
       "freeCancellation": true,
       "notes": "Best off-site option for International Terminal travelers. Covered parking protects from Atlanta's summer heat and storms. Complimentary coffee in the lobby.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "ATL Economy Parking by PreFlight (ATL)",
@@ -320,7 +320,7 @@
       "freeCancellation": true,
       "notes": "Pre-booking at $6.25/day makes this the cheapest ATL parking option. Uncovered lot — consider covered options during summer months. 24/7 shuttle is reliable.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Park N Go (ATL)",
@@ -336,7 +336,7 @@
       "freeCancellation": true,
       "notes": "Reliable mid-range option with 24/7 shuttle. Covered parking available at slightly higher rate. Good reviews for shuttle reliability.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Quality Inn Atlanta Airport (Park & Fly)",
@@ -352,7 +352,7 @@
       "freeCancellation": true,
       "notes": "Shuttle only runs 5 AM - 11 PM every 30 min. Not ideal for late-night flights or very early departures. Budget-friendly option for daytime travelers.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Four Points by Sheraton Atlanta Airport (ATL)",
@@ -370,14 +370,14 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 121). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-11-30"
     },
     {
       "name": "Sky Lot Atlanta Airport Parking (ATL)",
       "slug": "sky-lot-atlanta-airport-parking",
-      "dailyRate": 11.55,
+      "dailyRate": 13.35,
       "address": "3802 Washington Rd, Atlanta, GA 30344",
       "reslabLocationId": 366,
       "amenities": [
@@ -390,14 +390,15 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 366). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-11-30",
+      "rateSpreadPct": 54.46
     },
     {
       "name": "Routes Atlanta Airport Parking (ATL)",
       "slug": "routes-atlanta-airport-parking",
-      "dailyRate": 20.69,
+      "dailyRate": 10.34,
       "address": "2144 Sullivan Rd, College Park, GA 30337",
       "reslabLocationId": 262,
       "amenities": [],
@@ -408,10 +409,10 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 262). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
-      "rateSpreadPct": 27.29
+      "rateVerified": "2026-11-30",
+      "rateSpreadPct": 100.1
     },
     {
       "name": "PreFlight Airport Parking Atlanta",
@@ -424,9 +425,9 @@
       "amenities": ["24/7 Front Desk", "Wheelchair Access"],
       "paymentMethod": "Pay Online",
       "dailyRate": 18.52,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],

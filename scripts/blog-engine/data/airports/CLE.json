@@ -1,7 +1,7 @@
 {
   "code": "CLE",
   "fullName": "Cleveland Hopkins International Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-11-30",
   "overview": {
     "location": "5300 Riverside Dr, Cleveland, Ohio 44135 — on the city's southwest side next to Brook Park, about 10 miles southwest of downtown Cleveland (verify mileage).",
     "iataCode": "CLE",
@@ -230,16 +230,16 @@
       "phone": "216-905-3680",
       "notes": "Minimum booking 4 days. Free shuttle covers max 3 people per reservation; extra riders $25 payable at the lot (drop the party at the terminal first to avoid it). Arrive before the 2-hour pre-flight window.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 134
     },
     {
       "name": "Crowne Plaza Airport Hotel",
       "slug": "crowne-plaza-airport-hotel",
-      "dailyRate": 10.11,
-      "reservationRate": 10.11,
+      "dailyRate": 9.06,
+      "reservationRate": 9.06,
       "sampleQuote": "$79.97 total for Nov 2-9 and Nov 9-16, 2026 (8 billing days); $83.13 for Nov 16-23",
       "parkingType": "Self-park hotel lot",
       "amenities": [
@@ -255,9 +255,9 @@
       "phone": "440-243-4040",
       "notes": "Check in at the front desk before parking. Return pickup is Ground Transportation Bay #7 only. No overnight shuttle (12-4 AM).",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 457
     },
     {
@@ -279,9 +279,9 @@
       "phone": "216-212-2727",
       "notes": "Minimum booking 5 days. Daily rate is close to the Brown Lot's $13 reserved / $15 drive-up rate — sell on the 24/7 return shuttle and oversize-vehicle policy, not on price vs Brown Lot.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 174
     },
     {
@@ -301,9 +301,9 @@
       "phone": "216-870-4100",
       "notes": "Minimum booking 5 days. Not the airport's own lot despite the name. Daily rate is close to the Brown Lot's $13-15 — sell on the 24/7 return shuttle, not on price vs Brown Lot.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 258
     }
   ],

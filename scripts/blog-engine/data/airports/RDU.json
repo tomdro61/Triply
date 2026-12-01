@@ -1,7 +1,7 @@
 {
   "code": "RDU",
   "fullName": "Raleigh-Durham International Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-11-30",
   "overview": {
     "location": "Morrisville, Wake County, North Carolina — between Raleigh and Durham, next to Research Triangle Park (RTP) and William B. Umstead State Park. The airport's mailing addresses are in Morrisville (e.g., Cell Lot at 1000 Trade Drive, Morrisville, NC 27560).",
     "iataCode": "RDU",
@@ -185,11 +185,12 @@
       "phone": "(919) 941-5050",
       "notes": "The only sellable RDU lot with a 24/7 shuttle. Present your reservation at the front desk for a validation code, then register your vehicle via QR code and park in any space not marked 'Reserved'. Arrive before the airline's 2-hour pre-flight window. Listing address also shows '282 Page Rd I-40' — verify.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
-      "rateSpreadPct": 55.38,
-      "reslabLocationId": 412
+      "rateVerified": "2026-11-30",
+      
+      "reslabLocationId": 412,
+      "rateSpreadPct": 187.94
     },
     {
       "name": "Embassy Suites by Hilton Research Triangle",
@@ -206,9 +207,9 @@
       "phone": "919-677-1840",
       "notes": "Most consistent price across Nov dates (marked 'lowest total' on Nov 16-23). Bring the email confirmation (phone or printed). Booking asks for license plate and number of passengers. No shuttle midnight-4 AM.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 92
     },
     {
@@ -226,9 +227,9 @@
       "phone": "919-361-3311",
       "notes": "Go inside to sign in and get a parking sign for your vehicle. Be on site at least 30 minutes before you need the shuttle. No overnight shuttle.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 101
     },
     {
@@ -246,9 +247,9 @@
       "phone": "919-462-0061",
       "notes": "Show your reservation (phone, email or printed) at check-in. No shuttle 11:45 PM-4:15 AM. Missing from the Nov 16-23 search — availability can run out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 157
     },
     {
@@ -266,9 +267,9 @@
       "phone": "(919) 481-3600",
       "notes": "Check in at the front desk on arrival. Highest-priced sellable lot but still well under ParkRDU Economy ($14.50). Slug is shared with the CVG Quality Inn & Suites listing — refer to it as 'Quality Inn & Suites Morrisville' in copy to avoid confusion.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 166
     }
   ],
