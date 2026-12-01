@@ -1,7 +1,7 @@
 {
   "code": "ORD",
   "fullName": "Chicago O'Hare International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-11-30",
   "overview": {
     "location": "Unincorporated area of Cook County, Illinois — 14 miles northwest of downtown Chicago (the Loop)",
     "iataCode": "ORD",
@@ -246,7 +246,7 @@
       "freeCancellation": true,
       "notes": "Well-established ORD off-site lot with strong reviews. Indoor option is great for Chicago winters. 24/7 shuttle runs every 10-15 minutes — one of the most frequent among off-site lots.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "PreFlight Airport Parking",
@@ -263,7 +263,7 @@
       "freeCancellation": true,
       "notes": "Premium off-site option with one of the fastest shuttle frequencies (every 5-10 min). Indoor covered parking is valuable during Chicago winters. EV charging available — unusual for off-site lots.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "WallyPark Premier Airport Parking",
@@ -280,7 +280,7 @@
       "freeCancellation": true,
       "notes": "Premium option — higher rate but fully covered garage with valet. Good for travelers who want a hassle-free experience. Luggage assistance is a nice touch. $16.95/day pre-booked still saves vs $43/day terminal garages.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Loews Chicago O'Hare Hotel Parking",
@@ -297,7 +297,7 @@
       "freeCancellation": true,
       "notes": "Upscale hotel parking option. 24/7 shuttle every 15 min is reliable. Close to Rosemont entertainment district (MB Financial Park, Fashion Outlets). Good option if you want hotel amenities before an early flight.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Hilton Chicago O'Hare Airport",
@@ -314,7 +314,7 @@
       "freeCancellation": true,
       "notes": "Most convenient option — walk to Terminal 2 in minutes. Price is premium ($39/day valet only) but comparable to terminal garages. Best for business travelers, early flights, or avoiding shuttle logistics. Only on-airport hotel.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Routes Airport Parking",
@@ -331,9 +331,9 @@
       "freeCancellation": true,
       "notes": "Budget-friendly option on the Mannheim Road corridor. $7.95/day pre-booked is solid value. 24/7 shuttle. Good for price-conscious long-term parkers.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "reslabLocationId": 74
     },
     {
@@ -347,9 +347,9 @@
       "amenities": ["Free Internet/Wifi", "24/7 Front Desk", "Fitness Center"],
       "paymentMethod": "Pay Online",
       "dailyRate": 10.45,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -364,9 +364,9 @@
       "minimumBookingDays": 3,
       "paymentMethod": "Pay Online",
       "dailyRate": 12.5,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -379,10 +379,10 @@
       "shuttleInfo": "5:00 AM - 10:30 PM: Shuttle runs every 40 minutes. 10:30 PM - 5:00 AM: No shuttle.",
       "amenities": ["24/7 Front Desk", "Restaurant", "Wheelchair Access"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 18.08,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 14.71,
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -396,11 +396,12 @@
       "amenities": ["Security", "Valet", "24/7 Front Desk"],
       "minimumBookingDays": 3,
       "paymentMethod": "Pay at Location",
-      "dailyRate": 15.29,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 12.22,
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
+      "sellableCheckedOn": "2026-11-30",
+      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
+      "rateSpreadPct": 25.16
     },
     {
       "name": "Marriott Suites O'Hare",
@@ -414,9 +415,9 @@
       "minimumBookingDays": 3,
       "paymentMethod": "Pay Online",
       "dailyRate": 18.9,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],

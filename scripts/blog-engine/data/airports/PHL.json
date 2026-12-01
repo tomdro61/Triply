@@ -1,7 +1,7 @@
 {
   "code": "PHL",
   "fullName": "Philadelphia International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-11-30",
   "overview": {
     "location": "Philadelphia, Pennsylvania — 7 miles southwest of downtown Philadelphia (Center City)",
     "iataCode": "PHL",
@@ -159,75 +159,78 @@
     },
     "hotelShuttles": "Many nearby hotels in Essington, Tinicum Township, and along I-95 offer complimentary airport shuttle service. Check with your hotel before booking."
   },
-  "parkingRates": "On-airport: Garage upper levels $20/day, Short-term ground level $38/day, Economy Lot $15/day. Off-site: from ~$6.50/day with shuttle. Managed by the Philadelphia Parking Authority (PPA).",
+  "parkingRates": "On-airport (phl.org, checked 2026-11-10): Garages (upper levels) $32/day max, Short-term (ground level) $54/day max, both $5 up to 30 min and $28 up to 4 hours; Economy Lot $18/day flat; Garage C currently closed for upgrades. Off-site: from ~$6.50/day with shuttle. Managed by the Philadelphia Parking Authority (PPA).",
   "onAirportParking": {
     "garageA": {
       "name": "Garage A",
-      "rate": "$3.00 per 30 min (upper levels)",
+      "rate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $32 up to 24 hrs (upper levels)",
       "dailyMax": 32,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.phl.org/parking/garages",
-      "shortTermRate": "$3.00 per 30 min (ground level)",
-      "shortTermDailyMax": 38,
+      "shortTermRate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $54 up to 24 hrs (ground level)",
+      "shortTermDailyMax": 54,
       "serves": "Terminals A-East and A-West (American Airlines international, Aer Lingus, British Airways, Icelandair, Qatar Airways)",
-      "features": "Direct covered walkway to Terminal A. Ground level is short-term ($38/day max). Upper levels are long-term ($32/day max, verified 2026-09-15).",
+      "features": "Direct covered walkway to Terminal A. Ground level is short-term ($54/day max). Upper levels are long-term ($32/day max, verified 2026-11-10).",
       "note": "Best for international departures from Terminal A-West."
     },
     "garageB": {
       "name": "Garage B",
-      "rate": "$3.00 per 30 min (upper levels)",
+      "rate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $32 up to 24 hrs (upper levels)",
       "dailyMax": 32,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.phl.org/parking/garages",
-      "shortTermRate": "$3.00 per 30 min (ground level)",
-      "shortTermDailyMax": 38,
+      "shortTermRate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $54 up to 24 hrs (ground level)",
+      "shortTermDailyMax": 54,
       "serves": "Terminal B (American Airlines domestic)",
-      "features": "Direct covered walkway to Terminal B. Ground level is short-term ($38/day max). Upper levels are long-term ($32/day max, verified 2026-09-15)."
+      "features": "Direct covered walkway to Terminal B. Ground level is short-term ($54/day max). Upper levels are long-term ($32/day max, verified 2026-11-10)."
     },
     "garageC": {
+      "status": "Currently closed for upgrades (phl.org, 2026-11-10)",
       "name": "Garage C",
-      "rate": "$3.00 per 30 min (upper levels)",
+      "rate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $32 up to 24 hrs (upper levels)",
       "dailyMax": 32,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.phl.org/parking/garages",
-      "shortTermRate": "$3.00 per 30 min (ground level)",
-      "shortTermDailyMax": 38,
+      "shortTermRate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $54 up to 24 hrs (ground level)",
+      "shortTermDailyMax": 54,
       "serves": "Terminal C (American Airlines domestic)",
       "features": "Direct covered walkway to Terminal C. EV charging stations on Level 1 (2 ChargePoint stations, 4 ports). Ground level short-term, upper levels long-term.",
       "evCharging": "2 ChargePoint stations on Level 1 (FREE while parked — regular parking rates apply)"
     },
     "garageD": {
       "name": "Garage D",
-      "rate": "$3.00 per 30 min (upper levels)",
+      "rate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $32 up to 24 hrs (upper levels)",
       "dailyMax": 32,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.phl.org/parking/garages",
-      "shortTermRate": "$3.00 per 30 min (ground level)",
-      "shortTermDailyMax": 38,
+      "shortTermRate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $54 up to 24 hrs (ground level)",
+      "shortTermDailyMax": 54,
       "serves": "Terminal D (Delta, United, Alaska, Air Canada)",
       "features": "Direct covered walkway to Terminal D. EV charging stations on Level 1 (2 ChargePoint stations, 4 ports). Ground level short-term, upper levels long-term.",
       "evCharging": "2 ChargePoint stations on Level 1 (FREE while parked — regular parking rates apply)"
     },
     "garageEF": {
       "name": "Garage E/F",
-      "rate": "$3.00 per 30 min (upper levels)",
+      "rate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $32 up to 24 hrs (upper levels)",
       "dailyMax": 32,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.phl.org/parking/garages",
-      "shortTermRate": "$3.00 per 30 min (ground level)",
-      "shortTermDailyMax": 38,
+      "shortTermRate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $54 up to 24 hrs (ground level)",
+      "shortTermDailyMax": 54,
       "serves": "Terminals E and F (Southwest, Frontier, JetBlue, Spirit, American Eagle)",
       "features": "Serves both Terminal E and Terminal F. Direct covered walkway. Ground level short-term, upper levels long-term."
     },
     "economyLot": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.phl.org/parking/garages/economy-parking",
       "name": "Economy Parking Lot",
-      "rate": "$15.00 flat rate per 24 hours (includes all taxes and fees)",
-      "dailyMax": 15,
+      "rate": "$18.00 flat rate per 24 hours (includes all taxes and fees)",
+      "dailyMax": 18,
       "connection": "FREE 24/7 shuttle service to all PHL terminals",
       "shuttleFrequency": "Continuous loop — shuttles run frequently",
-      "features": "Best budget option for on-airport parking. Flat $15/day rate includes everything. Free shuttle to all terminals. EV charging available (3 stations, 6 ports — FREE).",
+      "features": "Best budget option for on-airport parking. Flat $18/day rate includes everything. Free shuttle to all terminals. EV charging available (3 stations, 6 ports — FREE).",
       "evCharging": "3 ChargePoint stations near toll plaza (FREE while parked — regular parking rates apply)",
-      "note": "The Economy Lot is the best value for on-airport parking at PHL. $15/day flat rate vs $20/day in garages. Shuttle runs 24/7."
+      "note": "The Economy Lot is the best value for on-airport parking at PHL. $18/day flat rate vs $32/day in garages. Shuttle runs 24/7."
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lot",
@@ -273,7 +276,7 @@
       "rating": "4.8/5",
       "notes": "#1 rated off-site PHL parking. 24/7 on-demand shuttle with professional drivers. Slightly pricier than competitors but consistently top-rated for service quality.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "The Parking Spot North (PHL)",
@@ -290,7 +293,7 @@
       "freeCancellation": true,
       "notes": "National brand with consistent quality. Covered parking available (few off-site lots offer this). Premium tier gives priority pickup.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "The Parking Spot South (PHL)",
@@ -307,7 +310,7 @@
       "freeCancellation": true,
       "notes": "Best for travelers coming from the south (Delaware, Maryland, South Jersey). Same national-brand quality as North location.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Expresspark South Lot (PHL)",
@@ -325,7 +328,7 @@
       "rating": "4.9/5",
       "notes": "98% 5-star Google rating — one of the highest-rated lots in the PHL market. Fast 2-minute shuttle. Competitive pricing.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Park N Jet (PHL)",
@@ -343,7 +346,7 @@
       "phone": "610-521-6247",
       "notes": "Note the one-time $10.11 surcharge and PHL Airport Access Fee on top of the daily rate. Factor this into total cost calculations for short stays.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Jet Stream Parking (PHL)",
@@ -360,7 +363,7 @@
       "freeCancellation": true,
       "notes": "Best budget option when pre-booked at $6.50/day. Walk-up rate is higher. 24/7 on-demand shuttle is a strong advantage at this price point.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Regal Philly Parking (PHL)",
@@ -376,9 +379,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 294). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-11-30"
     },
     {
       "name": "Motel 6 (PHL)",
@@ -397,9 +400,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 113). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-11-30"
     },
     {
       "name": "Red Carpet Inn Philadelphia Airport (PHL)",
@@ -417,9 +420,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 114). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-11-30"
     },
     {
       "name": "MS Parking Philly (PHL)",
@@ -441,9 +444,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 240). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-11-30"
     },
     {
       "name": "ARB Parking Philadelphia (PHL)",
@@ -463,9 +466,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 274). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-11-30"
     },
     {
       "name": "Quality Inn Philadelphia Airport (PHL)",
@@ -486,7 +489,7 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 340). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
       "rateVerified": "2026-10-26"
     },
@@ -501,9 +504,9 @@
       "amenities": ["24/7 Front Desk", "Free Internet/Wifi", "Restaurant", "Fitness Center"],
       "paymentMethod": "Pay Online",
       "dailyRate": 9.96,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
@@ -667,7 +670,7 @@
       "cost": "FREE (regular parking rates still apply)"
     },
     "totalPorts": "14 EV charging ports across 7 stations",
-    "note": "PHL offers FREE EV charging — a significant perk. Regular parking rates still apply ($15-20/day). Chargers are ChargePoint Level 2 stations. The Economy Lot has the most chargers (6 ports)."
+    "note": "PHL offers FREE EV charging — a significant perk. Regular parking rates still apply ($18-32/day). Chargers are ChargePoint Level 2 stations. The Economy Lot has the most chargers (6 ports)."
   },
   "luggageStorage": {
     "onSite": "Luggage storage is NOT widely available on-site at PHL.",
@@ -741,20 +744,20 @@
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
     "onAirport": {
-      "garageParking": { "parkingCost": "$140 (7 × $20)", "totalEstimate": "$140" },
-      "shortTermGarage": { "parkingCost": "$266 (7 × $38)", "totalEstimate": "$266" },
-      "economyLot": { "parkingCost": "$105 (7 × $15)", "totalEstimate": "$105" }
+      "garageParking": { "parkingCost": "$224 (7 × $32)", "totalEstimate": "$224" },
+      "shortTermGarage": { "parkingCost": "$378 (7 × $54)", "totalEstimate": "$378" },
+      "economyLot": { "parkingCost": "$126 (7 × $18)", "totalEstimate": "$126" }
     },
     "offSiteWithShuttle": {
-      "jetStreamParking": { "parkingCost": "$45.50 (7 × $6.50 pre-booked)", "savingsVsGarage": "~$95 saved", "caveat": "24/7 on-demand shuttle" },
-      "expressparkSouthLot": { "parkingCost": "$90.65 (7 × $12.95)", "savingsVsGarage": "~$49 saved", "caveat": "24/7 shuttle, 98% 5-star rating" },
-      "smartPark": { "parkingCost": "$97.65 (7 × $13.95)", "savingsVsGarage": "~$42 saved", "caveat": "24/7 shuttle, #1 rated, luggage assistance" }
+      "jetStreamParking": { "parkingCost": "$45.50 (7 × $6.50 pre-booked)", "savingsVsGarage": "~$179 saved", "caveat": "24/7 on-demand shuttle" },
+      "expressparkSouthLot": { "parkingCost": "$90.65 (7 × $12.95)", "savingsVsGarage": "~$133 saved", "caveat": "24/7 shuttle, 98% 5-star rating" },
+      "smartPark": { "parkingCost": "$97.65 (7 × $13.95)", "savingsVsGarage": "~$126 saved", "caveat": "24/7 shuttle, #1 rated, luggage assistance" }
     },
     "publicTransit": {
       "septaRoundTrip": { "costPerPersonRoundTrip": "$10.00", "travelTime": "~25 min to Center City", "note": "$5.00 per ride. Cheapest option for Center City-based travelers. No parking cost at all." },
       "rideshareRoundTrip": { "costForCouple": "$40-$70 (UberX Center City round trip)", "note": "Cheaper than 4+ days of garage parking if headed to Center City" }
     },
-    "keyDifference": "PHL offers solid off-site parking value — $6.50-13.95/day with shuttle vs $20/day in garages. The Economy Lot at $15/day is only $5 more than the cheapest off-site and avoids the shuttle. SEPTA at $5.00 per ride is unbeatable for Center City travelers. For travelers near 30th Street Station, SEPTA is the clear winner on both cost and convenience."
+    "keyDifference": "PHL offers solid off-site parking value — $6.50-13.95/day with shuttle vs $32/day in garages. The Economy Lot at $18/day flat is the cheapest on-airport option (free 24/7 shuttle). SEPTA at $5.00 per ride is unbeatable for Center City travelers. For travelers near 30th Street Station, SEPTA is the clear winner on both cost and convenience."
   },
   "uniqueFeatures": {
     "americanAirlinesNortheastHub": "PHL is American Airlines' primary hub in the Northeastern United States and its #1 European/transatlantic gateway. American accounts for approximately 50% of all PHL flight operations, with nonstop service to London, Dublin, Edinburgh, Madrid, Barcelona, Zurich, Athens, Rome, and more.",

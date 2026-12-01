@@ -1,7 +1,7 @@
 {
   "code": "DEN",
   "fullName": "Denver International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-11-30",
   "overview": {
     "location": "Unincorporated Adams County, Colorado — 25 miles northeast of downtown Denver",
     "iataCode": "DEN",
@@ -118,45 +118,55 @@
     },
     "hotelShuttles": "Many nearby hotels offer complimentary shuttle service — check with your hotel before booking. Most airport-area hotels along Tower Road and near Gateway Park provide shuttle service. Westin Denver International Airport is connected directly to the terminal (no shuttle needed)."
   },
-  "parkingRates": "On-airport: East/West Garages $28/day, Economy Lots $17/day, Pikes Peak/Longs Peak Shuttle Lots $10/day, Premium Reserved $45/day. Off-site: from ~$8/day with shuttle. Pre-booking online for guaranteed space at flydenver.com.",
+  "parkingRates": "On-airport (flydenver.com, checked 2026-11-10): East/West Garages $7/hour on the first day, $35/day max; East/West Economy $20/day; Pikes Peak Shuttle Lot $10/day (Longs Peak Shuttle Lot currently closed); 61st & Peña park-and-ride $8/day (RTD A Line train to the terminal); Premium Reserve $45/day plus a $5 service fee per reservation (reservation only); East/West Hourly $7/hour (no overnight). Off-site: from ~$8/day with shuttle. Pre-booking online for guaranteed space at flydenver.com.",
   "onAirportParking": {
     "eastGarage": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "East Garage (Short-Term & Garage Parking)",
-      "rate": "$5.00 per hour",
-      "dailyMax": 28,
+      "rate": "$7.00 per hour (first day)",
+      "dailyMax": 35,
       "maxStay": "30 days",
       "serves": "Jeppesen Terminal — East side (close to East security checkpoint)",
       "features": "Covered parking, directly connected to terminal via pedestrian bridge. Best for short stays and premium convenience. EV charging available on Level 1 (11 Level 1 stations, Rows E, F, R).",
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "westGarage": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "West Garage (Short-Term & Garage Parking)",
-      "rate": "$5.00 per hour",
-      "dailyMax": 28,
+      "rate": "$7.00 per hour (first day)",
+      "dailyMax": 35,
       "maxStay": "30 days",
       "serves": "Jeppesen Terminal — West side (close to West security checkpoint)",
       "features": "Covered parking, directly connected to terminal via pedestrian bridge. EV charging available on Level 1 (15 Level 1 stations + 10 Level 2 stations, Rows E, F, G). More EV chargers than East Garage.",
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "eastEconomyLot": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "East Economy Lot",
-      "rate": "$5.00 per hour",
-      "dailyMax": 17,
+      "rate": "$20.00 per day",
+      "dailyMax": 20,
       "serves": "Jeppesen Terminal via free 24/7 shuttle (every 7-10 minutes)",
       "connection": "FREE 24/7 shuttle service, every 7-10 minutes, picks up at covered parking shelters",
       "features": "Uncovered outdoor lot. Budget-friendly on-airport option. Free shuttle runs continuously. Good for trips of 3+ days.",
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "westEconomyLot": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "West Economy Lot",
-      "rate": "$5.00 per hour",
-      "dailyMax": 17,
+      "rate": "$20.00 per day",
+      "dailyMax": 20,
       "serves": "Jeppesen Terminal via free 24/7 shuttle (every 7-10 minutes)",
       "connection": "FREE 24/7 shuttle service, every 7-10 minutes, picks up at covered parking shelters",
       "features": "Uncovered outdoor lot. Same rates and shuttle service as East Economy. Choose based on which side of the terminal you prefer.",
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "pikesPeakShuttleLot": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "Pikes Peak Shuttle Lot",
       "rate": "$10.00 per day",
       "dailyMax": 10,
@@ -166,6 +176,9 @@
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "longsPeakShuttleLot": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
+      "status": "Currently closed (flydenver.com, 2026-11-10)",
       "name": "Longs Peak Shuttle Lot",
       "rate": "$10.00 per day",
       "dailyMax": 10,
@@ -175,6 +188,9 @@
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "premiumReserved": {
+      "serviceFee": "$5 service fee per reservation",
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "Premium Reserved Parking",
       "rate": "$45.00 per day",
       "dailyMax": 45,
@@ -183,12 +199,15 @@
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "sixtyFirstAndPenaLot": {
+      "payment": "PayByPhone app or paybyphone.com, $0.35 convenience fee per transaction",
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "61st & Pena Lot",
-      "rate": "$7.00 per day",
-      "dailyMax": 7,
-      "serves": "Jeppesen Terminal via free shuttle",
-      "connection": "FREE shuttle to terminal",
-      "features": "Located at 61st Ave and Pena Blvd. Cheapest on-airport parking option. Further from terminal but great value for long-term parking.",
+      "rate": "$8.00 per day ($6/hour)",
+      "dailyMax": 8,
+      "serves": "Jeppesen Terminal via the RTD A Line train",
+      "connection": "Park and ride: RTD A Line train to the terminal in about 11 minutes",
+      "features": "Located at 61st Ave and Pena Blvd. Cheapest on-airport parking option. 800 spaces with solar canopies and free EV charging.",
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "cellPhoneLot": {
@@ -228,11 +247,11 @@
       "driveTime": "10 minutes",
       "freeCancellation": true,
       "rating": "4.5/5",
-      "notes": "Best off-site lot for amenities. EV charging is a unique offering. Covered parking at $26/day is still cheaper than on-airport garages ($28/day). Pre-book online for best rates (~$9/day outdoor).",
+      "notes": "Best off-site lot for amenities. EV charging is a unique offering. Covered parking at $26/day is still cheaper than on-airport garages ($35/day). Pre-book online for best rates (~$9/day outdoor).",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "reslabLocationId": 380
     },
     {
@@ -250,7 +269,7 @@
       "freeCancellation": true,
       "notes": "Great for travelers who prefer keeping their keys. Book online early for $8/day rates. Loyalty program earns free parking days. Free water bottle on return is a nice touch.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "The Parking Spot - West",
@@ -267,7 +286,7 @@
       "freeCancellation": true,
       "notes": "Choose between South and West locations based on your approach route. Same rates and service quality at both.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Park2Jet Denver",
@@ -282,11 +301,11 @@
       "distanceFromAirport": "5 mi",
       "driveTime": "7 minutes",
       "freeCancellation": true,
-      "notes": "Indoor parking at $12.99/day pre-booked is excellent value vs. on-airport garages ($28/day). NOTE: After-hours pickup (midnight-4 AM) requires phone call — not ideal for very late arrivals without planning.",
+      "notes": "Indoor parking at $12.99/day pre-booked is excellent value vs. on-airport garages ($35/day). NOTE: After-hours pickup (midnight-4 AM) requires phone call — not ideal for very late arrivals without planning.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "reslabLocationId": 215
     },
     {
@@ -304,7 +323,7 @@
       "freeCancellation": true,
       "notes": "Closest off-site lot to DEN — located on airport property. 5-10 minute shuttle frequency is best-in-class. Pre-book for $7.95/day. Valet option available for premium service.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Fine Airport Parking",
@@ -321,7 +340,7 @@
       "freeCancellation": true,
       "notes": "FREE EV charging is a major differentiator — charge your EV while you travel at no extra cost. Indoor parking at $19/day is cheaper than on-airport garages. Pre-book for $7.49/day outdoor.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "ParkDIA",
@@ -338,7 +357,7 @@
       "freeCancellation": true,
       "notes": "Second-closest off-site lot to DEN at 2.6 miles. Text-to-dispatch shuttle is convenient. Shuttle frequency (every 5-7 min) is among the best. Covered parking at $18/day still saves $10/day vs. on-airport garages.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Embassy Suites Denver Airport",
@@ -351,9 +370,9 @@
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 5.69,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -367,9 +386,9 @@
       "amenities": ["Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 6.2,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -383,9 +402,9 @@
       "amenities": ["Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 8.35,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -398,10 +417,10 @@
       "shuttleInfo": "4:00 AM - 12:00 AM: Shuttle runs every 30 minutes. 12:00 AM - 4:00 AM: No shuttle.",
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 8.37,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 9.54,
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -414,11 +433,12 @@
       "shuttleInfo": "3:30 AM - 1:30 AM: Shuttle runs every 30 minutes. 1:30 AM - 3:30 AM: No shuttle.",
       "amenities": ["24/7 Front Desk"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 8.39,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 12.48,
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
+      "sellableCheckedOn": "2026-11-30",
+      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
+      "rateSpreadPct": 48.8
     },
     {
       "name": "DoubleTree Denver Airport",
@@ -431,11 +451,12 @@
       "amenities": ["Restaurant"],
       "minimumBookingDays": 3,
       "paymentMethod": "Pay Online",
-      "dailyRate": 8.39,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 11.55,
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
+      "sellableCheckedOn": "2026-11-30",
+      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
+      "rateSpreadPct": 37.66
     },
     {
       "name": "Hyatt Place Peña Station - Denver Airport",
@@ -448,9 +469,9 @@
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 8.91,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -464,9 +485,9 @@
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 8.91,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -479,11 +500,12 @@
       "shuttleInfo": "3:30 AM - 12:00 PM: Shuttle runs every 30 minutes. 12:00 PM - 5:00 PM: Shuttle runs every 1 hour. 5:00 PM - 1:30 AM: Shuttle runs every 30 minutes. 1:30 AM - 3:30 AM: No shuttle.",
       "amenities": ["Restaurant"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 9.44,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 11.43,
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
+      "sellableCheckedOn": "2026-11-30",
+      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
+      "rateSpreadPct": 21.13
     }
   ],
   "shuttleInfo": "On-airport: FREE 24/7 shuttles connect Economy Lots and Pikes Peak/Longs Peak Shuttle Lots to Jeppesen Terminal every 7-10 minutes. Off-site: All major off-site lots include free shuttle — frequency ranges from every 5 minutes (WallyPark, ParkDIA) to every 15-25 minutes (Canopy). Most shuttles run 24/7. CRITICAL: Park2Jet after-hours pickup (midnight-4 AM) requires a phone call — plan ahead for late arrivals.",
@@ -616,7 +638,7 @@
       "chargers": 36,
       "location": "Level 1 of East and West Garages",
       "type": "Level 1 and Level 2 stations",
-      "cost": "FREE — standard garage parking rates apply ($28/day)"
+      "cost": "FREE — standard garage parking rates apply ($35/day)"
     },
     "offSite": [
       "Canopy Airport Parking — EV charging available",
@@ -694,7 +716,7 @@
         "distance": "Connected to terminal",
         "parkingIncluded": "On-airport garage rates apply separately",
         "shuttleHours": "No shuttle needed — direct terminal connection",
-        "highlight": "Only hotel connected directly to DEN. Walk to check-in. Premium option — no shuttle needed but parking is on-airport rates ($28/day garage)."
+        "highlight": "Only hotel connected directly to DEN. Walk to check-in. Premium option — no shuttle needed but parking is on-airport rates ($35/day garage)."
       }
     ],
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "book2park.com", "airportparkingreservations.com"]
@@ -709,22 +731,22 @@
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
     "onAirport": {
-      "eastWestGarage": { "parkingCost": "$196 (7 x $28)", "totalEstimate": "$196" },
+      "eastWestGarage": { "parkingCost": "$245 (7 x $35)", "totalEstimate": "$245" },
       "premiumReserved": { "parkingCost": "$315 (7 x $45)", "totalEstimate": "$315" },
-      "economyLot": { "parkingCost": "$119 (7 x $17)", "totalEstimate": "$119" },
+      "economyLot": { "parkingCost": "$140 (7 x $20)", "totalEstimate": "$140" },
       "pikesPeakShuttleLot": { "parkingCost": "$70 (7 x $10)", "totalEstimate": "$70" },
-      "sixtyFirstAndPena": { "parkingCost": "$49 (7 x $7)", "totalEstimate": "$49" }
+      "sixtyFirstAndPena": { "parkingCost": "$56 (7 x $8)", "totalEstimate": "$56" }
     },
     "offSiteWithShuttle": {
-      "canopyPreBooked": { "parkingCost": "$63 (7 x $9 pre-booked outdoor)", "savingsVsGarage": "~$133 saved", "caveat": "24/7 shuttle, EV charging, full amenities" },
-      "wallyParkPreBooked": { "parkingCost": "$55.65 (7 x $7.95 pre-booked)", "savingsVsGarage": "~$140 saved", "caveat": "Closest off-site lot, 5-10 min shuttle" },
-      "parkingSpotPreBooked": { "parkingCost": "$56 (7 x $8 pre-booked)", "savingsVsGarage": "~$140 saved", "caveat": "Keep your keys, 24/7 shuttle, loyalty program" }
+      "canopyPreBooked": { "parkingCost": "$63 (7 x $9 pre-booked outdoor)", "savingsVsGarage": "~$182 saved", "caveat": "24/7 shuttle, EV charging, full amenities" },
+      "wallyParkPreBooked": { "parkingCost": "$55.65 (7 x $7.95 pre-booked)", "savingsVsGarage": "~$189 saved", "caveat": "Closest off-site lot, 5-10 min shuttle" },
+      "parkingSpotPreBooked": { "parkingCost": "$56 (7 x $8 pre-booked)", "savingsVsGarage": "~$189 saved", "caveat": "Keep your keys, 24/7 shuttle, loyalty program" }
     },
     "publicTransit": {
       "aLineRoundTrip": { "costPerPersonRoundTrip": "$21.00", "travelTime": "37 min to Union Station", "note": "$10.50 per ride. Cheapest option for downtown-bound travelers. 3-hour transfer window included." },
       "rideshareRoundTrip": { "costForCouple": "$70-$110 (UberX downtown round trip)", "note": "More expensive than most airports due to DEN's 25-mile distance from downtown" }
     },
-    "keyDifference": "DEN's remote location (25 miles from downtown) makes parking especially important — rideshare costs $35-55 each way to downtown. Off-site pre-booked parking ($8-10/day) saves dramatically vs. on-airport garages ($28/day). The 61st & Pena lot ($7/day) and Pikes Peak/Longs Peak shuttle lots ($10/day) are the cheapest on-airport options. The A Line train ($10.50) is unbeatable for downtown-bound travelers on a budget."
+    "keyDifference": "DEN's remote location (25 miles from downtown) makes parking especially important — rideshare costs $35-55 each way to downtown. Off-site pre-booked parking ($8-10/day) saves dramatically vs. on-airport garages ($35/day). The 61st & Peña lot ($8/day, RTD A Line) and Pikes Peak shuttle lot ($10/day; Longs Peak currently closed) are the cheapest on-airport options. The A Line train ($10.50) is unbeatable for downtown-bound travelers on a budget."
   },
   "uniqueFeatures": {
     "largestAirportByArea": "DEN occupies 33,531 acres (52.4 square miles) — the largest commercial airport by land area in North America and second-largest in the world. It is larger than the island of Manhattan (22.8 square miles). The massive footprint was designed to allow future expansion and prevent noise complaints from residential neighbors.",

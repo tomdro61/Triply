@@ -1,7 +1,7 @@
 {
   "code": "STL",
   "fullName": "St. Louis Lambert International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-11-30",
   "overview": {
     "location": "Unincorporated St. Louis County, Missouri, between Berkeley and Bridgeton — 14 miles northwest of downtown St. Louis",
     "iataCode": "STL",
@@ -205,8 +205,8 @@
     {
       "name": "Quality Inn",
       "slug": "quality-inn",
-      "dailyRate": 6.50,
-      "reservationRate": 6.50,
+      "dailyRate": 5,
+      "reservationRate": 5,
       "sampleQuote": "$45.50 total for Nov 2-8, 2026 (7 billing days), $0 lot fees/tax, before Triply service fee",
       "parkingType": "Self-park hotel lot (valet listed as amenity)",
       "amenities": ["Free Airport Shuttle", "Valet", "Restaurant"],
@@ -217,9 +217,9 @@
       "phone": "314-427-5955 or 314-630-6924",
       "notes": "Best price at STL but the most restrictive shuttle: no runs to the airport before 4:30 AM or after 11 PM, and you must call ahead the day before. Bring the email confirmation. Arrive at the lot before the 2-hour pre-flight window.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 154
     },
     {
@@ -237,16 +237,16 @@
       "phone": "314-429-1100",
       "notes": "Check in at the front desk for a validation code, then register your vehicle via the QR code at the desk and park in the area staff assign. Allow extra time for check-in. Good value pick for early flights because the shuttle runs on demand overnight.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 291
     },
     {
       "name": "Hilton St. Louis Airport",
       "slug": "hilton-st-louis-airport",
-      "dailyRate": 15.74,
-      "reservationRate": 15.74,
+      "dailyRate": 19.9,
+      "reservationRate": 19.9,
       "sampleQuote": "$58.73 total for Nov 2-8, 2026 (incl. $2.80 lot fees), before Triply service fee",
       "parkingType": "Uncovered self-park hotel lot",
       "amenities": ["Free 24/7 Shuttle", "24/7 Front Desk", "Restaurant", "EV Charging", "Oversized Vehicles Accepted (full-size vans, pickups, large SUVs at no extra cost)"],
@@ -257,10 +257,11 @@
       "phone": "(314) 426-5500",
       "notes": "Show the reservation on your phone to the attendant. One of the few STL off-site lots that advertises EV charging and accepts full-size trucks/vans at no surcharge. Online booking required for the discounted rate.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
-      "reslabLocationId": 447
+      "rateVerified": "2026-11-30",
+      "reslabLocationId": 447,
+      "rateSpreadPct": 26.41
     },
     {
       "name": "The Parking Spot 3",
@@ -277,9 +278,9 @@
       "phone": "314-428-4204",
       "notes": "Covered parking clearance is 9'6\" — tall vans/lifted trucks should book uncovered. Scan the QR code in your confirmation to enter and exit. Only sellable STL option with covered parking and continuous shuttle.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       
       "reslabLocationId": 514
     },
@@ -298,16 +299,16 @@
       "phone": "(314) 423-9700",
       "notes": "Show reservation to the attendant on arrival; drive out on return with no check-out. Availability was 'limited' on the Nov 2-8 test search — book early.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 446
     },
     {
       "name": "Crowne Plaza Airport",
       "slug": "crowne-plaza-airport",
-      "dailyRate": 10.49,
-      "reservationRate": 10.49,
+      "dailyRate": 5.78,
+      "reservationRate": 5.78,
       "sampleQuote": "$73.43 total for Nov 2-8, 2026 (incl. $3.50 lot fees), before Triply service fee",
       "parkingType": "Uncovered self-park, gated hotel lot",
       "amenities": ["Free 24/7 Shuttle", "Security / On-site Cameras", "24/7 Front Desk", "Restaurant", "Gated Lot"],
@@ -318,9 +319,9 @@
       "phone": "(314) 291-6700",
       "notes": "Online reservation is required to use the lot and shuttle without a hotel room. Only sellable lot on the Bridgeton (west) side of the airport.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "reslabLocationId": 448
     }
   ],

@@ -1,7 +1,7 @@
 {
   "code": "DTW",
   "fullName": "Detroit Metropolitan Wayne County Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-11-30",
   "overview": {
     "location": "Romulus, Michigan — 21 miles southwest of downtown Detroit in Wayne County",
     "iataCode": "DTW",
@@ -342,7 +342,7 @@
       "freeCancellation": true,
       "notes": "Lowest off-site rate at $6.00/day pre-booked. 30-shuttle fleet means very short waits. Best overall value for budget-conscious travelers.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Airlines Parking (DTW)",
@@ -363,7 +363,7 @@
       "freeCancellation": true,
       "notes": "Very close to airport — only 5-minute shuttle ride. 24/7 on-demand shuttle. Good balance of price and convenience.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Qwik Park (DTW)",
@@ -387,13 +387,13 @@
       "freeCancellation": true,
       "notes": "Premium off-site option with car services (wash, oil change, detailing). Covered parking available. Park-stay-fly hotel packages available through partners. Closest major off-site lot.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Valet Connections (DTW)",
       "slug": "valet-connections-dtw",
-      "dailyRate": 11.75,
-      "reservationRate": 11.75,
+      "dailyRate": 13.5,
+      "reservationRate": 13.5,
       "parkingType": "Outdoor parking with valet drop-off and pick-up (drop-off and pick-up indoors)",
       "amenities": [
         "Free Shuttle (24/7, every 10-15 min)",
@@ -412,16 +412,17 @@
       "phone": "(734) 992-4946",
       "notes": "Bring the reservation (phone or printed). 2-day minimum; book at least 1 hour ahead. Arrive before the airline 2-hour window. Late pickups are charged extra. Most of the price is paid at the lot (Nov 2-9: $82.00 of $94.00). Old claims \"every 5-10 minutes\" and \"fully insured drivers\" are not in the live listing.",
       "paymentMethod": "Pay at Location",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "totalFor8Days": 94,
+      "sellableCheckedOn": "2026-11-30",
+      "totalFor8Days": 108,
       "sampleQuote": "$94.00 total for Nov 2-9, 2026 (billed as 8 days: $88.00 + $6.00 lot fees + $0.00 tax), before Triply service fee; $82.00 of it is paid at the lot",
       "reslabLocationId": 67,
       "dueAtLocation": true,
       "dueAtLocationAmount": 82,
       "minimumBookingDays": 2,
-      "taxesFor8Days": 0
+      "taxesFor8Days": 0,
+      "rateSpreadPct": 17.02
     },
     {
       "name": "Fast Lane Airport Parking (DTW)",
@@ -442,7 +443,7 @@
       "freeCancellation": true,
       "notes": "Good mid-range option. A bit further than US Park or Airlines Parking but still affordable. Weekly rate of ~$102 available.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Clarion Hotel Detroit Metro Airport (Park Sleep Fly)",
@@ -463,7 +464,7 @@
       "freeCancellation": true,
       "notes": "Park-sleep-fly option available. Higher daily rate but 24/7 shuttle and hotel amenities access. Good for travelers with early flights.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-11-30"
     },
     {
       "name": "Detroit Metro Airport Marriott",
@@ -488,9 +489,9 @@
       "reslabLocationId": 492,
       "notes": "Lowest base rate at DTW ($10.40/day) but the listing adds ~27% tax: the Nov 2-9 checkout is $104.54 ($13.07/day all-in), the highest of the four. Shuttle is on demand (~30 min wait), not scheduled.",
       "freeCancellation": true,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "driveTime": "~3 minutes",
       "taxesFor8Days": 19.44,
       "paymentMethod": "Pay Online"
@@ -517,9 +518,9 @@
       "reslabLocationId": 491,
       "notes": "Lowest checkout total at DTW ($92.93 for Nov 2-9 incl. fees and tax). Shuttle only hourly - leave time.",
       "freeCancellation": true,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "driveTime": "~5 minutes",
       "taxesFor8Days": 5.04,
       "paymentMethod": "Pay Online"
@@ -527,9 +528,9 @@
     {
       "name": "Hampton Inn Detroit/Belleville",
       "slug": "hampton-inn-detroit-belleville",
-      "dailyRate": 12.08,
-      "reservationRate": 12.08,
-      "totalFor8Days": 96.6,
+      "dailyRate": 9.63,
+      "reservationRate": 9.63,
+      "totalFor8Days": 77,
       "sampleQuote": "$96.60 total for Nov 2-9, 2026 (billed as 8 days: $95.60 + $1.00 lot fees + $0.00 tax), before Triply service fee; $83.65 of it is paid at the lot",
       "parkingType": "Self-park (hotel lot)",
       "amenities": [
@@ -546,9 +547,9 @@
       "reslabLocationId": 149,
       "notes": "Farthest sellable lot (7.1 mi, Belleville). 3-day minimum. Most of the price is paid at the lot (Nov 2-9: $83.65 of $96.60).",
       "freeCancellation": true,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "minimumBookingDays": 3,
       "paymentMethod": "Pay at Location",
       "dueAtLocation": true,
@@ -566,9 +567,9 @@
       "amenities": ["Security", "24/7 Front Desk", "Restaurant", "Free Internet/Wifi", "Breakfast Included", "Room Service"],
       "paymentMethod": "Pay Online",
       "dailyRate": 10.45,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-11-30",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-11-30",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
