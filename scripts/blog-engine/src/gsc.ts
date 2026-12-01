@@ -83,7 +83,12 @@ interface FullReport {
   dateRange: { start: string; end: string }
   totals: { clicks: number; impressions: number; ctr: number; position: number }
   blogTotals: { clicks: number; impressions: number; ctr: number; position: number }
+  /** Raw count of /blog/ URLs with 1+ impression, INCLUDING #jump-link and ?query variants.
+   *  Not index coverage (GSC's API doesn't expose that). Kept so older reports still compare. */
   indexedPages: number
+  /** Distinct blog posts with 1+ impression in the window (jump links and query strings folded in).
+   *  Optional: reports written before 1 Dec 2026 don't have it. */
+  postsWithImpressions?: number
   airportClusters: AirportClusterReport[]
   topQueries: QueryData[]
   topPages: PageData[]
@@ -380,6 +385,21 @@ function normalizeBlogSlug(pageUrl: string): string {
 }
 
 /**
+ * The post a GSC page URL belongs to: drops the #jump-link and ?query parts, the host and the
+ * trailing slash. GSC reports jump links (e.g. /blog/x#quick-answer) as separate pages, and on
+ * 1 Dec 2026 they were about half of all /blog/ "pages" — so counting raw URLs swings with
+ * which section headings Google happens to link, not with which posts are in search.
+ */
+export function postKey(pageUrl: string): string {
+  return normalizeBlogSlug(pageUrl.split('#')[0].split('?')[0])
+}
+
+/** Number of distinct posts among GSC page URLs (see postKey). */
+export function countDistinctPosts(pageUrls: string[]): number {
+  return new Set(pageUrls.map(postKey)).size
+}
+
+/**
  * Pull GSC performance for a SINGLE blog article by slug: page-level totals plus
  * the per-query breakdown for that exact URL. Reuses the OAuth client + query
  * helper used by the full report. Returns found:false (zeros) when the URL has no
@@ -644,7 +664,7 @@ async function generateReport(days: number = 28): Promise<FullReport> {
       avgPosition: totalImpressions > 0
         ? data.pages.reduce((sum, p) => sum + p.position * p.impressions, 0) / totalImpressions : 0,
       avgCtr: totalImpressions > 0 ? totalClicks / totalImpressions : 0,
-      pageCount: data.pages.length,
+      pageCount: countDistinctPosts(data.pages.map(p => p.page)),
       topPages: [...data.pages].sort((a, b) => b.clicks - a.clicks).slice(0, 10),
       topQueries: clusterQueries.sort((a, b) => b.clicks - a.clicks).slice(0, 15),
       underperformingPages: data.pages
@@ -662,6 +682,7 @@ async function generateReport(days: number = 28): Promise<FullReport> {
     totals: siteTotals,
     blogTotals: blogTotals,
     indexedPages: pages.length,
+    postsWithImpressions: countDistinctPosts(pages.map(p => p.page)),
     airportClusters,
     topQueries: queries.slice(0, 30),
     topPages: pages.slice(0, 20),
@@ -677,7 +698,7 @@ async function generateReport(days: number = 28): Promise<FullReport> {
 // ── Display ─────────────────────────────────────────────────────────────────
 
 function printReport(report: FullReport): void {
-  const { dateRange, totals, blogTotals, indexedPages, airportClusters, topQueries, topPages, quickWins, lowCtrHighImpressions } = report
+  const { dateRange, totals, blogTotals, indexedPages, postsWithImpressions, airportClusters, topQueries, topPages, quickWins, lowCtrHighImpressions } = report
 
   console.log('\n' + '='.repeat(70))
   console.log('  GOOGLE SEARCH CONSOLE REPORT -- triplypro.com')
@@ -697,7 +718,7 @@ function printReport(report: FullReport): void {
   console.log(`  Impressions:  ${blogTotals.impressions.toLocaleString()}`)
   console.log(`  CTR:          ${(blogTotals.ctr * 100).toFixed(2)}%`)
   console.log(`  Avg Position: ${blogTotals.position.toFixed(1)}`)
-  console.log(`  Indexed Pages: ${indexedPages}`)
+  console.log(`  Posts with impressions: ${postsWithImpressions ?? 'n/a'}  (blog URLs incl. jump links: ${indexedPages}; not index coverage)`)
 
   if (airportClusters.length > 0) {
     console.log('\n  AIRPORT CLUSTER PERFORMANCE')
