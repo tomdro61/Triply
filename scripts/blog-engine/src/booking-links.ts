@@ -209,7 +209,7 @@ export function buildCta(code: string): Cta | null {
   const tailText =
     pct !== null
       ? ` — a typical off-airport lot near ${name} costs about ${pct}% less per day than the airport's own terminal garage.`
-      : ` — see every off-airport lot near ${name}, with free cancellation and a space confirmed before you drive.`
+      : ` — see every off-airport lot near ${name}, with free cancellation up to 24 hours before check-in.`
 
   return { anchorText, tailText, url, fullText: anchorText + tailText, claimPct: pct }
 }
