@@ -233,6 +233,9 @@ a human.
 
 One entry per reviewed PR: what the review found, by lesson number. Newest first.
 
+- **Hide ARB Parking Philadelphia, lot 274 (Dec 3, #224):** 9 lines, one reviewer. No Critical or High; every consumer of the hidden list checked, and no path for existing bookings reads it.
+  - Lesson 1 (Medium, outside the diff): the PHL airport guide and its FAQ structured data still call ARB the "closest bookable lot" and count it among four shuttle lots. Hiding a lot leaves the airport copy that names it: grep `src/data/airport-content/` for the lot's name on every hide.
+
 - **Support ticket booking card, full review (Nov 30, #218):** the diff was 907 lines, so the full sweep: nine reviewers + Codex. No Critical; one High and five Mediums, fixed on the branch.
   - Lesson 8 (High; four reviewers): the panel read neither `livemode` nor the lot id, so a ticket number that reaches a staging or test-lot row showed it as a real, paid booking, with a link to a Bookings list that hides test rows. A single-row admin view needs the test rule too: show it (a badge), don't filter it out.
   - Lesson 1 (Codex + three reviewers): "Cancelled and refunded" was shown for a refund made in the Stripe dashboard, which cancels nothing at the lot (`cancelled_by = system` is written only by the `charge.refunded` webhook). "Paid online" sat beside a refund that is usually smaller, and on a `payment_failed` booking nothing was captured. Words staff repeat to a customer must hold for every status the row can have.
