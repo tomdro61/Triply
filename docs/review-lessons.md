@@ -233,6 +233,9 @@ a human.
 
 One entry per reviewed PR: what the review found, by lesson number. Newest first.
 
+- **Resend 6.9.4 + js-cookie 3.0.8, security alerts (Dec 3, #225):** plan reviewed by two reviewers; the PR by a code reviewer, a silent-failure reviewer and Codex (lighter than the sweep: the diff is the lock file, two version numbers and a test). No Critical, High or Medium. Both reviewers diffed the old and new tarballs: Resend's send path is byte-identical; js-cookie changed only no-argument `get()` and `assign()`.
+  - Lesson 13: the GA4 / Clarity opt-out test built its cookie with `encodeURIComponent(JSON)`, a form the consent banner never stores. A test of a reader uses the exact value the writer produces; added one with the stored form.
+
 - **Hide ARB Parking Philadelphia, lot 274 (Dec 3, #224):** 9 lines, one reviewer. No Critical or High; every consumer of the hidden list checked, and no path for existing bookings reads it.
   - Lesson 1 (Medium, outside the diff): the PHL airport guide and its FAQ structured data still call ARB the "closest bookable lot" and count it among four shuttle lots. Hiding a lot leaves the airport copy that names it: grep `src/data/airport-content/` for the lot's name on every hide.
 

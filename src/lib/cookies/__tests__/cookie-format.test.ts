@@ -7,11 +7,14 @@ import { ATTR_STATE_COOKIE } from "@/lib/attribution/constants";
 import { parseStateCookie } from "@/lib/attribution/capture";
 
 // Pins the cookie format js-cookie reads and writes, so a js-cookie upgrade that
-// changes it fails here. Two server paths depend on it:
-// - /api/attribution reads the consent cookie js-cookie writes (an opt-out drops
-//   click ids at write time), through Next's request cookie parser.
-// - The attribution capture reads `triply_attr_state`, which Next writes, through
-//   js-cookie (it decides whether to POST at all).
+// changes it fails here. What depends on it:
+// - The consent cookie js-cookie writes is read back on the server through Next's
+//   request cookie parser (/api/attribution, src/lib/attribution/read-request.ts:
+//   an opt-out drops click ids), and by the inline GA4 / Clarity start-up scripts
+//   (src/lib/privacy/inline-analytics-scripts.ts, whose test uses the form pinned
+//   here).
+// - In the browser, the attribution capture reads `triply_attr_state`, which Next
+//   writes, through js-cookie (it decides whether to POST at all).
 // The suite runs in Node, so `document.cookie` is a small fake jar: reading gives
 // "name=value; name2=value2", writing takes one "name=value; attr=..." string.
 
