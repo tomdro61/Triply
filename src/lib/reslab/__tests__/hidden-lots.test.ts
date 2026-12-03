@@ -24,6 +24,7 @@ describe("hiddenReslabLocationIds", () => {
     expect(isHiddenReslabLocation(196)).toBe(true);
     expect(isHiddenReslabLocation(416)).toBe(true);
     expect(isHiddenReslabLocation(242)).toBe(true); // Toronto lot whose price will not convert
+    expect(isHiddenReslabLocation(274)).toBe(true); // ARB Parking Philadelphia: ResLab cannot create its reservations
     expect(isHiddenReslabLocation(422)).toBe(false); // a real lot (Broadway Motor Service, BOS)
   });
 
@@ -33,6 +34,7 @@ describe("hiddenReslabLocationIds", () => {
     expect(isHiddenReslabLocation(197)).toBe(false);
     expect(isHiddenReslabLocation(416)).toBe(true);
     expect(isHiddenReslabLocation(242)).toBe(true);
+    expect(isHiddenReslabLocation(274)).toBe(true);
     expect(hiddenReslabLocationIds()).toBe(BLOCKED_RESLAB_LOCATION_IDS);
   });
 
