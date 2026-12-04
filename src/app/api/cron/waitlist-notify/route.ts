@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { resend, FROM_EMAIL } from "@/lib/resend/client";
 import { getAirportByCode } from "@/config/airports";
 import { captureAPIError } from "@/lib/sentry";
+import { redactForDigest } from "@/lib/digest/redact";
 import {
   assertWaitlistSigningSecret,
   isWaitlistConfigError,
@@ -124,9 +125,11 @@ async function recordNotifyFailure(
   }
 
   if (persisted && attempts >= MAX_NOTIFY_ATTEMPTS) {
+    // No subscriber email in Sentry: the row id finds it. Resend's error text
+    // can quote the address too, so it is redacted.
     alarm(
       "waitlist_notify_giveup",
-      `waitlist-notify: row ${row.id} (${row.email}) has failed ${attempts} times and will no longer be retried — last error: ${errorMessage}`,
+      `waitlist-notify: row ${row.id} has failed ${attempts} times and will no longer be retried — last error: ${redactForDigest(errorMessage)}`,
       "error"
     );
   }
@@ -555,8 +558,11 @@ async function sendOpensOnEmail(row: WaitlistRow) {
       typeof (error as { statusCode?: unknown }).statusCode === "number"
         ? (error as { statusCode: number }).statusCode
         : undefined;
+    // Redacted here, once: Resend's text can quote the subscriber's address,
+    // and this message reaches Sentry on every path (each failed send, the
+    // outage alarm, the give-up alarm) and last_notify_error.
     throw new ResendSendError(
-      `Resend error for waitlist row ${row.id}: ${error.message}`,
+      `Resend error for waitlist row ${row.id}: ${redactForDigest(error.message)}`,
       statusCode
     );
   }

@@ -6,6 +6,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { capturePaymentError, captureParkGuardError, captureNonCheckoutPayment } from "@/lib/sentry";
 import { parkGuard, ParkGuardError } from "@/lib/parkguard/client";
 import { createBooking, shouldStripeRedeliver } from "@/lib/booking/create-booking";
+import { heldByLiveFulfilment } from "@/lib/booking/claim-freshness";
 import Stripe from "stripe";
 import { recordCancellationReason } from "@/lib/cancellation/reason";
 import { handleDisputeChanged, handleDisputeCreated } from "@/lib/disputes/handle-dispute";
@@ -50,10 +51,12 @@ export async function POST(request: NextRequest) {
   try {
     switch (event.type) {
     // `amount_capturable_updated` fires when a manual-capture PaymentIntent is
-    // authorized — BEFORE any money moves. It is the primary trigger under the
-    // new capture model. `succeeded` still fires for wallet methods that
-    // auto-capture and for any PaymentIntent created before the cutover, so both
-    // drive the same idempotent engine.
+    // authorized — BEFORE any money moves. It is the primary trigger: cards
+    // and, since December 2026, Link are held. `succeeded` still fires for a
+    // PaymentIntent that was captured at once (a Link payment created before
+    // Link got manual capture, the DISABLE_MANUAL_CAPTURE break-glass, or one
+    // created before the cutover) and after our own capture, so both drive the
+    // same idempotent engine.
     case "payment_intent.succeeded":
     case "payment_intent.amount_capturable_updated": {
       const paymentIntent = event.data.object as Stripe.PaymentIntent;
@@ -179,7 +182,7 @@ export async function POST(request: NextRequest) {
 
       const { data: pending, error: pendingErr } = await supabase
         .from("pending_bookings")
-        .select("status, reslab_reservation_number")
+        .select("status, reslab_reservation_number, claimed_at")
         .eq("stripe_payment_intent_id", paymentIntent.id)
         .maybeSingle();
 
@@ -197,14 +200,32 @@ export async function POST(request: NextRequest) {
       }
 
       if (pending && (pending.status === "pending" || pending.status === "processing")) {
-        await supabase
-          .from("pending_bookings")
-          .update({
-            status: "failed",
-            last_error: "PaymentIntent canceled before fulfilment completed",
-          })
-          .eq("stripe_payment_intent_id", paymentIntent.id)
-          .in("status", ["pending", "processing"]);
+        // Our OWN cancel (a definitive refusal) fires this event while the
+        // engine, under a fresh claim, is about to write the release status
+        // the customer's answer is read from. Writing `failed` first would
+        // lose it (PR 1 review): the claim holder finishes its own row. A
+        // stale claim, or a row nobody claimed, is closed here — only if it is
+        // still the row that was read (same status, same claim).
+        if (!heldByLiveFulfilment(pending)) {
+          let close = supabase
+            .from("pending_bookings")
+            .update({
+              status: "failed",
+              last_error: "PaymentIntent canceled before fulfilment completed",
+            })
+            .eq("stripe_payment_intent_id", paymentIntent.id)
+            .eq("status", pending.status);
+          if (pending.claimed_at) close = close.eq("claimed_at", pending.claimed_at);
+          const { error: closeErr } = await close;
+          // Not retried (the sweep closes a canceled PaymentIntent's row within
+          // ~25 minutes), but never silent.
+          if (closeErr) {
+            capturePaymentError(
+              new Error(`Webhook ${event.type}: could not close the pending row: ${closeErr.message}`),
+              { stripePaymentIntentId: paymentIntent.id, ownDataOnly: true }
+            );
+          }
+        }
 
         // A cancelled authorization with a live ResLab reservation means we hold
         // inventory we can never charge for. Ops must release it.
@@ -216,6 +237,35 @@ export async function POST(request: NextRequest) {
             { stripePaymentIntentId: paymentIntent.id, amount: paymentIntent.amount / 100 }
           );
         }
+      }
+
+      // The hold on a payment a PERSON still has to resolve is gone: cancelled
+      // by hand, or expired while it waited (a card hold lasts about 7 days;
+      // Link's is not published). Nothing here changes the row: whoever
+      // resolves it needs to know the money can no longer be captured. One
+      // issue per PaymentIntent (2026-12-04 plan, part E).
+      if (pending && (pending.status === "needs_reconciliation" || pending.status === "capture_ambiguous")) {
+        capturePaymentError(
+          new Error(
+            `Hold on ${paymentIntent.id} was cancelled or expired (cancellation_reason: ${
+              paymentIntent.cancellation_reason ?? "none given"
+            }) while its booking waits for a person (pending row '${pending.status}'${
+              pending.reslab_reservation_number ? `; ${describeRecordedNumber(pending.reslab_reservation_number)}` : ""
+            }). If ResLab created the reservation, we can no longer charge for it: cancel the reservation or collect the money another way. ${
+              pending.reslab_reservation_number
+                ? "If a person cancelled the hold on purpose, make sure the recorded reservation was cancelled too."
+                : "If a person cancelled the hold on purpose, there is nothing more to do."
+            }`
+          ),
+          {
+            stripePaymentIntentId: paymentIntent.id,
+            amount: paymentIntent.amount / 100,
+            fingerprint: ["hold-gone-needs-person", paymentIntent.id],
+            // The webhook body is the Stripe event: its metadata holds the
+            // customer's email. Send only this report's own data.
+            ownDataOnly: true,
+          }
+        );
       }
 
       await supabase

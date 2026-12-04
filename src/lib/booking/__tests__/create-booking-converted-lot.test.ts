@@ -499,7 +499,7 @@ describe("a converted booking: the paths around the normal one", () => {
   });
 });
 
-describe("the currency check when the payment is ALREADY captured (Link, or manual capture switched off)", () => {
+describe("the currency check when the payment is ALREADY captured (a Link payment from before 2026-12-04, or manual capture switched off)", () => {
   const captured = (metadata: Record<string, string>) =>
     paymentIntent({ status: "succeeded", amount_received: 9716, metadata: { customerEmail: "ada@example.com", ...metadata }, latest_charge: { id: "ch_1", amount_refunded: 0 } });
   const expectBookedOnThePagesFigures = async () => {
