@@ -558,8 +558,11 @@ async function sendOpensOnEmail(row: WaitlistRow) {
       typeof (error as { statusCode?: unknown }).statusCode === "number"
         ? (error as { statusCode: number }).statusCode
         : undefined;
+    // Redacted here, once: Resend's text can quote the subscriber's address,
+    // and this message reaches Sentry on every path (each failed send, the
+    // outage alarm, the give-up alarm) and last_notify_error.
     throw new ResendSendError(
-      `Resend error for waitlist row ${row.id}: ${error.message}`,
+      `Resend error for waitlist row ${row.id}: ${redactForDigest(error.message)}`,
       statusCode
     );
   }

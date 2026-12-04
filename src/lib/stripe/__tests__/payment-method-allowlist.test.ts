@@ -25,8 +25,8 @@ describe("createPaymentIntent — payment methods are an allowlist in code", () 
     for (const m of CHECKOUT_PAYMENT_METHOD_TYPES) expect(slow).not.toContain(m);
   });
 
-  // Tom, 2026-12-02: never take money until a reservation exists. Until Dec 4
-  // only cards were held; both live "paid, no reservation" cases were Link.
+  // Tom, 2026-12-02: never take money until a reservation exists. Until this
+  // change only cards were held; both live "paid, no reservation" cases were Link.
   it("card AND Link are authorized, not charged (manual capture on both)", async () => {
     const spy = vi
       .spyOn(stripe.paymentIntents, "create")

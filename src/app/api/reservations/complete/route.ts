@@ -19,9 +19,10 @@ import { secretsMatch } from "@/lib/stripe/client-secret";
 import { handOffBookingKey } from "@/lib/confirmation/confirmation-link";
 import { createAdminClient } from "@/lib/supabase/server";
 import {
+  answerFromPendingRow,
   createBooking,
-  outcomeOfReleasedPayment,
   PaymentNotConfirmedError,
+  type CreateBookingResult,
 } from "@/lib/booking/create-booking";
 import { capturePaymentError } from "@/lib/sentry";
 import { moneyOnCard } from "@/lib/stripe/money-on-card";
@@ -111,22 +112,14 @@ export async function POST(request: NextRequest) {
     // Branch on the status Stripe reports, NEVER on the `redirect_status` query
     // param — that one is attacker-controlled and would let a declined payment
     // render as a success.
-    if (
-      pi.status === "requires_payment_method" ||
-      pi.status === "canceled"
-    ) {
-      // A `canceled` PaymentIntent may be a hold WE released after the lot
-      // refused (2026-12-04 plan, part C): then "try a different payment
-      // method" is the wrong advice. Our own row says what happened.
-      if (pi.status === "canceled") {
-        const released = await outcomeOfReleasedPayment(piId);
-        if (released) {
-          return NextResponse.json({
-            state: "failed",
-            message: released.kind === "sold_out" ? SOLD_OUT_MESSAGE : released.userMessage,
-          });
-        }
-      }
+    // A `canceled` PaymentIntent may be a hold WE released after the lot
+    // refused, or one a person is resolving (2026-12-04 plan, part C): then
+    // "try a different payment method" is the wrong advice. Our own row says
+    // what happened, and `in_progress` (the release is being written) keeps
+    // the page polling. No answer from the row → the old answer below.
+    const settled = pi.status === "canceled" ? await answerFromPendingRow(piId) : null;
+
+    if (!settled && (pi.status === "requires_payment_method" || pi.status === "canceled")) {
       return NextResponse.json({
         state: "payment_failed",
         message:
@@ -142,10 +135,12 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const outcome = await createBooking({
-      source: "complete",
-      stripePaymentIntentId: piId,
-    });
+    const outcome: CreateBookingResult =
+      settled ??
+      (await createBooking({
+        source: "complete",
+        stripePaymentIntentId: piId,
+      }));
 
     const derivedEmail = (pi.metadata?.customerEmail ?? "").trim();
 

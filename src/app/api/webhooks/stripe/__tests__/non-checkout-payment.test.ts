@@ -307,3 +307,61 @@ describe("webhook — payment_intent.canceled on a payment that waits for a pers
     expect(holdGone()).toHaveLength(0);
   });
 });
+
+// PR 1 review: our OWN cancel fires payment_intent.canceled while the engine,
+// under a fresh claim, is about to write the release status the customer's
+// answer is read from. The webhook must leave that row to the claim holder.
+describe("webhook — payment_intent.canceled on a row a fulfilment may still be finishing", () => {
+  const canceled = () => ({
+    type: "payment_intent.canceled",
+    data: { object: { id: "pi_link", amount: 9400, metadata: { lotId: "reslab-42" }, cancellation_reason: "requested_by_customer" } },
+  });
+  const fresh = () => new Date().toISOString();
+  const stale = () => new Date(Date.now() - 5 * 60_000).toISOString();
+
+  it("a `processing` row under a FRESH claim is left for the claim holder (status unchanged); the cart claim is still released", async () => {
+    db.tables.pending_bookings = [{ stripe_payment_intent_id: "pi_link", status: "processing", claimed_at: fresh(), reslab_reservation_number: null }];
+    db.tables.cart_claims = [{ id: "c1", cart_key: "k", stripe_payment_intent_id: "pi_link", released_at: null }];
+    constructEvent.mockReturnValue(canceled());
+    expect((await POST(req())).status).toBe(200);
+    expect(db.tables.pending_bookings[0].status).toBe("processing");
+    expect(db.tables.cart_claims[0].released_at).toBeTruthy();
+  });
+
+  it("…but a recorded ResLab reservation is still reported (hold gone, reservation live)", async () => {
+    db.tables.pending_bookings = [{ stripe_payment_intent_id: "pi_link", status: "processing", claimed_at: fresh(), reslab_reservation_number: "RTL900" }];
+    db.tables.cart_claims = [];
+    constructEvent.mockReturnValue(canceled());
+    await POST(req());
+    expect(sentry.capturePaymentError.mock.calls.map((c) => String(c[0])).join(" | ")).toMatch(/RTL900 exists — release the spot manually/);
+  });
+
+  it("a `processing` row under a STALE claim is closed as failed", async () => {
+    db.tables.pending_bookings = [{ stripe_payment_intent_id: "pi_link", status: "processing", claimed_at: stale(), reslab_reservation_number: null }];
+    db.tables.cart_claims = [];
+    constructEvent.mockReturnValue(canceled());
+    expect((await POST(req())).status).toBe(200);
+    expect(db.tables.pending_bookings[0]).toMatchObject({ status: "failed", last_error: "PaymentIntent canceled before fulfilment completed" });
+  });
+
+  it("a `pending` row (nobody claimed it) is closed as failed", async () => {
+    db.tables.pending_bookings = [{ stripe_payment_intent_id: "pi_link", status: "pending", claimed_at: null, reslab_reservation_number: null }];
+    db.tables.cart_claims = [];
+    constructEvent.mockReturnValue(canceled());
+    await POST(req());
+    expect(db.tables.pending_bookings[0].status).toBe("failed");
+  });
+
+  it("the hold-gone alert sends only its own data, and with a recorded reservation says to cancel it too", async () => {
+    db.tables.pending_bookings = [{ stripe_payment_intent_id: "pi_link", status: "capture_ambiguous", claimed_at: null, reslab_reservation_number: "RTL900" }];
+    db.tables.cart_claims = [];
+    constructEvent.mockReturnValue(canceled());
+    await POST(req());
+    const call = sentry.capturePaymentError.mock.calls.find(
+      (c) => JSON.stringify((c[1] as { fingerprint?: string[] })?.fingerprint) === JSON.stringify(["hold-gone-needs-person", "pi_link"])
+    );
+    expect(call).toBeDefined();
+    expect(String(call?.[0])).toMatch(/make sure the recorded reservation was cancelled too\.$/);
+    expect(call?.[1]).toMatchObject({ ownDataOnly: true });
+  });
+});

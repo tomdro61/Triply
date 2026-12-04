@@ -9,12 +9,12 @@ import { NextRequest } from "next/server";
 
 const retrieve = vi.hoisted(() => vi.fn());
 const createBooking = vi.hoisted(() => vi.fn());
-const outcomeOfReleasedPayment = vi.hoisted(() => vi.fn());
+const answerFromPendingRow = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/stripe/client", () => ({ stripe: { paymentIntents: { retrieve } } }));
 vi.mock("@/lib/booking/create-booking", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/booking/create-booking")>()),
   createBooking,
-  outcomeOfReleasedPayment,
+  answerFromPendingRow,
 }));
 // The pending_bookings row's confirmation_params (null = no row).
 const stored = vi.hoisted(() => ({ params: null as Record<string, string> | null }));
@@ -33,6 +33,7 @@ vi.mock("@/lib/sentry", () => ({ capturePaymentError: vi.fn(), captureBookingErr
 
 import { POST } from "../route";
 import { bookingKey } from "@/lib/confirmation/booking-key";
+import { outcomeForSettledStatus } from "@/lib/booking/create-booking";
 
 const SECRET = "pi_abc_secret_xyz";
 const post = (body: unknown) =>
@@ -60,37 +61,56 @@ beforeEach(() => {
   vi.clearAllMocks();
   stored.params = null;
   retrieve.mockResolvedValue(pi("requires_capture"));
-  outcomeOfReleasedPayment.mockResolvedValue(null);
+  answerFromPendingRow.mockResolvedValue(null);
 });
 
 // 2026-12-04 plan, part C: a `canceled` PaymentIntent may be a hold WE released
-// after the lot refused. "Try a different payment method" is then wrong advice.
-describe("POST /api/reservations/complete — a payment we already released", () => {
-  it("canceled + our row says released_failed → 'failed' with 'not been charged', never 'payment wasn't completed'", async () => {
+// after the lot refused, or one a person is resolving. "Try a different payment
+// method" is then the wrong advice. The engine's answerFromPendingRow (tested
+// with real rows in create-booking.test.ts) decides; this pins the mapping.
+describe("POST /api/reservations/complete — a canceled payment our row already explains", () => {
+  const canceledAnswer = async (answer: unknown) => {
     retrieve.mockResolvedValue(pi("canceled"));
-    const { outcomeForReleasedStatus } = await vi.importActual<typeof import("@/lib/booking/create-booking")>("@/lib/booking/create-booking");
-    outcomeOfReleasedPayment.mockResolvedValue(outcomeForReleasedStatus("released_failed"));
-    const body = await (await post({ paymentIntentId: "pi_abc", clientSecret: SECRET })).json();
-    expect(body.state).toBe("failed");
-    expect(body.message).toMatch(/you have not been charged/);
-    expect(body.message).not.toMatch(/different payment method/);
-    expect(outcomeOfReleasedPayment).toHaveBeenCalledWith("pi_abc");
+    answerFromPendingRow.mockResolvedValue(answer);
+    return (await post({ paymentIntentId: "pi_abc", clientSecret: SECRET })).json();
+  };
+
+  it("released_failed → 'failed', 'You have not been charged', never 'payment wasn't completed'", async () => {
+    const body = await canceledAnswer(outcomeForSettledStatus("released_failed"));
+    expect(body).toEqual({
+      state: "failed",
+      message: "This booking couldn't be completed. You have not been charged — please start your booking again.",
+    });
+    expect(answerFromPendingRow).toHaveBeenCalledWith("pi_abc");
     expect(createBooking).not.toHaveBeenCalled();
   });
 
-  it("canceled + released_sold_out → the sold-out answer", async () => {
-    retrieve.mockResolvedValue(pi("canceled"));
-    outcomeOfReleasedPayment.mockResolvedValue({ kind: "sold_out" });
-    const body = await (await post({ paymentIntentId: "pi_abc", clientSecret: SECRET })).json();
-    expect(body).toEqual({
+  it("released_sold_out → the sold-out answer", async () => {
+    expect(await canceledAnswer(outcomeForSettledStatus("released_sold_out"))).toEqual({
       state: "failed",
       message: "This parking option sold out while you were confirming payment. You have not been charged.",
     });
   });
 
-  it("canceled with no release of ours (no row, or another status) → today's 'payment_failed' answer", async () => {
-    retrieve.mockResolvedValue(pi("canceled"));
-    const body = await (await post({ paymentIntentId: "pi_abc", clientSecret: SECRET })).json();
+  it("the release is still being written (a fresh claim: in_progress) → keep polling, never a final answer", async () => {
+    expect(await canceledAnswer({ kind: "in_progress" })).toEqual({ state: "pending" });
+    expect(createBooking).not.toHaveBeenCalled();
+  });
+
+  it("a duplicate of a booking already made → 'check your email for the original confirmation'", async () => {
+    const body = await canceledAnswer(outcomeForSettledStatus("suspected_duplicate"));
+    expect(body.state).toBe("failed");
+    expect(body.message).toMatch(/already submitted.*check your email for the original confirmation/);
+  });
+
+  it("a payment a person is resolving → needs_support with the reference, never 'we haven't booked anything'", async () => {
+    const body = await canceledAnswer(outcomeForSettledStatus("needs_reconciliation"));
+    expect(body).toMatchObject({ state: "needs_support", reference: "pi_abc" });
+    expect(body.message).not.toMatch(/haven't booked|not been charged/i);
+  });
+
+  it("no answer from our row (no row, the read failed, or a status that does not settle it) → today's 'payment_failed'", async () => {
+    const body = await canceledAnswer(null);
     expect(body.state).toBe("payment_failed");
     expect(createBooking).not.toHaveBeenCalled();
   });
@@ -99,7 +119,14 @@ describe("POST /api/reservations/complete — a payment we already released", ()
     retrieve.mockResolvedValue(pi("requires_payment_method"));
     const body = await (await post({ paymentIntentId: "pi_abc", clientSecret: SECRET })).json();
     expect(body.state).toBe("payment_failed");
-    expect(outcomeOfReleasedPayment).not.toHaveBeenCalled();
+    expect(answerFromPendingRow).not.toHaveBeenCalled();
+  });
+
+  it("a wrong client secret is refused before our row is read", async () => {
+    retrieve.mockResolvedValue(pi("canceled"));
+    const res = await post({ paymentIntentId: "pi_abc", clientSecret: "pi_abc_secret_WRONG" });
+    expect(res.status).toBe(404);
+    expect(answerFromPendingRow).not.toHaveBeenCalled();
   });
 });
 

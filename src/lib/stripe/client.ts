@@ -55,7 +55,8 @@ export const CHECKOUT_PAYMENT_METHOD_TYPES = ["card", "link"] as const;
  * Create a PaymentIntent for a booking.
  *
  * PAYMENTS ARE AUTHORIZED, NOT CHARGED (Tom, 2026-12-02: "we never, ever, ever
- * accept payment until a reservation is made"). `capture_method: "manual"` on
+ * accept payment until a reservation is made"), unless DISABLE_MANUAL_CAPTURE
+ * is set (above). `capture_method: "manual"` on
  * each method in the allowlist puts the payment into `requires_capture` after
  * confirmation: the money is held but not taken, and it is only captured once a
  * ResLab reservation actually exists (see @/lib/booking/create-booking). If
@@ -63,14 +64,16 @@ export const CHECKOUT_PAYMENT_METHOD_TYPES = ["card", "link"] as const;
  * customer's browser died — the hold is cancelled and the customer is never
  * charged at all.
  *
- * Set per method rather than top-level, so a method added to the allowlist later
- * is a deliberate choice here too:
+ * Set per method. A method added to the allowlist gets NO hold unless it is
+ * added here too; `payment-method-allowlist.test.ts` ("every method in the
+ * allowlist is held") fails until it is.
  *   - `card`: also covers Apple Pay and Google Pay (`card.wallet`).
  *   - `link`: Link is its own method type, so the card option does not reach it.
- *     Until 2026-12-04 Link kept automatic capture: both live "paid, no
- *     reservation" cases (Oct 22 and Dec 1) were Link payments taken before
- *     ResLab answered. A Link PaymentIntent created before then can still reach
- *     the engine `succeeded`; its teardown is a refund, and the engine handles it.
+ *     Until Link got manual capture (December 2026) it was captured at once:
+ *     both live "paid, no reservation" cases (Oct 22 and Dec 1) were Link
+ *     payments taken before ResLab answered. A Link PaymentIntent created before
+ *     this change shipped can still reach the engine `succeeded`; its teardown is
+ *     a refund, and the engine handles it.
  *
  * NOTE: with these options the PaymentIntent's TOP-LEVEL `capture_method` still
  * reads "automatic_async" even for a payment that lands in `requires_capture`.
@@ -205,7 +208,8 @@ export async function cancelPaymentIntent(paymentIntentId: string) {
  * unpaid reservation. ANY refund means the PI is permanently un-bookable.
  */
 export type RefundState =
-  /** A charge exists and carries a refund. Certain. */
+  /** A charge exists and carries a refund. Certain. Also true of a cancelled
+   *  hold (Stripe refunds its uncaptured amount): check `pi.status` first. */
   | "refunded"
   /** No money has been returned. Certain. */
   | "none"
@@ -220,14 +224,18 @@ export function paymentIntentRefundState(pi: Stripe.PaymentIntent): RefundState 
   // "no refund", so a refunded customer could be re-fulfilled, which is precisely
   // what gate G1 exists to prevent. Replaced by an explicit tri-state so callers
   // can refuse on "unknown" without asserting anything false about the money.
+  // A hold that was CANCELLED (by us, by hand, or by expiry) reads "refunded"
+  // below although no money moved: Stripe refunds the uncaptured amount on
+  // cancel, so its charge reports `amount_refunded == amount`. createBooking
+  // answers a `canceled` PaymentIntent before it relies on this (Step 1).
   if (!pi.latest_charge) {
-    // A PaymentIntent that has not yet produced a charge cannot carry a refund,
-    // and that covers every state except one. `requires_payment_method`,
-    // `requires_confirmation`, `requires_action`, `requires_capture`,
-    // `processing` and `canceled` are all pre-capture — no money has moved, so
-    // "none" is a fact, not an assumption. (An earlier version treated the
+    // No charge yet: only a PaymentIntent that was never confirmed
+    // (`requires_payment_method`, `requires_confirmation`, `requires_action`,
+    // or one cancelled before it was) — no money has moved, so "none" is a
+    // fact, not an assumption. (`requires_capture` already has an uncaptured
+    // charge with amount_refunded 0.) An earlier version treated the
     // pre-payment states as undeterminable and escalated a customer who was
-    // simply mid-3-D-Secure.)
+    // simply mid-3-D-Secure.
     //
     // `succeeded` with no charge is the genuine anomaly: money moved but we
     // cannot see where. Fail CLOSED — blocking a fulfilment is recoverable,

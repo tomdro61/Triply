@@ -557,7 +557,7 @@ describe("capture — the moment money moves", () => {
 });
 
 describe("payment state", () => {
-  it.each(["requires_payment_method", "requires_action", "canceled"])(
+  it.each(["requires_payment_method", "requires_action"])(
     "refuses to fulfil a PaymentIntent in %s",
     async (status) => {
       db.seed("pending_bookings", [pendingRow()]);
@@ -569,6 +569,20 @@ describe("payment state", () => {
       expect(reslabMock.createReservation).not.toHaveBeenCalled();
     }
   );
+
+  // Since PR 1 (part C): a canceled PaymentIntent is answered, not thrown — it
+  // was never captured, so "not charged" is a fact, and a webhook redelivery
+  // for it no longer ends in an error that asks Stripe to redeliver again.
+  it("never fulfils a canceled PaymentIntent: answers 'not charged'", async () => {
+    db.seed("pending_bookings", [pendingRow()]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent({ status: "canceled" }));
+
+    const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
+
+    expect(out).toMatchObject({ kind: "failed", userMessage: expect.stringMatching(/You have not been charged/) });
+    expect(reslabMock.createReservation).not.toHaveBeenCalled();
+    expect(capturePaymentIntent).not.toHaveBeenCalled();
+  });
 });
 
 describe("price integrity", () => {
@@ -3261,7 +3275,7 @@ describe("a stamped discountCents — ResLab (promo plan Part 1, readers)", () =
 // ---------------------------------------------------------------------------
 
 const NOT_CHARGED =
-  "This booking couldn't be completed, and you have not been charged. Please start your booking again.";
+  "This booking couldn't be completed. You have not been charged — please start your booking again.";
 const REFUNDED =
   "This booking couldn't be completed. We've refunded your payment in full — refunds take 5–10 business days to appear on your statement. Please start your booking again.";
 const SOLD_OUT_REFUNDED =
@@ -3271,13 +3285,16 @@ const SOLD_OUT_REFUNDED =
 const paymentErrorMessages = () =>
   vi.mocked(capturePaymentError).mock.calls.map((c) => (c[0] as Error).message);
 
-describe("part C — a payment this engine already released is described truthfully", () => {
-  // A cancelled authorization's charge reports amount_refunded == amount, so
-  // Step 1's refund gate reads a released hold as "refunded".
+describe("part C — a payment another caller already settled is described truthfully", () => {
+  // Stripe refunds a hold's uncaptured amount when it is cancelled, so a
+  // released hold's charge reads amount_refunded == amount (Stripe API
+  // reference, "Cancel a PaymentIntent"; checked by the PR 1 comment review).
   const releasedHold = () =>
     paymentIntent({ status: "canceled", latest_charge: { amount: 9400, amount_refunded: 9400 } });
   const refundedPayment = () =>
     paymentIntent({ status: "succeeded", latest_charge: { amount: 9400, amount_refunded: 9400 } });
+  const freshClaim = () => new Date().toISOString();
+  const staleClaim = () => new Date(Date.now() - 5 * 60_000).toISOString();
 
   it("Step 1: a released hold (released_failed) is 'not charged' — never 'This payment was refunded'", async () => {
     db.seed("pending_bookings", [pendingRow({ status: "released_failed" })]);
@@ -3286,7 +3303,7 @@ describe("part C — a payment this engine already released is described truthfu
     const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
 
     expect(out).toEqual({ kind: "failed", reason: "payment already released: released_failed", userMessage: NOT_CHARGED });
-    // Read-only: the row, the money and ResLab are untouched.
+    // The row, the money and ResLab are untouched.
     expect(db.tables.pending_bookings[0].status).toBe("released_failed");
     expect(reslabMock.createReservation).not.toHaveBeenCalled();
     expect(cancelPaymentIntent).not.toHaveBeenCalled();
@@ -3297,6 +3314,10 @@ describe("part C — a payment this engine already released is described truthfu
     ["refunded_failed", refundedPayment, { kind: "failed", userMessage: REFUNDED }],
     ["released_sold_out", releasedHold, { kind: "sold_out" }],
     ["refunded_sold_out", refundedPayment, { kind: "failed", userMessage: SOLD_OUT_REFUNDED }],
+    ["suspected_duplicate", releasedHold, { kind: "suspected_duplicate" }],
+    ["suspected_duplicate", refundedPayment, { kind: "suspected_duplicate" }],
+    ["needs_reconciliation", releasedHold, { kind: "needs_reconciliation", retryable: false }],
+    ["capture_ambiguous", refundedPayment, { kind: "needs_reconciliation", retryable: false }],
   ] as const)("Step 1: a %s row → its own answer", async (status, pi, expected) => {
     db.seed("pending_bookings", [pendingRow({ status })]);
     stripeMock.paymentIntents.retrieve.mockResolvedValue(pi());
@@ -3306,10 +3327,66 @@ describe("part C — a payment this engine already released is described truthfu
     expect(out).toMatchObject(expected);
     expect(db.tables.pending_bookings[0].status).toBe(status);
     expect(createRefund).not.toHaveBeenCalled();
+    expect(cancelPaymentIntent).not.toHaveBeenCalled();
   });
 
-  it.each(["pending", "suspected_duplicate", "refunded_after_capture"])(
-    "Step 1: a %s row keeps today's answer (already_refunded)",
+  // The race three reviewers found: the claim holder has cancelled the hold
+  // but not yet written released_*. Answering now would be final and wrong,
+  // and writing refunded_after_capture over its row would lose its status.
+  it("Step 1, release in flight: canceled PaymentIntent + a FRESH processing claim → in_progress, row untouched", async () => {
+    db.seed("pending_bookings", [pendingRow({ status: "processing", claimed_at: freshClaim() })]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(releasedHold());
+
+    const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
+
+    expect(out).toEqual({ kind: "in_progress" });
+    expect(db.tables.pending_bookings[0].status).toBe("processing");
+    expect(cancelPaymentIntent).not.toHaveBeenCalled();
+    expect(createRefund).not.toHaveBeenCalled();
+    expect(reslabMock.createReservation).not.toHaveBeenCalled();
+  });
+
+  it("Step 1, refund in flight: refunded succeeded PaymentIntent + a FRESH processing claim → in_progress, never overwritten", async () => {
+    db.seed("pending_bookings", [pendingRow({ status: "processing", claimed_at: freshClaim() })]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(refundedPayment());
+
+    expect(await createBooking({ source: "webhook", stripePaymentIntentId: PI })).toEqual({ kind: "in_progress" });
+    expect(db.tables.pending_bookings[0].status).toBe("processing");
+  });
+
+  it("Step 1: canceled PaymentIntent + a STALE processing claim → 'not charged'; the row is left for the webhook / sweep, never recorded as a refund", async () => {
+    db.seed("pending_bookings", [pendingRow({ status: "processing", claimed_at: staleClaim() })]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(releasedHold());
+
+    const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
+
+    expect(out).toMatchObject({ kind: "failed", userMessage: NOT_CHARGED });
+    expect(db.tables.pending_bookings[0].status).toBe("processing");
+  });
+
+  it.each(["pending", "failed", "expired", "refunded_after_capture"])(
+    "Step 1: canceled PaymentIntent + a %s row → 'not charged' (a cancelled hold was never captured), never already_refunded",
+    async (status) => {
+      db.seed("pending_bookings", [pendingRow({ status })]);
+      stripeMock.paymentIntents.retrieve.mockResolvedValue(releasedHold());
+
+      const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
+
+      expect(out).toMatchObject({ kind: "failed", userMessage: NOT_CHARGED });
+      expect(db.tables.pending_bookings[0].status).toBe(status);
+    }
+  );
+
+  it("Step 1: a canceled PaymentIntent whose charge shows no refund (or no charge) still gets the row's answer, never PaymentNotConfirmedError", async () => {
+    for (const latest_charge of [null, { amount: 9400, amount_refunded: 0 }]) {
+      db.seed("pending_bookings", [pendingRow({ status: "released_failed" })]);
+      stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent({ status: "canceled", latest_charge }));
+      expect(await createBooking({ source: "client", stripePaymentIntentId: PI })).toMatchObject({ kind: "failed", userMessage: NOT_CHARGED });
+    }
+  });
+
+  it.each(["pending", "refunded_after_capture"])(
+    "Step 1: a refunded (captured) PaymentIntent + a %s row keeps today's answer (already_refunded)",
     async (status) => {
       db.seed("pending_bookings", [pendingRow({ status })]);
       stripeMock.paymentIntents.retrieve.mockResolvedValue(refundedPayment());
@@ -3317,22 +3394,51 @@ describe("part C — a payment this engine already released is described truthfu
       const out = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
 
       expect(out.kind).toBe("already_refunded");
+      expect(db.tables.pending_bookings[0].status).toBe("refunded_after_capture");
       expect(reslabMock.createReservation).not.toHaveBeenCalled();
     }
   );
 
-  it("Step 1: when the row cannot be read, today's answer stands and the fault is reported", async () => {
+  it("Step 1 (G1 unchanged): a refunded PaymentIntent + a STALE processing claim → refunded_after_capture, already_refunded", async () => {
+    db.seed("pending_bookings", [pendingRow({ status: "processing", claimed_at: staleClaim() })]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(refundedPayment());
+
+    expect((await createBooking({ source: "sweep", stripePaymentIntentId: PI })).kind).toBe("already_refunded");
+    expect(db.tables.pending_bookings[0].status).toBe("refunded_after_capture");
+  });
+
+  it("Step 1: when the row cannot be read, a canceled PaymentIntent is still 'not charged', and the fault is reported", async () => {
     db.seed("pending_bookings", [pendingRow({ status: "released_failed" })]);
     db.failOnce("pending_bookings", "select", "connection reset");
     stripeMock.paymentIntents.retrieve.mockResolvedValue(releasedHold());
 
     const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
 
-    expect(out.kind).toBe("already_refunded");
+    expect(out).toMatchObject({ kind: "failed", userMessage: NOT_CHARGED });
     expect(capturePaymentError).toHaveBeenCalledWith(
       expect.objectContaining({ message: expect.stringContaining("connection reset") }),
-      expect.objectContaining({ stripePaymentIntentId: PI, fingerprint: ["released-outcome-read-failed"] })
+      expect.objectContaining({ stripePaymentIntentId: PI, fingerprint: ["settled-answer-read-failed"], ownDataOnly: true })
     );
+  });
+
+  it("Step 1: when the row cannot be read, a refunded captured PaymentIntent keeps today's answer", async () => {
+    db.seed("pending_bookings", [pendingRow({ status: "refunded_failed" })]);
+    db.failOnce("pending_bookings", "select", "connection reset");
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(refundedPayment());
+
+    expect((await createBooking({ source: "client", stripePaymentIntentId: PI })).kind).toBe("already_refunded");
+  });
+
+  it("Step 1: a canceled PaymentIntent releases its cart claim (the customer is told to start again)", async () => {
+    db.seed("pending_bookings", [pendingRow({ status: "released_failed" })]);
+    db.seed("cart_claims", [
+      { id: "cc1", cart_key: "k", stripe_payment_intent_id: PI, claimed_at: new Date().toISOString(), released_at: null, livemode: false },
+    ]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(releasedHold());
+
+    await createBooking({ source: "client", stripePaymentIntentId: PI });
+
+    expect(db.tables.cart_claims[0].released_at).toBeTruthy();
   });
 
   it("Step 5 race: the PaymentIntent was read as held, but another caller has since released it", async () => {
@@ -3365,6 +3471,25 @@ describe("part C — a payment this engine already released is described truthfu
     expect(out.kind).toBe("sold_out");
     expect(cancelPaymentIntent).toHaveBeenCalledWith(PI);
     expect(db.tables.pending_bookings[0].status).toBe("released_sold_out");
+  });
+
+  // The break-glass (DISABLE_MANUAL_CAPTURE) sends every booking down this
+  // path: a Step 8 sold-out on an already-captured payment is a refund.
+  it("Step 8: the fresh price says sold out on an already-captured PaymentIntent → refunded, and told so", async () => {
+    db.seed("pending_bookings", [pendingRow()]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent({ status: "succeeded", latest_charge: { amount: 9400, amount_refunded: 0 } }));
+    reslabMock.getCost.mockResolvedValue({
+      costs_token: "tok_2",
+      reservation: { sold_out: true, sub_total: 80, fees_total: 3, tax_total: 5, grand_total: 88, due_at_location: 20 },
+    });
+
+    const out = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+
+    expect(out).toMatchObject({ kind: "failed", userMessage: SOLD_OUT_REFUNDED });
+    expect(createRefund).toHaveBeenCalledWith(PI, undefined, `refund:${PI}`);
+    expect(cancelPaymentIntent).not.toHaveBeenCalled();
+    expect(reslabMock.createReservation).not.toHaveBeenCalled();
+    expect(db.tables.pending_bookings[0].status).toBe("refunded_sold_out");
   });
 });
 
