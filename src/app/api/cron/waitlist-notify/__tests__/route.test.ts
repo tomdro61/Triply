@@ -235,6 +235,25 @@ describe("GET /api/cron/waitlist-notify — selection", () => {
       String(call[0]).includes("will no longer be retried")
     );
     expect(giveUpCall).toBeDefined();
+    // The subscriber's email never reaches Sentry (2026-12-04).
+    expect(String(giveUpCall?.[0])).toContain("about_to_give_up");
+    expect(String(giveUpCall?.[0])).not.toContain("bad@example.com");
+  });
+
+  it("the give-up alarm redacts an email that Resend's error text quotes", async () => {
+    db.tables.booking_waitlist = [row({ id: "quoted", email: "bad@example.com", notify_attempts: 4 })];
+    resendSend.mockResolvedValueOnce({
+      data: null,
+      error: { statusCode: 422, name: "validation_error", message: "Invalid `to` field: bad@example.com" },
+    });
+
+    await GET(req());
+
+    const giveUpCall = sentry.captureMessage.mock.calls.find((call) =>
+      String(call[0]).includes("will no longer be retried")
+    );
+    expect(String(giveUpCall?.[0])).not.toContain("bad@example.com");
+    expect(String(giveUpCall?.[0])).toContain("[email]");
   });
 
   it("the cap alarm fires when the run hits MAX_ROWS_PER_RUN even with zero failures", async () => {

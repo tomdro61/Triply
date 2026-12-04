@@ -17,10 +17,12 @@ export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", {
 });
 
 /**
- * Break-glass rollback for the manual-capture model. Set to "true" in Vercel to
- * revert new PaymentIntents to immediate capture WITHOUT a redeploy. The booking
- * engine handles both models, so flipping this is safe at any time; PaymentIntents
- * already authorized under the other model continue to work.
+ * Break-glass rollback for the manual-capture model. Set to "true" in Vercel and
+ * REDEPLOY to revert new PaymentIntents (card and Link) to immediate capture: it
+ * is read once, when this module loads, so a running deployment keeps the value
+ * it started with. The booking engine handles both models, so flipping this is
+ * safe at any time; PaymentIntents already authorized under the other model
+ * continue to work.
  */
 const MANUAL_CAPTURE_DISABLED = process.env.DISABLE_MANUAL_CAPTURE === "true";
 
@@ -43,30 +45,35 @@ const MANUAL_CAPTURE_DISABLED = process.env.DISABLE_MANUAL_CAPTURE === "true";
  * is where the Klarna/Bank tabs seen on 2026-10-13 came from (the standalone
  * Klarna and ACH rows were already Disabled). Link payments confirm instantly
  * whatever funds them, so they are safe for authorize → book → capture; Klarna
- * on Link is switched off there by policy (runbook: no buy-now-pay-later).
+ * on Link is switched off there by policy (runbook: no buy-now-pay-later). Link
+ * supports manual capture for both its card and its bank option (Stripe docs,
+ * read 2026-12-04).
  */
 export const CHECKOUT_PAYMENT_METHOD_TYPES = ["card", "link"] as const;
 
 /**
  * Create a PaymentIntent for a booking.
  *
- * CARDS ARE AUTHORIZED, NOT CHARGED. `payment_method_options.card.capture_method`
- * puts card payments into `requires_capture` after confirmation: the money is
- * held but not taken, and it is only captured once a ResLab reservation actually
- * exists (see @/lib/booking/create-booking). If anything fails before then — the
- * lot sold out, ResLab rejected us, the customer's browser died — the hold is
- * cancelled and the customer is never charged at all.
+ * PAYMENTS ARE AUTHORIZED, NOT CHARGED (Tom, 2026-12-02: "we never, ever, ever
+ * accept payment until a reservation is made"). `capture_method: "manual"` on
+ * each method in the allowlist puts the payment into `requires_capture` after
+ * confirmation: the money is held but not taken, and it is only captured once a
+ * ResLab reservation actually exists (see @/lib/booking/create-booking). If
+ * anything fails before then — the lot sold out, ResLab rejected us, the
+ * customer's browser died — the hold is cancelled and the customer is never
+ * charged at all.
  *
- * Scoped to CARD rather than set top-level, deliberately:
- *   - Cards are where the orphan charges come from (3-D Secure redirects), so
- *     they get the full guarantee.
- *   - Apple Pay and Google Pay are card payments (`card.wallet`), so this
- *     option applies to them too.
- *   - Link (its own type) keeps automatic capture, so its teardown is a refund
- *     rather than a cancelled hold — the engine handles both.
+ * Set per method rather than top-level, so a method added to the allowlist later
+ * is a deliberate choice here too:
+ *   - `card`: also covers Apple Pay and Google Pay (`card.wallet`).
+ *   - `link`: Link is its own method type, so the card option does not reach it.
+ *     Until 2026-12-04 Link kept automatic capture: both live "paid, no
+ *     reservation" cases (Oct 22 and Dec 1) were Link payments taken before
+ *     ResLab answered. A Link PaymentIntent created before then can still reach
+ *     the engine `succeeded`; its teardown is a refund, and the engine handles it.
  *
- * NOTE: with this option the PaymentIntent's TOP-LEVEL `capture_method` still
- * reads "automatic_async" even for a card that lands in `requires_capture`.
+ * NOTE: with these options the PaymentIntent's TOP-LEVEL `capture_method` still
+ * reads "automatic_async" even for a payment that lands in `requires_capture`.
  * Never branch on `pi.capture_method` — branch on `pi.status`.
  */
 export async function createPaymentIntent(
@@ -83,7 +90,12 @@ export async function createPaymentIntent(
     payment_method_types: [...CHECKOUT_PAYMENT_METHOD_TYPES],
     ...(MANUAL_CAPTURE_DISABLED
       ? {}
-      : { payment_method_options: { card: { capture_method: "manual" as const } } }),
+      : {
+          payment_method_options: {
+            card: { capture_method: "manual" as const },
+            link: { capture_method: "manual" as const },
+          },
+        }),
     // termsVersion: the checkbox wording the checkout rendered (Pay stays
     // disabled until it is ticked) — dispute evidence quotes it. Stamped only
     // for a known version (lib/checkout/terms-acceptance).

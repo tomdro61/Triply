@@ -9,10 +9,12 @@ import { NextRequest } from "next/server";
 
 const retrieve = vi.hoisted(() => vi.fn());
 const createBooking = vi.hoisted(() => vi.fn());
+const outcomeOfReleasedPayment = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/stripe/client", () => ({ stripe: { paymentIntents: { retrieve } } }));
 vi.mock("@/lib/booking/create-booking", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/booking/create-booking")>()),
   createBooking,
+  outcomeOfReleasedPayment,
 }));
 // The pending_bookings row's confirmation_params (null = no row).
 const stored = vi.hoisted(() => ({ params: null as Record<string, string> | null }));
@@ -58,6 +60,47 @@ beforeEach(() => {
   vi.clearAllMocks();
   stored.params = null;
   retrieve.mockResolvedValue(pi("requires_capture"));
+  outcomeOfReleasedPayment.mockResolvedValue(null);
+});
+
+// 2026-12-04 plan, part C: a `canceled` PaymentIntent may be a hold WE released
+// after the lot refused. "Try a different payment method" is then wrong advice.
+describe("POST /api/reservations/complete — a payment we already released", () => {
+  it("canceled + our row says released_failed → 'failed' with 'not been charged', never 'payment wasn't completed'", async () => {
+    retrieve.mockResolvedValue(pi("canceled"));
+    const { outcomeForReleasedStatus } = await vi.importActual<typeof import("@/lib/booking/create-booking")>("@/lib/booking/create-booking");
+    outcomeOfReleasedPayment.mockResolvedValue(outcomeForReleasedStatus("released_failed"));
+    const body = await (await post({ paymentIntentId: "pi_abc", clientSecret: SECRET })).json();
+    expect(body.state).toBe("failed");
+    expect(body.message).toMatch(/you have not been charged/);
+    expect(body.message).not.toMatch(/different payment method/);
+    expect(outcomeOfReleasedPayment).toHaveBeenCalledWith("pi_abc");
+    expect(createBooking).not.toHaveBeenCalled();
+  });
+
+  it("canceled + released_sold_out → the sold-out answer", async () => {
+    retrieve.mockResolvedValue(pi("canceled"));
+    outcomeOfReleasedPayment.mockResolvedValue({ kind: "sold_out" });
+    const body = await (await post({ paymentIntentId: "pi_abc", clientSecret: SECRET })).json();
+    expect(body).toEqual({
+      state: "failed",
+      message: "This parking option sold out while you were confirming payment. You have not been charged.",
+    });
+  });
+
+  it("canceled with no release of ours (no row, or another status) → today's 'payment_failed' answer", async () => {
+    retrieve.mockResolvedValue(pi("canceled"));
+    const body = await (await post({ paymentIntentId: "pi_abc", clientSecret: SECRET })).json();
+    expect(body.state).toBe("payment_failed");
+    expect(createBooking).not.toHaveBeenCalled();
+  });
+
+  it("requires_payment_method never looks at our row (a declined card is the customer's to retry)", async () => {
+    retrieve.mockResolvedValue(pi("requires_payment_method"));
+    const body = await (await post({ paymentIntentId: "pi_abc", clientSecret: SECRET })).json();
+    expect(body.state).toBe("payment_failed");
+    expect(outcomeOfReleasedPayment).not.toHaveBeenCalled();
+  });
 });
 
 describe("POST /api/reservations/complete — needs_support answer", () => {

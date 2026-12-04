@@ -20,12 +20,18 @@ import { handOffBookingKey } from "@/lib/confirmation/confirmation-link";
 import { createAdminClient } from "@/lib/supabase/server";
 import {
   createBooking,
+  outcomeOfReleasedPayment,
   PaymentNotConfirmedError,
 } from "@/lib/booking/create-booking";
 import { capturePaymentError } from "@/lib/sentry";
 import { moneyOnCard } from "@/lib/stripe/money-on-card";
 
 export const maxDuration = 60;
+
+/** True for `sold_out`: the engine returns it only for a released hold (a
+ *  refunded sold-out booking comes back as `failed` with the refund wording). */
+const SOLD_OUT_MESSAGE =
+  "This parking option sold out while you were confirming payment. You have not been charged.";
 
 /** Rebuild the customer's confirmation URL — WITHOUT the guest's email, which
  *  analytics and Sentry would record. The email goes back as `guestEmail`
@@ -109,6 +115,18 @@ export async function POST(request: NextRequest) {
       pi.status === "requires_payment_method" ||
       pi.status === "canceled"
     ) {
+      // A `canceled` PaymentIntent may be a hold WE released after the lot
+      // refused (2026-12-04 plan, part C): then "try a different payment
+      // method" is the wrong advice. Our own row says what happened.
+      if (pi.status === "canceled") {
+        const released = await outcomeOfReleasedPayment(piId);
+        if (released) {
+          return NextResponse.json({
+            state: "failed",
+            message: released.kind === "sold_out" ? SOLD_OUT_MESSAGE : released.userMessage,
+          });
+        }
+      }
       return NextResponse.json({
         state: "payment_failed",
         message:
@@ -154,11 +172,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ state: "pending" });
 
       case "sold_out":
-        return NextResponse.json({
-          state: "failed",
-          message:
-            "This parking option sold out while you were confirming payment. You have not been charged.",
-        });
+        return NextResponse.json({ state: "failed", message: SOLD_OUT_MESSAGE });
 
       case "suspected_duplicate":
         return NextResponse.json({

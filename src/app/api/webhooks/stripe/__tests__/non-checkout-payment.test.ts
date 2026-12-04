@@ -259,3 +259,51 @@ describe("webhook — a booking that already exists (4b plan §9 H-B)", () => {
     expect(createBooking).not.toHaveBeenCalled();
   });
 });
+
+// 2026-12-04 plan, part E: since Link is held too, a hold can now expire (or be
+// cancelled by hand) on a payment a person still has to resolve. Say so.
+describe("webhook — payment_intent.canceled on a payment that waits for a person", () => {
+  const canceled = (cancellation_reason: string | null = "automatic") => ({
+    type: "payment_intent.canceled",
+    data: { object: { id: "pi_link", amount: 9400, metadata: { lotId: "reslab-42" }, cancellation_reason } },
+  });
+  const holdGone = () =>
+    sentry.capturePaymentError.mock.calls.filter(
+      (c) => JSON.stringify((c[1] as { fingerprint?: string[] })?.fingerprint) === JSON.stringify(["hold-gone-needs-person", "pi_link"])
+    );
+
+  it.each(["needs_reconciliation", "capture_ambiguous"])("a %s row → one Sentry error per PaymentIntent; the row is not changed", async (status) => {
+    db.tables.pending_bookings = [{ stripe_payment_intent_id: "pi_link", status, reslab_reservation_number: "RTL900" }];
+    db.tables.cart_claims = [];
+    constructEvent.mockReturnValue(canceled());
+    expect((await POST(req())).status).toBe(200);
+    expect(holdGone()).toHaveLength(1);
+    const [err, ctx] = holdGone()[0];
+    expect(String(err)).toMatch(/cancelled or expired \(cancellation_reason: automatic\).*'(needs_reconciliation|capture_ambiguous)'.*RTL900/);
+    expect(ctx).toMatchObject({ stripePaymentIntentId: "pi_link", amount: 94 });
+    expect(db.tables.pending_bookings[0].status).toBe(status);
+  });
+
+  it("no reason given → says so", async () => {
+    db.tables.pending_bookings = [{ stripe_payment_intent_id: "pi_link", status: "needs_reconciliation", reslab_reservation_number: null }];
+    db.tables.cart_claims = [];
+    constructEvent.mockReturnValue(canceled(null));
+    await POST(req());
+    expect(String(holdGone()[0][0])).toMatch(/cancellation_reason: none given/);
+  });
+
+  it.each(["pending", "released_failed", "completed"])("a %s row → no such alert (today's handling)", async (status) => {
+    db.tables.pending_bookings = [{ stripe_payment_intent_id: "pi_link", status, reslab_reservation_number: null }];
+    db.tables.cart_claims = [];
+    constructEvent.mockReturnValue(canceled());
+    expect((await POST(req())).status).toBe(200);
+    expect(holdGone()).toHaveLength(0);
+  });
+
+  it("no pending row → no such alert", async () => {
+    db.tables.cart_claims = [];
+    constructEvent.mockReturnValue(canceled());
+    expect((await POST(req())).status).toBe(200);
+    expect(holdGone()).toHaveLength(0);
+  });
+});
