@@ -3525,6 +3525,24 @@ describe("part D — no customer details in Sentry or in a stored error", () => 
     expect(lastError).not.toContain("ABC123");
   });
 
+  it("an ambiguous failure with a LONG body: an email straddling the stored limit is never kept half-redacted", async () => {
+    db.seed("pending_bookings", [pendingRow()]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+    // A long address starting at character 1,969 of ResLab's message: a cut at
+    // 2,000 BEFORE redacting leaves "jane.doe.traveler.longname@gmail", which
+    // no pattern matches, and its start lands inside the 2,000 that are kept.
+    const filler = `${"x ".repeat(974)} `; // 1,949 characters
+    reslabMock.createReservation.mockRejectedValue(
+      new ReslabError(502, `API request failed: ${filler}jane.doe.traveler.longname@gmail.com and more ${"y ".repeat(3000)}`)
+    );
+
+    await createBooking({ source: "client", stripePaymentIntentId: PI });
+
+    const lastError = String(db.tables.pending_bookings[0].last_error);
+    expect(lastError.length).toBeLessThanOrEqual(2000);
+    expect(lastError).not.toMatch(/jane|doe@|gmail/i);
+  });
+
   it("a duplicate cart: no email in the Sentry message", async () => {
     db.seed("pending_bookings", [pendingRow()]);
     db.seed("cart_claims", [

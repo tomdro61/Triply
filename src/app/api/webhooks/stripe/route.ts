@@ -216,7 +216,15 @@ export async function POST(request: NextRequest) {
             .eq("stripe_payment_intent_id", paymentIntent.id)
             .eq("status", pending.status);
           if (pending.claimed_at) close = close.eq("claimed_at", pending.claimed_at);
-          await close;
+          const { error: closeErr } = await close;
+          // Not retried (the sweep closes a canceled PaymentIntent's row within
+          // ~25 minutes), but never silent.
+          if (closeErr) {
+            capturePaymentError(
+              new Error(`Webhook ${event.type}: could not close the pending row: ${closeErr.message}`),
+              { stripePaymentIntentId: paymentIntent.id, ownDataOnly: true }
+            );
+          }
         }
 
         // A cancelled authorization with a live ResLab reservation means we hold

@@ -2145,14 +2145,17 @@ async function fulfilClaimed(
         );
         // Stored redacted, as on the definitive path below: ResLab's body can
         // echo the customer's email, plate or phone, and last_error is read by
-        // the daily digest and the team alert. Cut BEFORE redacting: the body
-        // is unbounded (a WAF page), and the email pattern slows sharply on a
-        // long unbroken run.
+        // the daily digest and the team alert. The body is unbounded (a WAF
+        // page) and the email pattern slows sharply on a long unbroken run, so
+        // the input is bounded first — at twice what is kept, then the REDACTED
+        // text is cut: an address cut in half at the first bound no longer
+        // matches the pattern, but it can only reach the kept 2,000 if
+        // redaction shrank the text by over 2,000 characters (pass-2 review).
         const rawAmbiguous = reslabError instanceof Error ? reslabError.message : String(reslabError);
         await markTerminal(
           piId,
           "needs_reconciliation",
-          redactForDigest(`ResLab ambiguous failure: ${rawAmbiguous.slice(0, 2000)}`)
+          redactForDigest(`ResLab ambiguous failure: ${rawAmbiguous.slice(0, 4000)}`).slice(0, 2000)
         );
         return {
           kind: "needs_reconciliation",
