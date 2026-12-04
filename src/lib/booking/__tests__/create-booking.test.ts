@@ -3335,12 +3335,17 @@ describe("part C — a payment another caller already settled is described truth
   // and writing refunded_after_capture over its row would lose its status.
   it("Step 1, release in flight: canceled PaymentIntent + a FRESH processing claim → in_progress, row untouched", async () => {
     db.seed("pending_bookings", [pendingRow({ status: "processing", claimed_at: freshClaim() })]);
+    db.seed("cart_claims", [
+      { id: "cc1", cart_key: "k", stripe_payment_intent_id: PI, claimed_at: new Date().toISOString(), released_at: null, livemode: false },
+    ]);
     stripeMock.paymentIntents.retrieve.mockResolvedValue(releasedHold());
 
     const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
 
     expect(out).toEqual({ kind: "in_progress" });
     expect(db.tables.pending_bookings[0].status).toBe("processing");
+    // The claim holder owns the cart claim until it finishes.
+    expect(db.tables.cart_claims[0].released_at).toBeNull();
     expect(cancelPaymentIntent).not.toHaveBeenCalled();
     expect(createRefund).not.toHaveBeenCalled();
     expect(reslabMock.createReservation).not.toHaveBeenCalled();
@@ -3348,10 +3353,14 @@ describe("part C — a payment another caller already settled is described truth
 
   it("Step 1, refund in flight: refunded succeeded PaymentIntent + a FRESH processing claim → in_progress, never overwritten", async () => {
     db.seed("pending_bookings", [pendingRow({ status: "processing", claimed_at: freshClaim() })]);
+    db.seed("cart_claims", [
+      { id: "cc1", cart_key: "k", stripe_payment_intent_id: PI, claimed_at: new Date().toISOString(), released_at: null, livemode: false },
+    ]);
     stripeMock.paymentIntents.retrieve.mockResolvedValue(refundedPayment());
 
     expect(await createBooking({ source: "webhook", stripePaymentIntentId: PI })).toEqual({ kind: "in_progress" });
     expect(db.tables.pending_bookings[0].status).toBe("processing");
+    expect(db.tables.cart_claims[0].released_at).toBeNull();
   });
 
   it("Step 1: canceled PaymentIntent + a STALE processing claim → 'not charged'; the row is left for the webhook / sweep, never recorded as a refund", async () => {
