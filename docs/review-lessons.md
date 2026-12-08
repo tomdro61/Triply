@@ -233,6 +233,14 @@ a human.
 
 One entry per reviewed PR: what the review found, by lesson number. Newest first.
 
+- **Never take money without a reservation, PR 1: Link held; truthful answers after a release (Dec 4):** about 760 lines, full sweep: ten reviewers + Codex, then a silent-failure pass on the fixes. No Critical or High; the Mediums were fixed on the branch. Mutation checks: 14/14 on the first build and 14/14 on the fixes (one test only failed after its address was moved onto the cut).
+  - Lesson 1 (three reviewers, Medium): the claim holder cancels the hold, then writes `released_*`. Another caller in between saw a cancelled hold and a `processing` row, answered "This payment was refunded", and wrote `refunded_after_capture` over the holder's row. When a status write follows a money move, the gap is a state of its own: answer it (`in_progress` under a fresh claim) and never write over a live claim. The webhook's `payment_intent.canceled` handler had the same gap.
+  - Lesson 1: decide by the money when it is certain. A `canceled` PaymentIntent was never captured, so "not charged" holds whatever the row says. The refund figure is not that test: Stripe refunds a cancelled hold's uncaptured amount, so its charge reads fully refunded.
+  - Lesson 4: the new row read that only picks the wording had no deadline, so its fallback would not run on a hang. Bounded at 3 s.
+  - Lesson 15: the fix "cut ResLab's body to 2,000 before redacting" could keep the start of a long address that no pattern matches. Bound the input at twice the limit, redact, then cut.
+  - Codex: the new Sentry reports fire from the Stripe webhook, whose body holds the customer's email in metadata. New reports now use `ownDataOnly`; the question for every other report is still TRIPLY-3X.
+  - Lesson 13: a status-to-answer map listed by hand meant a new status fell through to the old wrong sentence. It is now exhaustive, with a `never` guard and a test over `PENDING_STATUS`.
+
 - **Resend 6.9.4 + js-cookie 3.0.8, security alerts (Dec 3, #225):** plan reviewed by two reviewers; the PR by a code reviewer, a silent-failure reviewer and Codex (lighter than the sweep: the diff is the lock file, two version numbers and a test). No Critical, High or Medium. Both reviewers diffed the old and new tarballs: Resend's send path is byte-identical; js-cookie changed only no-argument `get()` and `assign()`.
   - Lesson 13: the GA4 / Clarity opt-out test built its cookie with `encodeURIComponent(JSON)`, a form the consent banner never stores. A test of a reader uses the exact value the writer produces; added one with the stored form.
 
