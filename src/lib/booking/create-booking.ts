@@ -25,7 +25,8 @@
  * tell whether a reservation was created. We must not retry (that double-books)
  * and we must not blindly release (we may owe them for a real reservation). Such
  * rows land in `needs_reconciliation` with the authorization left intact and a
- * loud alert, for manual ops recovery inside the ~7-day hold window. This is a
+ * loud alert, for manual ops recovery inside the hold window (a card hold lasts
+ * about 7 days; Stripe publishes no figure for Link). This is a
  * vendor limitation, not a design choice — filing for a client-reference key is
  * the fix.
  */
@@ -98,16 +99,14 @@ import {
 import { sendLotBookingNotice, type LotBookingNoticeContent, type LotNoticeOutcome } from "@/lib/direct/lot-notice";
 import { isOtherStripeMode } from "@/lib/cancellation/source-guard";
 import { compareRequestWithPayment, comparePriceCheck, compareReservationWithPayment, noteUnstagedPayment } from "./payment-compare";
+import { STALE_CLAIM_MS, heldByLiveFulfilment } from "./claim-freshness";
 
 // =============================================================================
 // Tunables — three DISTINCT durations. They are not interchangeable.
 // =============================================================================
 
-/** A `processing` claim older than this is presumed abandoned (the caller's
- *  browser or serverless invocation died) and may be stolen by another caller.
- *  Must exceed the whole server budget for one fulfilment attempt, or a slow
- *  but healthy request gets its work stolen out from under it. */
-const STALE_CLAIM_MS = 90_000;
+// STALE_CLAIM_MS (90 s, a `processing` claim older than this is presumed
+// abandoned) lives in ./claim-freshness, shared with the Stripe webhook.
 
 /** How long one cart identity is locked to a single PaymentIntent. Long enough
  *  to cover a 3-D Secure retry loop, short enough that a customer legitimately
@@ -140,7 +139,9 @@ export type CreateBookingResult =
   | { kind: "deferred" }
   /** Money was already returned to the customer. Never bookable again. */
   | { kind: "already_refunded" }
-  /** Inventory disappeared between checkout and fulfilment. Payment released. */
+  /** Inventory disappeared between checkout and fulfilment. The hold was
+   *  released: the customer was NOT charged (a refunded sold-out booking is
+   *  `failed`, with the refund wording; see soldOutOutcome). */
   | { kind: "sold_out" }
   /** Another PaymentIntent already owns this cart. Payment released. */
   | { kind: "suspected_duplicate" }
@@ -160,7 +161,9 @@ export type CreateBookingResult =
    * a charged customer with no booking.
    */
   | { kind: "needs_reconciliation"; reason: string; retryable: boolean }
-  /** Definitive failure. Payment released; customer not charged. */
+  /** Definitive failure. The hold was cancelled or the payment refunded, and
+   *  `userMessage` says which: routes show it as is and never add "not
+   *  charged" of their own. */
   | { kind: "failed"; reason: string; userMessage: string };
 
 /**
@@ -338,8 +341,10 @@ async function releasePayment(
       return { released: "cancelled" };
 
     case "succeeded": {
-      // Money already moved — a wallet method that auto-captures, or a PI created
-      // before the manual-capture cutover. Refund is the only teardown available.
+      // Money already moved — a Link PaymentIntent created before Link got
+      // manual capture (December 2026; it was captured at once until then), one
+      // made while DISABLE_MANUAL_CAPTURE was on, or a PI from before the
+      // manual-capture cutover. Refund is the only teardown available.
       const refundState = paymentIntentRefundState(pi);
       if (refundState === "refunded") {
         return { released: "refunded" };
@@ -370,6 +375,164 @@ async function releasePayment(
       // requires_payment_method / requires_action — never authorized, nothing held.
       return { released: "nothing" };
   }
+}
+
+/**
+ * A capture that returned without error should come back `succeeded`. Since
+ * December 2026 Link is captured after the reservation too, and Link's bank option
+ * (Instant Bank Payments) has never been captured this way here: if a capture
+ * ever returns `processing` (or anything else), the reservation is live and the
+ * money has not settled yet. Report only, one Sentry issue per PaymentIntent:
+ * the booking goes ahead exactly as before, and a person checks that the
+ * payment settles (if it fails, the reservation is unpaid).
+ */
+function reportCaptureNotSucceeded(
+  captured: Stripe.PaymentIntent,
+  reservationNumber: string,
+  inventorySource: "reslab" | "direct"
+): void {
+  if (captured.status === "succeeded") return;
+  capturePaymentError(
+    new Error(
+      `Capture of ${captured.id} returned status "${captured.status}", not "succeeded", with reservation ${reservationNumber} live. The booking went ahead; check in Stripe that the payment settles. If it fails, the reservation is unpaid: cancel it or collect the money.`
+    ),
+    {
+      stripePaymentIntentId: captured.id,
+      amount: captured.amount / 100,
+      inventorySource,
+      fingerprint: ["capture-not-succeeded", captured.id],
+      ownDataOnly: true,
+    }
+  );
+}
+
+// =============================================================================
+// What a later caller tells the customer once the payment's fate is settled
+// =============================================================================
+//
+// When a booking fails definitively, the caller that got there first releases
+// the payment (cancels the hold, or refunds a payment that was already
+// captured) and then writes a release status. Every other caller — usually the
+// customer's browser while the webhook does the work — sees the payment already
+// released, and used to say the wrong thing (2026-12-04 plan, part C):
+//   - Stripe refunds a hold's uncaptured amount when it is cancelled, so the
+//     charge reports `amount_refunded == amount` and Step 1 read a released
+//     hold as "refunded" → "This payment was refunded and can't be used for a
+//     booking";
+//   - /api/reservations/complete never reached the engine for a `canceled`
+//     PaymentIntent → "Your payment wasn't completed … try a different payment
+//     method" — wrong advice when the lot refused.
+// The release statuses are written only after the matching release: a
+// cancelled hold, a full refund, or a direct-lot capture that found the hold
+// already cancelled. So each message is true by the status's definition.
+// Between the release and that write (~100 ms) the row is still `processing`
+// under a fresh claim: the answer is then `in_progress`, and the page asks
+// again instead of being told something final and wrong (PR 1 review).
+
+const REFUNDED_IN_FULL =
+  "We've refunded your payment in full — refunds take 5–10 business days to appear on your statement.";
+const RESTART_NOT_CHARGED = "You have not been charged — please start your booking again.";
+const RESTART_REFUNDED = `${REFUNDED_IN_FULL} Please start your booking again.`;
+const RELEASED_NOT_CHARGED = `This booking couldn't be completed. ${RESTART_NOT_CHARGED}`;
+const RELEASED_REFUNDED = `This booking couldn't be completed. ${RESTART_REFUNDED}`;
+const SOLD_OUT_REFUNDED = `This parking option sold out while you were checking out. ${REFUNDED_IN_FULL} Please start a new search.`;
+
+/** What a later caller can answer from the pending row's status alone. */
+export type SettledOutcome = Extract<
+  CreateBookingResult,
+  { kind: "failed" | "sold_out" | "suspected_duplicate" | "needs_reconciliation" }
+>;
+
+/**
+ * Sold out, after the release. `sold_out` only for a released hold: both routes
+ * word it "You have not been charged". A refunded customer (an already-captured
+ * payment) gets `failed` with the refund wording instead.
+ */
+function soldOutOutcome(refunded: boolean): SettledOutcome {
+  return refunded
+    ? { kind: "failed", reason: "sold out; payment refunded", userMessage: SOLD_OUT_REFUNDED }
+    : { kind: "sold_out" };
+}
+
+/**
+ * The answer for a pending row whose payment another caller has already dealt
+ * with; null when the status alone does not say (the caller decides). Every
+ * status is listed: a new one is a compile error here until its answer is
+ * chosen, so it cannot silently fall back to a wrong sentence.
+ */
+export function outcomeForSettledStatus(status: PendingStatus): SettledOutcome | null {
+  switch (status) {
+    case "released_failed":
+      return { kind: "failed", reason: "payment already released: released_failed", userMessage: RELEASED_NOT_CHARGED };
+    case "refunded_failed":
+      return { kind: "failed", reason: "payment already released: refunded_failed", userMessage: RELEASED_REFUNDED };
+    case "released_sold_out":
+      return soldOutOutcome(false);
+    case "refunded_sold_out":
+      return soldOutOutcome(true);
+    // This payment lost its cart to another one and was released: both routes
+    // word it "check your email for the original confirmation".
+    case "suspected_duplicate":
+      return { kind: "suspected_duplicate" };
+    // A person has this payment: the answer is the reconciliation one.
+    case "needs_reconciliation":
+    case "capture_ambiguous":
+      return { kind: "needs_reconciliation", reason: `pending row already terminal: ${status}`, retryable: false };
+    // The status alone does not settle it: Step 1 decides by the money, Step 5
+    // by its own checks.
+    case "pending":
+    case "processing":
+    case "completed":
+    case "expired":
+    case "failed":
+    case "refunded_after_capture":
+      return null;
+    default: {
+      const unhandled: never = status;
+      return unhandled;
+    }
+  }
+}
+
+/** Bounded: this read decides only the wording (review-lessons 4). */
+const ROW_ANSWER_READ_MS = 3_000;
+
+/**
+ * Read-only: the answer for a PaymentIntent from its pending row. `in_progress`
+ * while a fulfilment holds a fresh claim (the release may be in flight); null
+ * when there is no row, the status does not settle it, or the read failed or
+ * timed out (the caller then gives its own answer). Never writes, never moves
+ * money.
+ */
+export async function answerFromPendingRow(
+  piId: string
+): Promise<SettledOutcome | Extract<CreateBookingResult, { kind: "in_progress" }> | null> {
+  let row: Pick<PendingRow, "status" | "claimed_at"> | null;
+  try {
+    const supabase = await createAdminClient();
+    const { data, error } = await supabase
+      .from("pending_bookings")
+      .select("status, claimed_at")
+      .eq("stripe_payment_intent_id", piId)
+      .abortSignal(AbortSignal.timeout(ROW_ANSWER_READ_MS))
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    row = (data as Pick<PendingRow, "status" | "claimed_at"> | null) ?? null;
+  } catch (err) {
+    // Only the wording is lost: the caller gives its own answer.
+    capturePaymentError(
+      new Error(
+        `Could not read the pending row for ${piId} to word the customer's answer (${
+          err instanceof Error ? err.message : String(err)
+        }); the customer got the caller's own answer`
+      ),
+      { stripePaymentIntentId: piId, fingerprint: ["settled-answer-read-failed"], ownDataOnly: true }
+    );
+    return null;
+  }
+  if (!row) return null;
+  if (heldByLiveFulfilment(row)) return { kind: "in_progress" };
+  return outcomeForSettledStatus(row.status);
 }
 
 // =============================================================================
@@ -1212,7 +1375,28 @@ async function createBookingInner(
   // to someone who has already had their money returned.
   const refundState = paymentIntentRefundState(pi);
 
+  // A CANCELLED PaymentIntent was never captured (Stripe cannot cancel a
+  // captured one), so the customer was not charged — whatever the row says,
+  // and although its charge reads as fully refunded (Stripe refunds a hold's
+  // uncaptured amount on cancel). Never fulfilled, never recorded as a refund:
+  // the row is left to whoever is moving it (the caller that released the
+  // hold, the payment_intent.canceled webhook, or the sweep). Part C.
+  if (pi.status === "canceled") {
+    const known = await answerFromPendingRow(stripePaymentIntentId);
+    if (known?.kind === "in_progress") return known; // the release is being written
+    await releaseCart(stripePaymentIntentId);
+    return known ?? { kind: "failed", reason: "PaymentIntent canceled before fulfilment", userMessage: RELEASED_NOT_CHARGED };
+  }
+
   if (refundState === "refunded") {
+    // A captured payment that carries a refund. If another caller refunded it
+    // as a teardown, its row says why (or it is still writing it).
+    const known = await answerFromPendingRow(stripePaymentIntentId);
+    if (known?.kind === "in_progress") return known;
+    if (known) {
+      await releaseCart(stripePaymentIntentId);
+      return known;
+    }
     await markTerminal(
       stripePaymentIntentId,
       "refunded_after_capture",
@@ -1453,6 +1637,13 @@ async function createBookingInner(
 
   // --- Step 5: terminal short-circuit ----------------------------------------
   if (TERMINAL_STATUSES.has(row.status)) {
+    // Another caller already settled the payment (usually the webhook, a
+    // moment earlier, after this caller read the PaymentIntent): say what
+    // happened to the money (part C). Before, released_failed / refunded_failed
+    // fell to `default` ("If you were charged, our team will contact you") and
+    // refunded_sold_out told a refunded customer "You have not been charged".
+    const settled = outcomeForSettledStatus(row.status);
+    if (settled) return settled;
     switch (row.status) {
       case "completed": {
         // The booking succeeded — another caller finished it between our Step-3
@@ -1568,20 +1759,11 @@ async function createBookingInner(
             "This booking could not be completed. If you were charged, our team will contact you.",
         };
       }
-      case "suspected_duplicate":
-        return { kind: "suspected_duplicate" };
-      case "refunded_sold_out":
-      case "released_sold_out":
-        return { kind: "sold_out" };
+      // released_failed, refunded_failed, released_sold_out, refunded_sold_out,
+      // suspected_duplicate, needs_reconciliation and capture_ambiguous are
+      // answered above by outcomeForSettledStatus.
       case "refunded_after_capture":
         return { kind: "already_refunded" };
-      case "needs_reconciliation":
-      case "capture_ambiguous":
-        return {
-          kind: "needs_reconciliation",
-          reason: `pending row already terminal: ${row.status}`,
-          retryable: false,
-        };
       default:
         return {
           kind: "failed",
@@ -1737,9 +1919,11 @@ async function fulfilClaimed(
         "suspected_duplicate",
         "another PaymentIntent already owns this cart"
       );
+      // No customer details in a Sentry title (they are on the pending row,
+      // found by the PaymentIntent id).
       capturePaymentError(
         new Error(
-          `Duplicate cart detected — ${piId} ${release.released} (customer: ${payload.customer.email})`
+          `Duplicate cart detected — ${piId} ${release.released} (lot ${payload.locationId}, ${payload.fromDate} to ${payload.toDate})`
         ),
         { stripePaymentIntentId: piId, amount: pi.amount / 100 }
       );
@@ -1883,12 +2067,11 @@ async function fulfilClaimed(
       await markTerminal(piId, terminal, check.reason);
       await releaseCart(piId);
       return check.soldOut
-        ? { kind: "sold_out" }
+        ? soldOutOutcome(release.released === "refunded")
         : {
             kind: "failed",
             reason: check.reason,
-            // A refunded customer is told so. (Not yet on sold_out: both routes
-            // word that result "You have not been charged" — a follow-up.)
+            // A refunded customer is told so (sold out too: soldOutOutcome).
             userMessage: release.released === "refunded" ? check.userMessage.refunded : check.userMessage.released,
           };
     }
@@ -1951,18 +2134,28 @@ async function fulfilClaimed(
         // cancelling a hold for a reservation that DID commit means we owe
         // ResLab with no way to collect. Leave the authorization live and let
         // ops resolve inside the hold window.
+        // Alert first, then write: markTerminal can throw DurableStateError.
+        // The Sentry title carries no customer details (TRIPLY-3P showed an
+        // email): the pending row has them, by PI id.
+        capturePaymentError(
+          new Error(
+            `AMBIGUOUS ResLab failure for ${piId} — reservation may or may not exist. Authorization left INTACT for manual reconciliation. Lot ${payload.locationId}, ${payload.fromDate} to ${payload.toDate}`
+          ),
+          { stripePaymentIntentId: piId, amount: pi.amount / 100 }
+        );
+        // Stored redacted, as on the definitive path below: ResLab's body can
+        // echo the customer's email, plate or phone, and last_error is read by
+        // the daily digest and the team alert. The body is unbounded (a WAF
+        // page) and the email pattern slows sharply on a long unbroken run, so
+        // the input is bounded first — at twice what is kept, then the REDACTED
+        // text is cut: an address cut in half at the first bound no longer
+        // matches the pattern, but it can only reach the kept 2,000 if
+        // redaction shrank the text by over 2,000 characters (pass-2 review).
+        const rawAmbiguous = reslabError instanceof Error ? reslabError.message : String(reslabError);
         await markTerminal(
           piId,
           "needs_reconciliation",
-          `ResLab ambiguous failure: ${
-            reslabError instanceof Error ? reslabError.message : String(reslabError)
-          }`
-        );
-        capturePaymentError(
-          new Error(
-            `AMBIGUOUS ResLab failure for ${piId} — reservation may or may not exist. Authorization left INTACT for manual reconciliation. Customer: ${payload.customer.email}, lot ${payload.locationId}, ${payload.fromDate} to ${payload.toDate}`
-          ),
-          { stripePaymentIntentId: piId, amount: pi.amount / 100 }
+          redactForDigest(`ResLab ambiguous failure: ${rawAmbiguous.slice(0, 4000)}`).slice(0, 2000)
         );
         return {
           kind: "needs_reconciliation",
@@ -2001,7 +2194,7 @@ async function fulfilClaimed(
       await markTerminal(piId, terminal, storedReason);
       await releaseCart(piId);
       return failure.soldOut
-        ? { kind: "sold_out" }
+        ? soldOutOutcome(release.released === "refunded")
         : {
             kind: "failed",
             reason: "ResLab rejected the reservation",
@@ -2037,8 +2230,10 @@ async function fulfilClaimed(
   // figures of a converted lot would not convert, the amount on the card is
   // not known to be right: the reservation is live, so it goes to the
   // reconciliation queue with the authorization intact, like a refused promo
-  // stamp below. A payment that is already captured (Link always is) has no
-  // hold left to keep: it books, the problem is reported per PaymentIntent,
+  // stamp below. A payment that is already captured (a Link payment created
+  // before Link got manual capture, one made with DISABLE_MANUAL_CAPTURE on, or
+  // one an earlier attempt captured) has no hold left to keep: it books, the
+  // problem is reported per PaymentIntent,
   // and the reservation's figures — known to be in the wrong currency — are
   // NOT written anywhere: the row and the emails fall back to the checkout
   // page's figures, which are what the card was charged. (The create
@@ -2075,8 +2270,9 @@ async function fulfilClaimed(
   // reconciliation queue (Discord + customer email, PR #133) with the
   // authorization intact — the same route as an ambiguous ResLab failure.
   // Only while the authorization is still uncaptured. A PaymentIntent already
-  // `succeeded` — auto-captured on the FIRST attempt (Link, or manual capture
-  // switched off by DISABLE_MANUAL_CAPTURE), or captured by an earlier attempt
+  // `succeeded` — auto-captured on the FIRST attempt (a Link payment created
+  // before Link got manual capture, or manual capture switched off by
+  // DISABLE_MANUAL_CAPTURE), or captured by an earlier attempt
   // whose booking insert failed — has nothing left to protect, and refusing
   // here would strand a paid customer with no booking row. That case books,
   // and appliedPromoDiscount bounds the stamp against this reservation (or
@@ -2106,8 +2302,9 @@ async function fulfilClaimed(
 
   // --- Step 10: CAPTURE — the customer's money moves here, and only here ------
   if (pi.status === "requires_capture") {
+    let captured: Stripe.PaymentIntent | null = null;
     try {
-      await capturePaymentIntent(piId);
+      captured = await capturePaymentIntent(piId);
     } catch (captureError) {
       // Stripe can capture successfully and then fail to return the response.
       // Re-retrieve before deciding anything — rolling back on an ambiguous
@@ -2155,9 +2352,14 @@ async function fulfilClaimed(
         };
       }
     }
+    // Report only (null = the capture threw and the re-read said `succeeded`).
+    if (captured) reportCaptureNotSucceeded(captured, fr.number, "reslab");
   }
-  // pi.status === "succeeded" — already captured (wallet auto-capture, or a
-  // pre-cutover automatic PI). Nothing to do; fall through to persistence.
+  // pi.status === "succeeded" — already captured: by an earlier attempt of this
+  // engine that died before the booking insert (the common case), a Link
+  // payment created before Link got manual capture, the DISABLE_MANUAL_CAPTURE
+  // break-glass, or a pre-cutover automatic PI. Nothing to do; fall through to
+  // persistence.
   //
   // `processing` cannot reach here: it returns `deferred` at step 6.5, before
   // anything irreversible happens.
@@ -2357,8 +2559,9 @@ async function handBackWhileSettling(piId: string, row: PendingRow): Promise<Cre
 }
 
 /** What a blocked refresh tells the customer — chosen by what happened to the
- *  payment: an auto-captured (wallet / pre-cutover) PaymentIntent is REFUNDED,
- *  not released, and must never be told "You have not been charged". */
+ *  payment: an already-captured PaymentIntent (a Link payment created before
+ *  Link got manual capture, the break-glass, or pre-cutover) is REFUNDED, not released, and
+ *  must never be told "You have not been charged". */
 interface BlockedMessages {
   released: string;
   refunded: string;
@@ -2383,9 +2586,8 @@ type RefreshResult =
       fingerprint?: string[];
     };
 
-const RESTART_NOT_CHARGED = "You have not been charged — please start your booking again.";
-const RESTART_REFUNDED =
-  "We've refunded your payment in full — refunds take 5–10 business days to appear on your statement. Please start your booking again.";
+// RESTART_NOT_CHARGED / RESTART_REFUNDED are declared with the settled answers
+// near the top of this file (one copy of each customer sentence).
 
 /** The customer's wording per refusal cause (promo plan Part 1 review, fix 5). */
 const STAMP_REFUSAL_WORDING: Record<StampRefusalCause, string> = {
@@ -2509,12 +2711,16 @@ async function refreshCost(
     ]);
 
     if (rawCost.reservation.sold_out) {
-      const soldOut = "This parking option sold out while you were checking out. You have not been charged.";
+      // Not shown: a sold-out block is answered by soldOutOutcome after the
+      // release. Kept true anyway, so it can never be shown wrongly.
       return {
         blocked: true,
         soldOut: true,
         reason: "ResLab reports the option sold out at fulfilment time",
-        userMessage: { released: soldOut, refunded: soldOut },
+        userMessage: {
+          released: "This parking option sold out while you were checking out. You have not been charged.",
+          refunded: SOLD_OUT_REFUNDED,
+        },
       };
     }
 
@@ -3034,19 +3240,10 @@ function stalenessFor(dp: DirectBookingPayload, pi: Stripe.PaymentIntent, nowMs:
   });
 }
 
-/**
- * Is a direct booking's main fulfilment path still running? Its claim is fresh:
- * Step 3 must then leave the sends (and the terminal write) to it — a re-send
- * racing it would win the customer email with a Park Guard status read before
- * enrolment finished (pass-1 review).
- */
-function heldByLiveFulfilment(row: PendingRow | null): boolean {
-  return (
-    row?.status === "processing" &&
-    !!row.claimed_at &&
-    Date.now() - Date.parse(row.claimed_at) < STALE_CLAIM_MS
-  );
-}
+// heldByLiveFulfilment (./claim-freshness): a direct booking's main path still
+// running means Step 3 must leave the sends (and the terminal write) to it — a
+// re-send racing it would win the customer email with a Park Guard status read
+// before enrolment finished (pass-1 review).
 
 /** The customer confirmation's part in a direct re-drive. */
 export type CustomerEmailOutcome =
@@ -3336,7 +3533,8 @@ async function fulfilClaimedDirect(
       }
       await markTerminal(piId, "suspected_duplicate", "another PaymentIntent already owns this cart");
       capturePaymentError(
-        new Error(`Duplicate direct cart detected — ${piId} ${release.released} (customer: ${dp.customer.email})`),
+        // No customer details in a Sentry title (the pending row has them).
+        new Error(`Duplicate direct cart detected — ${piId} ${release.released} (direct lot ${dp.directLotId}, ${dp.fromDate} to ${dp.toDate})`),
         directAlert(pi)
       );
       return { kind: "suspected_duplicate" };
@@ -3410,12 +3608,13 @@ async function fulfilClaimedDirect(
   // --- CAPTURE (§10 F-4: classified; no vendor state, only our number) ------
   if (pi.status === "requires_capture") {
     const attemptsSoFar = row.capture_attempts ?? 0;
+    let captured: Stripe.PaymentIntent | null = null;
     try {
       // A fresh idempotency key per attempt: Stripe replays a key's FIRST
       // result for 24 h — a 500 included — so retrying under one key can never
       // recover. A second capture of a captured PaymentIntent errors, and the
       // re-read below sees `succeeded`.
-      await capturePaymentIntent(piId, attemptsSoFar);
+      captured = await capturePaymentIntent(piId, attemptsSoFar);
     } catch (captureError) {
       const fresh = await stripe.paymentIntents.retrieve(piId).catch(() => null);
       if (fresh?.status === "succeeded") {
@@ -3432,7 +3631,8 @@ async function fulfilClaimedDirect(
         );
       } else if (fresh === null || fresh.status === "requires_capture") {
         // Transient (network / timeout / 5xx), or unknown after a failed
-        // re-read — bounded, well inside the 7-day authorization.
+        // re-read — bounded, well inside a card's ~7-day authorization (Stripe
+        // publishes no figure for a Link hold).
         const attempts = await bumpCaptureAttempts(piId, attemptsSoFar);
         const detail = captureError instanceof Error ? captureError.message : String(captureError);
         if (attempts >= MAX_DIRECT_CAPTURE_ATTEMPTS) {
@@ -3457,6 +3657,8 @@ async function fulfilClaimedDirect(
         return { kind: "needs_reconciliation", reason: "direct capture result unknown", retryable: false };
       }
     }
+    // Report only (null = the capture threw and the re-read said `succeeded`).
+    if (captured) reportCaptureNotSucceeded(captured, fr.number, "direct");
   }
 
   // --- Persist (§3.3), with the 23505 rule (B7) ------------------------------

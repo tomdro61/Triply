@@ -19,13 +19,20 @@ import { secretsMatch } from "@/lib/stripe/client-secret";
 import { handOffBookingKey } from "@/lib/confirmation/confirmation-link";
 import { createAdminClient } from "@/lib/supabase/server";
 import {
+  answerFromPendingRow,
   createBooking,
   PaymentNotConfirmedError,
+  type CreateBookingResult,
 } from "@/lib/booking/create-booking";
 import { capturePaymentError } from "@/lib/sentry";
 import { moneyOnCard } from "@/lib/stripe/money-on-card";
 
 export const maxDuration = 60;
+
+/** True for `sold_out`: the engine returns it only for a released hold (a
+ *  refunded sold-out booking comes back as `failed` with the refund wording). */
+const SOLD_OUT_MESSAGE =
+  "This parking option sold out while you were confirming payment. You have not been charged.";
 
 /** Rebuild the customer's confirmation URL — WITHOUT the guest's email, which
  *  analytics and Sentry would record. The email goes back as `guestEmail`
@@ -105,10 +112,14 @@ export async function POST(request: NextRequest) {
     // Branch on the status Stripe reports, NEVER on the `redirect_status` query
     // param — that one is attacker-controlled and would let a declined payment
     // render as a success.
-    if (
-      pi.status === "requires_payment_method" ||
-      pi.status === "canceled"
-    ) {
+    // A `canceled` PaymentIntent may be a hold WE released after the lot
+    // refused, or one a person is resolving (2026-12-04 plan, part C): then
+    // "try a different payment method" is the wrong advice. Our own row says
+    // what happened, and `in_progress` (the release is being written) keeps
+    // the page polling. No answer from the row → the old answer below.
+    const settled = pi.status === "canceled" ? await answerFromPendingRow(piId) : null;
+
+    if (!settled && (pi.status === "requires_payment_method" || pi.status === "canceled")) {
       return NextResponse.json({
         state: "payment_failed",
         message:
@@ -124,10 +135,12 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const outcome = await createBooking({
-      source: "complete",
-      stripePaymentIntentId: piId,
-    });
+    const outcome: CreateBookingResult =
+      settled ??
+      (await createBooking({
+        source: "complete",
+        stripePaymentIntentId: piId,
+      }));
 
     const derivedEmail = (pi.metadata?.customerEmail ?? "").trim();
 
@@ -154,11 +167,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ state: "pending" });
 
       case "sold_out":
-        return NextResponse.json({
-          state: "failed",
-          message:
-            "This parking option sold out while you were confirming payment. You have not been charged.",
-        });
+        return NextResponse.json({ state: "failed", message: SOLD_OUT_MESSAGE });
 
       case "suspected_duplicate":
         return NextResponse.json({
