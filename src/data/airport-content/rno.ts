@@ -1,8 +1,8 @@
 import { AirportContent } from "./types";
 
 const rnoContent: AirportContent = {
-  publishedOn: "2026-12-08",
-  updatedOn: "2026-12-08",
+  publishedOn: "2026-12-09",
+  updatedOn: "2026-12-09",
   metaDescription:
     "Reno-Tahoe airport parking compared: on-airport parking at RNO runs $16–$36/day and the garage fills fast at peaks. Book an off-site RNO lot ahead.",
 

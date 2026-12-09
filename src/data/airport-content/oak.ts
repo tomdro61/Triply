@@ -1,8 +1,8 @@
 import { AirportContent } from "./types";
 
 const oakContent: AirportContent = {
-  publishedOn: "2026-12-08",
-  updatedOn: "2026-12-08",
+  publishedOn: "2026-12-09",
+  updatedOn: "2026-12-09",
   metaDescription:
     "Oakland airport parking compared: on-airport parking at OAK runs $18–$40/day, tax included. Compare off-site OAK lots and book ahead on Triply.",
 

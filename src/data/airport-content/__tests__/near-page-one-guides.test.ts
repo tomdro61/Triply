@@ -36,14 +36,15 @@ describe.each(Object.keys(LOTS))("%s guide", (code) => {
     }
   });
 
-  // Tom's #213 review: the lot list is a dated example, not the whole inventory, and the
-  // dates move together (bump all three when the guides are re-checked).
+  // Tom's #213 review: the lot list is a dated example, not the whole inventory. The list's
+  // date is the day the lots were checked (Dec 8); publishedOn is the day the guides went
+  // live (Dec 9). On a re-check, move the list date and updatedOn together.
   it("dates its lot list and never reads as if we sell only those lots", async () => {
     const c = (await getAirportContent(code))!;
     const text = [c.metaDescription, ...c.sections.flatMap((s) => [s.heading, s.body]), ...c.faqs.flatMap((f) => [f.question, f.answer])].join("\n");
     expect(text).toContain("Off-site lots Triply listed on December 8, 2026 (the list changes):");
-    expect(c.publishedOn).toBe("2026-12-08");
-    expect(c.updatedOn).toBe("2026-12-08");
+    expect(c.publishedOn).toBe("2026-12-09");
+    expect(c.updatedOn).toBe("2026-12-09");
     for (const phrase of [/\bwe list\b/i, /\bthe closest\b/i, /\bour only\b/i, /\bHyatt Place\b/]) {
       expect(text).not.toMatch(phrase);
     }

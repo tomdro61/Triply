@@ -1,8 +1,8 @@
 import { AirportContent } from "./types";
 
 const dsmContent: AirportContent = {
-  publishedOn: "2026-12-08",
-  updatedOn: "2026-12-08",
+  publishedOn: "2026-12-09",
+  updatedOn: "2026-12-09",
   metaDescription:
     "Des Moines airport parking compared: on-airport parking at DSM runs $7–$48/day. Compare off-site DSM lots and book ahead on Triply.",
 

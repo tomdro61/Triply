@@ -1,8 +1,8 @@
 import { AirportContent } from "./types";
 
 const ricContent: AirportContent = {
-  publishedOn: "2026-12-08",
-  updatedOn: "2026-12-08",
+  publishedOn: "2026-12-09",
+  updatedOn: "2026-12-09",
   metaDescription:
     "Richmond airport parking compared: on-airport parking at RIC runs $10–$40/day since July 2025. Book an off-site RIC lot ahead and check its shuttle hours.",
 

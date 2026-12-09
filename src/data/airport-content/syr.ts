@@ -1,8 +1,8 @@
 import { AirportContent } from "./types";
 
 const syrContent: AirportContent = {
-  publishedOn: "2026-12-08",
-  updatedOn: "2026-12-08",
+  publishedOn: "2026-12-09",
+  updatedOn: "2026-12-09",
   metaDescription:
     "Syracuse airport parking compared: on-airport parking at SYR runs $14–$22/day, with fewer spaces during construction. Book an off-site SYR lot ahead.",
 

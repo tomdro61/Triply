@@ -1,8 +1,8 @@
 import { AirportContent } from "./types";
 
 const orfContent: AirportContent = {
-  publishedOn: "2026-12-08",
-  updatedOn: "2026-12-08",
+  publishedOn: "2026-12-09",
+  updatedOn: "2026-12-09",
   metaDescription:
     "Norfolk airport parking compared: on-airport parking at ORF runs $14–$30/day, with no reservations on the airport's site. Book an off-site lot near ORF ahead.",
 

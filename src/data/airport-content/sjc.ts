@@ -1,8 +1,8 @@
 import { AirportContent } from "./types";
 
 const sjcContent: AirportContent = {
-  publishedOn: "2026-12-08",
-  updatedOn: "2026-12-08",
+  publishedOn: "2026-12-09",
+  updatedOn: "2026-12-09",
   metaDescription:
     "San Jose airport parking compared: on-airport parking at SJC runs $20–$41/day, charged per 24 hours. Compare off-site SJC lots and book ahead on Triply.",
 

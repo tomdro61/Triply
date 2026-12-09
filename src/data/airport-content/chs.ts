@@ -1,8 +1,8 @@
 import { AirportContent } from "./types";
 
 const chsContent: AirportContent = {
-  publishedOn: "2026-12-08",
-  updatedOn: "2026-12-08",
+  publishedOn: "2026-12-09",
+  updatedOn: "2026-12-09",
   metaDescription:
     "Charleston airport parking compared: self-parking at CHS runs $13–$21/day, and the overflow lot fills at holidays. Compare off-site CHS lots.",
 
