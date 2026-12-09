@@ -3,7 +3,7 @@
 exports[`US lots — price markup baseline (the US$ label work must not change it) > airport page: generated text and FAQ 1`] = `
 [
   {
-    "body": "Triply partners with 2 off-airport parking facilities near John F. Kennedy International Airport (JFK), with daily rates ranging from $10–$25/day. None of these lots lists a shuttle right now, so plan on a rideshare to the terminal. Compare options with the airport's own garage rates and book online.",
+    "body": "Triply partners with 2 off-airport parking facilities near John F. Kennedy International Airport (JFK), with daily rates ranging from $10–$25/day. Each lot's page shows how to get to the terminal. Compare options with the airport's own garage rates and book online.",
     "heading": "Parking at John F. Kennedy International Airport",
   },
   {
@@ -16,7 +16,7 @@ exports[`US lots — price markup baseline (the US$ label work must not change i
   },
   {
     "body": "• **Book ahead** — Rates are often lower when reserved in advance vs. drive-up pricing.
-• **Plan the ride to the terminal** — These lots list no shuttle right now, so plan on a rideshare or taxi to JFK.
+• **Check the way to the terminal** — Each lot's page shows how to get to JFK.
 • **Compare options** — Use Triply to see all 2 JFK parking lots side by side with real-time rates.
 • **Allow extra time** — Plan to arrive 15–20 minutes earlier than you would for on-airport parking to account for the ride to the terminal.",
     "heading": "Tips for Parking at John F. Kennedy International Airport",
@@ -35,7 +35,7 @@ exports[`US lots — price markup baseline (the US$ label work must not change i
     "question": "How far are parking lots from John F. Kennedy International Airport?",
   },
   {
-    "answer": "The lots we list near JFK list no shuttle right now, so plan on a rideshare or taxi to the terminal. Each lot's page has the latest details.",
+    "answer": "Each lot's page on Triply shows how to get to the terminal from it.",
     "question": "Do JFK parking lots offer shuttle service?",
   },
   {

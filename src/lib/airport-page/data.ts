@@ -1,7 +1,6 @@
 import { cache } from "react";
 import { Airport } from "@/config/airports";
 import { searchParking, isLocationBackoffError } from "@/lib/reslab/search";
-import { lotRunsShuttle } from "./shuttle";
 import { ReslabError } from "@/lib/reslab/client";
 import { UnifiedLot } from "@/types/lot";
 import { captureAPIError } from "@/lib/sentry";
@@ -38,7 +37,6 @@ export interface AirportPageData {
   closestLot: UnifiedLot | null;
   totalLots: number;
   priceRange: { min: number; max: number } | null;
-  hasShuttle: boolean;
   commonAmenities: string[];
   distanceRange: { min: number; max: number } | null;
   /**
@@ -231,7 +229,6 @@ export const fetchAirportPageData = cache(async function fetchAirportPageData(
       closestLot: null,
       totalLots: 0,
       priceRange: null,
-      hasShuttle: false,
       commonAmenities: [],
       distanceRange: null,
       locationsConsidered,
@@ -265,7 +262,6 @@ export const fetchAirportPageData = cache(async function fetchAirportPageData(
     return best;
   }, null);
 
-  const hasShuttle = lots.some(lotRunsShuttle);
 
   // Count amenity frequency across all lots
   const amenityCounts = new Map<string, number>();
@@ -293,7 +289,6 @@ export const fetchAirportPageData = cache(async function fetchAirportPageData(
       prices.length > 0
         ? { min: Math.min(...prices), max: Math.max(...prices) }
         : null,
-    hasShuttle,
     commonAmenities,
     distanceRange:
       distances.length > 0

@@ -1,7 +1,7 @@
 import { Airport } from "@/config/airports";
 import { AirportPageData } from "./data";
 import { anyUsdLabelled, money } from "@/lib/fx/usd-label";
-import { lotRunsShuttle } from "./shuttle";
+import { lotHasNoShuttle, lotRunsShuttle } from "./shuttle";
 
 export interface SEOSection {
   heading: string;
@@ -45,7 +45,7 @@ export function generateSEOContent(
   }
 
   const one = totalLots === 1;
-  const shuttles = shuttleLotCount(data);
+  const shuttles = shuttleCounts(data);
   const minText = priceRange ? money(priceRange.min, usd, 0) : "";
   const maxText = priceRange ? money(priceRange.max, usd, 0) : "";
   // When the whole-dollar range collapses (one lot, or rates like $7.75 and
@@ -78,9 +78,7 @@ export function generateSEOContent(
       heading: `Tips for Parking at ${name}`,
       body: [
         `• **Book ahead** — Rates are often lower when reserved in advance vs. drive-up pricing.`,
-        shuttles > 0
-          ? `• **Check shuttle hours** — Shuttle hours and frequency differ by lot; each lot's page lists them, so match them to your flight times.`
-          : `• **Plan the ride to the terminal** — ${one ? "This lot lists" : "These lots list"} no shuttle right now, so plan on a rideshare or taxi to ${code}.`,
+        shuttleTip(totalLots, shuttles, code),
         one
           ? `• **Check the details** — The lot's page shows its live rate, how to check in and how to reach the terminal.`
           : `• **Compare options** — Use Triply to see all ${totalLots} ${code} parking lots side by side with real-time rates.`,
@@ -92,21 +90,55 @@ export function generateSEOContent(
   return sections;
 }
 
-/** Lots whose shuttle summary (or, without one, amenities) lists a shuttle. */
-function shuttleLotCount(data: AirportPageData): number {
-  return data.lots.filter(lotRunsShuttle).length;
+/**
+ * How many listed lots run a shuttle, and how many say they have none, from each
+ * lot's own shuttle summary (shuttle.ts). A lot with no summary, or another way
+ * to the terminal (valet, a free Lyft, a walk, AirTrain), is in neither count.
+ */
+function shuttleCounts(data: AirportPageData): ShuttleCounts {
+  return {
+    runs: data.lots.filter(lotRunsShuttle).length,
+    none: data.lots.filter(lotHasNoShuttle).length,
+  };
 }
 
-/** What the page may say about shuttles, from the lots it lists. */
-function shuttleSentence(totalLots: number, shuttles: number): string {
+interface ShuttleCounts {
+  runs: number;
+  none: number;
+}
+
+/**
+ * What the page may say about shuttles. It claims a shuttle only for lots whose
+ * own summary says one runs, and says "no shuttle" only when every lot says so;
+ * otherwise it points to each lot's page (a walk-to or AirTrain lot needs no
+ * shuttle, and we can't tell those apart reliably).
+ */
+function shuttleSentence(totalLots: number, { runs, none }: ShuttleCounts): string {
   if (totalLots === 1) {
-    return shuttles === 1
-      ? "It runs a shuttle to and from the terminal."
-      : "It lists no shuttle right now, so plan on a rideshare to the terminal.";
+    if (runs === 1) return "This lot runs a shuttle to and from the terminal.";
+    if (none === 1) return "This lot lists no shuttle right now.";
+    return "The lot's page shows how to get to the terminal.";
   }
-  if (shuttles === totalLots) return "Every lot listed runs a shuttle to and from the terminal.";
-  if (shuttles === 0) return "None of these lots lists a shuttle right now, so plan on a rideshare to the terminal.";
-  return `${shuttles} of the ${totalLots} lots run a shuttle to the terminal; check each lot's shuttle hours before you book.`;
+  if (runs === totalLots) return "Every lot listed runs a shuttle to and from the terminal.";
+  if (none === totalLots) return "None of these lots lists a shuttle right now.";
+  if (runs > 0) {
+    return `${runs} of the ${totalLots} lots ${runs === 1 ? "runs" : "run"} a shuttle to the terminal; check ${runs === 1 ? "its" : "each one's"} shuttle hours before you book.`;
+  }
+  return "Each lot's page shows how to get to the terminal.";
+}
+
+/** The tips bullet about getting to the terminal. */
+function shuttleTip(totalLots: number, { runs, none }: ShuttleCounts, code: string): string {
+  const one = totalLots === 1;
+  if (runs > 0) {
+    return one || runs === 1
+      ? `• **Check shuttle hours** — The shuttle's hours are on ${one ? "the lot's" : "the shuttle lot's"} page, so match them to your flight times.`
+      : `• **Check shuttle hours** — Shuttle hours and frequency differ by lot; each lot's page lists them, so match them to your flight times.`;
+  }
+  if (none === totalLots) {
+    return `• **Plan the ride to the terminal** — ${one ? "This lot lists" : "These lots list"} no shuttle right now, so plan how you'll get to ${code}.`;
+  }
+  return `• **Check the way to the terminal** — ${one ? "The lot's page shows" : "Each lot's page shows"} how to get to ${code}.`;
 }
 
 /**
@@ -133,7 +165,7 @@ export function generateFAQs(
     ];
   }
 
-  const shuttles = shuttleLotCount(data);
+  const shuttles = shuttleCounts(data);
   const minMi = distanceRange?.min.toFixed(1);
   const maxMi = distanceRange?.max.toFixed(1);
 
@@ -153,9 +185,11 @@ export function generateFAQs(
     {
       question: `Do ${code} parking lots offer shuttle service?`,
       answer:
-        shuttles === 0
-          ? `${totalLots === 1 ? "The lot we list near" : "The lots we list near"} ${code} ${totalLots === 1 ? "lists" : "list"} no shuttle right now, so plan on a rideshare or taxi to the terminal. Each lot's page has the latest details.`
-          : `${shuttleSentence(totalLots, shuttles)} ${totalLots === 1 ? "The lot's page on Triply lists its shuttle hours." : "Shuttle hours and frequency differ by lot; each lot's page on Triply lists them."}`,
+        shuttles.runs === 0
+          ? shuttles.none === totalLots
+            ? `${totalLots === 1 ? "The lot we list near" : "The lots we list near"} ${code} ${totalLots === 1 ? "lists" : "list"} no shuttle right now. ${totalLots === 1 ? "Its page has" : "Each lot's page has"} the latest details.`
+            : `${totalLots === 1 ? "The lot's page on Triply shows" : "Each lot's page on Triply shows"} how to get to the terminal from it.`
+          : `${shuttleSentence(totalLots, shuttles)} ${totalLots === 1 ? "Its page on Triply lists the shuttle's hours." : shuttles.runs === 1 ? "That lot's page on Triply lists the hours." : shuttles.runs < totalLots ? "Each shuttle lot's page on Triply lists its hours." : "Shuttle hours and frequency differ by lot; each lot's page on Triply lists them."}`,
     },
     {
       question: `Can I cancel my ${code} parking reservation?`,
