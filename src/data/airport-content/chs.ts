@@ -24,7 +24,7 @@ The airport says the Overflow Lot is often needed in busy seasons, including hol
       heading: "Off-Airport Parking Near CHS",
       body: `Off-site lots Triply listed on December 8, 2026 (the list changes):
 
-**Embassy Suites Charleston Airport** — Hotel lot 2.5 miles from the terminal, with a 4-day minimum stay. On December 8, 2026 it showed no space for the following week. Its shuttle runs **every 30 minutes from 5:30 AM to 10:00 PM, with no shuttle overnight**, so check it against your flight times, especially an early departure or a late return. The lot list on this page shows whether it has space and today's rate, and a search with your dates shows the total with taxes and fees before you pay.`,
+**Embassy Suites Charleston Airport** — Hotel lot 2.5 miles from the terminal, with a 4-day minimum stay. Its shuttle runs **every 30 minutes from 5:30 AM to 10:00 PM, with no shuttle overnight**, so check it against your flight times, especially an early departure or a late return. The lot list on this page shows whether it has space and today's rate, and a search with your dates shows the total with taxes and fees before you pay.`,
     },
     {
       heading: "More Parking Coming to CHS",
