@@ -33,7 +33,7 @@ Each of these lists a shuttle around the clock. The lot list on this page shows 
     },
     {
       heading: "Tips for Parking at San Jose Airport",
-      body: `• **Free EV charging** — Free chargers in Daily Lot 5 next to Terminal B and in the Terminal A Garage, first come, first served. The lot's parking fee still applies.
+      body: `• **Free EV charging** — Free chargers in Daily Lot 5 (Terminal B) and in the Terminal A Garage, first come, first served. The lot's parking fee still applies.
 • **Picking someone up** — The free Cell Phone Waiting Area at 2470 Airport Blvd has a 30-minute limit.
 • **Check your height** — The Terminal A Garage clears 7'0" and the Economy Lot 1 garage 8'2".
 • **Know the limit** — Every SJC lot and garage has a 30-day maximum stay.`,
@@ -69,7 +69,7 @@ Each of these lists a shuttle around the clock. The lot list on this page shows 
     {
       question: "Does SJC have free EV charging?",
       answer:
-        "Yes. SJC has free chargers in Daily Lot 5 next to Terminal B and in the Terminal A Garage, first come, first served. The lot's parking fee still applies.",
+        "Yes. SJC has free chargers in Daily Lot 5 (Terminal B) and in the Terminal A Garage, first come, first served. The lot's parking fee still applies.",
     },
     {
       question: "Can I cancel my SJC parking reservation?",

@@ -15,8 +15,9 @@ import type { UnifiedLot } from "@/types/lot";
  * How it reads a summary:
  * 1. Cut out the gaps in a running shuttle's hours ("11 PM - 4 AM: No shuttle",
  *    "no shuttle on holidays", "suspended 1-4 AM").
- * 2. In what is left, a stop or a "no shuttle" means "none"; another way to the
- *    terminal means "unknown".
+ * 2. In what is left, a stop means "none". A "no shuttle" means "none" too, unless
+ *    another sentence says a shuttle runs (then it may cover only some days or hours:
+ *    "unknown"). Another way to the terminal means "unknown".
  * 3. Any other negative word left over ("on hold", "cancelled", "not") means
  *    "unknown": a false "runs a shuttle" is the worst mistake the page can make.
  * 4. Otherwise a shuttle word, hours or a frequency means "runs".
@@ -71,6 +72,26 @@ const STOPPED = new RegExp(
 
 // "No complimentary shuttle", "no free shuttle": a run word under "no".
 const NEGATED = /\bno\s+(?:complimentary|free)\s+shuttles?\b/i;
+/** Words that say a shuttle runs at some time, next to a "no shuttle" or a stop. */
+const ALSO_RUNS = new RegExp(
+  String.raw`${RANGE_SRC}|\bshuttles?\s+(?:runs?|operates?)\b|\bevery\s+(?:\d|hour|half)|\bhourly\b|\bon[\s-]demand\b|\bshuttles?\b[^.;]*\b24(?:\/7|\s*(?:hours|hrs))`,
+  "i",
+);
+/** A sentence about something other than the shuttle ("Office hours 6 AM - 10 PM", "Uber on demand"). */
+const OTHER_SUBJECT =
+  /\b(?:office|open|opens|uber|lyft|taxi|cab|call|rates?|valet|desk|gate|lot|hours|facility|garage|check-in|parking|train|airtrain|rideshare|attendant)\b/i;
+
+/**
+ * Whether the summary, outside its "no shuttle" parts, says a shuttle runs at some time. A sentence
+ * about something else ("Office hours 6 AM - 10 PM", "Garage open Mon, Wed, Fri 5 AM - 11 PM")
+ * doesn't count unless it names the shuttle.
+ */
+function alsoRuns(text: string): boolean {
+  return text
+    .split(/[.;]/)
+    .filter((sentence) => /\bshuttles?\b/i.test(sentence) || !OTHER_SUBJECT.test(sentence))
+    .some((sentence) => sentence.split(",").some((part) => !NONE.test(part) && ALSO_RUNS.test(part)));
+}
 
 // "No shuttle", "not available" as the lot's whole answer.
 const NONE =
@@ -136,10 +157,13 @@ export function shuttleStatus(summary: string | null | undefined): ShuttleStatus
     STOPPED.test(sentence) || NONE.test(sentence) || CAUTION.test(sentence) ? sentence : " ",
   );
   const rest = GAPS.reduce((t, gap) => t.replace(gap, " "), withoutCruise);
-  if (STOPPED.test(rest)) return "none";
   if (NEGATED.test(rest)) return "none";
+  // A stop word ("suspended", "until further notice") wins over the hours it used to run.
+  if (STOPPED.test(rest)) return "none";
   // "No shuttle" as the answer. A walk, AirTrain or valet beside it doesn't change that.
-  if (NONE.test(rest)) return "none";
+  // But when the same summary also says a shuttle runs ("Shuttle runs 5 AM - 11 PM. Sat-Sun: No
+  // shuttle."), the "no shuttle" may cover only some days or hours: the page can't say either way.
+  if (NONE.test(rest)) return alsoRuns(rest) ? "unknown" : "none";
   if (OTHER_WAY.test(s) && !OWN_SHUTTLE.test(s)) return "unknown";
   if (CAUTION.test(rest)) return "unknown";
   if (!onlyRunsWords(rest)) return "unknown";

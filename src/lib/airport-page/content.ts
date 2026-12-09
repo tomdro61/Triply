@@ -78,7 +78,7 @@ export function generateSEOContent(
       heading: `Tips for Parking at ${name}`,
       body: [
         `• **Book ahead** — Rates are often lower when reserved in advance vs. drive-up pricing.`,
-        shuttleTip(totalLots, shuttles, code),
+        ...shuttleTip(totalLots, shuttles, code),
         one
           ? `• **Check the details** — The lot's page shows its live rate, how to check in and how to reach the terminal.`
           : `• **Compare options** — Use Triply to see all ${totalLots} ${code} parking lots side by side with real-time rates.`,
@@ -127,18 +127,24 @@ function shuttleSentence(totalLots: number, { runs, none }: ShuttleCounts): stri
   return "Each lot's page shows how to get to the terminal.";
 }
 
-/** The tips bullet about getting to the terminal. */
-function shuttleTip(totalLots: number, { runs, none }: ShuttleCounts, code: string): string {
+/**
+ * The tips bullet about getting to the terminal: none for one lot whose summary doesn't say,
+ * because the "Check the details" bullet under it already points to how to reach the terminal.
+ */
+function shuttleTip(totalLots: number, { runs, none }: ShuttleCounts, code: string): string[] {
   const one = totalLots === 1;
   if (runs > 0) {
-    return one || runs === 1
-      ? `• **Check shuttle hours** — The shuttle's hours are on ${one ? "the lot's" : "the shuttle lot's"} page, so match them to your flight times.`
-      : `• **Check shuttle hours** — Shuttle hours and frequency differ by lot; each lot's page lists them, so match them to your flight times.`;
+    return [
+      one || runs === 1
+        ? `• **Check shuttle hours** — The shuttle's hours are on ${one ? "the lot's" : "the shuttle lot's"} page, so match them to your flight times.`
+        : `• **Check shuttle hours** — Shuttle hours and frequency differ by lot; each lot's page lists them, so match them to your flight times.`,
+    ];
   }
   if (none === totalLots) {
-    return `• **Plan the ride to the terminal** — ${one ? "This lot lists" : "These lots list"} no shuttle right now, so plan how you'll get to ${code}.`;
+    return [`• **Plan the ride to the terminal** — ${one ? "This lot lists" : "These lots list"} no shuttle right now, so plan how you'll get to ${code}.`];
   }
-  return `• **Check the way to the terminal** — ${one ? "The lot's page shows" : "Each lot's page shows"} how to get to ${code}.`;
+  if (one) return [];
+  return [`• **Check the way to the terminal** — Each lot's page shows how to get to ${code}.`];
 }
 
 /**
@@ -188,8 +194,9 @@ export function generateFAQs(
         shuttles.runs === 0
           ? shuttles.none === totalLots
             ? `${totalLots === 1 ? "The lot we list near" : "The lots we list near"} ${code} ${totalLots === 1 ? "lists" : "list"} no shuttle right now. ${totalLots === 1 ? "Its page has" : "Each lot's page has"} the latest details.`
-            : `${totalLots === 1 ? "The lot's page on Triply shows" : "Each lot's page on Triply shows"} how to get to the terminal from it.`
-          : `${shuttleSentence(totalLots, shuttles)} ${totalLots === 1 ? "Its page on Triply lists the shuttle's hours." : shuttles.runs === 1 ? "That lot's page on Triply lists the hours." : shuttles.runs < totalLots ? "Each shuttle lot's page on Triply lists its hours." : "Shuttle hours and frequency differ by lot; each lot's page on Triply lists them."}`,
+            : // Some lot's summary is unclear (it may even run a shuttle part-time), so claim nothing.
+              `${totalLots === 1 ? "The lot's page" : "Each lot's page"} on Triply shows how to get to the terminal and any shuttle hours.`
+          : `${shuttleSentence(totalLots, shuttles)} ${totalLots === 1 ? "Its page on Triply lists the shuttle's hours." : shuttles.runs < totalLots ? "" : "Shuttle hours and frequency differ by lot; each lot's page on Triply lists them."}`.trim(),
     },
     {
       question: `Can I cancel my ${code} parking reservation?`,

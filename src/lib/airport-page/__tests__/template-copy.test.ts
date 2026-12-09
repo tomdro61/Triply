@@ -130,6 +130,40 @@ describe("airport page template copy", () => {
     const answer = faqs.find((f) => /shuttle service/.test(f.question))!.answer;
     expect(answer).toContain("check each one's shuttle hours");
     expect(answer).not.toMatch(/differ by lot/);
+    expect(answer.match(/hours/g)).toHaveLength(1);
+  });
+
+  it("one of two runs one: the FAQ says the hours line once", () => {
+    const faqs = generateFAQs(AIRPORT, pageData([lot("A", 6, 1.2, "No Shuttle"), lot("B", 9, 2.0, "24/7")]));
+    const answer = faqs.find((f) => /shuttle service/.test(f.question))!.answer;
+    expect(answer).toContain("check its shuttle hours");
+    expect(answer.match(/hours/g)).toHaveLength(1);
+  });
+
+  it("one lot whose summary doesn't say: no repeated tip, and the FAQ answers the question", () => {
+    const data = pageData([lot("A", 6, 1.2, undefined)]);
+    const text = allText(data);
+    expect(text).not.toContain("Check the way to the terminal");
+    expect(text).toContain("Check the details");
+    const answer = generateFAQs(AIRPORT, data).find((f) => /shuttle service/.test(f.question))!.answer;
+    expect(answer).toBe("The lot's page on Triply shows how to get to the terminal and any shuttle hours.");
+  });
+
+  it("several lots that don't say: the FAQ claims nothing", () => {
+    const answer = generateFAQs(AIRPORT, pageData([lot("A", 6, 1.2, undefined), lot("B", 9, 2.0, "Call the lot")]))
+      .find((f) => /shuttle service/.test(f.question))!.answer;
+    expect(answer).toBe("Each lot's page on Triply shows how to get to the terminal and any shuttle hours.");
+  });
+
+  it.each([
+    ["the rest don't say", undefined],
+    ["the other runs one part-time", "Shuttle runs every 20 minutes. No shuttle Sundays"],
+  ])("some say no shuttle, %s: no rideshare advice, no claim either way", (_label, other) => {
+    const data = pageData([lot("A", 6, 1.2, "No Shuttle"), lot("B", 9, 2.0, other)]);
+    const text = allText(data);
+    expect(text).not.toMatch(/runs a shuttle|plan how you'll get|no shuttle right now/i);
+    const answer = generateFAQs(AIRPORT, data).find((f) => /shuttle service/.test(f.question))!.answer;
+    expect(answer).toBe("Each lot's page on Triply shows how to get to the terminal and any shuttle hours.");
   });
 
   it("says every lot runs one only when every lot does", () => {
@@ -270,5 +304,39 @@ describe("shuttleStatus, wordings not in today's data", () => {
 describe("shuttleStatus never claims a shuttle in words it hasn't seen mean one", () => {
   it.each(["Shuttle suspended after 11 PM 12/1","Shuttle suspended after 11 PM 12/01/2026","Shuttle suspended on weekends starting 12/1","Shuttle suspended on weekends beginning Dec. 1st","Shuttle not operating after 11 PM effective 12/1/26","Shuttle halted on weekends effective immediately","Shuttle halted on weekdays and weekends","Shuttle unavailable 12 AM - 11:59 PM","Shuttle used to run every 20 min","Shuttle ran every 20 min","Former shuttle every 30 min","Shuttle every 15 min (previously)","Pick-ups were on demand","Shuttle will run every 15 min in 2027","Shuttle coming soon","Shuttle planned, every 30 min","Shuttle every 30 min until 12/1","Shuttle every 30 min through Nov 30 only","Shuttle replaced by Uber vouchers","Shuttle sold; call a cab","Shuttle being repaired","Shuttle broken down, awaiting replacement","Lot permanently shut; shuttle every 20 min","Shuttle every 20 min, lot under construction","Shuttle retired in March 2026","Shuttle runs every 15 min, suspended until further notice","Shuttle service ended 2025. Pick-ups were every 20 min"])("%s", (summary) => {
     expect(shuttleStatus(summary)).not.toBe("runs");
+  });
+});
+
+describe("a shuttle that runs on some days or hours is never called no shuttle", () => {
+  it.each([
+    "Mon-Fri: Shuttle runs on demand 5 AM - 11 PM. Sat-Sun: No shuttle.",
+    "Shuttle runs on demand 5 AM - 11 PM. Weekends: No shuttle.",
+    "Shuttle runs every 20 minutes. No shuttle Sundays",
+    "Shuttle runs every 20 minutes. Sundays: no shuttle",
+    "Shuttle runs every 20 minutes. No shuttle overnight",
+    "5 AM - 11 PM every 15 minutes. After 11 PM: No shuttle",
+    "5 AM - 11 PM every 15 minutes, 11 PM - 5 AM not available",
+    "Shuttle every 15 minutes. Holidays: shuttle not available",
+    "Shuttle every 15 minutes. Shuttle not available Thanksgiving",
+  ])("%s", (summary) => {
+    expect(shuttleStatus(summary)).not.toBe("none");
+    expect(shuttleStatus(summary)).not.toBe("runs");
+  });
+  it.each([
+    "Self-park; no shuttle. Taxi stand 24/7",
+    "No shuttle, call us 24/7",
+    "No shuttle. Office hours 6 AM - 10 PM",
+    "Shuttle not available. Lot open 5 AM - 11 PM",
+    "No shuttle. Uber on demand",
+    "No shuttle. Hourly rates available",
+    "No shuttle. Hours: 5 AM - 11 PM",
+    "No shuttle. Facility hours 5:00 AM - 11:00 PM",
+    "No shuttle service. Check-in 4am-midnight",
+    "No shuttle. Hourly parking available",
+    "No shuttle. Take the AirTrain, runs every 4 minutes",
+    "No shuttle. Rideshare on demand",
+    "No shuttle. Garage open Mon, Wed, Fri 5 AM - 11 PM",
+  ])("hours about something else don't undo a no shuttle: %s", (summary) => {
+    expect(shuttleStatus(summary)).toBe("none");
   });
 });

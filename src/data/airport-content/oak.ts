@@ -4,7 +4,7 @@ const oakContent: AirportContent = {
   publishedOn: "2026-12-08",
   updatedOn: "2026-12-08",
   metaDescription:
-    "Oakland airport parking compared: on-airport parking at OAK runs $18–$40/day, tax included. Compare off-site OAK lots with shuttles and book ahead on Triply.",
+    "Oakland airport parking compared: on-airport parking at OAK runs $18–$40/day, tax included. Compare off-site OAK lots and book ahead on Triply.",
 
   sections: [
     {

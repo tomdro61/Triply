@@ -35,7 +35,7 @@ exports[`US lots — price markup baseline (the US$ label work must not change i
     "question": "How far are parking lots from John F. Kennedy International Airport?",
   },
   {
-    "answer": "Each lot's page on Triply shows how to get to the terminal from it.",
+    "answer": "Each lot's page on Triply shows how to get to the terminal and any shuttle hours.",
     "question": "Do JFK parking lots offer shuttle service?",
   },
   {

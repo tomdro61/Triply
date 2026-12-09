@@ -4,7 +4,7 @@ const cvgContent: AirportContent = {
   publishedOn: "2026-12-08",
   updatedOn: "2026-12-08",
   metaDescription:
-    "CVG airport parking compared: on-airport parking at Cincinnati runs $10–$35/day. Compare off-site CVG hotel lots with shuttles and book ahead.",
+    "CVG airport parking compared: on-airport parking at Cincinnati runs $10–$35/day. Compare off-site CVG hotel lots and book ahead on Triply.",
 
   sections: [
     {

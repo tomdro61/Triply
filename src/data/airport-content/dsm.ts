@@ -4,12 +4,12 @@ const dsmContent: AirportContent = {
   publishedOn: "2026-12-08",
   updatedOn: "2026-12-08",
   metaDescription:
-    "Des Moines airport parking compared: on-airport parking at DSM runs $7–$48/day. Compare off-site DSM lots with shuttles and book ahead on Triply.",
+    "Des Moines airport parking compared: on-airport parking at DSM runs $7–$48/day. Compare off-site DSM lots and book ahead on Triply.",
 
   sections: [
     {
       heading: "Des Moines Airport Parking Rates — What DSM Charges",
-      body: `Des Moines International Airport is building a new terminal; the airport's CEO has said it opens in January 2027. A new section of the parking garage opened in July 2025, adding more than 1,100 covered spaces for a total of over 2,900.
+      body: `Des Moines International Airport is building a new terminal; as of December 8, 2026, the airport's CEO has said it opens in January 2027. A new section of the parking garage opened in July 2025, adding more than 1,100 covered spaces for a total of over 2,900.
 
 Current rates at DSM (all $2 an hour, up to a daily maximum):
 • **Garage – Hourly** — first two hours free, then up to $48 a day
@@ -65,7 +65,7 @@ The economy lots have a free 24/7 shuttle, every 10 minutes or less from Grey an
     {
       question: "When does the new Des Moines airport terminal open?",
       answer:
-        "The airport's CEO has said the new terminal opens in January 2027, adding six gates. Until then, EZ-PICKUP replaces curb waiting.",
+        "As of December 8, 2026, the airport's CEO has said the new terminal opens in January 2027, adding six gates. Until then, EZ-PICKUP replaces curb waiting.",
     },
     {
       question: "How early should I get to DSM?",

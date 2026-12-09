@@ -28,7 +28,7 @@ The airport says the Overflow Lot is often needed in busy seasons, including hol
     },
     {
       heading: "More Parking Coming to CHS",
-      body: `A new parking garage with a consolidated rental car center is under construction at CHS, with the airport giving an expected opening of fall 2027. A West Gate Expansion adding four gates is also under way, so expect construction work around the terminal area while both are built.`,
+      body: `A new parking garage with a consolidated rental car center is under construction at CHS, with the airport giving an expected opening of fall 2027 (as of December 8, 2026). A West Gate Expansion adding four gates is also under way, so expect construction work around the terminal area while both are built.`,
     },
     {
       heading: "Tips for Parking at Charleston Airport",
