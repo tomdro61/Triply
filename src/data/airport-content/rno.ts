@@ -1,15 +1,15 @@
 import { AirportContent } from "./types";
 
 const rnoContent: AirportContent = {
-  publishedOn: "2026-11-19",
-  updatedOn: "2026-11-19",
+  publishedOn: "2026-12-08",
+  updatedOn: "2026-12-08",
   metaDescription:
-    "Reno-Tahoe airport parking compared: RNO runs $16–$36/day and the garage fills fast at peaks. Book an off-site RNO lot with a 24/7 on-demand shuttle ahead.",
+    "Reno-Tahoe airport parking compared: on-airport parking at RNO runs $16–$36/day and the garage fills fast at peaks. Book an off-site RNO lot ahead.",
 
   sections: [
     {
       heading: "Reno-Tahoe Airport Parking — What RNO Charges",
-      body: `Reno-Tahoe International Airport is in the heart of Reno, at 2001 E Plumb Lane. At every RNO lot the daily rate applies after six hours, and the first 10 minutes are free.
+      body: `Reno-Tahoe International Airport is in the heart of Reno, at 2001 E Plumb Lane. At every RNO lot the daily rate applies after six hours.
 
 Current daily rates at RNO:
 • **Short-Term Garage** (1st level) — $36 a day, 7'7" clearance
@@ -22,15 +22,17 @@ The airport warns the garage can fill "in as little as 20 minutes" in peak perio
     },
     {
       heading: "Off-Airport Parking Near RNO",
-      body: `**SureStay Plus** — Hotel lot 0.8 miles from the terminal, the closest we list, with a **24/7 on-demand shuttle** to and from the airport.
+      body: `Off-site lots Triply listed on December 8, 2026 (the list changes):
+
+**SureStay Plus** — Hotel lot 0.8 miles from the terminal with a **24/7 on-demand shuttle** to and from the airport, and a 2-day minimum stay.
 
 **Best Western Plus Sparks-Reno** — Hotel lot 2.7 miles out in Sparks, also with a **24/7 on-demand shuttle**.
 
-Both shuttles run around the clock, so early departures and late returns are covered. The lot list on this page shows today's rates, and a search with your dates shows the total with taxes and fees before you pay.`,
+Both list a shuttle around the clock, which covers early departures and late returns. The lot list on this page shows today's rates, and a search with your dates shows the total with taxes and fees before you pay.`,
     },
     {
       heading: "Construction at RNO (MoreRNO)",
-      body: `RNO is in the middle of its MoreRNO rebuild. The Loop Road has lane reductions, and some overflow lots near the terminal have moved permanently. A new Ground Transportation Center will free about 600 public spaces in the garage, and the airport says its projects finish by 2028, with the last new concourse in 2029.
+      body: `RNO is in the middle of its MoreRNO rebuild. The Loop Road has lane reductions, and some overflow lots near the terminal have moved permanently. A new Ground Transportation Center will free about 600 public spaces in the garage, and the airport says the Ground Transportation Center opens in 2028.
 
 The airport moved its parking reservations off JustPark to its own system in October 2026. Older JustPark bookings are still honored.`,
     },
@@ -52,12 +54,12 @@ The airport moved its parking reservations off JustPark to its own system in Oct
     {
       question: "What is the cheapest parking at Reno-Tahoe airport?",
       answer:
-        "On the airport, the Park & Walk Lot at $16 a day is the cheapest, but it has no shuttle and is a 10–15 minute walk. Off-site lots near RNO with a 24/7 shuttle are bookable on Triply; the lot list on this page shows current rates.",
+        "On the airport, the Park & Walk Lot at $16 a day is the cheapest, but it has no shuttle and is a 10–15 minute walk. On December 8, 2026, the off-site lots Triply listed near RNO had 24/7 shuttles; the lot list on this page shows current rates.",
     },
     {
       question: "Do off-site RNO lots run a shuttle all night?",
       answer:
-        "Yes. SureStay Plus (0.8 miles out) and Best Western Plus Sparks-Reno (2.7 miles out) both list a 24/7 on-demand shuttle to and from the airport.",
+        "The lots listed on December 8, 2026 do. SureStay Plus (0.8 miles out) and Best Western Plus Sparks-Reno (2.7 miles out) both list a 24/7 on-demand shuttle to and from the airport.",
     },
     {
       question: "Can I reserve parking at Reno airport?",

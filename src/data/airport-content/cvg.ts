@@ -1,10 +1,10 @@
 import { AirportContent } from "./types";
 
 const cvgContent: AirportContent = {
-  publishedOn: "2026-11-19",
-  updatedOn: "2026-11-19",
+  publishedOn: "2026-12-08",
+  updatedOn: "2026-12-08",
   metaDescription:
-    "CVG airport parking compared: Cincinnati airport lots run $10–$35/day. Compare off-site CVG hotel lots with shuttles, book ahead, free cancellation.",
+    "CVG airport parking compared: on-airport parking at Cincinnati runs $10–$35/day. Compare off-site CVG hotel lots with shuttles and book ahead.",
 
   sections: [
     {
@@ -22,15 +22,15 @@ Every CVG lot is open 24/7 and takes credit cards only, no cash.`,
     },
     {
       heading: "Off-Airport Hotel Lots Near CVG",
-      body: `**Quality Inn & Suites** — 2.1 miles out. Shuttle every 30 minutes, 5:00 AM to midnight; none overnight.
+      body: `Off-site lots Triply listed on December 8, 2026 (the list changes):
+
+**Quality Inn & Suites** — 2.1 miles out. Shuttle every 30 minutes, 5:00 AM to midnight; none overnight. 4-day minimum stay.
 
 **Holiday Inn Cincinnati Airport** — 2.2 miles out. Shuttle **24/7, every 30 minutes**.
 
-**Holiday Inn Express & Suites** — 2.8 miles out. Shuttle every 30 minutes, 6:30 AM to 11:00 PM; none overnight.
+**Holiday Inn Express & Suites** — 2.8 miles out. Shuttle every 30 minutes, 6:30 AM to 11:00 PM; none overnight. 2-day minimum stay.
 
-**Hyatt Place Cincinnati Airport** — 3.1 miles out. Shuttle **24/7, every 30 minutes**.
-
-**Hilton Cincinnati Airport** — 3.1 miles out. Shuttle **24/7, every 30 minutes**, with pickups on demand.
+**Hilton Cincinnati Airport** — 3.1 miles out. Shuttle **24/7, every 30 minutes**, with pickups on demand. 2-day minimum stay.
 
 CVG asks for at least two hours before departure, so for a flight before about 8:30 AM, or a return late at night, pick a lot whose shuttle runs around the clock. The lot list on this page shows today's rates, and a search with your dates shows the total with taxes and fees before you pay.`,
     },
@@ -57,7 +57,7 @@ CVG asks for at least two hours before departure, so for a flight before about 8
     {
       question: "Which off-site CVG lots run a shuttle 24/7?",
       answer:
-        "Holiday Inn Cincinnati Airport, Hyatt Place Cincinnati Airport and Hilton Cincinnati Airport run every 30 minutes around the clock. Quality Inn & Suites (5:00 AM to midnight) and Holiday Inn Express & Suites (6:30 AM to 11:00 PM) stop overnight.",
+        "Of the lots Triply listed on December 8, 2026, Holiday Inn Cincinnati Airport and Hilton Cincinnati Airport run every 30 minutes around the clock. Quality Inn & Suites (5:00 AM to midnight) and Holiday Inn Express & Suites (6:30 AM to 11:00 PM) stop overnight.",
     },
     {
       question: "How far is CVG from downtown Cincinnati?",

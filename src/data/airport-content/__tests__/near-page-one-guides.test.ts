@@ -15,7 +15,7 @@ const LOTS: Record<string, string[]> = {
   SJC: ["Spring Park", "Holiday Inn", "Joy Park"],
   RIC: ["Sheraton", "Best Western", "DoubleTree"],
   SYR: ["Candlewood"],
-  CVG: ["Quality Inn", "Holiday Inn", "Hyatt Place", "Hilton"],
+  CVG: ["Quality Inn", "Holiday Inn", "Hilton"],
   DSM: ["Clarion"],
 };
 

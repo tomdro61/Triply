@@ -1,10 +1,10 @@
 import { AirportContent } from "./types";
 
 const syrContent: AirportContent = {
-  publishedOn: "2026-11-19",
-  updatedOn: "2026-11-19",
+  publishedOn: "2026-12-08",
+  updatedOn: "2026-12-08",
   metaDescription:
-    "Syracuse airport parking compared: SYR lots run $14–$22/day, with fewer spaces during rental car center construction. Book an off-site SYR lot ahead.",
+    "Syracuse airport parking compared: on-airport parking at SYR runs $14–$22/day, with fewer spaces during construction. Book an off-site SYR lot ahead.",
 
   sections: [
     {
@@ -21,11 +21,13 @@ The economy lots have a free 24/7 shuttle about every 10–12 minutes. SYR has n
     },
     {
       heading: "Construction: The Overflow Lot Is Closed",
-      body: `Since March 2026, SYR's Overflow Lot (north of the garage) and the Arrivals B curb have been closed while a new consolidated rental car facility is built, a closure the airport put at about 14 months. All pickups are at Arrivals A, and the airport added a shuttle-served parking area on Air Cargo Road to make up the spaces. An off-site lot near SYR can be booked ahead on Triply.`,
+      body: `Since early 2026 (the lot entrance closed February 20 and work began March 16), SYR's Overflow Lot (north of the garage) and the Arrivals B curb have been closed while a new consolidated rental car facility is built, a closure the airport put at about 14 months. As of December 8, 2026 it has not announced a reopening date. All pickups are at Arrivals A, and the airport added a shuttle-served parking area on Air Cargo Road to make up the spaces. An off-site lot near SYR can be booked ahead on Triply.`,
     },
     {
       heading: "Off-Airport Parking Near SYR",
-      body: `**Candlewood Suites Syracuse Airport** — Hotel lot 1.9 miles from the terminal. Its shuttle runs **on demand from 4:00 AM to midnight**, with no shuttle from midnight to 4:00 AM. SYR asks for at least two hours before departure, so for a flight before about 6:30 AM, plan on a rideshare to the terminal. The lot list on this page shows today's rate, and a search with your dates shows the total with taxes and fees before you pay.`,
+      body: `Off-site lots Triply listed on December 8, 2026 (the list changes):
+
+**Candlewood Suites Syracuse Airport** — Hotel lot 1.9 miles from the terminal. Its shuttle runs **on demand from 4:00 AM to midnight**, with no shuttle from midnight to 4:00 AM. SYR asks for at least two hours before departure, so for a flight before about 6:30 AM, plan on a rideshare to the terminal. The lot list on this page shows today's rate, and a search with your dates shows the total with taxes and fees before you pay.`,
     },
     {
       heading: "Tips for Parking at Syracuse Airport",
@@ -50,12 +52,12 @@ The economy lots have a free 24/7 shuttle about every 10–12 minutes. SYR has n
     {
       question: "Is the Syracuse airport overflow lot open?",
       answer:
-        "No. Since March 2026, the Overflow Lot and the Arrivals B curb have been closed for construction of a new rental car facility, which the airport put at about 14 months. The airport added a shuttle-served parking area on Air Cargo Road instead.",
+        "Not as of December 8, 2026. Since early 2026, the Overflow Lot and the Arrivals B curb have been closed for construction of a new rental car facility, which the airport put at about 14 months. The airport added a shuttle-served parking area on Air Cargo Road instead.",
     },
     {
-      question: "Does the off-site SYR lot run a shuttle at night?",
+      question: "Do off-site SYR lots run a shuttle at night?",
       answer:
-        "Candlewood Suites Syracuse Airport runs its shuttle on demand from 4:00 AM to midnight, with none from midnight to 4:00 AM. Plan a rideshare for a late-night return.",
+        "On December 8, 2026, Triply listed Candlewood Suites Syracuse Airport, which runs its shuttle on demand from 4:00 AM to midnight, with none from midnight to 4:00 AM. Plan a rideshare for a late-night return.",
     },
     {
       question: "Where is the cell phone lot at Syracuse airport?",

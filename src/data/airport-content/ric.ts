@@ -1,10 +1,10 @@
 import { AirportContent } from "./types";
 
 const ricContent: AirportContent = {
-  publishedOn: "2026-11-19",
-  updatedOn: "2026-11-19",
+  publishedOn: "2026-12-08",
+  updatedOn: "2026-12-08",
   metaDescription:
-    "Richmond airport parking compared: RIC raised rates in July 2025 to $10–$40/day. Book an off-site RIC lot ahead and check its shuttle hours.",
+    "Richmond airport parking compared: on-airport parking at RIC runs $10–$40/day since July 2025. Book an off-site RIC lot ahead and check its shuttle hours.",
 
   sections: [
     {
@@ -21,7 +21,9 @@ Standard RIC parking needs no reservation, but the garages do fill: the airport 
     },
     {
       heading: "Off-Airport Parking Near RIC — Check the Shuttle Hours",
-      body: `**Sheraton Richmond Airport** — Hotel lot 1.1 miles from the terminal, the closest we list. Shuttle **every 30 minutes from 4:00 AM to 1:00 AM**; no shuttle from 1:00 to 4:00 AM.
+      body: `Off-site lots Triply listed on December 8, 2026 (the list changes):
+
+**Sheraton Richmond Airport** — Hotel lot 1.1 miles from the terminal. Shuttle **every 30 minutes from 4:00 AM to 1:00 AM**; no shuttle from 1:00 to 4:00 AM.
 
 **Best Western Plus Richmond Airport** — Hotel lot 1.5 miles out with **no shuttle**, so plan on an Uber or Lyft to the terminal and back.
 
@@ -36,7 +38,7 @@ The lot list on this page shows today's rates, and a search with your dates show
     },
     {
       heading: "Tips for Parking at Richmond Airport",
-      body: `• **Match the shuttle to your flight** — Off-site shuttle hours differ by lot, and some lots have none. RIC asks for at least two hours before an early-morning flight, and the earliest off-site shuttle we list starts at 4:00 AM, so for a flight before about 6:30 AM plan on a rideshare.
+      body: `• **Match the shuttle to your flight** — Off-site shuttle hours differ by lot, and some lots have none. RIC asks for at least two hours before an early-morning flight, and the earliest off-site shuttle Triply listed on December 8, 2026 starts at 4:00 AM, so for a flight before about 6:30 AM plan on a rideshare.
 • **Arrive on time** — RIC asks for 90 minutes before departure at quiet times and at least two hours on weekends, holidays and for early-morning flights. International flights: two hours.
 • **Valet by phone** — RIC valet can be arranged ahead at 804-226-3089.`,
     },
@@ -56,7 +58,7 @@ The lot list on this page shows today's rates, and a search with your dates show
     {
       question: "Do off-site Richmond airport lots have a shuttle?",
       answer:
-        "Some do, on set hours: Sheraton Richmond Airport every 30 minutes from 4:00 AM to 1:00 AM, and DoubleTree by Hilton Richmond Airport every 30 minutes from 5:00 AM to midnight. Best Western Plus Richmond Airport has no shuttle, so plan on a rideshare.",
+        "On December 8, 2026, some did, on set hours: Sheraton Richmond Airport every 30 minutes from 4:00 AM to 1:00 AM, and DoubleTree by Hilton Richmond Airport every 30 minutes from 5:00 AM to midnight. Best Western Plus Richmond Airport has no shuttle, so plan on a rideshare.",
     },
     {
       question: "Did Richmond airport parking go up?",

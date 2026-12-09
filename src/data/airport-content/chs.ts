@@ -1,15 +1,15 @@
 import { AirportContent } from "./types";
 
 const chsContent: AirportContent = {
-  publishedOn: "2026-11-19",
-  updatedOn: "2026-11-19",
+  publishedOn: "2026-12-08",
+  updatedOn: "2026-12-08",
   metaDescription:
-    "Charleston airport parking compared: CHS lots run $13–$21/day, first come, first served, and the overflow lot fills at holidays. Book an off-site CHS lot ahead.",
+    "Charleston airport parking compared: self-parking at CHS runs $13–$21/day, and the overflow lot fills at holidays. Compare off-site CHS lots.",
 
   sections: [
     {
       heading: "Charleston Airport Parking — What CHS Charges",
-      body: `Charleston International Airport has one terminal with two concourses, A and B. All on-airport parking is first come, first served: CHS takes no parking reservations.
+      body: `Charleston International Airport has one terminal with two concourses, A and B. CHS's parking page offers no way to reserve an on-airport space.
 
 Current daily maximums at CHS:
 • **Hourly Parking Garage** — $3 an hour, up to $21 a day
@@ -18,11 +18,13 @@ Current daily maximums at CHS:
 • **Overflow Lot** (behind the CRAA Annex, off Porsche Blvd.) — up to $13 a day, shuttle every five minutes, opened when Economy is full
 • **Valet** — up to $25 a day; drop off at the curb, pick up at the desk at the end of baggage claim
 
-The airport says the Overflow Lot is often needed in busy seasons, including holiday travel. For a stay of 4 days or more, an off-site lot near CHS can be booked ahead on Triply.`,
+The airport says the Overflow Lot is often needed in busy seasons, including holiday travel. Off-site lots near CHS can be booked ahead on Triply when they have space; the lot list on this page shows what is open for your dates.`,
     },
     {
       heading: "Off-Airport Parking Near CHS",
-      body: `**Embassy Suites Charleston Airport** — Hotel lot 2.5 miles from the terminal, bookable for stays of 4 days or more. Its shuttle runs **every 30 minutes from 5:30 AM to 10:00 PM, with no shuttle overnight**, so check it against your flight times, especially an early departure or a late return. The lot list on this page shows today's rate, and a search with your dates shows the total with taxes and fees before you pay.`,
+      body: `Off-site lots Triply listed on December 8, 2026 (the list changes):
+
+**Embassy Suites Charleston Airport** — Hotel lot 2.5 miles from the terminal, with a 4-day minimum stay. On December 8, 2026 it showed no space for the following week. Its shuttle runs **every 30 minutes from 5:30 AM to 10:00 PM, with no shuttle overnight**, so check it against your flight times, especially an early departure or a late return. The lot list on this page shows whether it has space and today's rate, and a search with your dates shows the total with taxes and fees before you pay.`,
     },
     {
       heading: "More Parking Coming to CHS",
@@ -46,7 +48,7 @@ The airport says the Overflow Lot is often needed in busy seasons, including hol
     {
       question: "Can I reserve parking at Charleston airport?",
       answer:
-        "Not on the airport: CHS parking is first come, first served. For stays of 4 days or more, you can book an off-site lot near CHS ahead on Triply, with free cancellation up to 24 hours before check-in on most bookings.",
+        "Not on the airport: CHS's parking page offers no way to reserve a space. You can book an off-site lot near CHS ahead on Triply when it has space, with free cancellation up to 24 hours before check-in on most bookings.",
     },
     {
       question: "What is the cheapest parking at CHS?",
@@ -54,9 +56,9 @@ The airport says the Overflow Lot is often needed in busy seasons, including hol
         "On the airport, the Economy and Overflow lots are the cheapest at up to $13 a day, with a shuttle every five minutes. Off-site prices change with your dates; the lot list on this page shows current rates.",
     },
     {
-      question: "Does the off-site CHS lot run a shuttle at night?",
+      question: "Do off-site CHS lots run a shuttle at night?",
       answer:
-        "Embassy Suites Charleston Airport runs its shuttle every 30 minutes from 5:30 AM to 10:00 PM. There is no shuttle overnight, so plan a rideshare for a flight outside those hours.",
+        "On December 8, 2026, Triply listed Embassy Suites Charleston Airport, which runs its shuttle every 30 minutes from 5:30 AM to 10:00 PM. There is no shuttle overnight, so plan a rideshare for a flight outside those hours.",
     },
     {
       question: "Where is the cell phone lot at Charleston airport?",

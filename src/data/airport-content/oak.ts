@@ -1,10 +1,10 @@
 import { AirportContent } from "./types";
 
 const oakContent: AirportContent = {
-  publishedOn: "2026-11-19",
-  updatedOn: "2026-11-19",
+  publishedOn: "2026-12-08",
+  updatedOn: "2026-12-08",
   metaDescription:
-    "Oakland airport parking rates compared: OAK lots run $18–$40/day, tax included. Book an off-site OAK lot with a 24/7 shuttle ahead, with free cancellation.",
+    "Oakland airport parking compared: on-airport parking at OAK runs $18–$40/day, tax included. Compare off-site OAK lots with shuttles and book ahead on Triply.",
 
   sections: [
     {
@@ -21,13 +21,15 @@ The Daily, Premier and Hourly lots are within walking distance of the terminals,
     },
     {
       heading: "Off-Airport Parking Near OAK",
-      body: `**Airpark Oakland Parking** — Lot 1.3 miles from the terminals with a shuttle **24/7, every 10 minutes**.
+      body: `Off-site lots Triply listed on December 8, 2026 (the list changes):
+
+**Airpark Oakland Parking** — Lot 1.3 miles from the terminals with a shuttle **24/7, every 10 minutes**.
 
 **Spring Park Airport Parking** — Lot 1.4 miles out with a **24/7 on-demand** shuttle.
 
 **Express Park Fly** — Lot 1.7 miles out with a **24/7 on-demand** shuttle.
 
-Every lot we list here runs around the clock, so red-eyes and late returns are covered. The lot list on this page shows today's rates, and a search with your dates shows the total with taxes and fees before you pay.`,
+Each of these lists a 24/7 shuttle, which covers red-eyes and late returns. The lot list on this page shows today's rates, and a search with your dates shows the total with taxes and fees before you pay.`,
     },
     {
       heading: "Getting To and From OAK",
@@ -51,12 +53,12 @@ Every lot we list here runs around the clock, so red-eyes and late returns are c
     {
       question: "What is the cheapest parking at OAK?",
       answer:
-        "On the airport, Economy Parking is the cheapest at up to $18 per 24 hours, with a free shuttle every 15–20 minutes (on demand from 2 to 5 AM). Off-site lots near OAK with 24/7 shuttles are bookable on Triply; their prices change with your dates, and the lot list on this page shows current rates.",
+        "On the airport, Economy Parking is the cheapest at up to $18 per 24 hours, with a free shuttle every 15–20 minutes (on demand from 2 to 5 AM). On December 8, 2026, the off-site lots Triply listed near OAK had 24/7 shuttles; their prices change with your dates, and the lot list on this page shows current rates.",
     },
     {
       question: "Do off-site Oakland airport lots run a shuttle at night?",
       answer:
-        "Yes. Airpark Oakland Parking (1.3 miles out) runs every 10 minutes around the clock, and Spring Park Airport Parking (1.4 miles) and Express Park Fly (1.7 miles) run 24/7 on demand.",
+        "The lots listed on December 8, 2026 do. Airpark Oakland Parking (1.3 miles out) runs every 10 minutes around the clock, and Spring Park Airport Parking (1.4 miles) and Express Park Fly (1.7 miles) run 24/7 on demand.",
     },
     {
       question: "Is parking tax included in OAK's rates?",
