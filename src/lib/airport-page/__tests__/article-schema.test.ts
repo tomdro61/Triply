@@ -19,7 +19,6 @@ const DATA = {
   closestLot: null,
   totalLots: 3,
   priceRange: { min: 10, max: 20 },
-  hasShuttle: true,
   commonAmenities: [],
   distanceRange: null,
   locationsConsidered: 3,

@@ -37,7 +37,6 @@ export interface AirportPageData {
   closestLot: UnifiedLot | null;
   totalLots: number;
   priceRange: { min: number; max: number } | null;
-  hasShuttle: boolean;
   commonAmenities: string[];
   distanceRange: { min: number; max: number } | null;
   /**
@@ -230,7 +229,6 @@ export const fetchAirportPageData = cache(async function fetchAirportPageData(
       closestLot: null,
       totalLots: 0,
       priceRange: null,
-      hasShuttle: false,
       commonAmenities: [],
       distanceRange: null,
       locationsConsidered,
@@ -264,7 +262,6 @@ export const fetchAirportPageData = cache(async function fetchAirportPageData(
     return best;
   }, null);
 
-  const hasShuttle = lots.some((l) => l.shuttleInfo?.summary);
 
   // Count amenity frequency across all lots
   const amenityCounts = new Map<string, number>();
@@ -292,7 +289,6 @@ export const fetchAirportPageData = cache(async function fetchAirportPageData(
       prices.length > 0
         ? { min: Math.min(...prices), max: Math.max(...prices) }
         : null,
-    hasShuttle,
     commonAmenities,
     distanceRange:
       distances.length > 0
