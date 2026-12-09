@@ -74,7 +74,18 @@ const STOPPED = new RegExp(
 const NEGATED = /\bno\s+(?:complimentary|free)\s+shuttles?\b/i;
 /** Words that say a shuttle runs at some time, next to a "no shuttle" or a stop. */
 const ALSO_RUNS = new RegExp(
-  String.raw`${RANGE_SRC}|\bshuttles?\s+(?:runs?|operates?)\b|\bevery\s+(?:\d|hour|half)|\bhourly\b|\bon[\s-]demand\b|\bshuttles?\b[^.;]*\b24(?:\/7|\s*(?:hours|hrs))`,
+  [
+    // Hours: a range, also with "until", "thru" or an em dash ("4 AM until midnight", "5 AM — 11 PM"),
+    // and 24-hour times ("04:00–23:00"). "until" stays out of RANGE_SRC, which GAPS uses.
+    RANGE_SRC,
+    String.raw`(?:${TIME}|\b\d{1,2}(?::\d\d)?)\s*(?:—|until|thru)\s*${TIME}`,
+    String.raw`\b\d{1,2}:\d\d\s*(?:-|–|—|to)\s*\d{1,2}:\d\d\b`,
+    // A frequency.
+    String.raw`\bevery\s+(?:\d|hour|half)|\bhourly\b|\bon[\s-]demand\b|\btop\s+of\s+(?:the\s+)?hour\b|\bon\s+the\s+hour\b|\bonce\s+an\s+hour\b`,
+    // A claim that it runs: "Shuttle runs …", "24/7 shuttle", "complimentary airport shuttle", "shuttle around the clock".
+    String.raw`\bshuttles?\s+(?:runs?|operates?)\b|\bshuttles?\b[^.;]*\b24(?:\/7|\s*(?:hours|hrs))`,
+    String.raw`\b(?:complimentary|free|24\s*\/\s*7|24[\s-]*(?:hours?|hrs?))\s+(?:airport\s+)?shuttles?\b|\bshuttles?\s+(?:runs?\s+)?around\s+the\s+clock\b`,
+  ].join("|"),
   "i",
 );
 /** A sentence about something other than the shuttle ("Office hours 6 AM - 10 PM", "Uber on demand"). */
@@ -90,7 +101,8 @@ function alsoRuns(text: string): boolean {
   return text
     .split(/[.;]/)
     .filter((sentence) => /\bshuttles?\b/i.test(sentence) || !OTHER_SUBJECT.test(sentence))
-    .some((sentence) => sentence.split(",").some((part) => !NONE.test(part) && ALSO_RUNS.test(part)));
+    // A "no shuttle" or "no free shuttle" part is the claim being weighed, never evidence against it.
+    .some((sentence) => sentence.split(",").some((part) => !NONE.test(part) && !NEGATED.test(part) && ALSO_RUNS.test(part)));
 }
 
 // "No shuttle", "not available" as the lot's whole answer.
@@ -157,7 +169,8 @@ export function shuttleStatus(summary: string | null | undefined): ShuttleStatus
     STOPPED.test(sentence) || NONE.test(sentence) || CAUTION.test(sentence) ? sentence : " ",
   );
   const rest = GAPS.reduce((t, gap) => t.replace(gap, " "), withoutCruise);
-  if (NEGATED.test(rest)) return "none";
+  // "No free shuttle; paid shuttle every 30 min": a shuttle still runs, so not "none".
+  if (NEGATED.test(rest)) return alsoRuns(rest) ? "unknown" : "none";
   // A stop word ("suspended", "until further notice") wins over the hours it used to run.
   if (STOPPED.test(rest)) return "none";
   // "No shuttle" as the answer. A walk, AirTrain or valet beside it doesn't change that.

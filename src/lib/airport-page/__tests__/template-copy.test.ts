@@ -339,4 +339,32 @@ describe("a shuttle that runs on some days or hours is never called no shuttle",
   ])("hours about something else don't undo a no shuttle: %s", (summary) => {
     expect(shuttleStatus(summary)).toBe("none");
   });
+  // #213 round 2 (Tom's pass): a run sign beside a "no shuttle". Ten of these still read "none" after 9d761cd.
+  it.each([
+    // Staging test lot 195's own summary.
+    "4 AM - midnight to airport every 30 minutes; on demand from the airport. No shuttle during off times.",
+    "Shuttle Every Half Hour. No shuttle after hours.",
+    "24/7, every hour. No shuttle after hours.",
+    "Hourly shuttle. No shuttle after hours.",
+    "Shuttle at the top of the hour. No shuttle after hours.",
+    "Shuttle on the hour. No shuttle after hours.",
+    "Shuttle once an hour. No shuttle after hours.",
+    "Shuttle runs 4 AM until midnight; no shuttle overnight.",
+    "Shuttle 5 AM — 11 PM; no shuttle overnight",
+    "Shuttle 04:00–23:00; no shuttle overnight",
+    "Complimentary shuttle to the terminal. No shuttle fee.",
+    "24/7 shuttle. No shuttle reservation needed.",
+    "24-hour shuttle to the terminal. No shuttle reservation needed.",
+    "Complimentary airport shuttle. Shuttle not available for oversized vehicles.",
+    "Shuttle around the clock. No shuttle reservations.",
+    "No free shuttle; paid shuttle every 30 min",
+  ])("a run sign beside a 'no shuttle' makes it unclear: %s", (summary) => {
+    expect(shuttleStatus(summary)).toBe("unknown");
+  });
+  it.each(["There is no complimentary shuttle", "No complimentary shuttle", "No free shuttle. Uber on demand", "No shuttle 24/7"])(
+    "a 'no shuttle' is never its own evidence of a shuttle: %s",
+    (summary) => {
+      expect(shuttleStatus(summary)).toBe("none");
+    },
+  );
 });
