@@ -88,12 +88,9 @@ export { generateSlug };
 //         on nearly every YYZ search: no CDN cache and a Sentry event each
 //         (2026-11-18). Remove the id once a tax-included lot can be converted
 //         or ResLab's figures for it add up.
-//   274 — ARB Parking Philadelphia (PHL), production ResLab id: every create
-//         since 2026-12-01 failed with HTTP 500 "This property's system seems
-//         down" (Dec 1, 2 and 3), so a customer paid and got no reservation.
-//         Prices still quote, so it kept selling. Remove the id once ResLab
-//         confirms the lot's link is back and a reservation goes through.
-export const BLOCKED_RESLAB_LOCATION_IDS: ReadonlySet<number> = new Set([416, 242, 274]);
+// (274, ARB Parking Philadelphia, was hidden Dec 3–10, 2026 while ResLab could
+// not create its reservations: #224, restored on Tom's word that it is back.)
+export const BLOCKED_RESLAB_LOCATION_IDS: ReadonlySet<number> = new Set([416, 242]);
 
 // ResLab's TEST locations (194–197, see TEST_RESLAB_LOCATION_IDS) are real,
 // bookable listings in the production channel: "TEST - Due at location with
