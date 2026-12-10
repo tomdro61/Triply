@@ -89,7 +89,7 @@ export { generateSlug };
 //         (2026-11-18). Remove the id once a tax-included lot can be converted
 //         or ResLab's figures for it add up.
 // (274, ARB Parking Philadelphia, was hidden Dec 3–10, 2026 while ResLab could
-// not create its reservations: #224, restored on Tom's word that it is back.)
+// not create its reservations: #224, restored after ResLab confirmed it is back.)
 export const BLOCKED_RESLAB_LOCATION_IDS: ReadonlySet<number> = new Set([416, 242]);
 
 // ResLab's TEST locations (194–197, see TEST_RESLAB_LOCATION_IDS) are real,
