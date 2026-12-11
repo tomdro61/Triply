@@ -255,3 +255,19 @@ describe("sitemap blog airport hubs — only hubs with posts (a hub with none is
     await expect(segment(BLOG_AIRPORT_HUBS_ID)).rejects.toThrow();
   });
 });
+
+describe("sitemap blog posts — merged (redirected) posts are not listed", () => {
+  it("drops a post whose slug is in blog-redirects.json and keeps the rest", async () => {
+    const { BLOG_ID_START } = await import("@/lib/sitemap-config");
+    vi.mocked(cms.getPublishedPosts).mockResolvedValue({
+      docs: [
+        { slug: "seattle-airport-parking-doug-fox", updatedAt: "2026-12-01T00:00:00Z" },
+        { slug: "seattle-airport-parking", updatedAt: "2026-12-01T00:00:00Z", articleType: "hub" },
+      ],
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+    const urls = (await segment(BLOG_ID_START)).map((u) => u.url);
+    expect(urls.some((u) => u.endsWith("/blog/seattle-airport-parking-doug-fox"))).toBe(false);
+    expect(urls.some((u) => u.endsWith("/blog/seattle-airport-parking"))).toBe(true);
+  });
+});
