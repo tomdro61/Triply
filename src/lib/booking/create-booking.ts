@@ -2344,33 +2344,40 @@ async function fulfilClaimed(
           fallbackEmail: pi.metadata?.customerEmail ?? null,
           row: alertRow,
         });
+        const answer: CreateBookingResult = {
+          kind: "failed",
+          reason: "ResLab property system down",
+          userMessage: money === "refunded" ? PROPERTY_DOWN_REFUNDED : PROPERTY_DOWN_NOT_CHARGED,
+        };
         let moved: ReconciliationAlertRow | null;
         try {
           moved = await markTerminalRow(piId, terminal, `${PROPERTY_DOWN_STORED}: ${moneyWords} — ${failure.detail}`);
         } catch (writeError) {
-          // The money is released but the row could not say so. The outer catch
-          // hands the claim back, and every later caller finds the payment
-          // already released and stops, so nobody would tell the customer. Tell
-          // them (and the team) from the claimed row now — the email's
-          // idempotency key stops a second copy — then let the error go on.
+          // The money is released but the row could not say so, and every later
+          // caller finds the payment already released and stops: nobody else
+          // would tell the customer. Tell them (and the team) from the claimed
+          // row now — the email's idempotency key stops a second copy — and give
+          // this caller the true answer. Not rethrown: the money is settled, so a
+          // retry has nothing to do, and the outer catch would answer "please
+          // don't rebook". The row stays `processing` under this claim; the sweep
+          // closes it (`expired`, PI canceled) once the claim goes stale.
           capturePaymentError(
             new Error(
-              `Payment for ${piId}: ${moneyWords} after lot ${payload.locationId}'s system was down, but the row could not be marked ${terminal}. The customer and the team are told from the claimed row.`
+              `Payment for ${piId}: ${moneyWords} after lot ${payload.locationId}'s system was down, but the row could not be marked ${terminal} (${
+                writeError instanceof Error ? writeError.message : String(writeError)
+              }). The customer and the team are told from the claimed row.`
             ),
             { stripePaymentIntentId: piId, amount: pi.amount / 100, fingerprint: ["reslab-property-down-row-write", piId], ownDataOnly: true }
           );
           await schedulePropertyDownAlert(alertWith(alertRowFromClaim(row)));
-          throw writeError;
+          await releaseCart(piId);
+          return answer;
         }
         // Only the caller whose write moved the row tells the team and the
         // customer, after the response; a racing caller alerts nothing.
         if (moved) await schedulePropertyDownAlert(alertWith(moved));
         await releaseCart(piId);
-        return {
-          kind: "failed",
-          reason: "ResLab property system down",
-          userMessage: money === "refunded" ? PROPERTY_DOWN_REFUNDED : PROPERTY_DOWN_NOT_CHARGED,
-        };
+        return answer;
       }
 
       const terminal =

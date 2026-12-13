@@ -3845,7 +3845,7 @@ describe("PR 2 — a fast 'system seems down' 500 is a definite no", () => {
     expect(await reconciliationAlerts()).toHaveBeenCalledTimes(1);
   });
 
-  it("the row cannot be marked after the release: the customer and team are still told (from the claimed row), once", async () => {
+  it("the row cannot be marked after the release: this caller still answers truly, and the customer and team are told (from the claimed row), once", async () => {
     db.seed("pending_bookings", [pendingRow()]);
     stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
     failAfter(400, new ReslabError(500, downBody()));
@@ -3853,10 +3853,12 @@ describe("PR 2 — a fast 'system seems down' 500 is a definite no", () => {
 
     const out = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
 
-    // The outer catch hands the claim back, as for any database fault.
-    expect(out).toMatchObject({ kind: "needs_reconciliation", retryable: true });
+    // The money is settled, so this caller gets the true answer, not "please
+    // don't rebook"; the row stays under this claim for the sweep to close.
+    expect(out).toEqual({ kind: "failed", reason: "ResLab property system down", userMessage: NOT_CHARGED });
     expect(cancelPaymentIntent).toHaveBeenCalledTimes(1);
-    expect(db.tables.pending_bookings[0].status).toBe("pending");
+    expect(db.tables.pending_bookings[0].status).toBe("processing");
+    expect(db.tables.cart_claims.filter((c) => c.released_at == null)).toHaveLength(0);
     const messages = paymentErrorCalls().map(([e]) => (e as Error).message);
     const perLot = messages.findIndex((m) => m.startsWith("ResLab lot 42 refused a booking"));
     const rowWrite = messages.findIndex((m) => m.includes("could not be marked released_failed"));
@@ -3873,7 +3875,7 @@ describe("PR 2 — a fast 'system seems down' 500 is a definite no", () => {
     // A later caller finds the hold cancelled and stops: no second create, no second alert.
     stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent({ status: "canceled" }));
     const again = await createBooking({ source: "client", stripePaymentIntentId: PI });
-    expect(again).toMatchObject({ kind: "failed" });
+    expect(again.kind).toBe("in_progress"); // the claim is fresh; the page asks again
     expect(reslabMock.createReservation).toHaveBeenCalledTimes(1);
     expect(alert).toHaveBeenCalledTimes(1);
   });
