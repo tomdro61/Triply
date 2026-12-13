@@ -81,7 +81,9 @@ describe("buildPropertyDownEmail — the wording Tom approved (Dec 13, 2026)", (
     expect(email.text).toContain(
       "You have not been charged. We've released the $94.00 hold on your card. If your bank still shows it as pending, it will drop off on its own. How quickly depends on your bank, usually a few days."
     );
-    expect(email.text).toContain("Your parking is not booked, so please book a different lot for this trip: https://www.triplypro.com/search?airport=PHL");
+    expect(email.text).toContain(
+      "Your parking is not booked, so please book a different lot for this trip: https://www.triplypro.com/search?airport=PHL&checkin=2026-12-12&checkout=2026-12-15"
+    );
     expect(email.text).toContain(`Your reference: ${PI}. Quote it if you contact us at support@triplypro.com.`);
     expect(email.html).toContain("<strong>You have not been charged.</strong>");
     expect(email.html).toContain("Find parking at PHL");
@@ -125,6 +127,11 @@ describe("buildPropertyDownEmail — the wording Tom approved (Dec 13, 2026)", (
     }
   });
 
+  it("the search link carries the trip's dates only when both read as dates", () => {
+    const odd = buildPropertyDownEmail(input({ row: row({ from_date: "soon", to_date: "2026-12-15 16:00:00" }) }));
+    expect(odd?.text).toContain("this trip: https://www.triplypro.com/search?airport=PHL\n");
+  });
+
   it("no lot name: says 'your parking'", () => {
     const email = buildPropertyDownEmail(input({ row: row({ location_name: null }) }));
     expect(email?.subject).toBe("We couldn't book your parking — you have not been charged");
@@ -147,7 +154,7 @@ describe("buildPropertyDownEmail — the wording Tom approved (Dec 13, 2026)", (
 
 describe("propertyDownEmbed — the Discord line", () => {
   it("live: lot, dates, money, emailed, ResLab's time, the hide-the-lot hint, the Stripe link", () => {
-    const embed = propertyDownEmbed(input(), true);
+    const embed = propertyDownEmbed(input(), "sent");
     expect(embed.title).toBe("Lot 274 refused a booking: system down");
     expect(embed.description).toContain("ARB Parking Philadelphia (PHL) · Dec 12, 2026 at 10:00 AM → Dec 15, 2026 at 4:00 PM");
     expect(embed.description).toContain("Customer not charged ($94.00 hold released) and emailed. ResLab answered in 0.7 s.");
@@ -157,10 +164,22 @@ describe("propertyDownEmbed — the Discord line", () => {
   });
 
   it("test mode: [TEST] and the test dashboard; refunded and not-emailed are said", () => {
-    const embed = propertyDownEmbed(input({ row: row({ livemode: false }), money: "refunded" }), false);
+    const embed = propertyDownEmbed(input({ row: row({ livemode: false }), money: "refunded" }), "no_email");
     expect(embed.title).toBe("[TEST] Lot 274 refused a booking: system down");
-    expect(embed.description).toContain("Customer refunded ($94.00) — NOT emailed");
+    expect(embed.description).toContain("Customer refunded ($94.00) — NOT emailed (no address on file): contact them from Stripe.");
     expect(embed.description).toContain(`https://dashboard.stripe.com/test/payments/${PI}`);
+  });
+
+  it("says how the email went: never 'emailed' unless it was", () => {
+    expect(propertyDownEmbed(input(), "failed").description).toContain(
+      "Customer not charged ($94.00 hold released) — the customer email FAILED: contact them from Stripe."
+    );
+    expect(propertyDownEmbed(input(), "unconfirmed").description).toContain(
+      "— the customer email did not confirm in time (it may still arrive): check Resend, then contact them from Stripe."
+    );
+    for (const outcome of ["failed", "unconfirmed", "no_email"] as const) {
+      expect(propertyDownEmbed(input(), outcome).description).not.toContain("and emailed");
+    }
   });
 });
 
@@ -176,8 +195,15 @@ describe("alertPropertyDown", () => {
     const [mail, sendOpts] = send.mock.calls[0];
     expect(mail.to).toBe("ada@example.com");
     expect(mail.subject).toContain("you have not been charged");
+    expect(mail.replyTo).toBe("support@triplypro.com"); // a reply reaches a person, not bookings@
     expect(sendOpts).toEqual({ idempotencyKey: `property-down/customer/${PI}` });
     expect(capturePaymentError).not.toHaveBeenCalled();
+  });
+
+  it("the email goes first; the Discord line is posted after it with the outcome", async () => {
+    await alertPropertyDown(input());
+    expect(send.mock.invocationCallOrder[0]).toBeLessThan(postToDiscord.mock.invocationCallOrder[0]);
+    expect(postToDiscord.mock.calls[0][1].description).toContain("and emailed.");
   });
 
   it("test mode: no @here", async () => {
@@ -216,11 +242,36 @@ describe("alertPropertyDown", () => {
     expect(capturePaymentError).not.toHaveBeenCalled();
   });
 
-  it("the email fails: 'failed' and one report; never throws", async () => {
+  it("the email fails: 'failed', one report PER PAYMENT, and Discord says FAILED; never throws", async () => {
     send.mockRejectedValue(new Error("resend down"));
     const result = await alertPropertyDown(input());
     expect(result).toEqual({ team: true, customer: "failed" });
-    expect((capturePaymentError.mock.calls[0][0] as Error).message).toMatch(/customer email failed — resend down/);
+    expect((capturePaymentError.mock.calls[0][0] as Error).message).toMatch(/customer email failed for pi_down_1 — resend down/);
+    expect(capturePaymentError.mock.calls[0][1].fingerprint).toEqual(["property-down-alert", "customer email", PI]);
+    const description: string = postToDiscord.mock.calls[0][1].description;
+    expect(description).toContain("the customer email FAILED");
+    expect(description).not.toContain("and emailed");
+  });
+
+  it("Resend answers with an error object: 'failed', and Discord says so", async () => {
+    send.mockResolvedValue({ data: null, error: { name: "validation_error", message: "Invalid to address" } });
+    const result = await alertPropertyDown(input());
+    expect(result.customer).toBe("failed");
+    expect(postToDiscord.mock.calls[0][1].description).toContain("the customer email FAILED");
+  });
+
+  it("Resend does not answer in time: 'unconfirmed', and Discord says it may still arrive", async () => {
+    vi.useFakeTimers();
+    try {
+      send.mockReturnValue(new Promise(() => {}));
+      const pending = alertPropertyDown(input());
+      await vi.advanceTimersByTimeAsync(4_000);
+      const result = await pending;
+      expect(result).toEqual({ team: true, customer: "unconfirmed" });
+      expect(postToDiscord.mock.calls[0][1].description).toContain("did not confirm in time");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("no address anywhere: no email, and the Discord line says so", async () => {
@@ -240,11 +291,17 @@ describe("alertPropertyDown", () => {
 });
 
 describe("schedulePropertyDownAlert", () => {
-  it("inside a request: handed to after(), nothing sent yet", async () => {
+  it("inside a request: handed to after(), nothing sent yet; the callback sends both", async () => {
     await schedulePropertyDownAlert(input());
     expect(after).toHaveBeenCalledTimes(1);
     expect(postToDiscord).not.toHaveBeenCalled();
     expect(send).not.toHaveBeenCalled();
+    // What Vercel runs after the response: the real alert, not a stub.
+    const callback = after.mock.calls[0][0] as () => Promise<unknown>;
+    await expect(callback()).resolves.toEqual({ team: true, customer: "sent" });
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0][1]).toEqual({ idempotencyKey: `property-down/customer/${PI}` });
+    expect(postToDiscord).toHaveBeenCalledTimes(1);
   });
 
   it("outside a request (after throws): runs inline", async () => {

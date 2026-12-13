@@ -31,7 +31,7 @@ vi.mock("@/lib/stripe/client", async () => {
 });
 vi.mock("@/lib/reslab/client", async () => {
   const actual = await vi.importActual<typeof import("@/lib/reslab/client")>("@/lib/reslab/client");
-  return { reslab: reslabMock, ReslabError: actual.ReslabError, stripHtml: actual.stripHtml };
+  return { reslab: reslabMock, ReslabError: actual.ReslabError, isReslabSignInFailure: actual.isReslabSignInFailure, stripHtml: actual.stripHtml };
 });
 vi.mock("@/lib/resend/send-booking-confirmation", () => ({
   sendBookingConfirmation: vi.fn(async () => ({ success: true, emailId: "em_1" })),

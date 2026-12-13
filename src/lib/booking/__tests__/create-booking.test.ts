@@ -77,7 +77,7 @@ vi.mock("@/lib/reslab/client", async () => {
   const actual = await vi.importActual<
     typeof import("@/lib/reslab/client")
   >("@/lib/reslab/client");
-  return { reslab: reslabMock, ReslabError: actual.ReslabError, stripHtml: actual.stripHtml };
+  return { reslab: reslabMock, ReslabError: actual.ReslabError, isReslabSignInFailure: actual.isReslabSignInFailure, stripHtml: actual.stripHtml };
 });
 
 vi.mock("@/lib/resend/send-booking-confirmation", () => ({
@@ -3653,7 +3653,12 @@ describe("PR 2 — a fast 'system seems down' 500 is a definite no", () => {
     expect(db.tables.bookings).toHaveLength(0);
     const stored = db.tables.pending_bookings[0];
     expect(stored.status).toBe("released_failed");
-    expect(String(stored.last_error)).toContain("answered in 712 ms");
+    expect(stored.last_error).toBe(
+      'ResLab lot system down: payment released — HTTP 500 "This property\'s system seems down", errors [], answered in 712 ms'
+    );
+    // The cart claim is let go, so the customer can book again at once.
+    expect(db.tables.cart_claims.length).toBeGreaterThan(0);
+    expect(db.tables.cart_claims.filter((c) => c.released_at == null)).toHaveLength(0);
 
     // ONE Sentry event, grouped per lot, no request data, no customer details;
     // the generic "rejected" and the AMBIGUOUS events are NOT raised.
@@ -3701,6 +3706,9 @@ describe("PR 2 — a fast 'system seems down' 500 is a definite no", () => {
     expect(createRefund).toHaveBeenCalledWith(PI, undefined, `refund:${PI}`);
     expect(cancelPaymentIntent).not.toHaveBeenCalled();
     expect(db.tables.pending_bookings[0].status).toBe("refunded_failed");
+    const lastError = String(db.tables.pending_bookings[0].last_error);
+    expect(lastError).toMatch(/^ResLab lot system down: payment refunded — HTTP 500/);
+    expect(lastError).not.toMatch(/not been charged/);
     expect((paymentErrorCalls()[0][0] as Error).message).toContain("(payment refunded;");
     expect((await alerts()).mock.calls[0][0]).toMatchObject({ money: "refunded" });
   });
@@ -3771,18 +3779,118 @@ describe("PR 2 — a fast 'system seems down' 500 is a definite no", () => {
     const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
 
     expect(out).toMatchObject({ kind: "failed", userMessage: NOT_CHARGED });
+    expect(cancelPaymentIntent).toHaveBeenCalledTimes(1);
     expect(await alerts()).not.toHaveBeenCalled();
   });
 
-  it("a later caller after the release is answered from the row: 'not charged', and ResLab is not called again", async () => {
-    db.seed("pending_bookings", [pendingRow({ status: "released_failed", last_error: "system down" })]);
+  const STORED_RELEASED =
+    'ResLab lot system down: payment released — HTTP 500 "This property\'s system seems down", errors [], answered in 712 ms';
+
+  it("a later caller (the webhook won) gets the same 'choose a different lot' answer, and ResLab is not called again", async () => {
+    db.seed("pending_bookings", [pendingRow({ status: "released_failed", last_error: STORED_RELEASED })]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent({ status: "canceled" }));
+
+    const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
+
+    expect(out).toEqual({ kind: "failed", reason: "payment already released: lot system down", userMessage: NOT_CHARGED });
+    expect(reslabMock.createReservation).not.toHaveBeenCalled();
+    expect(await alerts()).not.toHaveBeenCalled();
+  });
+
+  it("a later caller after a property-down REFUND is told about the refund, not 'not charged'", async () => {
+    db.seed("pending_bookings", [
+      pendingRow({ status: "refunded_failed", last_error: STORED_RELEASED.replace("payment released", "payment refunded") }),
+    ]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(
+      paymentIntent({ status: "succeeded", latest_charge: { amount_refunded: 9400 } })
+    );
+
+    const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
+
+    expect(out).toMatchObject({ kind: "failed" });
+    if (out.kind !== "failed") return;
+    expect(out.userMessage).toMatch(/^The parking facility couldn't accept this booking right now\. We've refunded your payment in full/);
+    expect(out.userMessage).not.toMatch(/not been charged/);
+    expect(reslabMock.createReservation).not.toHaveBeenCalled();
+  });
+
+  it("any other released row keeps the generic answer", async () => {
+    db.seed("pending_bookings", [pendingRow({ status: "released_failed", last_error: "Validation error — HTTP 422: x" })]);
     stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent({ status: "canceled" }));
 
     const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
 
     expect(out).toMatchObject({ kind: "failed" });
-    if (out.kind === "failed") expect(out.userMessage).toMatch(/You have not been charged/);
-    expect(reslabMock.createReservation).not.toHaveBeenCalled();
+    if (out.kind === "failed") expect(out.userMessage).toBe("This booking couldn't be completed. You have not been charged — please start your booking again.");
+  });
+
+  it("an earlier attempt with no recorded outcome: the refusal says nothing about it, so the money stays held", async () => {
+    // A row handed back after an earlier create began (a crash, or a failed
+    // write of the reservation number): that create may have committed.
+    db.seed("pending_bookings", [pendingRow({ reslab_attempt_started_at: "2026-12-13T10:00:00.000Z" })]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+    failAfter(400, new ReslabError(500, downBody()));
+
+    const out = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+
+    expect(out).toEqual({ kind: "needs_reconciliation", reason: "ResLab ambiguous failure", retryable: false });
+    expect(cancelPaymentIntent).not.toHaveBeenCalled();
+    expect(createRefund).not.toHaveBeenCalled();
+    const stored = db.tables.pending_bookings[0];
+    expect(stored.status).toBe("needs_reconciliation");
+    expect(String(stored.last_error)).toContain("an earlier attempt (started 2026-12-13T10:00:00.000Z) has no recorded outcome");
+    const ambiguous = paymentErrorCalls().find(([e]) => (e as Error).message.startsWith("AMBIGUOUS"));
+    expect((ambiguous?.[0] as Error).message).toContain("an earlier attempt (started 2026-12-13T10:00:00.000Z) has no recorded outcome");
+    expect(await alerts()).not.toHaveBeenCalled();
+    expect(await reconciliationAlerts()).toHaveBeenCalledTimes(1);
+  });
+
+  it("the row cannot be marked after the release: the customer and team are still told (from the claimed row), once", async () => {
+    db.seed("pending_bookings", [pendingRow()]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+    failAfter(400, new ReslabError(500, downBody()));
+    db.failWhen("pending_bookings", "update", (p) => !!p && p.status === "released_failed", "connection reset");
+
+    const out = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+
+    // The outer catch hands the claim back, as for any database fault.
+    expect(out).toMatchObject({ kind: "needs_reconciliation", retryable: true });
+    expect(cancelPaymentIntent).toHaveBeenCalledTimes(1);
+    expect(db.tables.pending_bookings[0].status).toBe("pending");
+    const messages = paymentErrorCalls().map(([e]) => (e as Error).message);
+    const perLot = messages.findIndex((m) => m.startsWith("ResLab lot 42 refused a booking"));
+    const rowWrite = messages.findIndex((m) => m.includes("could not be marked released_failed"));
+    expect(perLot).toBeGreaterThanOrEqual(0);
+    expect(rowWrite).toBeGreaterThan(perLot); // alert first, then write
+    expect(paymentErrorCalls()[rowWrite][1]).toMatchObject({ fingerprint: ["reslab-property-down-row-write", PI], ownDataOnly: true });
+    const alert = await alerts();
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(alert.mock.calls[0][0]).toMatchObject({
+      money: "released",
+      row: expect.objectContaining({ location_name: "Lot A", airport_code: "JFK", from_date: FROM, to_date: TO }),
+    });
+
+    // A later caller finds the hold cancelled and stops: no second create, no second alert.
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent({ status: "canceled" }));
+    const again = await createBooking({ source: "client", stripePaymentIntentId: PI });
+    expect(again).toMatchObject({ kind: "failed" });
+    expect(reslabMock.createReservation).toHaveBeenCalledTimes(1);
+    expect(alert).toHaveBeenCalledTimes(1);
+  });
+
+  it("an ordinary 4xx refusal is unchanged: the generic 'rejected' event, ResLab's message, no property-down alert", async () => {
+    db.seed("pending_bookings", [pendingRow()]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+    failAfter(300, new ReslabError(422, `API request failed: ${JSON.stringify({ errors: ["vehicle_make is required"], message: "Validation error" })}`));
+
+    const out = await createBooking({ source: "client", stripePaymentIntentId: PI });
+
+    expect(out).toEqual({ kind: "failed", reason: "ResLab rejected the reservation", userMessage: "Validation error" });
+    expect(cancelPaymentIntent).toHaveBeenCalledTimes(1);
+    expect(db.tables.pending_bookings[0].status).toBe("released_failed");
+    const calls = paymentErrorCalls();
+    expect(calls.some(([e]) => (e as Error).message.startsWith("ResLab rejected the reservation (auth released)"))).toBe(true);
+    expect(calls.some(([, ctx]) => JSON.stringify(ctx ?? {}).includes("reslab-property-down"))).toBe(false);
     expect(await alerts()).not.toHaveBeenCalled();
   });
 });
