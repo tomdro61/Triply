@@ -113,7 +113,7 @@ class StepTimeout extends Error {
   }
 }
 
-function bounded<T>(step: string, ms: number, work: Promise<T>): Promise<T> {
+export function bounded<T>(step: string, ms: number, work: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new StepTimeout(step, ms)), ms);
@@ -135,7 +135,7 @@ function report(piId: string, step: string, error: unknown, perPayment = false):
  * Free text as plain Discord text: markdown escaped so a name or a supplier
  * error can't become a link or a heading, whitespace collapsed, clipped.
  */
-function plain(text: string, max = 300): string {
+export function plain(text: string, max = 300): string {
   const oneLine = text.replace(/\s+/g, " ").trim();
   const clipped = oneLine.length > max ? `${oneLine.slice(0, max - 1)}…` : oneLine;
   return clipped.replace(/([\\`*_~|>[\]()])/g, "\\$1").replace(/^([#-])/, "\\$1");
@@ -190,7 +190,7 @@ function moneyLine(money: MoneyOnCard): string {
   return "unknown — read the PaymentIntent in Stripe";
 }
 
-function stripeUrl(piId: string, live: boolean): string {
+export function stripeUrl(piId: string, live: boolean): string {
   return `https://dashboard.stripe.com/${live ? "" : "test/"}payments/${encodeURIComponent(piId)}`;
 }
 
@@ -205,7 +205,7 @@ function isLive(input: ReconciliationAlertInput, card: CardState): boolean {
 
 /** Resend answers a repeated idempotency key with one of these: the OTHER
  *  caller sent this email. Not a failure, and never "customer NOT emailed". */
-function isIdempotencyConflict(error: unknown): boolean {
+export function isIdempotencyConflict(error: unknown): boolean {
   const name = error && typeof error === "object" ? String((error as { name?: unknown }).name ?? "") : "";
   const message = error instanceof Error ? error.message : String(error);
   return /concurrent_idempotent_requests|invalid_idempotent_request|idempoten/i.test(`${name} ${message}`);

@@ -48,6 +48,7 @@ import {
   scheduleReconciliationAlert,
   type ReconciliationAlertRow,
 } from "./reconciliation-alert";
+import { schedulePropertyDownAlert } from "./property-down-alert";
 import { reservationSchema } from "@/lib/validation/schemas";
 import { redactForDigest } from "@/lib/digest/redact";
 import type { Attribution } from "@/lib/attribution/schema";
@@ -233,12 +234,58 @@ export interface CreateBookingInput {
 type ReslabFailure =
   /** ResLab definitively rejected. Nothing was created. Safe to release money.
    *  `detail` is the rejection body (truncated) for `last_error` + Sentry — a
-   *  bare "Validation error" told nobody WHICH field the lot wanted. */
-  | { definitive: true; userMessage: string; soldOut: boolean; detail: string | null }
+   *  bare "Validation error" told nobody WHICH field the lot wanted.
+   *  `propertyDown`: the fast "system seems down" 500 (isPropertyDown); the
+   *  customer's message is then chosen after the release, not taken from here. */
+  | { definitive: true; userMessage: string; soldOut: boolean; detail: string | null; propertyDown: boolean }
   /** Timeout or 5xx. A reservation MAY exist. Never retry, never blind-release. */
   | { definitive: false; userMessage: string; soldOut: false };
 
-function classifyReslabError(error: unknown): ReslabFailure {
+/**
+ * A create ResLab answered faster than this, with the "system seems down" 500,
+ * is a definite no; slower, it stays "maybe booked". The one risky shape is a
+ * lot's system that accepts the booking and then fails to answer in time; the
+ * known cases answered in about a second (Dec 1: 0.7 s). Every release records
+ * the real time (last_error, Sentry, the Discord line).
+ */
+export const PROPERTY_DOWN_MAX_MS = 5_000;
+
+/** "This property's system seems down…", with any apostrophe, any case. */
+const PROPERTY_DOWN_MESSAGE = /^this property['’‘ʼ`´]s system seems down/i;
+
+/**
+ * ResLab's catch-all for "the lot's own system raised an error" — the 2026-12-04
+ * plan, PR 2. HTTP 500, body `{"errors":[],"message":"This property's system
+ * seems down at the moment, please try again later or choose a different
+ * property.",…}`. Six known creates got it (Oct 8 staging lot 428, Oct 22 Fox
+ * lot 362, Dec 1–3 lot 274) and none left a reservation behind. ALL FOUR must
+ * hold; anything else (another message, a non-empty `errors`, a 502/503, a body
+ * that is not JSON, a slow answer) stays ambiguous, because releasing money for
+ * a reservation that did commit is the loss this whole path exists to avoid.
+ * Tom accepted the remaining risk on Dec 4, 2026 (ResLab never answered the
+ * question).
+ */
+function isPropertyDown(error: ReslabError, elapsedMs: number): boolean {
+  if (error.statusCode !== 500) return false;
+  // NaN (an unmeasured call) fails this comparison too: it stays ambiguous.
+  if (!(elapsedMs >= 0 && elapsedMs < PROPERTY_DOWN_MAX_MS)) return false;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(error.message.replace("API request failed: ", ""));
+  } catch {
+    return false;
+  }
+  if (!parsed || typeof parsed !== "object") return false;
+  const { message, errors } = parsed as { message?: unknown; errors?: unknown };
+  return (
+    typeof message === "string" &&
+    PROPERTY_DOWN_MESSAGE.test(message.trim()) &&
+    Array.isArray(errors) &&
+    errors.length === 0
+  );
+}
+
+function classifyReslabError(error: unknown, elapsedMs: number): ReslabFailure {
   // An AbortError from our own 10s timeout is the ambiguous case that created
   // the yb3246 orphan: we stopped listening, but ResLab may well have committed
   // the reservation. It is NOT a ReslabError, so it must be caught explicitly —
@@ -297,7 +344,19 @@ function classifyReslabError(error: unknown): ReslabFailure {
       } catch {
         // Keep the status-derived default; `detail` already holds the capped text.
       }
-      return { definitive: true, userMessage, soldOut, detail };
+      return { definitive: true, userMessage, soldOut, detail, propertyDown: false };
+    }
+
+    if (isPropertyDown(error, elapsedMs)) {
+      return {
+        definitive: true,
+        soldOut: false,
+        propertyDown: true,
+        // Replaced after the release (the money words depend on it); never
+        // ResLab's "choose a different property".
+        userMessage: PROPERTY_DOWN_NOT_CHARGED,
+        detail: `HTTP 500 "This property's system seems down", errors [], answered in ${Math.round(elapsedMs)} ms`,
+      };
     }
 
     // 5xx / 429 — ResLab may have committed before failing to answer.
@@ -436,6 +495,13 @@ const RESTART_REFUNDED = `${REFUNDED_IN_FULL} Please start your booking again.`;
 const RELEASED_NOT_CHARGED = `This booking couldn't be completed. ${RESTART_NOT_CHARGED}`;
 const RELEASED_REFUNDED = `This booking couldn't be completed. ${RESTART_REFUNDED}`;
 const SOLD_OUT_REFUNDED = `This parking option sold out while you were checking out. ${REFUNDED_IN_FULL} Please start a new search.`;
+// The fast "system seems down" refusal (isPropertyDown): chosen after the
+// release, so the money words are true. ResLab's own "choose a different
+// property" never reaches the customer.
+const PROPERTY_DOWN_LEAD = "The parking facility couldn't accept this booking right now.";
+const PROPERTY_DOWN_NEXT = "Please choose a different lot or different times.";
+const PROPERTY_DOWN_NOT_CHARGED = `${PROPERTY_DOWN_LEAD} You have not been charged. ${PROPERTY_DOWN_NEXT}`;
+const PROPERTY_DOWN_REFUNDED = `${PROPERTY_DOWN_LEAD} ${REFUNDED_IN_FULL} ${PROPERTY_DOWN_NEXT}`;
 
 /** What a later caller can answer from the pending row's status alone. */
 export type SettledOutcome = Extract<
@@ -1030,6 +1096,20 @@ async function markTerminal(
    *  false "stuck booking" alerts even though nothing is wrong. */
   fromStatuses: PendingStatus[] = ["processing"]
 ): Promise<boolean> {
+  return (await markTerminalRow(pi, status, lastError, fromStatuses)) !== null;
+}
+
+/**
+ * markTerminal, returning the row as the transition left it (the alert
+ * columns), or null when another caller already moved it. For a caller that
+ * alerts on its own transition and needs the row's details to do so.
+ */
+async function markTerminalRow(
+  pi: string,
+  status: TerminalStatus,
+  lastError?: string,
+  fromStatuses: PendingStatus[] = ["processing"]
+): Promise<ReconciliationAlertRow | null> {
   const supabase = await createAdminClient();
   const { data, error } = await supabase
     .from("pending_bookings")
@@ -1062,7 +1142,7 @@ async function markTerminal(
       row: data as ReconciliationAlertRow,
     });
   }
-  return changed;
+  return changed ? (data as ReconciliationAlertRow) : null;
 }
 
 /**
@@ -2118,16 +2198,37 @@ async function fulfilClaimed(
       );
     }
   } else {
+    // Record that a ResLab attempt began BEFORE making it. Reopening a declined
+    // row (reviveDeclinedRow, the pending route's re-stage) refuses a row with
+    // this set, because a reservation may exist. A failed or missed write used
+    // to go unnoticed and the create went ahead without it (Dec 10, 2026 review,
+    // Medium): now nothing is sent to ResLab, so nothing can exist, and the claim
+    // is handed back for a retry.
     const supabase = await createAdminClient();
-    await supabase
+    const marker = await supabase
       .from("pending_bookings")
       .update({ reslab_attempt_started_at: new Date().toISOString() })
-      .eq("stripe_payment_intent_id", piId);
+      .eq("stripe_payment_intent_id", piId)
+      .select("stripe_payment_intent_id")
+      .maybeSingle();
+    if (marker.error || !marker.data) {
+      const why = marker.error ? marker.error.message : "no row matched";
+      capturePaymentError(
+        new Error(
+          `Could not record that a ResLab attempt began for ${piId} (${why}). ResLab was NOT called; the claim was handed back for a retry.`
+        ),
+        { stripePaymentIntentId: piId, amount: pi.amount / 100, fingerprint: ["reslab-attempt-marker-failed"], ownDataOnly: true }
+      );
+      return releaseForRetry(piId, `could not record the ResLab attempt marker: ${why}`);
+    }
 
+    // Timed for the "system seems down" rule: only a fast answer is a definite no.
+    const attemptStartedAt = performance.now();
     try {
       reservation = await createReslabReservation(payload);
     } catch (reslabError) {
-      const failure = classifyReslabError(reslabError);
+      const elapsedMs = performance.now() - attemptStartedAt;
+      const failure = classifyReslabError(reslabError, elapsedMs);
 
       if (!failure.definitive) {
         // AMBIGUOUS. A reservation may exist. Do not retry, do not release —
@@ -2137,11 +2238,14 @@ async function fulfilClaimed(
         // Alert first, then write: markTerminal can throw DurableStateError.
         // The Sentry title carries no customer details (TRIPLY-3P showed an
         // email): the pending row has them, by PI id.
+        // One Sentry issue per lot (Dec 10, 2026 review, Medium): grouped by
+        // stack trace, every lot's ambiguous failure folded into one old,
+        // resolved issue and could raise no new-issue alert.
         capturePaymentError(
           new Error(
-            `AMBIGUOUS ResLab failure for ${piId} — reservation may or may not exist. Authorization left INTACT for manual reconciliation. Lot ${payload.locationId}, ${payload.fromDate} to ${payload.toDate}`
+            `AMBIGUOUS ResLab failure for ${piId} — reservation may or may not exist. Authorization left INTACT for manual reconciliation. Lot ${payload.locationId}, ${payload.fromDate} to ${payload.toDate}; ResLab answered in ${Math.round(elapsedMs)} ms`
           ),
-          { stripePaymentIntentId: piId, amount: pi.amount / 100 }
+          { stripePaymentIntentId: piId, amount: pi.amount / 100, fingerprint: ["reslab-ambiguous", String(payload.locationId)] }
         );
         // Stored redacted, as on the definitive path below: ResLab's body can
         // echo the customer's email, plate or phone, and last_error is read by
@@ -2155,7 +2259,7 @@ async function fulfilClaimed(
         await markTerminal(
           piId,
           "needs_reconciliation",
-          redactForDigest(`ResLab ambiguous failure: ${rawAmbiguous.slice(0, 4000)}`).slice(0, 2000)
+          redactForDigest(`ResLab ambiguous failure after ${Math.round(elapsedMs)} ms: ${rawAmbiguous.slice(0, 4000)}`).slice(0, 2000)
         );
         return {
           kind: "needs_reconciliation",
@@ -2181,6 +2285,48 @@ async function fulfilClaimed(
       const storedReason = redactForDigest(
         failure.detail ? `${failure.userMessage} — ${failure.detail}` : failure.userMessage
       );
+
+      if (failure.propertyDown) {
+        // The lot's system was down (isPropertyDown): a definite no since PR 2
+        // of the 2026-12-04 plan. ONE Sentry issue per lot — it replaces the
+        // generic "rejected" event below for this case. Alert first, then write.
+        const refunded = release.released === "refunded";
+        capturePaymentError(
+          new Error(
+            `ResLab lot ${payload.locationId} refused a booking: property system down (payment ${refunded ? "refunded" : "released"}; ResLab answered in ${Math.round(elapsedMs)} ms)`
+          ),
+          {
+            stripePaymentIntentId: piId,
+            amount: pi.amount / 100,
+            fingerprint: ["reslab-property-down", String(payload.locationId)],
+            ownDataOnly: true,
+          }
+        );
+        const row = await markTerminalRow(piId, terminal, storedReason);
+        await releaseCart(piId);
+        // Only the caller whose write moved the row tells the team and the
+        // customer, after the response; a racing caller alerts nothing.
+        if (row) {
+          await schedulePropertyDownAlert({
+            stripePaymentIntentId: piId,
+            lotId: payload.locationId,
+            money: refunded ? "refunded" : release.released === "cancelled" ? "released" : "nothing",
+            amountCents: pi.amount,
+            currency: pi.currency,
+            usdLabel: fxStamp.kind === "cad",
+            elapsedMs,
+            livemode: pi.livemode,
+            fallbackEmail: typeof pi.metadata?.customerEmail === "string" ? pi.metadata.customerEmail : null,
+            row,
+          });
+        }
+        return {
+          kind: "failed",
+          reason: "ResLab property system down",
+          userMessage: refunded ? PROPERTY_DOWN_REFUNDED : PROPERTY_DOWN_NOT_CHARGED,
+        };
+      }
+
       if (!failure.soldOut) {
         // A definitive non-sold-out rejection is a lost sale that is usually OUR
         // payload (a field the lot names differently), not inventory. Loud, and
