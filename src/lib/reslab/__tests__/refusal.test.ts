@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 import { ReslabError, __markReslabSignInFailureForTests } from "../client";
-import { billedDays, minimumStayDays, minimumStayRefusal, reslabMessage } from "../refusal";
+import { billedDays, isPropertyDownRefusal, minimumStayDays, minimumStayRefusal, reslabMessage } from "../refusal";
 
 /** What client.ts request() throws: the raw body after this prefix (also on the retry after a 401). */
 const fromBody = (status: number, body: string) => new ReslabError(status, `API request failed: ${body}`);
@@ -122,5 +122,38 @@ describe("reslabMessage (moved from Park & Stay unchanged)", () => {
     expect(reslabMessage(fromBody(400, JSON.stringify({ message: "y".repeat(400) })))).toBe("y".repeat(300));
     // A JSON body with no string message falls back to the raw text.
     expect(reslabMessage(fromBody(400, '{"error":"x"}'))).toBe('{"error":"x"}');
+  });
+});
+
+describe("isPropertyDownRefusal (ResLab's 'system seems down' 500)", () => {
+  /** The body lot 274 returned on Dec 1, 2026. */
+  const DOWN =
+    '{"errors":[],"message":"This property\'s system seems down at the moment, please try again later or choose a different property.","status":500}';
+
+  it("is true for the seen body, any apostrophe, any case, leading whitespace", () => {
+    expect(isPropertyDownRefusal(fromBody(500, DOWN))).toBe(true);
+    expect(isPropertyDownRefusal(fromBody(500, DOWN.replace("property's", "property’s")))).toBe(true);
+    expect(isPropertyDownRefusal(fromBody(500, DOWN.replace("This property's system", "THIS PROPERTY'S SYSTEM")))).toBe(true);
+    expect(isPropertyDownRefusal(fromBody(500, DOWN.replace('"message":"', '"message":"  ')))).toBe(true);
+  });
+
+  it("is false for anything short of all of it", () => {
+    expect(isPropertyDownRefusal(fromBody(502, DOWN))).toBe(false);
+    expect(isPropertyDownRefusal(fromBody(503, DOWN))).toBe(false);
+    expect(isPropertyDownRefusal(fromBody(400, DOWN))).toBe(false);
+    expect(isPropertyDownRefusal(fromBody(500, DOWN.replace('"errors":[]', '"errors":["lot offline"]')))).toBe(false);
+    expect(isPropertyDownRefusal(fromBody(500, DOWN.replace('"errors":[],', "")))).toBe(false);
+    expect(isPropertyDownRefusal(fromBody(500, DOWN.replace('"errors":[]', '"errors":{}')))).toBe(false);
+    expect(isPropertyDownRefusal(fromBody(500, DOWN.replace("This property's system seems down", "Server error")))).toBe(false);
+    expect(isPropertyDownRefusal(fromBody(500, DOWN.replace("This property's", "Sorry: this property's")))).toBe(false);
+    expect(isPropertyDownRefusal(fromBody(500, "<html>500 Internal Server Error</html>"))).toBe(false);
+    expect(isPropertyDownRefusal(new Error(DOWN))).toBe(false);
+    expect(isPropertyDownRefusal(new DOMException("aborted", "TimeoutError"))).toBe(false);
+  });
+
+  it("is false for a sign-in failure, whatever its body", () => {
+    const signIn = fromBody(500, DOWN);
+    __markReslabSignInFailureForTests(signIn);
+    expect(isPropertyDownRefusal(signIn)).toBe(false);
   });
 });
