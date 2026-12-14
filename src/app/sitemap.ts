@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { productionAirports, type Airport } from "@/config/airports";
 import type { ReslabLocation } from "@/lib/reslab/client";
 import { liveComparisons } from "@/data/comparison";
+import { TOOLS, TOOLS_PATH, toolPath } from "@/lib/tools/registry";
 import {
   AIRPORT_SEARCH_RADIUS_KM,
   getChannelLocationsNoSweep,
@@ -79,6 +80,15 @@ function staticPages(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/blog`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/terms`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${baseUrl}/privacy`, changeFrequency: "yearly", priority: 0.3 },
+    // The /tools hub and every tool page, from the generated registry.
+    { url: `${baseUrl}${TOOLS_PATH}`, changeFrequency: "weekly", priority: 0.7 },
+    ...TOOLS.map((t) => ({
+      url: `${baseUrl}${toolPath(t.slug)}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+      // The Article's dateModified, as written (YYYY-MM-DD); no date math.
+      ...(t.dateModified ? { lastModified: t.dateModified } : {}),
+    })),
   ];
 }
 
