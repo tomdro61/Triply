@@ -101,6 +101,12 @@ vi.mock("@/lib/sentry", () => ({
   captureAPIError: vi.fn(),
   capturePaymentCompare: vi.fn(),
 }));
+// Only flush is watched (an unrecorded reservation number is flushed to Sentry
+// before the next write); the rest of the SDK stays real.
+vi.mock("@sentry/nextjs", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@sentry/nextjs")>()),
+  flush: vi.fn(async () => true),
+}));
 
 const { createBooking, PaymentNotConfirmedError, shouldStripeRedeliver } =
   await import("../create-booking");
@@ -3824,7 +3830,7 @@ describe("PR 2 — a fast 'system seems down' 500 is a definite no", () => {
     if (out.kind === "failed") expect(out.userMessage).toBe("This booking couldn't be completed. You have not been charged — please start your booking again.");
   });
 
-  it("an earlier attempt with no recorded outcome: the refusal says nothing about it, so the money stays held", async () => {
+  it("an earlier attempt with no recorded outcome: ResLab is not called again (the re-drive guard), so no refusal can release the money", async () => {
     // A row handed back after an earlier create began (a crash, or a failed
     // write of the reservation number): that create may have committed.
     db.seed("pending_bookings", [pendingRow({ reslab_attempt_started_at: "2026-12-13T10:00:00.000Z" })]);
@@ -3833,14 +3839,14 @@ describe("PR 2 — a fast 'system seems down' 500 is a definite no", () => {
 
     const out = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
 
-    expect(out).toEqual({ kind: "needs_reconciliation", reason: "ResLab ambiguous failure", retryable: false });
+    expect(out).toEqual({ kind: "needs_reconciliation", reason: "an earlier ResLab attempt has no recorded outcome", retryable: false });
+    expect(reslabMock.createReservation).not.toHaveBeenCalled();
     expect(cancelPaymentIntent).not.toHaveBeenCalled();
     expect(createRefund).not.toHaveBeenCalled();
     const stored = db.tables.pending_bookings[0];
     expect(stored.status).toBe("needs_reconciliation");
-    expect(String(stored.last_error)).toContain("an earlier attempt (started 2026-12-13T10:00:00.000Z) has no recorded outcome");
-    const ambiguous = paymentErrorCalls().find(([e]) => (e as Error).message.startsWith("AMBIGUOUS"));
-    expect((ambiguous?.[0] as Error).message).toContain("an earlier attempt (started 2026-12-13T10:00:00.000Z) has no recorded outcome");
+    expect(String(stored.last_error)).toContain("An earlier ResLab attempt (started 2026-12-13T10:00:00.000Z) has no recorded outcome");
+    expect(paymentErrorCalls().some(([e]) => (e as Error).message.startsWith("AMBIGUOUS"))).toBe(false);
     expect(await alerts()).not.toHaveBeenCalled();
     expect(await reconciliationAlerts()).toHaveBeenCalledTimes(1);
   });
@@ -3947,5 +3953,228 @@ describe("Dec 10 review — the two Mediums folded into PR 2", () => {
 
     expect((await createBooking({ source: "client", stripePaymentIntentId: PI })).kind).toBe("created");
     expect(typeof markerAtCall).toBe("string");
+  });
+});
+
+describe("the re-drive guard: never call ResLab twice for one payment (Dec 14, 2026)", () => {
+  const MARK = "2026-12-14T10:00:00.000Z";
+  const reconciliationAlerts = async () => {
+    const { scheduleReconciliationAlert } = await import("@/lib/booking/reconciliation-alert");
+    return vi.mocked(scheduleReconciliationAlert);
+  };
+  const paymentErrors = () => vi.mocked(capturePaymentError).mock.calls;
+  /** The plain write of a new number (the parking write also sets a status). */
+  const numberWrite = (p: Record<string, unknown> | null) =>
+    !!p && "reslab_reservation_number" in p && !("status" in p);
+  const ourCartClaim = () => ({
+    id: "cc_ours",
+    cart_key: ["test", "ada.lovelace@example.com", 42, FROM, TO, 7].join("|"),
+    stripe_payment_intent_id: PI,
+    claimed_at: new Date(Date.now() - 5 * 60_000).toISOString(),
+    released_at: null,
+    livemode: false,
+  });
+
+  it("the sweep finds a row whose create was cut off (stale claim, mark, no number): held for a person, nothing called, nothing released", async () => {
+    db.seed("pending_bookings", [
+      pendingRow({
+        status: "processing",
+        claimed_at: new Date(Date.now() - 5 * 60_000).toISOString(),
+        reslab_attempt_started_at: MARK,
+      }),
+    ]);
+    db.seed("cart_claims", [ourCartClaim()]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+
+    const out = await createBooking({ source: "sweep", stripePaymentIntentId: PI });
+
+    expect(out).toEqual({ kind: "needs_reconciliation", reason: "an earlier ResLab attempt has no recorded outcome", retryable: false });
+    expect(shouldStripeRedeliver(out)).toBe(false);
+    expect(reslabMock.createReservation).not.toHaveBeenCalled();
+    expect(reslabMock.getCost).not.toHaveBeenCalled();
+    expect(cancelPaymentIntent).not.toHaveBeenCalled();
+    expect(createRefund).not.toHaveBeenCalled();
+    expect(capturePaymentIntent).not.toHaveBeenCalled();
+    expect(db.tables.bookings).toHaveLength(0);
+    // The cart stays claimed until its window ends: a reservation may exist.
+    expect(db.tables.cart_claims.filter((c) => c.released_at == null)).toHaveLength(1);
+    const stored = db.tables.pending_bookings[0];
+    expect(stored.status).toBe("needs_reconciliation");
+    expect(stored.last_error).toBe(`An earlier ResLab attempt (started ${MARK}) has no recorded outcome; ResLab was not called again`);
+    const alert = await reconciliationAlerts();
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(alert.mock.calls[0][0]).toMatchObject({ status: "needs_reconciliation", stripePaymentIntentId: PI });
+    const report = paymentErrors().find(([e]) => (e as Error).message.startsWith("Unrecorded ResLab attempt"));
+    expect((report?.[0] as Error).message).toBe(`Unrecorded ResLab attempt for ${PI}: not re-booking (lot 42)`);
+    expect(report?.[1]).toMatchObject({ fingerprint: ["reslab-unrecorded-attempt", PI], ownDataOnly: true });
+  });
+
+  it("a row handed back with the mark (pending): held, the earlier error kept in the reason, and a redelivery changes nothing", async () => {
+    db.seed("pending_bookings", [
+      pendingRow({ reslab_attempt_started_at: MARK, last_error: "pending_bookings recordReslabNumber failed: connection reset" }),
+    ]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+
+    const out = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+
+    expect(out).toMatchObject({ kind: "needs_reconciliation", retryable: false });
+    expect(String(db.tables.pending_bookings[0].last_error)).toBe(
+      `An earlier ResLab attempt (started ${MARK}) has no recorded outcome; ResLab was not called again. Before: pending_bookings recordReslabNumber failed: connection reset`
+    );
+
+    const again = await createBooking({ source: "client", stripePaymentIntentId: PI });
+    expect(again.kind).toBe("needs_reconciliation");
+    expect(reslabMock.createReservation).not.toHaveBeenCalled();
+    expect(await reconciliationAlerts()).toHaveBeenCalledTimes(1);
+  });
+
+  it("a resume (the number IS recorded) is not held: it adopts the reservation as before", async () => {
+    db.seed("pending_bookings", [
+      pendingRow({
+        status: "processing",
+        claimed_at: new Date(Date.now() - 5 * 60_000).toISOString(),
+        reslab_attempt_started_at: MARK,
+        reslab_reservation_number: "RTL777",
+      }),
+    ]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+
+    const out = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+
+    expect(out).toMatchObject({ kind: "created", reservationNumber: "RTL777" });
+    expect(reslabMock.createReservation).not.toHaveBeenCalled();
+    expect(paymentErrors().some(([e]) => (e as Error).message.startsWith("Unrecorded ResLab attempt"))).toBe(false);
+  });
+
+  it("the number's write fails once: tried again in place, and the booking completes", async () => {
+    db.seed("pending_bookings", [pendingRow()]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+    db.failWhen("pending_bookings", "update", numberWrite, "connection reset");
+
+    const out = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+
+    expect(out).toMatchObject({ kind: "created", reservationNumber: "RTL999" });
+    expect(reslabMock.createReservation).toHaveBeenCalledTimes(1);
+    expect(capturePaymentIntent).toHaveBeenCalledTimes(1);
+    expect(db.tables.pending_bookings[0]).toMatchObject({ status: "completed", reslab_reservation_number: "RTL999" });
+    expect(paymentErrors().some(([e]) => /could not be recorded/.test((e as Error).message))).toBe(false);
+  });
+
+  it("the number's write fails every time: the number goes to Sentry (flushed) and onto the row with needs_reconciliation; nothing captured or released", async () => {
+    db.seed("pending_bookings", [pendingRow()]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+    for (let i = 0; i < 3; i++) db.failWhen("pending_bookings", "update", numberWrite, "connection reset");
+    const logged = vi.spyOn(console, "info").mockImplementation(() => {});
+
+    const out = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+
+    // Logged before any write, so a function killed mid-retry still leaves it.
+    expect(logged).toHaveBeenCalledWith(`[booking] ResLab reservation RTL999 created for ${PI}`);
+    logged.mockRestore();
+
+    expect(out).toEqual({
+      kind: "needs_reconciliation",
+      reason: "ResLab reservation created but its number could not be recorded",
+      retryable: false,
+    });
+    expect(reslabMock.createReservation).toHaveBeenCalledTimes(1);
+    expect(capturePaymentIntent).not.toHaveBeenCalled();
+    expect(cancelPaymentIntent).not.toHaveBeenCalled();
+    expect(createRefund).not.toHaveBeenCalled();
+    expect(db.tables.bookings).toHaveLength(0);
+    const stored = db.tables.pending_bookings[0];
+    expect(stored.status).toBe("needs_reconciliation");
+    expect(stored.reslab_reservation_number).toBe("RTL999");
+    expect(String(stored.last_error)).toMatch(/^ResLab reservation RTL999 was CREATED for pi_test_123 but could not be recorded/);
+    const idx = paymentErrors().findIndex(([e]) => /RTL999 was CREATED/.test((e as Error).message));
+    expect(idx).toBeGreaterThanOrEqual(0);
+    expect(paymentErrors()[idx][1]).toMatchObject({ fingerprint: ["reslab-number-not-recorded", PI], ownDataOnly: true });
+    const { flush } = await import("@sentry/nextjs");
+    expect(vi.mocked(flush)).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(capturePaymentError).mock.invocationCallOrder[idx]).toBeLessThan(vi.mocked(flush).mock.invocationCallOrder[0]);
+    // The team alert fires from that write, so it shows the number.
+    const alert = await reconciliationAlerts();
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(alert.mock.calls[0][0].row).toMatchObject({ reslab_reservation_number: "RTL999" });
+
+    // A redelivery adopts nothing and books nothing: the row is terminal.
+    const again = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+    expect(again.kind).toBe("needs_reconciliation");
+    expect(reslabMock.createReservation).toHaveBeenCalledTimes(1);
+    expect(capturePaymentIntent).not.toHaveBeenCalled();
+  });
+
+  it("…and the parking write fails too: handed back with the number in last_error; the redelivery's guard keeps it and ResLab is called once in all", async () => {
+    db.seed("pending_bookings", [pendingRow()]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+    for (let i = 0; i < 3; i++) db.failWhen("pending_bookings", "update", numberWrite, "connection reset");
+    db.failWhen(
+      "pending_bookings",
+      "update",
+      (p) => !!p && p.status === "needs_reconciliation" && "reslab_reservation_number" in p,
+      "connection reset"
+    );
+
+    const first = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+
+    expect(first).toMatchObject({ kind: "needs_reconciliation", retryable: true });
+    const handedBack = db.tables.pending_bookings[0];
+    expect(handedBack.status).toBe("pending");
+    expect(typeof handedBack.reslab_attempt_started_at).toBe("string");
+    expect(handedBack.reslab_reservation_number).toBeNull();
+    expect(String(handedBack.last_error)).toContain("RTL999 was CREATED");
+
+    const again = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+
+    expect(again).toMatchObject({ kind: "needs_reconciliation", retryable: false });
+    expect(reslabMock.createReservation).toHaveBeenCalledTimes(1);
+    expect(reslabMock.getCost).toHaveBeenCalledTimes(1);
+    expect(capturePaymentIntent).not.toHaveBeenCalled();
+    expect(cancelPaymentIntent).not.toHaveBeenCalled();
+    const stored = db.tables.pending_bookings[0];
+    expect(stored.status).toBe("needs_reconciliation");
+    expect(String(stored.last_error)).toMatch(/has no recorded outcome; ResLab was not called again\. Before: .*RTL999 was CREATED/);
+  });
+
+  it("the ambiguous answer cannot be written: handed back, and the redelivery is held by the guard, not re-booked", async () => {
+    db.seed("pending_bookings", [pendingRow()]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+    reslabMock.createReservation.mockRejectedValue(new ReslabError(502, "bad gateway"));
+    db.failWhen("pending_bookings", "update", (p) => !!p && p.status === "needs_reconciliation", "connection reset");
+
+    const first = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+    expect(first).toMatchObject({ kind: "needs_reconciliation", retryable: true });
+    expect(db.tables.pending_bookings[0].status).toBe("pending");
+
+    reslabMock.createReservation.mockResolvedValue(reslabReservation("RTL_SECOND"));
+    const again = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+
+    expect(again).toMatchObject({ kind: "needs_reconciliation", retryable: false });
+    expect(reslabMock.createReservation).toHaveBeenCalledTimes(1);
+    expect(cancelPaymentIntent).not.toHaveBeenCalled();
+    expect(db.tables.pending_bookings[0].status).toBe("needs_reconciliation");
+    expect(db.tables.pending_bookings[0].reslab_reservation_number).toBeNull();
+  });
+
+  it("the mark's write commits but its reply is lost: ResLab was not called, so the mark is cleared and the next call books normally", async () => {
+    db.seed("pending_bookings", [pendingRow()]);
+    stripeMock.paymentIntents.retrieve.mockResolvedValue(paymentIntent());
+    db.failAfterCommitWhen(
+      "pending_bookings",
+      "update",
+      (p) => !!p && typeof p.reslab_attempt_started_at === "string",
+      "connection reset"
+    );
+
+    const first = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+    expect(first).toMatchObject({ kind: "needs_reconciliation", retryable: true });
+    expect(reslabMock.createReservation).not.toHaveBeenCalled();
+    expect(db.tables.pending_bookings[0].status).toBe("pending");
+    expect(db.tables.pending_bookings[0].reslab_attempt_started_at).toBeNull();
+
+    const again = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+    expect(again).toMatchObject({ kind: "created", reservationNumber: "RTL999" });
+    expect(reslabMock.createReservation).toHaveBeenCalledTimes(1);
+    expect(paymentErrors().some(([e]) => (e as Error).message.startsWith("Unrecorded ResLab attempt"))).toBe(false);
   });
 });
