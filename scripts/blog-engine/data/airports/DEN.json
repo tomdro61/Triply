@@ -1,7 +1,7 @@
 {
   "code": "DEN",
   "fullName": "Denver International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Unincorporated Adams County, Colorado — 25 miles northeast of downtown Denver",
     "iataCode": "DEN",
@@ -34,53 +34,82 @@
     "founded": "February 28, 1995 (replaced Stapleton International Airport)",
     "hubCarriers": ["United Airlines (major hub)", "Southwest Airlines (major focus city)", "Frontier Airlines (headquarters and primary hub)"],
     "slotControlled": false,
-    "trainAccess": "RTD University of Colorado A Line commuter rail — 37 minutes to Denver Union Station, $10.50 one-way fare",
+    "trainAccess": "RTD University of Colorado A Line commuter rail, 37 minutes to Denver Union Station, $10.00 Airport Day Pass",
     "highElevationNote": "DEN's 5,434-ft elevation means thinner air — aircraft need longer runways for takeoff (hence the 16,000-ft runway). Passengers may notice slight breathlessness upon arrival. Stay hydrated and limit alcohol consumption, especially if coming from sea level."
   },
   "terminals": [
     {
       "name": "Jeppesen Terminal",
-      "status": "Active — landside terminal with ticketing, baggage claim, and ground transportation. Connected to all 3 concourses via underground train (AGTS). Great Hall renovation ongoing through 2027.",
+      "status": "Active. Landside terminal with ticketing, baggage claim and ground transportation; trains to all concourses. Great Hall renovation ongoing.",
       "airlines": [],
-      "gates": "None — terminal is landside only",
-      "notes": "Iconic white tent-roof structure designed by Fentress Architects to evoke the Rocky Mountains. Named after aviation pioneer Elrey Jeppesen. Level 5: Arrivals and ground transportation. Level 6: Departures, ticketing, and security checkpoints (East and West). Great Hall renovation ($2B) in final phase — new security checkpoints, international arrivals facility, and retail/dining. Westin Denver International Airport hotel connected to the terminal."
+      "gates": "None, terminal is landside only",
+      "notes": "Iconic white tent-roof structure designed by Fentress Architects to evoke the Rocky Mountains. Named after aviation pioneer Elrey Jeppesen. Level 5: Arrivals and ground transportation. Level 6: Departures, ticketing, and security checkpoints (East and West). Great Hall renovation ($2B) in final phase, new security checkpoints, international arrivals facility, and retail/dining. Westin Denver International Airport hotel connected to the terminal."
     },
     {
       "name": "Concourse A",
-      "status": "Active — 39 gates. International arrivals + mixed domestic carriers.",
-      "airlines": ["Alaska Airlines", "Allegiant Air", "American Airlines (some flights)", "Bahamasair", "British Airways", "Cayman Airways", "Delta Air Lines", "Frontier Airlines", "Icelandair", "JetBlue Airways", "Lufthansa", "Norwegian", "Sun Country Airlines", "United Airlines (international arrivals)", "Volaris"],
+      "status": "Active. 39 gates. International arrivals and most non-United airlines.",
+      "airlines": [
+        "Aeromexico",
+        "Air Canada",
+        "Alaska Airlines",
+        "Allegiant Air",
+        "Avelo Airlines",
+        "Breeze Airways",
+        "British Airways",
+        "Cayman Airways",
+        "Copa Airlines",
+        "Delta Air Lines",
+        "Frontier Airlines",
+        "Icelandair",
+        "JetBlue Airways",
+        "Lufthansa",
+        "Sun Country Airlines",
+        "Turkish Airlines",
+        "United Airlines (some flights)",
+        "Viva Aerobus",
+        "Volaris",
+        "WestJet"
+      ],
       "gates": "A14-A84 (39 gates)",
-      "notes": "All international arrivals process through Concourse A. United Club West (24,000 sq ft) opened 2025 — United's first-ever lounge in Concourse A, serving primarily international passengers. Connected to Jeppesen Terminal via AGTS train (2-minute ride). Bridge connects Concourse A to Concourse B (security-side)."
+      "notes": "All international arrivals process through Concourse A. United Club West (24,000 sq ft) opened 2025, United's first-ever lounge in Concourse A, serving primarily international passengers. Connected to Jeppesen Terminal via AGTS train (2-minute ride). Bridge connects Concourse A to Concourse B (security-side)."
     },
     {
       "name": "Concourse B",
-      "status": "Active — 74 gates. United Airlines exclusive hub concourse. Largest concourse at DEN.",
-      "airlines": ["United Airlines", "United Express"],
+      "status": "Active. United Airlines hub concourse, the largest at DEN.",
+      "airlines": [
+        "United Airlines",
+        "United Express"
+      ],
       "gates": "B7-B92 (74 gates)",
-      "notes": "Exclusively United Airlines. Home to the world's largest United Club (35,000 sq ft, near gate B32) opened 2025 — features craft beer bar, relaxation rooms, buffet, fireplace, and robotic plate clearing. Two additional United Clubs also in Concourse B. Over 100,000 sq ft of total United lounge space at DEN. Bridge connects to Concourse A."
+      "notes": "Exclusively United Airlines. Home to the world's largest United Club (35,000 sq ft, near gate B32) opened 2025, features craft beer bar, relaxation rooms, buffet, fireplace, and robotic plate clearing. Two additional United Clubs also in Concourse B. Over 100,000 sq ft of total United lounge space at DEN. Bridge connects to Concourse A."
     },
     {
       "name": "Concourse C",
-      "status": "Active — 47 gates (including 4 ground-level boarding gates). 11-gate expansion ($700M) underway, completion ~2027.",
-      "airlines": ["American Airlines", "Southwest Airlines", "Frontier Airlines", "Spirit Airlines"],
+      "status": "Active. 11-gate Concourse C West expansion is in planning and design.",
+      "airlines": [
+        "American Airlines",
+        "Contour Airlines",
+        "Denver Air Connection",
+        "Southwest Airlines"
+      ],
       "gates": "C gates (47 gates)",
-      "notes": "Southwest Airlines' primary concourse. American Airlines also operates here. American Express Centurion Lounge (14,000 sq ft — Amex's second-largest Centurion location). 11-gate expansion project broke ground, ahead of schedule for 2027 completion. Four ground-level boarding gates for regional aircraft."
+      "notes": "Southwest Airlines' primary concourse. American Airlines also operates here. American Express Centurion Lounge (14,000 sq ft, Amex's second-largest Centurion location). 11-gate expansion project broke ground, ahead of schedule for 2027 completion. Four ground-level boarding gates for regional aircraft."
     }
   ],
   "roads": ["Pena Boulevard (sole airport access road — 12 miles from I-70)", "Interstate 70 (east-west)", "Interstate 225 (connects to I-25 south)", "Interstate 25 (north-south, via I-70 or I-225)", "E-470 Toll Road (eastern bypass)", "Tower Road", "64th Avenue"],
-  "transit": ["RTD A Line commuter rail (Denver Union Station to DEN, 37 min, $10.50)", "RTD SkyRide Bus Route AF (Boulder ↔ DEN)", "RTD Regional Bus Routes (various Front Range connections)", "Bustang (Colorado statewide bus — Fort Collins, Colorado Springs, mountain routes)"],
+  "transit": ["RTD A Line commuter rail (Denver Union Station to DEN, 37 min, $10.00)", "RTD SkyRide Bus Route AF (Boulder ↔ DEN)", "RTD Regional Bus Routes (various Front Range connections)", "Bustang (Colorado statewide bus — Fort Collins, Colorado Springs, mountain routes)"],
   "neighborhoods": ["Downtown Denver", "LoDo (Lower Downtown)", "RiNo (River North Art District)", "Capitol Hill", "Cherry Creek", "Highlands", "Park Hill", "Central Park (formerly Stapleton)", "Aurora", "Commerce City", "Brighton", "Boulder", "Golden", "Lakewood", "Arvada", "Westminster"],
   "authority": "Denver Department of Aviation",
   "groundTransportation": {
     "rtdALine": {
       "description": "RTD University of Colorado A Line commuter rail connecting Denver International Airport to Denver Union Station in downtown Denver with 6 intermediate stops",
-      "fare": "$10.50 one-way (airport fare). 3-hour transfer window included.",
+      "fare": "$10.00 Airport Day Pass (standard fare), valid all service day across the RTD system, including the airport.",
       "frequency": "Every 15 minutes during peak hours, every 30 minutes early morning/late evening",
       "hours": "First train ~3:30 AM, last train ~1:15 AM daily (approximately 22 hours of service)",
       "travelTime": "37 minutes to Denver Union Station",
       "stations": ["Denver Union Station", "38th & Blake", "40th & Colorado", "Central Park", "Peoria", "40th Ave & Airport Blvd - Gateway Park", "61st & Pena", "Denver Airport Station"],
       "stationLocation": "Transit Center on Level 1, beneath the Westin Hotel at the south end of the Jeppesen Terminal",
-      "competitorNote": "At $10.50, the A Line is significantly cheaper than the $56 flat-rate taxi or $35-55 rideshare to downtown. The 37-minute travel time is competitive with driving (which takes 30-45 minutes depending on I-70 traffic). Best option for budget-conscious travelers headed to downtown Denver."
+      "competitorNote": "At $10.00, the A Line is significantly cheaper than the $56 flat-rate taxi or $35-55 rideshare to downtown. The 37-minute travel time is competitive with driving (which takes 30-45 minutes depending on I-70 traffic). Best option for budget-conscious travelers headed to downtown Denver."
     },
     "taxi": {
       "fareType": "FLAT RATE to downtown Denver",
@@ -118,45 +147,55 @@
     },
     "hotelShuttles": "Many nearby hotels offer complimentary shuttle service — check with your hotel before booking. Most airport-area hotels along Tower Road and near Gateway Park provide shuttle service. Westin Denver International Airport is connected directly to the terminal (no shuttle needed)."
   },
-  "parkingRates": "On-airport: East/West Garages $28/day, Economy Lots $17/day, Pikes Peak/Longs Peak Shuttle Lots $10/day, Premium Reserved $45/day. Off-site: from ~$8/day with shuttle. Pre-booking online for guaranteed space at flydenver.com.",
+  "parkingRates": "On-airport (flydenver.com, checked 2026-11-10): East/West Garages $7/hour on the first day, $35/day max; East/West Economy $20/day; Pikes Peak Shuttle Lot $10/day (Longs Peak Shuttle Lot currently closed); 61st & Peña park-and-ride $8/day (RTD A Line train to the terminal); Premium Reserve $45/day plus a $5 service fee per reservation (reservation only); East/West Hourly $7/hour (no overnight). Off-site: from ~$8/day with shuttle. Pre-booking online for guaranteed space at flydenver.com.",
   "onAirportParking": {
     "eastGarage": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "East Garage (Short-Term & Garage Parking)",
-      "rate": "$5.00 per hour",
-      "dailyMax": 28,
+      "rate": "$7.00 per hour (first day)",
+      "dailyMax": 35,
       "maxStay": "30 days",
       "serves": "Jeppesen Terminal — East side (close to East security checkpoint)",
       "features": "Covered parking, directly connected to terminal via pedestrian bridge. Best for short stays and premium convenience. EV charging available on Level 1 (11 Level 1 stations, Rows E, F, R).",
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "westGarage": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "West Garage (Short-Term & Garage Parking)",
-      "rate": "$5.00 per hour",
-      "dailyMax": 28,
+      "rate": "$7.00 per hour (first day)",
+      "dailyMax": 35,
       "maxStay": "30 days",
       "serves": "Jeppesen Terminal — West side (close to West security checkpoint)",
       "features": "Covered parking, directly connected to terminal via pedestrian bridge. EV charging available on Level 1 (15 Level 1 stations + 10 Level 2 stations, Rows E, F, G). More EV chargers than East Garage.",
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "eastEconomyLot": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "East Economy Lot",
-      "rate": "$5.00 per hour",
-      "dailyMax": 17,
+      "rate": "$20.00 per day",
+      "dailyMax": 20,
       "serves": "Jeppesen Terminal via free 24/7 shuttle (every 7-10 minutes)",
       "connection": "FREE 24/7 shuttle service, every 7-10 minutes, picks up at covered parking shelters",
       "features": "Uncovered outdoor lot. Budget-friendly on-airport option. Free shuttle runs continuously. Good for trips of 3+ days.",
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "westEconomyLot": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "West Economy Lot",
-      "rate": "$5.00 per hour",
-      "dailyMax": 17,
+      "rate": "$20.00 per day",
+      "dailyMax": 20,
       "serves": "Jeppesen Terminal via free 24/7 shuttle (every 7-10 minutes)",
       "connection": "FREE 24/7 shuttle service, every 7-10 minutes, picks up at covered parking shelters",
       "features": "Uncovered outdoor lot. Same rates and shuttle service as East Economy. Choose based on which side of the terminal you prefer.",
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "pikesPeakShuttleLot": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "Pikes Peak Shuttle Lot",
       "rate": "$10.00 per day",
       "dailyMax": 10,
@@ -166,7 +205,10 @@
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "longsPeakShuttleLot": {
-      "name": "Longs Peak Shuttle Lot",
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
+      "status": "Currently closed. The airport lists it at a new location.",
+      "name": "Longs Peak Shuttle Parking",
       "rate": "$10.00 per day",
       "dailyMax": 10,
       "serves": "Jeppesen Terminal via free 24/7 shuttle",
@@ -175,7 +217,10 @@
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "premiumReserved": {
-      "name": "Premium Reserved Parking",
+      "serviceFee": "$5 service fee per reservation",
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
+      "name": "Premium Reserve (East and West)",
       "rate": "$45.00 per day",
       "dailyMax": 45,
       "location": "Adjacent to Jeppesen Terminal, Arrivals Level 4 (East and West sides)",
@@ -183,12 +228,15 @@
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "sixtyFirstAndPenaLot": {
+      "payment": "PayByPhone app or paybyphone.com, $0.35 convenience fee per transaction",
+      "lastVerified": "2026-11-10",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "name": "61st & Pena Lot",
-      "rate": "$7.00 per day",
-      "dailyMax": 7,
-      "serves": "Jeppesen Terminal via free shuttle",
-      "connection": "FREE shuttle to terminal",
-      "features": "Located at 61st Ave and Pena Blvd. Cheapest on-airport parking option. Further from terminal but great value for long-term parking.",
+      "rate": "$8.00 per day ($6/hour)",
+      "dailyMax": 8,
+      "serves": "Jeppesen Terminal via the RTD A Line train",
+      "connection": "Park and ride: RTD A Line train to the terminal in about 11 minutes",
+      "features": "Located at 61st Ave and Pena Blvd. Cheapest on-airport parking option. 800 spaces with solar canopies and free EV charging.",
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "cellPhoneLot": {
@@ -196,20 +244,21 @@
       "location": "7680 N. Wenatchee St — approximately 3 miles from Jeppesen Terminal",
       "cost": "FREE",
       "capacity": 253,
-      "rules": "For passenger pickup only. Driver must remain with vehicle. Monitor flight status and depart when passenger has baggage."
+      "rules": "Wait here until your traveler calls for pickup at Arrivals Level 4 (not baggage claim Level 5). No curbside waiting at the terminal.",
+      "hours": "Always open",
+      "amenities": "Free Wi-Fi, restrooms, flight status monitors, dining options, children's seating area, adjacent gas station",
+      "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "evCharging": {
       "locations": [
-        "East Garage Level 1 — Rows E, F, R (11 Level 1 stations)",
-        "West Garage Level 1 — Rows E, F, G (15 Level 1 + 10 Level 2 stations)"
+        "East Garage Level 1 — Rows E, F, R (11 Level 1 stations)"
       ],
       "totalPorts": "36 EV charging stations",
-      "cost": "FREE — standard garage parking rates apply",
-      "note": "EV charging at DEN is FREE (unlike MIA/SFO). Look for 'Electric Vehicle Station' signs on Level 1 of garages. West Garage has more chargers than East Garage."
+      "cost": "FREE — standard garage parking rates apply"
     },
     "accessibleParking": "Accessible parking available in all garages and lots. Designated spaces on lower levels of East and West Garages.",
     "totalCapacity": "~42,000 parking spaces across all airport lots and garages",
-    "paymentMethods": "Cash, Visa, Mastercard, Amex, Discover, Apple Pay, Google Pay. ParkDEN app for mobile payment.",
+    "paymentMethods": "Visa, Mastercard, Amex, Discover, Apple Pay, Google Pay. Cash only at the Level 5 kiosks (Doors 506-509). ParkDEN app for mobile payment.",
     "parkingPhone": "(303) 342-7275",
     "garageServiceAreas": "East Garage → East side of Jeppesen Terminal. West Garage → West side of Jeppesen Terminal. All concourses accessible from both sides via AGTS train."
   },
@@ -228,11 +277,11 @@
       "driveTime": "10 minutes",
       "freeCancellation": true,
       "rating": "4.5/5",
-      "notes": "Best off-site lot for amenities. EV charging is a unique offering. Covered parking at $26/day is still cheaper than on-airport garages ($28/day). Pre-book online for best rates (~$9/day outdoor).",
+      "notes": "Best off-site lot for amenities. EV charging is a unique offering. Covered parking at $26/day is still cheaper than on-airport garages ($35/day). Pre-book online for best rates (~$9/day outdoor).",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 380
     },
     {
@@ -250,7 +299,7 @@
       "freeCancellation": true,
       "notes": "Great for travelers who prefer keeping their keys. Book online early for $8/day rates. Loyalty program earns free parking days. Free water bottle on return is a nice touch.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Spot - West",
@@ -267,7 +316,7 @@
       "freeCancellation": true,
       "notes": "Choose between South and West locations based on your approach route. Same rates and service quality at both.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Park2Jet Denver",
@@ -282,11 +331,11 @@
       "distanceFromAirport": "5 mi",
       "driveTime": "7 minutes",
       "freeCancellation": true,
-      "notes": "Indoor parking at $12.99/day pre-booked is excellent value vs. on-airport garages ($28/day). NOTE: After-hours pickup (midnight-4 AM) requires phone call — not ideal for very late arrivals without planning.",
+      "notes": "Indoor parking at $12.99/day pre-booked is excellent value vs. on-airport garages ($35/day). NOTE: After-hours pickup (midnight-4 AM) requires phone call — not ideal for very late arrivals without planning.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 215
     },
     {
@@ -304,7 +353,7 @@
       "freeCancellation": true,
       "notes": "Closest off-site lot to DEN — located on airport property. 5-10 minute shuttle frequency is best-in-class. Pre-book for $7.95/day. Valet option available for premium service.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Fine Airport Parking",
@@ -321,7 +370,7 @@
       "freeCancellation": true,
       "notes": "FREE EV charging is a major differentiator — charge your EV while you travel at no extra cost. Indoor parking at $19/day is cheaper than on-airport garages. Pre-book for $7.49/day outdoor.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "ParkDIA",
@@ -338,7 +387,7 @@
       "freeCancellation": true,
       "notes": "Second-closest off-site lot to DEN at 2.6 miles. Text-to-dispatch shuttle is convenient. Shuttle frequency (every 5-7 min) is among the best. Covered parking at $18/day still saves $10/day vs. on-airport garages.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Embassy Suites Denver Airport",
@@ -351,9 +400,9 @@
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 5.69,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -367,9 +416,9 @@
       "amenities": ["Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 6.2,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -383,9 +432,9 @@
       "amenities": ["Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 8.35,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -399,10 +448,11 @@
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 8.37,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
+      "sellableCheckedOn": "2026-12-14",
+      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
+      "rateSpreadPct": 17.21
     },
     {
       "name": "Holiday Inn Express Denver Airport",
@@ -415,10 +465,11 @@
       "amenities": ["24/7 Front Desk"],
       "paymentMethod": "Pay Online",
       "dailyRate": 8.39,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
+      "sellableCheckedOn": "2026-12-14",
+      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
+      "rateSpreadPct": 39.86
     },
     {
       "name": "DoubleTree Denver Airport",
@@ -432,10 +483,11 @@
       "minimumBookingDays": 3,
       "paymentMethod": "Pay Online",
       "dailyRate": 8.39,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
+      "sellableCheckedOn": "2026-12-14",
+      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
+      "rateSpreadPct": 32.27
     },
     {
       "name": "Hyatt Place Peña Station - Denver Airport",
@@ -448,9 +500,9 @@
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 8.91,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -464,9 +516,9 @@
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 8.91,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -479,17 +531,17 @@
       "shuttleInfo": "3:30 AM - 12:00 PM: Shuttle runs every 30 minutes. 12:00 PM - 5:00 PM: Shuttle runs every 1 hour. 5:00 PM - 1:30 AM: Shuttle runs every 30 minutes. 1:30 AM - 3:30 AM: No shuttle.",
       "amenities": ["Restaurant"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 9.44,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 8.82,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
   "shuttleInfo": "On-airport: FREE 24/7 shuttles connect Economy Lots and Pikes Peak/Longs Peak Shuttle Lots to Jeppesen Terminal every 7-10 minutes. Off-site: All major off-site lots include free shuttle — frequency ranges from every 5 minutes (WallyPark, ParkDIA) to every 15-25 minutes (Canopy). Most shuttles run 24/7. CRITICAL: Park2Jet after-hours pickup (midnight-4 AM) requires a phone call — plan ahead for late arrivals.",
-  "distanceFromCity": "25 miles northeast of downtown Denver. 30-45 minutes by car via Pena Blvd/I-70. 37 minutes by RTD A Line train ($10.50). Denver's sole commercial airport — gateway to the Rocky Mountains, ski resorts, and the Colorado Front Range.",
+  "distanceFromCity": "25 miles northeast of downtown Denver. 30-45 minutes by car via Pena Blvd/I-70. 37 minutes by RTD A Line train ($10.00). Denver's sole commercial airport, gateway to the Rocky Mountains, ski resorts, and the Colorado Front Range.",
   "keyDistances": {
-    "toDowntownDenver": "25 miles, 30-45 min by car, 37 min by A Line ($10.50), $35-55 rideshare, $56 flat-rate taxi",
+    "toDowntownDenver": "25 miles, 30-45 min by car, 37 min by A Line ($10.00), $35-55 rideshare, $56 flat-rate taxi",
     "toLoDo": "25 miles, 30-45 min by car, 37 min by A Line to Union Station, $35-55 rideshare",
     "toDenverTechCenter": "28 miles, 30-40 min by car (via I-225/I-25), $35-50 rideshare",
     "toBoulder": "52 miles, 50-70 min by car (via US-36), $55-80 rideshare, RTD SkyRide bus available",
@@ -502,29 +554,27 @@
     "toAspen": "160 miles, 3-4 hours by car (via I-70 West to Glenwood Springs)",
     "toSteamboatSprings": "160 miles, 3-3.5 hours by car (via I-70 West to US-40)",
     "toEstes Park": "80 miles, 80-100 min by car (gateway to Rocky Mountain National Park)",
-    "competitiveAdvantage": "DEN is the sole major commercial airport for the Denver metro area and Colorado's Front Range. The RTD A Line provides reliable, cheap ($10.50) transit to downtown Denver in 37 minutes. For ski destinations, DEN is the primary gateway — I-70 West connects to Vail, Breckenridge, Keystone, and Copper Mountain in ~2 hours. DEN's remote location (25 miles from downtown) makes off-site parking and the A Line train especially valuable compared to expensive taxi/rideshare fares."
+    "competitiveAdvantage": "DEN is the sole major commercial airport for the Denver metro area and Colorado's Front Range. The RTD A Line provides reliable, cheap ($10.00) transit to downtown Denver in 37 minutes. For ski destinations, DEN is the primary gateway, I-70 West connects to Vail, Breckenridge, Keystone, and Copper Mountain in ~2 hours. DEN's remote location (25 miles from downtown) makes off-site parking and the A Line train especially valuable compared to expensive taxi/rideshare fares."
   },
   "construction2026": {
-    "status": "Multiple major projects underway — Great Hall renovation ($2B) in final phase, Concourse C expansion ($700M), and ongoing infrastructure upgrades.",
+    "status": "Great Hall Program ($2B) is in its final phase and due to be substantially complete by the end of 2027; the north end (Global Gateway arrivals area and North Security Checkpoint) opened in October 2026. An 11-gate Concourse C West expansion is in planning and design.",
     "projects": [
       "Great Hall Program ($2B) — Final phase underway. East Security Checkpoint (17 new screening lanes) opened August 2025. West Security Checkpoint already open. New 'Global Gateway' international arrivals facility and 'Welcome Home Colorado' domestic arrivals area on Level 5. Completion by end of 2027 — currently under budget and ahead of schedule.",
-      "Concourse C Gate Expansion ($700M) — 11 new gates being added to Concourse C. Ahead of schedule, projected completion 2027. Will expand capacity for Southwest, American, and Frontier.",
-      "South Terminal Redevelopment — Level 6 West airline ticket counter area construction began May 2025, moving to east side. Temporary rerouting of passenger flows.",
-      "Rental Car Shuttle Temporary Relocation — March-April 2026: rental car shuttles on Level 5 Terminal East only (West side closed for construction). Check flydenver.com for current pickup location.",
-      "International Arrivals Facility — New dedicated international processing areas with 8 security checkpoints (4 East, 4 West) to alleviate traffic congestion. Part of Great Hall Program."
+      "Concourse C West Expansion (planned): 11 new gates plus concession and restroom space, in planning and design, with project management teams selected in 2025. No construction start, budget or opening date announced.",
+      "South Terminal Redevelopment: The south end of Level 6 is being renovated. Check-in for all airlines except United, Southwest and Frontier moved to temporary counters on Level 5 in 2025 and stays there through mid-2027. The Level 6 south bridge between the east and west sides was closed for construction, with reopening planned before Thanksgiving 2026.",
+      "Global Gateway (north end of Level 5): New meet and greet arrivals area for international passengers and those returning from the A Bridge, plus an eight-lane North Security Checkpoint open daily 12:30 to 8:15 p.m. Part of the Great Hall Program. Opened October 2026."
     ],
-    "travelImpact": "Great Hall construction causes periodic changes to security checkpoint routing and ground transportation pickup locations. Allow extra time. East Security Checkpoint now open, easing congestion. Rental car shuttle pickup may temporarily shift between East and West sides — check flydenver.com before travel. No parking lot closures expected in 2026.",
+    "travelImpact": "Great Hall construction continues through 2027. Most airlines other than United, Southwest and Frontier check in at temporary counters on Level 5. The East and West Security Checkpoints on Level 6 remain the main checkpoints; the North Security Checkpoint on Level 5 (opened October 2026) has limited lanes and hours. Rental car shuttles pick up on Level 5, Island 4, on both the east and west sides. Allow extra time. No parking lot closures announced.",
     "timeline": {
       "eastSecurityCheckpoint": "Opened August 2025",
-      "concourseC11Gates": "~2027 completion",
-      "greatHallCompletion": "End of 2027",
-      "rentalCarShuttleDisruption": "March-April 2026 (Level 5 West closed)"
+      "concourseC11Gates": "In planning and design, no opening date announced",
+      "greatHallCompletion": "End of 2027"
     }
   },
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["West Security Checkpoint (Level 6)", "East Security Checkpoint (Level 6)"],
-      "hours": "4:00 AM - 8:45 PM",
+      "hours": "East Security 4:00 AM to 8:00 PM; West Security 4:00 AM to 8:45 PM",
       "note": "TSA PreCheck available at both East and West security checkpoints"
     },
     "clear": {
@@ -533,22 +583,19 @@
     },
     "denReserve": {
       "description": "Free reservation system — book a specific time slot for screening at West Security 2 checkpoint. Appointments available up to 14 days before travel.",
-      "note": "DEN Reserve is unique to Denver airport. Eliminates standard queuing. Book at flydenver.com."
+      "note": "Free. Book at flydenver.com up to 14 days ahead; reservation holders enter at West Security 2."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in Concourse A international arrivals area. Mobile Passport Control (MPC) also available."
     },
     "standardWaitTimes": {
-      "average": "15-20 minutes",
-      "peakHours": "5:00-8:00 AM (busiest — allow 30+ minutes), 11:00 AM-2:00 PM, 4:00-7:00 PM",
-      "preCheck": "5-10 minutes typically",
-      "clear": "2-5 minutes typically",
-      "tips": "Use DEN Reserve (free time-slot booking) to skip the standard queue. New East Security Checkpoint (opened Aug 2025) has reduced wait times significantly. Morning flights (5-8 AM) have the longest waits."
+      "peakHours": "3:00-4:30 AM, 8:00-10:00 AM and 3:00-5:00 PM (DEN peak security times)",
+      "tips": "Use DEN Reserve, the free time-slot booking at West Security, to skip the standard line. All checkpoints close from 1:00 AM to 3:00 AM daily. Check live wait times at flydenver.com/security."
     },
     "arrivalRecommendation": {
-      "domestic": "2 hours before departure (2.5 hours during holidays/ski season)",
+      "domestic": "At least 2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours for Thanksgiving, Christmas, spring break, ski season weekends"
+      "holidays": "At least 2 hours before boarding time, inside the airport (DEN holiday guidance)"
     }
   },
   "lounges": {
@@ -594,15 +641,6 @@
         "access": "Active-duty military, National Guard, Reserves, and their families. FREE.",
         "amenities": "Refreshments, snacks, WiFi, charging stations, comfortable seating, TV."
       }
-    ],
-    "terminal": [
-      {
-        "name": "The Club DEN",
-        "location": "Concourse A, near Gate A37",
-        "hours": "5:00 AM - 9:00 PM daily",
-        "access": "Priority Pass, LoungeKey, day pass purchase ($45-$65)",
-        "amenities": "Food, drinks, WiFi, workspaces. Independent lounge accessible to Priority Pass members and day-pass purchasers."
-      }
     ]
   },
   "wifi": {
@@ -614,24 +652,13 @@
   "evCharging": {
     "onAirport": {
       "chargers": 36,
-      "location": "Level 1 of East and West Garages",
-      "type": "Level 1 and Level 2 stations",
-      "cost": "FREE — standard garage parking rates apply ($28/day)"
+      "location": "Level 1 of the East and West Garages, plus the 61st and Peña lot (south and west sides)"
     },
-    "offSite": [
-      "Canopy Airport Parking — EV charging available",
-      "Fine Airport Parking — FREE EV charging included with parking"
-    ],
     "totalPorts": "36+ EV charging ports (on-airport) plus off-site options",
-    "note": "DEN offers FREE EV charging in garages — just pay normal parking rate. Fine Airport Parking also offers free EV charging off-site. Look for 'Electric Vehicle Station' signs on Level 1."
+    "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at DEN.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Denver (accessible via A Line train)" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Denver locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Downtown Denver, Union Station area" }
-    ]
+    "onSite": "Luggage storage is NOT available on-site at DEN."
   },
   "petFacilities": {
     "total": "4 pet relief areas",
@@ -644,25 +671,29 @@
     "note": "All pet relief areas are ADA compliant. Post-security locations available in all three concourses. Pre-security outdoor area at Gate 200 on west side of terminal."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (morning departure rush)", "11:00 AM-2:00 PM (midday)", "4:00-7:00 PM (evening departures)"],
+    "busiestHours": [
+      "3:00-4:30 AM",
+      "8:00-10:00 AM",
+      "3:00-5:00 PM"
+    ],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday"],
     "seasonalPeak": "Ski season (December-March) is peak — Friday evening arrivals and Sunday returns create massive surges. Summer (June-August) is also extremely busy with mountain tourism. Thanksgiving, Christmas, and spring break are the worst individual periods. Denver's status as a gateway to ski resorts makes winter weekends uniquely congested.",
     "skiSeasonNote": "Friday evenings (arrivals) and Sunday afternoons (departures) during ski season are DEN's most extreme peak periods. I-70 traffic to ski resorts can also delay ground transportation. Allow extra time and consider the A Line train.",
     "arrivalRecommendation": {
-      "domestic": "2 hours before departure (2.5 hours during ski season/holidays)",
+      "domestic": "At least 2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours during Thanksgiving, Christmas, ski season weekends, spring break"
+      "holidays": "At least 2 hours before boarding time, inside the airport (DEN holiday guidance)"
     }
   },
   "weatherPatterns": {
-    "climate": "Semi-arid continental climate. 300 days of sunshine per year. Cold winters, warm summers. Extreme weather variability — Denver can see 60-degree temperature swings in 24 hours.",
-    "commonDisruptions": "Winter blizzards (November-April) are the primary disruption. Major snowstorms can dump 1-3 feet of snow, closing the airport for hours or even days. DEN has 6 runways (more than most airports) partly to maintain operations during snow events — they can plow 2 runways while keeping 4 open. Spring and summer thunderstorms with hail and microbursts can cause ground stops.",
+    "climate": "Semi-arid continental climate. Cold winters, warm summers. Weather can change quickly, with large temperature swings.",
+    "commonDisruptions": "Winter snowstorms (November-April) are a major disruption. Big storms can close the airport for hours or even days, even with DEN's 6 runways. Spring and summer thunderstorms with hail and microbursts can cause ground stops; averaged over 2023-2025, July and June had DEN's highest share of delayed departures (U.S. DOT).",
     "bestMonths": "September through November — mild weather, fewer crowds, minimal snow. May and June also good (but afternoon thunderstorms possible).",
     "worstMonths": "December through March (blizzard risk) and July (afternoon thunderstorms and hail). Late March 'bomb cyclone' storms are particularly disruptive.",
-    "blizzardNote": "DEN is one of the most blizzard-prone major airports in the U.S. The airport's 6-runway design allows continued operations during moderate snow, but major blizzards (2-3+ feet) can shut down operations entirely. If traveling November-April, monitor weather forecasts closely and consider travel insurance. DEN recovers from blizzards faster than most airports due to its runway redundancy and experienced ground crews.",
-    "altitudeNote": "At 5,434 feet elevation, DEN is the highest major commercial airport in the U.S. Thinner air can cause mild altitude sickness symptoms (headache, fatigue, shortness of breath) for travelers from lower elevations. Drink extra water, limit alcohol, and take it easy on your first day.",
-    "note": "DEN averages 57 inches of snow per year. Morning flights are most reliable year-round. Afternoon thunderstorms (May-September) typically clear by evening. Winter travel should always include contingency plans for blizzard delays."
+    "blizzardNote": "Major blizzards can shut down operations entirely. If traveling November-April, monitor weather forecasts closely and consider travel insurance.",
+    "altitudeNote": "At 5,434 feet elevation, DEN's thinner air can cause mild altitude sickness symptoms (headache, fatigue, shortness of breath) for travelers from lower elevations. Drink extra water, limit alcohol, and take it easy on your first day.",
+    "note": "DEN gets about 47 inches of snow in a normal season (NWS Boulder estimate for the airport, 1991-2020); Denver's long-term city average is about 57 inches. Morning flights are most reliable year-round. Afternoon thunderstorms (May-September) typically clear by evening. Winter travel should always include contingency plans for blizzard delays."
   },
   "parkSleepFly": {
     "description": "Hotel + parking + shuttle packages near DEN. Most hotels near Tower Road, Gateway Park, and along I-70 offer park-sleep-fly packages.",
@@ -694,37 +725,37 @@
         "distance": "Connected to terminal",
         "parkingIncluded": "On-airport garage rates apply separately",
         "shuttleHours": "No shuttle needed — direct terminal connection",
-        "highlight": "Only hotel connected directly to DEN. Walk to check-in. Premium option — no shuttle needed but parking is on-airport rates ($28/day garage)."
+        "highlight": "Only hotel connected directly to DEN. Walk to check-in. Premium option — no shuttle needed but parking is on-airport rates ($35/day garage)."
       }
     ],
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "book2park.com", "airportparkingreservations.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
     "onAirport": {
-      "eastWestGarage": { "parkingCost": "$196 (7 x $28)", "totalEstimate": "$196" },
+      "eastWestGarage": { "parkingCost": "$245 (7 x $35)", "totalEstimate": "$245" },
       "premiumReserved": { "parkingCost": "$315 (7 x $45)", "totalEstimate": "$315" },
-      "economyLot": { "parkingCost": "$119 (7 x $17)", "totalEstimate": "$119" },
+      "economyLot": { "parkingCost": "$140 (7 x $20)", "totalEstimate": "$140" },
       "pikesPeakShuttleLot": { "parkingCost": "$70 (7 x $10)", "totalEstimate": "$70" },
-      "sixtyFirstAndPena": { "parkingCost": "$49 (7 x $7)", "totalEstimate": "$49" }
+      "sixtyFirstAndPena": { "parkingCost": "$56 (7 x $8)", "totalEstimate": "$56" }
     },
     "offSiteWithShuttle": {
-      "canopyPreBooked": { "parkingCost": "$63 (7 x $9 pre-booked outdoor)", "savingsVsGarage": "~$133 saved", "caveat": "24/7 shuttle, EV charging, full amenities" },
-      "wallyParkPreBooked": { "parkingCost": "$55.65 (7 x $7.95 pre-booked)", "savingsVsGarage": "~$140 saved", "caveat": "Closest off-site lot, 5-10 min shuttle" },
-      "parkingSpotPreBooked": { "parkingCost": "$56 (7 x $8 pre-booked)", "savingsVsGarage": "~$140 saved", "caveat": "Keep your keys, 24/7 shuttle, loyalty program" }
+      "canopyPreBooked": { "parkingCost": "$63 (7 x $9 pre-booked outdoor)", "savingsVsGarage": "~$182 saved", "caveat": "24/7 shuttle, EV charging, full amenities" },
+      "wallyParkPreBooked": { "parkingCost": "$55.65 (7 x $7.95 pre-booked)", "savingsVsGarage": "~$189 saved", "caveat": "Closest off-site lot, 5-10 min shuttle" },
+      "parkingSpotPreBooked": { "parkingCost": "$56 (7 x $8 pre-booked)", "savingsVsGarage": "~$189 saved", "caveat": "Keep your keys, 24/7 shuttle, loyalty program" }
     },
     "publicTransit": {
-      "aLineRoundTrip": { "costPerPersonRoundTrip": "$21.00", "travelTime": "37 min to Union Station", "note": "$10.50 per ride. Cheapest option for downtown-bound travelers. 3-hour transfer window included." },
+      "aLineRoundTrip": { "costPerPersonRoundTrip": "$20.00", "travelTime": "37 min to Union Station", "note": "$10.00 Airport Day Pass each way. Cheapest option for downtown-bound travelers." },
       "rideshareRoundTrip": { "costForCouple": "$70-$110 (UberX downtown round trip)", "note": "More expensive than most airports due to DEN's 25-mile distance from downtown" }
     },
-    "keyDifference": "DEN's remote location (25 miles from downtown) makes parking especially important — rideshare costs $35-55 each way to downtown. Off-site pre-booked parking ($8-10/day) saves dramatically vs. on-airport garages ($28/day). The 61st & Pena lot ($7/day) and Pikes Peak/Longs Peak shuttle lots ($10/day) are the cheapest on-airport options. The A Line train ($10.50) is unbeatable for downtown-bound travelers on a budget."
+    "keyDifference": "DEN's remote location (25 miles from downtown) makes parking especially important — rideshare costs $35-55 each way to downtown. Off-site pre-booked parking ($8-10/day) saves dramatically vs. on-airport garages ($35/day). The 61st & Peña lot ($8/day, RTD A Line) and Pikes Peak shuttle lot ($10/day; Longs Peak currently closed) are the cheapest on-airport options. The A Line train ($10.50) is unbeatable for downtown-bound travelers on a budget."
   },
   "uniqueFeatures": {
     "largestAirportByArea": "DEN occupies 33,531 acres (52.4 square miles) — the largest commercial airport by land area in North America and second-largest in the world. It is larger than the island of Manhattan (22.8 square miles). The massive footprint was designed to allow future expansion and prevent noise complaints from residential neighbors.",
@@ -735,7 +766,7 @@
     "highElevation": "At 5,434 feet, DEN is the highest-elevation major commercial airport in the United States. The thin air requires longer runways (hence the 16,000-ft runway) and can affect passengers arriving from sea level.",
     "skiGateway": "DEN is the primary commercial airport gateway to Colorado's world-class ski resorts — Vail, Breckenridge, Keystone, Aspen, Steamboat Springs, and more are all accessed via I-70 West from DEN. Ski season (December-March) drives massive weekend traffic spikes.",
     "westinIntegration": "The Westin Denver International Airport is the only hotel directly connected to the terminal — built into the south end of the Jeppesen Terminal with direct walkway access. Unusual for a major U.S. airport.",
-    "aLineTrain": "DEN is one of the few major U.S. airports with direct rail service to downtown — the RTD A Line provides 37-minute service to Denver Union Station for $10.50."
+    "aLineTrain": "DEN is one of the few major U.S. airports with direct rail service to downtown, the RTD A Line provides 37-minute service to Denver Union Station for $10.00."
   },
   "emergencyContacts": {
     "airportInfo": "(303) 342-2000",
@@ -816,6 +847,48 @@
       "denverPost": "https://www.denverpost.com/",
       "nineNews": "https://www.9news.com/",
       "denverite": "https://denverite.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://www.rtd-denver.com/fares-passes/fares",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.flydenver.com/airlines/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.flydenver.com/about-den/projects-and-infrastructure/finding-your-way-around-construction/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.flydenver.com/security/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.flydenver.com/press-release/den-prepares-for-busy-thanksgiving-travel-season/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.weather.gov/bou/SeasonalSnowfall",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

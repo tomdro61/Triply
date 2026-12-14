@@ -1,7 +1,7 @@
 {
   "code": "IAD",
   "fullName": "Washington Dulles International Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Dulles, Virginia — 26 miles west of downtown Washington, D.C., in Loudoun and Fairfax counties",
     "iataCode": "IAD",
@@ -43,45 +43,88 @@
   "terminals": [
     {
       "name": "Main Terminal (Z Gates, H Gates)",
-      "status": "Active — Eero Saarinen-designed main terminal building (1962, extended 1996). Contains ticketing, baggage claim, security checkpoints, and ground transportation.",
-      "airlines": ["All airlines (ticketing and baggage claim)"],
+      "status": "Active. Ticketing, baggage claim and security for all airlines. 4 Z gates.",
+      "airlines": [
+        "All airlines (ticketing and baggage claim)"
+      ],
       "gates": "Z gates and H gates",
       "notes": "Iconic curved roof design. International Arrivals Building (41,400 sq ft, opened 2009) connected to main terminal. USO Lounge opposite Baggage Claim 12. Capital One Lounge opening soon (post-TSA PreCheck). All ground transportation, rental car shuttles, Metro access from this building."
     },
     {
-      "name": "Concourse A (International)",
-      "status": "Active — 47 gates. Eastern half of north midfield terminal.",
-      "airlines": ["Air France", "All Nippon Airways (ANA)", "Austrian Airlines", "British Airways", "Emirates", "Ethiopian Airlines", "Etihad Airways", "KLM", "Lufthansa", "Qatar Airways", "Royal Air Maroc", "Scandinavian Airlines (SAS)", "TAP Air Portugal", "Turkish Airlines", "Virgin Atlantic"],
-      "gates": "A gates",
-      "notes": "Primary international concourse. Accessed via AeroTrain. Interfaith Chapel across from Gate A32. Virgin Atlantic Clubhouse across from Gate A32. Air France-KLM Lounge with showers."
-    },
-    {
-      "name": "Concourse B",
-      "status": "Active — 28 gates. Built 1998, expanded 2003 and 2008.",
-      "airlines": ["American Airlines", "Delta Air Lines", "Condor", "Frontier Airlines", "Southwest Airlines", "JetBlue Airways", "Air Canada", "Copa Airlines"],
-      "gates": "B gates",
-      "notes": "Connected to main terminal by underground walkway. Serves non-United domestic and some international carriers. British Airways Galleries Lounge. Lufthansa Business Lounge. Turkish Airlines Lounge (near Gate B43 — one of the best Priority Pass lounges in the U.S.)."
+      "name": "Concourses A and B",
+      "status": "Active. 55 gates (A 24, B 31). Airlines other than United fly from A or B; Dulles does not publish a fixed concourse per airline.",
+      "airlines": [
+        "Aer Lingus",
+        "Aeromexico",
+        "Air Canada",
+        "Air China",
+        "Air France",
+        "Air Premia",
+        "Alaska Airlines",
+        "Allegiant Air",
+        "American Airlines",
+        "ANA",
+        "Austrian Airlines",
+        "Avianca",
+        "Breeze Airways",
+        "British Airways",
+        "Brussels Airlines",
+        "Contour Airlines",
+        "Copa Airlines",
+        "Delta Air Lines",
+        "EgyptAir",
+        "Emirates",
+        "Ethiopian Airlines",
+        "Etihad Airways",
+        "EVA Air",
+        "Frontier Airlines",
+        "Iberia",
+        "Icelandair",
+        "ITA Airways",
+        "KLM",
+        "Korean Air",
+        "Lufthansa",
+        "Porter Airlines",
+        "Qatar Airways",
+        "Royal Air Maroc",
+        "Royal Jordanian",
+        "Saudia",
+        "Scandinavian Airlines",
+        "Southern Airways Express",
+        "Sun Country Airlines",
+        "Swiss",
+        "TAP Air Portugal",
+        "Turkish Airlines",
+        "Virgin Atlantic",
+        "Volaris",
+        "WestJet"
+      ]
     },
     {
       "name": "Concourse C (United Airlines)",
-      "status": "Active — 22 gates.",
-      "airlines": ["United Airlines"],
+      "status": "Active. 23 gates. United.",
+      "airlines": [
+        "United Airlines"
+      ],
       "gates": "C gates",
       "notes": "United Airlines hub operations. Connected via AeroTrain. United Polaris Lounge near Gate C17 (5:30 AM-10 PM, full à la carte dining, showers, workspaces). United Club. Chef Geoff's Restaurant (Priority Pass)."
     },
     {
       "name": "Concourse D (United Airlines)",
-      "status": "Active — 22 gates. Temporary facilities built 1983, planned for replacement.",
-      "airlines": ["United Airlines", "United Express"],
+      "status": "Active. 31 gates. United. Built in 1985 as a temporary concourse.",
+      "airlines": [
+        "United Airlines",
+        "United Express"
+      ],
       "gates": "D gates",
       "notes": "Accessed via mobile lounges (not AeroTrain). United Airlines regional and some mainline flights. Planned replacement as part of D2 Dulles Development Project."
     },
     {
-      "name": "Concourse E (Opening Fall 2026)",
-      "status": "Under construction — 14 gates (7 widebody or 14 narrowbody). 435,000 sq ft. Expected opening fall 2026.",
-      "airlines": ["United Airlines"],
-      "gates": "E gates",
-      "notes": "Part of 'Dulles Next' $500M+ expansion. Will connect directly to AeroTrain. New 40,000 sq ft United Club. New retail and dining concessions. First phase of nearly $7 billion capital improvement plan. Will accommodate international flights."
+      "name": "Concourse E",
+      "status": "Open since November 10, 2026. 14 United gates; to be renamed Concourse C later.",
+      "airlines": [
+        "United Airlines"
+      ]
     }
   ],
   "roads": ["Dulles Access Road (free, airport-only)", "Dulles Toll Road (VA-267)", "Dulles Greenway (VA-267 extension)", "Interstate 66 (via VA-28)", "VA-28 (Sully Road)", "US-50 (Lee Jackson Memorial Highway)"],
@@ -222,12 +265,12 @@
     },
     "cellPhoneLot": {
       "name": "Cell Phone Lot",
-      "location": "Autopilot Drive (44910 Autopilot Dr, Dulles, VA)",
       "cost": "Free",
       "maxStay": "1 hour",
       "directions": "From Dulles Access Highway/Toll Road heading to airport, stay right past first exit, take SERVICES exit. Bear right onto Aviation Drive, right at stoplight onto Autopilot Drive. Entrance on right.",
       "rules": "Vehicles must not be left unattended. No restroom facilities. No curb waiting at terminal — risk tickets/towing.",
-      "flightStatus": "Call 703-572-6240 with flight number or use online flight search tool."
+      "flightStatus": "Call 703-572-6240 with flight number or use online flight search tool.",
+      "source": "https://www.flydulles.com/cell-phone-lot"
     },
     "totalCapacity": "~21,500 vehicles across all on-airport facilities (Terminal 1,852 + Garage 1 4,508 + Garage 2 3,727 + Economy 11,431)",
     "preBookingUrl": "https://reserve.flydulles.com",
@@ -252,16 +295,16 @@
       "knownCoupons": ["Book via book2park.com from $5.95/day", "Book via onestopparking.com from $5.75/day"],
       "notes": "Highly rated. 24/7 shuttle is a major advantage over some competitors. No room booking required. Uncovered parking.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 254
     },
     {
       "name": "DoubleTree Washington Dulles Airport - Formerly Hilton",
       "slug": "doubletree-washington-dulles-airport-iad",
-      "dailyRate": 14.82,
-      "reservationRate": 14.82,
+      "dailyRate": 11.92,
+      "reservationRate": 11.92,
       "parkingType": "Self-park (uncovered, hotel lot)",
       "amenities": ["Free Shuttle", "24/7 Security Surveillance", "Hotel Amenities"],
       "shuttleInfo": "Complimentary shuttle every 30 minutes, 4 AM - midnight.",
@@ -274,11 +317,12 @@
       "knownCoupons": ["Book via book2park.com from $8.25/day"],
       "notes": "Excellent shuttle hours (4 AM - midnight) cover most flight times. Good for early morning departures.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "reslabLocationId": 129
+      "sellableCheckedOn": "2026-12-14",
+      "reslabLocationId": 129,
+      "rateSpreadPct": 61.11
     },
     {
       "name": "Dulles Airport Parking by Crowne Plaza",
@@ -297,7 +341,7 @@
       "knownCoupons": ["Book via book2park.com from $9.95/day"],
       "notes": "Best covered option — 75% of lot is under a parking deck. 24/7 shuttle is reliable. Allow 1 hour before departure for transport. EV charging is a differentiator.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Spark By Hilton Sterling Dulles Airport",
@@ -316,7 +360,7 @@
       "knownCoupons": [],
       "notes": "Good budget option but shuttle only runs hourly 6 AM-10 PM. Not suitable for late night/early morning flights. Popular — limited spots.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Hyatt House Dulles Airport",
@@ -334,7 +378,7 @@
       "knownCoupons": [],
       "notes": "First-come, first-served shuttle — may need to wait. Good value at $6.95/day.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "DoubleTree by Hilton Dulles Airport - Sterling",
@@ -353,7 +397,7 @@
       "knownCoupons": [],
       "notes": "On-demand shuttle (not scheduled). Park in Lot A only — oversized vehicles charged extra. Furthest off-site lot but good reviews and price.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Comfort Suites Chantilly - Dulles Airport",
@@ -372,7 +416,7 @@
       "knownCoupons": [],
       "notes": "Cheapest option but limited shuttle hours (6:15 AM - 9:30 PM) and furthest distance. Often sells out — book early.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     }
   ],
   "shuttleInfo": "On-airport: Free 24/7 shuttle service between all parking facilities and terminal from Curb 2F (look for 'ECONOMY' or 'GARAGES' buses). Off-site: Most hotel lots include free shuttle to IAD. Frequency varies: Crowne Plaza (24/7 every 30 min), Hyatt Regency (every 30 min 6 AM-11 PM, on-demand overnight), DoubleTree Formerly Hilton (every 30 min 4 AM-midnight). NOTE: Most hotel shuttles are NOT 24/7 — check hours for early/late flights.",
@@ -396,18 +440,16 @@
     "competitiveAdvantage": "IAD's strength is international access — it handles all long-haul international flights for the DC area and has no perimeter rule or slot controls. However, it is 26 miles from downtown DC (vs DCA's 5 miles), making ground transportation significantly more expensive and time-consuming. The Silver Line Metro connection (opened 2022) is a game-changer for budget travelers, but at 53 minutes to Metro Center it can't match DCA's 10-minute Yellow Line ride. IAD is the clear choice for international and West Coast flights, while DCA dominates for domestic East Coast travel."
   },
   "construction2026": {
-    "status": "Dulles Next Concourse E under construction. Major $7 billion capital improvement plan underway.",
+    "status": "Concourse E opened 10 November 2026 with 14 new United gates, the first of four new concourse phases in the Dulles Global Gateway program. Main Terminal expansion is expected to start construction in 2027.",
     "projects": [
-      "Concourse E ($500M+) — UNDER CONSTRUCTION. 435,000 sq ft, 14 gates (7 widebody or 14 narrowbody). New 40,000 sq ft United Club. Connected to AeroTrain. MWAA took possession of concessions facilities March 30, 2026. Restaurants and retail fitting out. Expected opening: fall 2026.",
-      "D2 Dulles Development Project — PLANNED. Will replace aging Concourse C and D (1983 temporary structures). Part of the $7 billion capital plan. Construction begins October 2026.",
-      "100 MW Solar Power Facility — IN PROGRESS (started 2023). Solar array with battery storage and electric bus charging equipment.",
-      "Capital One Lounge — OPENING SOON. Located in Main Terminal directly after TSA PreCheck."
+      "Concourse E: 435,000 sq ft concourse with 14 new United gates (domestic or international), direct AeroTrain access, a nearly 40,000 sq ft United Club and new restaurants and shops. Open daily 5:30 a.m. to 10 p.m. Opened 10 November 2026.",
+      "Dulles Global Gateway: Long-term plan to add new concourses, extend the AeroTrain, expand the Main Terminal and retire the mobile lounges. Concourses C and D come down only after replacement gates open. Main Terminal construction could begin in 2027 and the AeroTrain extension in early 2028; no date is set to replace C and D.",
+      "100 MW Solar Power Facility — IN PROGRESS (started 2023). Solar array with battery storage and electric bus charging equipment."
     ],
-    "travelImpact": "Concourse E opening in fall 2026 will add significant gate capacity. Current construction may cause minor terminal congestion. D2 project starting October 2026 will begin replacing Concourses C and D.",
+    "travelImpact": "Concourse E opened 10 November 2026 with 14 United gates, reached by AeroTrain and open 5:30 a.m. to 10 p.m. The Skywalk to the regional A gates is out of service: follow the mobile lounge detour to Gates A1 to A6. Work to replace Concourses C and D has not started.",
     "timeline": {
-      "concourseE": "Fall 2026 — 14 new gates, new United Club",
-      "d2ProjectStart": "October 2026 — construction begins on Concourse C/D replacement",
-      "capitalOneLounge": "2026 — new lounge in Main Terminal",
+      "concourseE": "Opened November 2026: 14 new United gates and a new United Club",
+      "d2ProjectStart": "Not scheduled: Concourses C and D are replaced only after new gates open; Main Terminal expansion could start in 2027",
       "solarFacility": "Ongoing — 100 MW solar with battery storage"
     }
   },
@@ -424,27 +466,25 @@
       "note": "Global Entry kiosks available for international arrivals. Mobile Passport Control also available."
     },
     "standardWaitTimes": {
-      "average": "15-30 minutes",
-      "peakHours": "5:00-8:00 AM (Europe departures), 10:00 AM-1:00 PM, 3:00-6:00 PM",
-      "tips": "International departures cluster in evening hours (6-10 PM). Use MyTSA app for real-time wait times."
+      "tips": "Overnight, when the East and West checkpoints are closed, use the screening lanes next to TSA PreCheck on the Departures level."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours for Thanksgiving, Christmas, spring break, summer peak"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (airport holiday guidance)"
     }
   },
   "lounges": {
     "concourseA": [
       {
         "name": "Virgin Atlantic Clubhouse",
-        "location": "Concourse A, across from Gate A32",
+        "location": "Concourse A, next to Gate A32",
         "access": "Virgin Atlantic Upper Class, Delta One (on Delta flights to/from London), eligible SkyTeam Elite Plus",
         "amenities": "Custom-made dishes, specialized cocktails, complimentary drinks, shower suites, workspaces."
       },
       {
         "name": "Air France-KLM Lounge",
-        "location": "Concourse A",
+        "location": "Concourse A, next to Gate A19",
         "access": "Air France/KLM Business/First Class, SkyTeam Elite Plus, Priority Pass",
         "amenities": "Food, drinks, shower facilities, WiFi."
       },
@@ -453,6 +493,11 @@
         "location": "Concourse A, across from Gate A32",
         "access": "Open to all passengers, 24 hours",
         "amenities": "Quiet reflection space."
+      },
+      {
+        "name": "Etihad Airways Lounge",
+        "location": "Concourse A, next to Gate A14",
+        "access": "Run by Etihad Airways. Check with the airline for access rules."
       }
     ],
     "concourseB": [
@@ -469,8 +514,8 @@
         "amenities": "Food, drinks, shower suites, WiFi, workspaces."
       },
       {
-        "name": "Lufthansa Business Lounge",
-        "location": "Concourse B",
+        "name": "Lufthansa Business Lounge (temporarily closed for renovations)",
+        "location": "Concourse B, next to Gates B49 and B51",
         "access": "Lufthansa Business/First Class, Star Alliance Gold, Priority Pass",
         "amenities": "German-style buffet, drinks, WiFi."
       }
@@ -478,14 +523,14 @@
     "concourseC": [
       {
         "name": "United Polaris Lounge",
-        "location": "Concourse C, near Gate C17",
+        "location": "Concourse C, near Gate C18",
         "hours": "5:30 AM - 10:00 PM daily",
         "access": "United Polaris Business/First Class, Star Alliance Gold (international itinerary), United Global Services",
         "amenities": "Full à la carte dining, elevated buffet, premium bar, shower suites, private workspaces, expansive apron views. One of the best airline lounges in the U.S."
       },
       {
         "name": "United Club (Concourse C)",
-        "location": "Concourse C",
+        "location": "Concourse C, next to Gates C7 and C17 (more United Clubs next to Gate D8 and at the E AeroTrain station)",
         "access": "United Club membership, United Club Infinite card, Star Alliance Gold, United Polaris",
         "amenities": "Complimentary food, drinks, WiFi, workspaces."
       },
@@ -505,16 +550,17 @@
       },
       {
         "name": "Capital One Lounge",
-        "location": "Main Terminal, directly after TSA PreCheck",
-        "status": "OPENING SOON (2026)",
+        "location": "Main Terminal, Ticketing Level, just past TSA PreCheck between the East and West security checkpoints",
+        "status": "Open",
         "access": "Capital One Venture X cardholders",
-        "amenities": "Will include shower facilities, food, drinks, workspaces."
+        "amenities": "Workspaces, high-speed WiFi, freshly prepared food and drinks, grab-and-go options.",
+        "hours": "5:30 AM to 9:00 PM daily (shorter hours on Thanksgiving, Christmas, New Year's Eve and New Year's Day)"
       }
     ]
   },
   "wifi": {
-    "networkName": "Free WiFi (Dulles Airport)",
-    "cost": "Free — no registration required",
+    "networkName": "#IAD Free WiFi",
+    "cost": "Free, sign in with an email address and zip code (international visitors can skip the zip code)",
     "coverage": "All terminals and concourses"
   },
   "evCharging": {
@@ -530,25 +576,24 @@
       "type": "120V Level 1 charging stations",
       "cost": "Free with parking — no additional fee"
     },
-    "totalPorts": "162+ EV charging stations across Garage 1 and Garage 2",
-    "dcFastCharging": "Level 2 and DC Fast charging options also available",
-    "recommendation": "Garage 1 has the most EV chargers (96 stations). Spaces marked 'electric vehicle charging only.' Best for long-term parkers — Level 1 (120V) chargers are slow."
+    "totalPorts": "162 EV charging stations across Garage 1 and Garage 2",
+    "recommendation": "Garage 1 has the most EV chargers (96 stations). Spaces marked 'electric vehicle charging only.' Best for long-term parkers — Level 1 (120V) chargers are slow.",
+    "source": "https://www.flydulles.com/parking-transportation/parking-information/electric-vehicle-charging-stations"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at Dulles Airport.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Locations in Herndon, Reston, downtown DC" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "note": "Flexible hourly or daily. Locations near Metro stations." },
-      { "provider": "Radical Storage", "rate": "From $5.50/day", "locations": "Downtown DC, various Metro-accessible locations" }
-    ]
+    "onSite": "Luggage storage is NOT available on-site at Dulles Airport."
   },
   "petFacilities": {
-    "total": "4 designated pet relief areas",
+    "total": "6 pet relief areas (3 inside the concourses after security, 3 outside the terminal before security)",
     "locations": [
-      "Inside concourse locations (post-security)",
-      "Outside main terminal building (pre-security)"
+      "Post-security, next to Gate A32 (by the Virgin Atlantic Clubhouse)",
+      "Post-security, across from Gate D1",
+      "Post-security, across from Gate E12",
+      "Pre-security, Departures Level, outside Door 16 near the United Airlines ticket counter",
+      "Pre-security, Departures Level, outside Door 1 near the Aeromexico ticket counter",
+      "Pre-security, Arrivals Level, outside the exit near Baggage Claim 1"
     ],
-    "features": "Designated areas with signage. Check airport maps for exact locations."
+    "features": "Clearly marked areas with waste bags and receptacles."
   },
   "nursingRooms": {
     "mainTerminal": "Dedicated nursing rooms available for nursing mothers requiring private spaces",
@@ -559,23 +604,22 @@
     "note": "Kids' play area available in terminal for young travelers"
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (transatlantic departures)", "10:00 AM-1:00 PM", "3:00-6:00 PM", "6:00-10:00 PM (international departures)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "internationalPattern": "IAD has unique evening departure clusters for Europe/Middle East flights (6-10 PM). Transatlantic arrivals peak in the morning (6-10 AM). Domestic patterns mirror typical airports.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours for Thanksgiving, Christmas/New Year, spring break, summer peak"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (airport holiday guidance)"
     }
   },
   "weatherPatterns": {
     "climate": "Humid subtropical climate. Hot, humid summers. Cold winters with occasional snow/ice. Spring cherry blossom season (late March-early April).",
-    "commonDisruptions": "Summer thunderstorms (June-August), winter snow/ice storms (December-March), morning fog (spring/fall). IAD's 4 runways and lack of slot controls give it more weather recovery capacity than DCA.",
+    "commonDisruptions": "Summer thunderstorms (June-August), winter snow/ice storms (December-March), morning fog (spring/fall). IAD has 4 runways and no slot controls. From October 2025 to September 2026 it ranked 2nd of 30 major U.S. airports for on-time departures and arrivals (U.S. DOT), while DCA ranked 26th and 28th.",
     "bestMonths": "September through November — mild weather, lower tourist crowds, fewer thunderstorms",
     "worstMonths": "January-February (winter storms, ice), July-August (afternoon thunderstorms)",
-    "summerThunderstorms": "June-August: late afternoon/evening thunderstorms common in Northern Virginia. Can cause 1-3 hour ground stops. Book morning flights for best reliability.",
-    "winterWeather": "December-March: snow and ice can cause significant delays. IAD typically recovers faster than DCA due to more runways and capacity."
+    "summerThunderstorms": "June-August: late afternoon/evening thunderstorms common in Northern Virginia. Can cause ground stops. Book morning flights for best reliability.",
+    "winterWeather": "December-March: snow and ice can cause significant delays."
   },
   "parkSleepFly": {
     "description": "Hotel + parking + shuttle packages near IAD in Herndon/Reston/Sterling/Chantilly. Many hotels offer up to 14 days of free parking with one-night hotel stay.",
@@ -636,11 +680,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "book2park.com", "parkingaccess.com", "onestopparking.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valetParking": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valetParking": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "8-day trip for 2 travelers",
@@ -781,6 +825,60 @@
       "dcist": "https://dcist.com/",
       "wjla": "https://wjla.com/",
       "nbcwashington": "https://www.nbcwashington.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.flydulles.com/parking-transportation/parking-information",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.flydulles.com/flight-information/airlines-serving-dulles-international",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.flydulles.com/globalgateway",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.flydulles.com/travel-information/services-amenities/free-wifi-internet-service",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.flydulles.com/customer-service/faq/washington-dulles-international-frequently-asked-questions",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.flydulles.com/travel-information/services-amenities/pet-relief-areas",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.flydulles.com/travel-information/services-amenities/airport-lounges",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flydulles.com/parking-transportation/parking-information/electric-vehicle-charging-stations",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flydulles.com/cell-phone-lot",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.flydulles.com/travel-information/security-information",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.mwaa.com/news/ready-takeoff-washingtons-airports-gear-busy-holiday-travel-season",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.transtats.bts.gov/airports.asp?20=E&Nv42146=VNQ&Nv42146_anzr=jn5uv0t610,%20QP:%20jn5uv0t610%20Q7yyr5%20V06r40n6v10ny&pn44vr4=SNPgf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

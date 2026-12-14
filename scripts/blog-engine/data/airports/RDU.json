@@ -1,7 +1,7 @@
 {
   "code": "RDU",
   "fullName": "Raleigh-Durham International Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Morrisville, Wake County, North Carolina — between Raleigh and Durham, next to Research Triangle Park (RTP) and William B. Umstead State Park. The airport's mailing addresses are in Morrisville (e.g., Cell Lot at 1000 Trade Drive, Morrisville, NC 27560).",
     "iataCode": "RDU",
@@ -99,7 +99,7 @@
     },
     "hotelShuttles": "Hotel shuttles use the red curb zones outside each terminal. All five Triply lots are hotel lots in Morrisville, Cary and Durham (RTP) with free shuttles — call the hotel after you collect bags."
   },
-  "parkingRates": "On-airport (per day, rdu.com 2026-10-16): ParkRDU Economy $14.50, ParkRDU Express $18.50, ParkRDU Central $22.75, ParkRDU Premier $34. Cashless (credit cards, Apple Pay, Google Pay). Off-site via Triply: hotel park-and-fly lots in Morrisville, Cary and Durham/RTP from ~$7.66/day with free shuttle.",
+  "parkingRates": "On-airport (per day, rdu.com 2026-12-11): ParkRDU Economy $14.50, ParkRDU Express $18.50, ParkRDU Central $23, ParkRDU Premier $34.50. Cashless (credit cards, Apple Pay, Google Pay). Off-site via Triply: hotel park-and-fly lots in Morrisville, Cary and Durham/RTP from ~$7.66/day with free shuttle.",
   "onAirportParking": {
     "operatorBrand": "ParkRDU (bookable at parkrdu.com — book at least 24 hours ahead to guarantee a space; license plate opens the gate)",
     "economy": {
@@ -108,7 +108,7 @@
       "dailyMax": 14.5,
       "hourlyRate": "$3.65/hour",
       "lastVerified": "2026-10-16",
-      "source": "https://www.rdu.com/parking/",
+      "source": "https://www.rdu.com/parking",
       "connection": "Free 24/7 shuttle every 20 minutes",
       "features": "Lowest-cost on-airport parking. Parking maps label it 'ParkRDU Economy 3' (verify lot numbering)."
     },
@@ -118,34 +118,34 @@
       "dailyMax": 18.5,
       "hourlyRate": "$4.65/hour",
       "lastVerified": "2026-10-16",
-      "source": "https://www.rdu.com/parking/",
+      "source": "https://www.rdu.com/parking",
       "connection": "Free 24/7 trunk-to-terminal shuttle with luggage assistance and complimentary bottled water",
       "features": "Mid-priced shuttle lot."
     },
     "central": {
       "name": "ParkRDU Central",
-      "rate": "$22.75/day",
-      "dailyMax": 22.75,
-      "hourlyRate": "$5.70/hour",
+      "rate": "$23/day",
+      "dailyMax": 23,
+      "hourlyRate": "$5.75/hour",
       "lastVerified": "2026-10-16",
-      "source": "https://www.rdu.com/parking/",
+      "source": "https://www.rdu.com/parking",
       "serves": "Both terminals (walk) — centrally located between Terminal 1 and Terminal 2",
       "features": "Covered and outdoor spaces."
     },
     "premier": {
       "name": "ParkRDU Premier",
-      "rate": "$34/day",
-      "dailyMax": 34,
-      "hourlyRate": "$8.50/hour",
+      "rate": "$34.50/day",
+      "dailyMax": 34.5,
+      "hourlyRate": "$8.65/hour",
       "lastVerified": "2026-10-16",
-      "source": "https://www.rdu.com/parking/",
+      "source": "https://www.rdu.com/parking",
       "serves": "Both terminals (walk) — steps from both terminals",
       "features": "Covered spaces on the garage ground level."
     },
     "valetParking": {
       "name": "Valet",
       "rate": "Not listed on rdu.com/parking as of 2026-10-16 — do not claim RDU offers valet without verifying",
-      "source": "https://www.rdu.com/parking/"
+      "source": "https://www.rdu.com/parking"
     },
     "cellPhoneLot": {
       "name": "Cell Lot",
@@ -155,11 +155,10 @@
       "source": "https://www.rdu.com/maps-and-directions/cell-lot"
     },
     "evCharging": {
-      "locations": ["verify — rdu.com FAQ asks the question but the answer was not readable on 2026-10-16"],
-      "totalPorts": "verify",
-      "cost": "verify",
-      "note": "Embassy Suites by Hilton Research Triangle (Triply lot) lists 4 EV charging spots on-site.",
-      "source": "https://www.rdu.com/parking/parking-faq"
+      "locations": ["No public EV chargers listed on rdu.com (checked 11 Dec 2026); RDU says future EV chargers are part of the ParkRDU Economy expansion"],
+      "totalPorts": "Not published",
+      "cost": "Not published",
+      "source": "https://www.rdu.com/newsroom/news-articles/transform-rdu-brings-new-comforts-to-parkrdu-economy"
     },
     "accessibleParking": "rdu.com FAQ covers handicapped parking and discounts, but the answer was not readable on 2026-10-16 — verify with RDU Parking (919-840-2140).",
     "oversizedVehicles": "rdu.com FAQ covers oversized vehicles/campers and garage height limits — answer not readable 2026-10-16; verify. Triply lots with no oversize fee: Embassy Suites, Cambria, Microtel, Quality Inn & Suites.",
@@ -185,11 +184,12 @@
       "phone": "(919) 941-5050",
       "notes": "The only sellable RDU lot with a 24/7 shuttle. Present your reservation at the front desk for a validation code, then register your vehicle via QR code and park in any space not marked 'Reserved'. Arrive before the airline's 2-hour pre-flight window. Listing address also shows '282 Page Rd I-40' — verify.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
-      "rateSpreadPct": 55.38,
-      "reslabLocationId": 412
+      "rateVerified": "2026-12-14",
+      
+      "reslabLocationId": 412,
+      "rateSpreadPct": 161.09
     },
     {
       "name": "Embassy Suites by Hilton Research Triangle",
@@ -206,9 +206,9 @@
       "phone": "919-677-1840",
       "notes": "Most consistent price across Nov dates (marked 'lowest total' on Nov 16-23). Bring the email confirmation (phone or printed). Booking asks for license plate and number of passengers. No shuttle midnight-4 AM.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 92
     },
     {
@@ -226,9 +226,9 @@
       "phone": "919-361-3311",
       "notes": "Go inside to sign in and get a parking sign for your vehicle. Be on site at least 30 minutes before you need the shuttle. No overnight shuttle.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 101
     },
     {
@@ -246,9 +246,9 @@
       "phone": "919-462-0061",
       "notes": "Show your reservation (phone, email or printed) at check-in. No shuttle 11:45 PM-4:15 AM. Missing from the Nov 16-23 search — availability can run out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 157
     },
     {
@@ -266,9 +266,9 @@
       "phone": "(919) 481-3600",
       "notes": "Check in at the front desk on arrival. Highest-priced sellable lot but still well under ParkRDU Economy ($14.50). Slug is shared with the CVG Quality Inn & Suites listing — refer to it as 'Quality Inn & Suites Morrisville' in copy to avoid confusion.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 166
     }
   ],
@@ -284,67 +284,88 @@
     "competitiveAdvantage": "Every Triply RDU lot sits 1.7-3.2 miles from the terminals, and the cheapest (~$7.66-8.24/day) is roughly half the $14.50 ParkRDU Economy rate."
   },
   "construction2026": {
-    "status": "Runway 5L-23R replacement under construction (groundbreaking Oct 2023, completion expected 2029). No parking-facility closures confirmed on rdu.com as of 2026-10-16 — verify current alerts before travel.",
+    "status": "Transform RDU, a $2.5 billion, 10-year program, is underway: the replacement Runway 5L-23R (completion expected 2029), the Terminal 2 landside expansion (construction since January 2026, completion 2032), the ParkRDU Economy expansion (7,000 spaces) and the John Brantley Boulevard extension (completion late 2030).",
     "projects": [
       "Runway 5L-23R replacement: new 10,639 ft runway built 537 ft from the current one; old runway becomes a taxiway; ~$400M program (Balfour Beatty construction manager). Airside — not passenger-facing.",
-      "Vision 2040 master plan (verify current phases, including any Terminal 2 concourse expansion and parking projects)."
+      "Terminal 2 Expansion: Expands Terminal 2 from the curb to the security checkpoint, with larger ticketing and international arrivals areas, more checkpoint lanes and an upgraded baggage system. Construction began January 2026; completion expected 2032."
     ],
-    "travelImpact": "No parking impacts identified. Check rdu.com for alerts.",
+    "travelImpact": "A construction wall spans the north end of the Terminal 2 ticketing hall. Park Economy 4 closed to the public on 2 January 2026 and is now employee parking; the Economy lot is being expanded by 7,000 spaces and a new Customer Amenity Building with restrooms and flight monitors is open there. Road work on John Brantley Boulevard is expected to affect traffic from mid-2027.",
     "timeline": { "runwayGroundbreaking": "October 2023", "runwayCompletionExpected": "2029" },
-    "source": "https://www.rdu.com/transform-runway/"
+    "source": "https://www.rdu.com/transform"
   },
   "securityAndScreening": {
-    "checkpointHours": "verify on rdu.com — one checkpoint area per terminal",
-    "tsaPreCheck": { "note": "TSA PreCheck available — enroll at tsa.gov/precheck (verify lanes per terminal)" },
-    "clear": { "note": "verify whether CLEAR operates at RDU" },
-    "globalEntry": { "note": "International arrivals processed at Terminal 2 (verify)" },
+    "tsaPreCheck": { "note": "TSA PreCheck lanes at the Terminal 1 and Terminal 2 checkpoints. Enroll at tsa.gov/precheck or with CLEAR at RDU." },
+    "clear": { "note": "CLEAR+ lanes in Terminal 1 (Sun-Fri 4:00 AM-7:00 PM, Sat to 5:00 PM) and Terminal 2 (Sun, Mon, Thu, Fri 4:00 AM-7:45 PM; Tue, Wed, Sat to 7:00 PM)." },
+    "globalEntry": { "note": "International arrivals are processed in Terminal 2 (Passport Control on the second floor)." },
     "standardWaitTimes": {
-      "average": "verify",
-      "peakHours": "Early-morning departure bank (5-7 AM) — verify",
       "tips": "Confirm your terminal first; Terminal 1 and Terminal 2 have separate checkpoints."
     },
     "arrivalRecommendation": {
-      "domestic": "At least 2 hours before departure (airline guidance repeated in every Triply lot listing)",
+      "domestic": "At least 2 hours before departure (RDU advice)",
       "international": "3 hours recommended",
-      "holidays": "2.5-3 hours around Thanksgiving, Christmas and spring break"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (RDU holiday advice)"
     }
   },
   "lounges": {
     "terminal1": [],
     "terminal2": [
-      { "name": "Delta Sky Club", "location": "Terminal 2 (verify)", "hours": "verify", "access": "Delta Sky Club members and eligible passengers" },
-      { "name": "American Airlines Admirals Club", "location": "Terminal 2 (verify)", "hours": "verify", "access": "Admirals Club members and eligible passengers" }
+      {
+        "name": "Delta Sky Club",
+        "location": "Terminal 2, across from Gate C3",
+        "hours": "Daily 4:00 AM to 7:30 PM",
+        "access": "Delta Sky Club members and eligible passengers"
+      },
+      {
+        "name": "American Airlines Admirals Club",
+        "location": "Terminal 2, across from Gate C3",
+        "hours": "Daily 4:15 AM to 7:45 PM",
+        "access": "Admirals Club members and eligible passengers"
+      },
+      {
+        "name": "United Club",
+        "location": "Terminal 2, across from Gates D1 and D3",
+        "hours": "Daily 5:00 AM to 7:45 PM",
+        "access": "United Club members and eligible passengers"
+      }
     ],
-    "other": "verify any USO or independent lounge before citing"
+    "other": "USO center in Terminal 2, entrance on the ticketing level near the Meeting Place. Open Monday to Friday 7 AM to 9 PM, Saturday and Sunday 8 AM to 8 PM, for military members and their families."
   },
   "wifi": {
-    "networkName": "verify on arrival",
-    "cost": "Free (verify)",
-    "coverage": "Both terminals"
+    "networkName": "RDU Free Wi-Fi",
+    "cost": "Free",
+    "coverage": "Public areas in Terminal 1 and Terminal 2, including gate areas and baggage claim",
+    "note": "Select RDU Free Wi-Fi, then accept the Terms and Conditions on the landing page."
   },
   "evCharging": {
-    "onAirport": "verify — not readable on rdu.com 2026-10-16",
-    "triplyLots": "Embassy Suites by Hilton Research Triangle lists 4 EV charging spots on site",
-    "note": "Do not invent RDU charger counts."
+    "onAirport": "No public EV chargers listed on rdu.com (checked 11 Dec 2026); RDU's 19 Nov 2026 news says future EV chargers are part of the ParkRDU Economy expansion",
+    "note": "Do not invent RDU charger counts.",
+    "source": "https://www.rdu.com/newsroom/news-articles/transform-rdu-brings-new-comforts-to-parkrdu-economy"
   },
   "luggageStorage": {
-    "onSite": "verify — not listed on pages read 2026-10-16",
+    "onSite": "None listed on rdu.com. The airport's amenities pages and FAQ name no bag storage.",
     "offSiteAlternatives": []
   },
   "petFacilities": {
-    "total": "verify on rdu.com/special-assistance",
-    "locations": [],
-    "note": "verify"
+    "total": "4 pet relief areas",
+    "locations": [
+      "Terminal 1, outside the baggage claim level (pre-security)",
+      "Terminal 2, outside the baggage claim level (pre-security)",
+      "Terminal 1, near Gate A7 (post-security)",
+      "Terminal 2, near Gate C9 (post-security)"
+    ],
+    "note": "Pet relief areas are before and after security in both terminals, for pets and service animals."
   },
   "peakTravelTimes": {
-    "busiestHours": ["Early-morning departures", "verify afternoon peaks"],
+    "busiestHours": [
+      "Early-morning departures"
+    ],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Summer, spring break, Thanksgiving and Christmas/New Year. University calendars (NC State, Duke, UNC) and RTP business travel drive Sunday-evening and Monday-morning demand.",
     "arrivalRecommendation": {
       "domestic": "At least 2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak periods"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (RDU holiday advice)"
     }
   },
   "weatherPatterns": {
@@ -368,11 +389,11 @@
     "bookingSites": ["triplypro.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-night trip (Nov 2-9, 2026, drop-off 10 AM, pickup 2 PM — Triply bills 8 days), quoted 2026-10-16. On-airport totals assume the extra 4 hours hits the daily maximum (4 x hourly rate >= daily rate for every ParkRDU product).",
@@ -418,7 +439,7 @@
     "_description": "Authoritative URLs for article generation. Verified 2026-10-16.",
     "officialAirport": {
       "home": "https://www.rdu.com/",
-      "parking": "https://www.rdu.com/parking/",
+      "parking": "https://www.rdu.com/parking",
       "parkingReservations": "https://parkrdu.com/RaleighDurhamBooking/",
       "parkingFaq": "https://www.rdu.com/parking/parking-faq",
       "parkingTickets": "https://www.rdu.com/parking/parking-ticket-information",
@@ -463,6 +484,56 @@
       "newsObserver": "https://www.newsobserver.com/",
       "wral": "https://www.wral.com/",
       "cbs17": "https://www.cbs17.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.rdu.com/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.rdu.com/transform",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.rdu.com/services-and-amenities/wi-fi",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.rdu.com/services-and-amenities",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.rdu.com/services-and-amenities/pet-relief-areas",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.rdu.com/services-and-amenities/airline-clubs",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.rdu.com/newsroom/news-articles/transform-rdu-brings-new-comforts-to-parkrdu-economy",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.rdu.com/maps-and-directions/cell-lot",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.clearme.com/all-locations/raleigh-durham-international-airport",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.rdu.com/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00013722&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

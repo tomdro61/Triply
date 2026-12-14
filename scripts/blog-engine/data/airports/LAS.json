@@ -1,7 +1,7 @@
 {
   "code": "LAS",
   "fullName": "Harry Reid International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Paradise, unincorporated Clark County, Nevada — 5 miles south of downtown Las Vegas",
     "iataCode": "LAS",
@@ -37,18 +37,51 @@
   },
   "terminals": [
     {
-      "name": "Terminal 1 — Concourses A, B, C, D",
-      "status": "Active — 96 gates across 4 concourses. Oldest terminal, major rebuild planned to expand from 39 to ~65 gates using former Terminal 2 footprint.",
-      "airlines": ["Allegiant Air (A/B Gates)", "American Airlines (D Gates)", "Avelo Airlines (B Gates)", "Breeze Airways (B Gates)", "Delta Air Lines (D Gates)", "Frontier Airlines (B Gates)", "Southwest Airlines (B/C Gates)", "Spirit Airlines (A/B Gates)", "Sun Country Airlines (B Gates)"],
+      "name": "Terminal 1, Concourses A, B, C, D",
+      "status": "Active. 96 gates across 4 concourses. Oldest terminal, major rebuild planned to expand from 39 to ~65 gates using former Terminal 2 footprint.",
+      "airlines": [
+        "Allegiant Air",
+        "American Airlines",
+        "Delta Air Lines",
+        "Southwest Airlines",
+        "Sun Country Airlines"
+      ],
       "gates": "A3-A23 (16 gates), B1-B25 (17 gates), C1-C24 (24 gates), D1-D39 (39 gates)",
       "notes": "Terminal 1 handles the majority of domestic traffic. Concourse D is the largest and is accessible from both Terminal 1 and Terminal 3 via the automated tram. Southwest Airlines dominates Concourses B and C. Low-cost carriers (Spirit, Allegiant, Frontier) use Concourses A and B. Over 1,000 slot machines throughout the terminal. Chase Sapphire Lounge by The Club opened December 2025 in Concourse C. American Express Centurion Lounge in Concourse D."
     },
     {
-      "name": "Terminal 3 — Concourse E",
-      "status": "Active — 14 gates. Handles full-service domestic and international flights. Ticketing reconfiguration planned to add ~30 check-in counters and self-bag-drop lanes.",
-      "airlines": ["Air Canada", "Alaska Airlines", "Aeromexico", "British Airways", "Copa Airlines", "Hawaiian Airlines", "JetBlue Airways", "United Airlines", "Volaris", "WestJet"],
+      "name": "Terminal 3, Concourse E",
+      "status": "Active. 14 gates. Handles full-service domestic and international flights. Ticketing reconfiguration planned to add ~30 check-in counters and self-bag-drop lanes. Some of these airlines board at D gates.",
+      "airlines": [
+        "Aer Lingus",
+        "Aeromexico",
+        "Air Canada",
+        "Air France",
+        "Alaska Airlines",
+        "Avelo Airlines",
+        "Avianca",
+        "Breeze Airways",
+        "British Airways",
+        "Condor",
+        "Contour Airlines",
+        "Copa Airlines",
+        "Discover Airlines",
+        "Edelweiss",
+        "Flair Airlines",
+        "Frontier Airlines",
+        "Hawaiian Airlines",
+        "JetBlue",
+        "KLM",
+        "Korean Air",
+        "Porter Airlines",
+        "United Airlines",
+        "Virgin Atlantic",
+        "Viva Aerobus",
+        "Volaris",
+        "WestJet"
+      ],
       "gates": "E1-E15 (14 gates)",
-      "notes": "Terminal 3 is the newer terminal (opened 2012). Serves full-service carriers and all international flights. U.S. Customs and Border Protection facility for international arrivals. The Club at LAS (Terminal 3) lounge available for Priority Pass members. Terminal 3 is NOT connected to Terminal 1 airside — passengers must exit security to transfer between terminals."
+      "notes": "Terminal 3 is the newer terminal (opened 2012). Serves full-service carriers and all international flights. U.S. Customs and Border Protection facility for international arrivals. The Club at LAS (Terminal 3) lounge available for Priority Pass members. Terminal 3 is NOT connected to Terminal 1 airside, passengers must exit security to transfer between terminals."
     }
   ],
   "roads": ["Interstate 15 (primary north-south freeway)", "Interstate 215 (Airport Connector/Beltway)", "Las Vegas Boulevard (The Strip)", "Paradise Road", "Swenson Street", "Tropicana Avenue", "Russell Road", "Sunset Road"],
@@ -63,7 +96,7 @@
     "rtcBus": {
       "operator": "Regional Transportation Commission of Southern Nevada (RTC)",
       "routes": ["Route 108 (Paradise Road)", "Route 109 (Maryland Parkway)", "CX Centennial Express"],
-      "fare": "$2.00 single ride (2-hour pass). $5.00 24-hour pass. Cash or app payment.",
+      "fare": "$2.00 single ride, $3.00 2-hour pass, $5.00 24-hour pass (residential routes). Cash or app payment.",
       "pickupTerminal1": "Level 0 (ground transportation level)",
       "pickupTerminal3": "Outside door 44, Level 2 (CX route)",
       "travelTimes": {
@@ -184,17 +217,18 @@
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lot",
-      "location": "Terminal 1: east of Terminal 1 garage. Terminal 3: south of Terminal 3.",
+      "location": "One Cell Phone Lot, a few minutes from the passenger pickup curbs at Terminal 1 and Terminal 3.",
       "cost": "FREE",
-      "rules": "For passenger pickup only. Driver must remain with vehicle. 30-minute maximum wait."
+      "hours": "6 a.m. to 1 a.m. daily",
+      "source": "https://www.harryreidairport.com/parking/cell-phonel-lot"
     },
     "evCharging": {
       "locations": [
-        "Terminal 1 Parking Garage — West section",
-        "Terminal 3 Parking Garage — North and South sections"
+        "Terminal 1 valet parking area",
+        "Terminal 3 valet parking area"
       ],
-      "totalPorts": "24 EV charging stations",
-      "note": "EV charging available in both terminal garages. Check ChargePoint or EVGateway apps for real-time availability."
+      "totalPorts": "Over 24 EV charging stations in the valet parking areas",
+      "note": "EV charging stations are in the valet parking areas at both terminals."
     },
     "accessibleParking": "Accessible parking available on ground levels of all garages. ADA-compliant spaces near terminal entrances.",
     "totalCapacity": "~14,500 vehicles across all on-airport parking facilities",
@@ -216,13 +250,13 @@
       "freeCancellation": true,
       "notes": "One of the closest off-site lots. Park-sleep-fly packages include 1 night + up to 7 days parking. Good budget option with hotel amenities available.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "DoubleTree by Hilton Las Vegas Airport",
       "slug": "doubletree-hilton-las-vegas-airport-las",
-      "dailyRate": 7.88,
-      "reservationRate": 7.88,
+      "dailyRate": 10.47,
+      "reservationRate": 10.47,
       "parkingType": "Uncovered, self-park (hotel lot)",
       "amenities": ["Free Airport Shuttle", "24/7 Security", "Gated Lot", "Pool Access", "Restaurant"],
       "shuttleInfo": "Complimentary 24/7 airport shuttle",
@@ -233,10 +267,10 @@
       "rating": "4.3/5",
       "notes": "Best option for travelers wanting hotel-quality amenities (pool, restaurant, fitness center). 24/7 shuttle is reliable. Slightly pricier than budget lots but better service.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "rateSpreadPct": 24.71,
+      "sellableCheckedOn": "2026-12-14",
+      
       "reslabLocationId": 421
     },
     {
@@ -253,7 +287,7 @@
       "freeCancellation": true,
       "notes": "One of the cheapest pre-book rates at $5.49/day. Verify shuttle hours before booking for early/late flights.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Fortune Hotel and Suites",
@@ -269,7 +303,7 @@
       "freeCancellation": true,
       "notes": "All-suite hotel means extra space if doing park-sleep-fly. Pool is a nice perk for hot Las Vegas days. Verify shuttle schedule.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Fairfield Inn & Suites Las Vegas Convention Center",
@@ -278,17 +312,17 @@
       "dailyRate": 7.3,
       "reservationRate": 7.3,
       "parkingType": "Uncovered, self-park (hotel lot)",
-      "amenities": ["Shuttle", "24/7 Front Desk", "Security Cameras", "Breakfast Included with Stay"],
-      "shuttleInfo": "Airport shuttle available, check with hotel for schedule",
-      "overview": "Marriott property near the Convention Center, 1.8 miles from LAS. Convenient for convention attendees needing parking + shuttle.",
+      "amenities": ["24/7 Front Desk", "Security Cameras", "Breakfast Included with Stay"],
+      "shuttleInfo": "NO SHUTTLE (per the lot's listing). Plan a taxi or rideshare to the airport.",
+      "overview": "Marriott property near the Convention Center, 1.8 miles from LAS. Convenient for convention attendees; no airport shuttle.",
       "distanceFromAirport": "1.8 mi",
       "driveTime": "5-8 minutes",
       "freeCancellation": true,
       "notes": "Ideal for convention attendees — close to LVCC. Marriott quality at budget parking rates. Breakfast included with park-sleep-fly.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Tahiti All-Suite Resort",
@@ -304,7 +338,7 @@
       "freeCancellation": true,
       "notes": "Suites with kitchenettes are useful for early departures (make breakfast). Slightly farther from airport but competitive rates.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Super 8 by Wyndham Las Vegas Strip Area",
@@ -320,7 +354,7 @@
       "freeCancellation": true,
       "notes": "Cheapest pre-book rate in the market at ~$5/day. Basic amenities but gets the job done for budget-conscious travelers. Verify shuttle hours.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     }
   ],
   "shuttleInfo": "On-airport: Economy lots are a short walk from T1 and T3 (no Economy shuttle described by the airport); FREE shuttles connect the Remote Lot (7150 Gilespie St) to the terminals. FREE rental car shuttle runs every 5 minutes to McCarran Rent-A-Car Center. Off-site: Most hotel-based lots include free airport shuttle — frequency varies. VERIFY shuttle hours before booking — some lots have limited shuttle windows and do not run 24/7. During major conventions (CES, SEMA) and events, allow extra time for shuttle and ground transportation congestion.",
@@ -346,17 +380,16 @@
     "projects": [
       "Terminal 1 Rebuild — Converting oldest terminal into pier-style concourse, expanding from 39 to ~65 gates using former Terminal 2 footprint. Multi-year phased construction keeping existing gates open.",
       "Terminal 3 Ticketing Reconfiguration — Adding ~30 check-in counters and curbside self-bag-drop lanes without expanding the building. Terminal 3 to be redesignated as Terminal 2.",
-      "Baggage Processing Expansion — Major upgrade to baggage handling systems, new carousels, expected completion 2026.",
-      "Paradise Road High-T Bypass Lane — New southbound dedicated lane improving airport access road traffic flow.",
+      "Baggage Processing Expansion: $71 million, three-year upgrade. In Terminal 1, eight carousels were replaced, eight upgraded and the conveyors replaced, with new LED screens; Terminal 3 baggage control systems were modernized. Completed October 2026.",
+      "Airport Connector Roadwork: The Airport Connector Tunnel is being repaved through the end of December 2026, with two lanes each way from 5 a.m. to midnight and one lane each way overnight. Separately, Clark County's $49.5 million I-215 and Airport Connector interchange project (two years, started November 2025) brings periodic ramp and lane closures.",
       "Concourse Improvements — New hold rooms, updated wayfinding, improved concessions throughout Terminal 1 concourses.",
       "Escalator and Elevator Modernization — Ongoing upgrades to vertical transportation across both terminals."
     ],
-    "travelImpact": "Construction is phased to minimize disruption. Airport remains fully operational. Some temporary detours in Terminal 1 concourses. Parking lots may have reduced capacity during major construction phases — pre-book during peak travel periods.",
+    "travelImpact": "Airport Connector Tunnel lanes are reduced for repaving through the end of December 2026 (two lanes each way 5 a.m. to midnight, one lane each way overnight), and Clark County's I-215 and Airport Connector interchange work brings periodic ramp and lane closures, so allow extra time. The airport stays fully operational. No parking closures are announced; garage parking at Terminal 1 and Terminal 3 can be reserved in advance.",
     "timeline": {
       "terminal1Rebuild": "Design phase 2025, construction phased over ~4 years",
       "terminal3Ticketing": "2025-2026 reconfiguration",
-      "baggageExpansion": "Completion ~2026",
-      "paradiseRoadBypass": "Construction started 2025"
+      "baggageExpansion": "Completed October 2026"
     }
   },
   "securityAndScreening": {
@@ -373,15 +406,13 @@
       "note": "Global Entry kiosks available in Terminal 3 international arrivals area."
     },
     "standardWaitTimes": {
-      "average": "15-30 minutes",
-      "peakHours": "5:00-8:00 AM (early morning departures), 11:00 AM-2:00 PM, 4:00-7:00 PM (evening departures)",
-      "tips": "Sunday afternoon/evening is the worst time at LAS — everyone leaving Vegas after the weekend. Convention closing days (e.g., last day of CES) create massive security lines. TSA PreCheck or CLEAR is highly recommended."
+      "tips": "Check live checkpoint wait times on harryreidairport.com before you leave. The C/D Gates checkpoint in Terminal 1 is open 24 hours."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "conventions": "2.5-3 hours during CES, SEMA, and other major conventions",
-      "holidays": "3+ hours for Thanksgiving Sunday, New Year's, and Super Bowl weekend"
+      "conventions": "At least 2 hours before domestic and 3 hours before international flights, plus extra time at peak periods (TSA guidance)",
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA holiday guidance for LAS)"
     }
   },
   "lounges": {
@@ -396,9 +427,9 @@
       {
         "name": "Chase Sapphire Lounge by The Club",
         "location": "Concourse C, between Gates C47 and C48",
-        "hours": "5:00 AM - 10:00 PM daily",
+        "hours": "4:30 AM - 11:00 PM daily",
         "access": "Chase Sapphire Reserve, J.P. Morgan Reserve cardholders. Priority Pass members.",
-        "amenities": "Two-story, 5,390 sq ft lounge. Premium food, cocktails, WiFi, workspaces. Opened December 2025 — newest lounge at LAS."
+        "amenities": "Two-story, 5,390 sq ft lounge. Premium food, cocktails, WiFi, workspaces. Opened December 2025, newest lounge at LAS."
       },
       {
         "name": "The Club at LAS (Terminal 1)",
@@ -408,11 +439,16 @@
         "amenities": "Food, drinks, WiFi, workspaces. Independent lounge accessible to many credit card programs."
       },
       {
-        "name": "Delta Sky Club",
-        "location": "Concourse D, near Gate D35",
-        "hours": "5:15 AM - 9:45 PM daily",
-        "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
-        "amenities": "Full-service bar, food, shower suites, WiFi, workspaces. Views of the runway and mountains."
+        "name": "Capital One Lounge",
+        "location": "D Gates (Concourse D)",
+        "access": "Free for Capital One Venture X and Venture X Business primary cardholders. Venture, Venture Business and Spark Miles cardholders can buy entry ($45 per adult, $25 per child under 18). Same-day boarding pass required; entry up to 3 hours before departure.",
+        "amenities": "Modern lounge to relax and recharge between flights."
+      },
+      {
+        "name": "Sidecar by The Centurion Lounge",
+        "location": "Concourse D, a short walk from The Centurion Lounge (across from Gate D1)",
+        "access": "American Express Platinum and Delta SkyMiles Reserve cardholders; must arrive within 90 minutes of departure. Space is limited and entry is not guaranteed.",
+        "amenities": "Smaller, more intimate lounge with locally inspired desert design."
       }
     ],
     "terminal3": [
@@ -425,7 +461,7 @@
       },
       {
         "name": "United Club",
-        "location": "Concourse E, near Gate E6",
+        "location": "D Gates (Concourse D)",
         "hours": "4:30 AM - 9:00 PM daily",
         "access": "United Club membership, United Polaris Business Class, Star Alliance Gold, United Club one-time pass",
         "amenities": "Complimentary food and beverages, premium spirits, WiFi, workspaces, showers."
@@ -434,9 +470,10 @@
     "other": [
       {
         "name": "USO Center",
-        "location": "Terminal 1",
+        "location": "Terminal 1, Suite 150, second floor, just outside the security checkpoint for the A and B gates",
         "access": "Active-duty military, reservists, and their families. FREE.",
-        "amenities": "Refreshments, WiFi, charging stations, relaxation area. Las Vegas has a large military community (Nellis AFB, Creech AFB)."
+        "amenities": "Refreshments, WiFi, charging stations, relaxation area. Las Vegas has a large military community (Nellis AFB, Creech AFB).",
+        "hours": "4:00 AM - 8:00 PM daily"
       }
     ]
   },
@@ -447,28 +484,17 @@
   },
   "evCharging": {
     "terminal1Garage": {
-      "chargers": 12,
-      "location": "Terminal 1 Parking Garage, West section",
-      "type": "Level 2 charging",
-      "cost": "Check EVGateway app for current pricing"
+      "location": "Terminal 1 valet parking area"
     },
     "terminal3Garage": {
-      "chargers": 12,
-      "location": "Terminal 3 Parking Garage, North and South sections",
-      "type": "Level 2 charging",
-      "cost": "Check EVGateway app for current pricing"
+      "location": "Terminal 3 valet parking area"
     },
-    "totalPorts": "24 EV charging stations across both terminal garages",
-    "note": "EV charging is available but limited (24 ports for ~14,500 parking spaces). Arrive early to secure a charging spot, especially during peak travel. Check EVGateway or ChargePoint apps for real-time availability."
+    "totalPorts": "Over 24 EV charging stations in the valet parking areas at both terminals",
+    "note": "The airport lists over 24 customer-accessible EV charging stations, all in the valet parking areas at both terminals.",
+    "source": "https://www.harryreidairport.com/sustainability/efficient-design-and-operations"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage lockers are NOT available inside the airport due to security regulations.",
-    "offSiteAlternatives": [
-      { "provider": "Bags To Go Las Vegas", "rate": "From $8.00/day", "locations": "Near LAS airport and Strip hotels" },
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Las Vegas Strip, Downtown Fremont, Convention Center area" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Strip and downtown locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Strip hotels and downtown Las Vegas" }
-    ]
+    "onSite": "Luggage storage lockers are NOT available inside the airport due to security regulations."
   },
   "petFacilities": {
     "preSecurity": [
@@ -484,8 +510,12 @@
     "note": "Multiple pet relief areas available both before and after security. Post-security indoor rooms are climate-controlled — important given Las Vegas extreme summer heat (115F+). Outdoor areas have shade structures but can be dangerously hot in summer."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (early departures)", "11:00 AM-2:00 PM (check-out time departures)", "4:00-7:00 PM (evening departures)", "Sunday 2:00-8:00 PM (weekend visitors departing)"],
-    "busiestDays": ["Sunday (massive departure surge — weekend visitors leaving)", "Friday (arrival surge)", "Thursday (convention arrivals)", "Monday (convention arrivals/business travel)"],
+    "busiestDays": [
+      "Sunday",
+      "Friday",
+      "Thursday",
+      "Monday"
+    ],
     "quietestDays": ["Tuesday", "Wednesday"],
     "seasonalPeak": "Las Vegas is busy year-round but peaks during: CES (January), Super Bowl weekend (February), March Madness/Spring Break (March), NFL Draft weekend, Memorial Day, Labor Day, UFC International Fight Week (July), NFL season (September-January at Allegiant Stadium), Halloween weekend, New Year's Eve (biggest single night — airport packed Dec 31 and Jan 1-2). Convention season runs September through June.",
     "conventionSurges": "CES (January — 130,000+ attendees), SEMA Show (November — 160,000+ attendees), World of Concrete (January), CONEXPO (March, every 3 years), NAB Show (April), and dozens of mid-size conventions create predictable weekly surges. Airport parking fills up, rideshare prices surge, and security lines extend during convention move-in/move-out days.",
@@ -493,18 +523,17 @@
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "conventions": "2.5-3 hours during CES, SEMA, and major events",
-      "sundayEvening": "2.5-3 hours — Sunday evening is the single busiest departure window at LAS"
+      "conventions": "At least 2 hours before domestic and 3 hours before international flights, plus extra time at peak periods (TSA guidance)"
     }
   },
   "weatherPatterns": {
     "climate": "Hot desert climate (BWh). Extremely hot summers, mild winters. Very low humidity year-round. Minimal rainfall (~4 inches annually).",
-    "commonDisruptions": "Extreme summer heat (June-September) is the primary weather concern — temperatures regularly exceed 110F (43C) and can hit 115-120F. Heat reduces aircraft lift capacity, forcing weight restrictions (bumped passengers, reduced cargo) and occasional ground stops. Monsoon season (July-September) brings sudden dust storms (haboobs) and thunderstorms with microbursts that cause temporary ground stops.",
+    "commonDisruptions": "Extreme summer heat (June-September) is the primary weather concern. Normal highs top 100F in July and August, the airport averages about 9 days a year at 110F or hotter, and the record is 120F (July 7, 2024). Heat reduces aircraft lift capacity, forcing weight restrictions (bumped passengers, reduced cargo) and occasional ground stops. Monsoon season (mainly July and August) brings sudden dust storms (haboobs) and thunderstorms with microbursts that cause temporary ground stops.",
     "bestMonths": "March through May and September through November — comfortable temperatures (65-95F), lower hotel rates (except during conventions), pleasant weather for outdoor activities",
-    "worstMonths": "June through August (extreme heat 105-120F, dangerous for outdoor activities, flight delays from heat, higher energy costs). December-January can be cold at night (30-40F) but generally mild daytime.",
+    "worstMonths": "June through August (extreme heat with normal highs of about 99-105F, dangerous for outdoor activities, flight delays from heat, higher energy costs). December-January can be cold at night (normal lows near 40F) but generally mild daytime.",
     "extremeHeat": "Las Vegas summer heat is NOT just uncomfortable — it's operationally dangerous. At 115F+, airlines reduce passenger loads and cargo weight because thin hot air reduces lift. Smaller regional jets are most affected. Afternoon flights (2-5 PM) are most likely to face heat-related delays or weight restrictions. Morning flights are most reliable in summer.",
-    "dustStorms": "Monsoon season (July-September) produces sudden, intense dust storms that can reduce visibility to near-zero and force ground stops. These typically last 30-60 minutes but can cause cascading delays.",
-    "winterNote": "Winter in Las Vegas is mild (50-60F daytime) but nights can drop to 30-40F. Snow is extremely rare but nearby mountains (Mt. Charleston, 45 minutes away) get regular snowfall. Winter is generally the best time for airport operations — minimal weather delays.",
+    "dustStorms": "Monsoon season (mainly July and August) can produce sudden, intense dust storms that cut visibility sharply and force ground stops, which can cause cascading delays.",
+    "winterNote": "Winter in Las Vegas is mild (normal highs in the upper 50s F) but nights drop to around 40F and occasionally into the 20s. Measurable snow falls at the airport only about once every 4 to 5 years (NWS Las Vegas), while nearby Mt. Charleston (45 minutes away) gets regular snowfall. Winter is generally the best time for airport operations: averaged over 2023-2025, November to January had LAS's lowest share of delayed departures (U.S. DOT).",
     "note": "LAS benefits from desert weather — clear skies and low humidity mean most days are operationally smooth. The exceptions are extreme summer heat (plan morning flights June-September) and occasional monsoon storms (July-September). No hurricanes, no ice storms, no fog issues."
   },
   "parkSleepFly": {
@@ -539,13 +568,12 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "book2park.com", "airportparkingreservations.com", "way.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person (Las Vegas is a tipping culture — tip generously)",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5 (Las Vegas is generous — $5 is standard for valet)",
-    "hotelBellman": "$2-5 per bag",
-    "note": "Las Vegas has a strong tipping culture driven by the hospitality industry. Service workers rely on tips more than in most cities. When in doubt, tip $5."
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)",
+    "hotelBellman": "$1-2 per bag"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -651,6 +679,52 @@
       "reviewJournal": "https://www.reviewjournal.com/",
       "lasvegasSun": "https://lasvegassun.com/",
       "ktnv": "https://www.ktnv.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.harryreidairport.com/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://www.rtcsnv.com/ways-to-travel/fares-passes/",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.harryreidairport.com/flights/airlines",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.harryreidairport.com/newsroom/news-articles",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.harryreidairport.com/airport-services",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.harryreidairport.com/sustainability/efficient-design-and-operations",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.harryreidairport.com/parking/cell-phonel-lot",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.harryreidairport.com/security-at-las",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.tsa.gov/news/press/releases/2026/11/18/tsa-harry-reid-international-airport-fully-prepared-for-busy",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://weather.gov/vef/ClimateofLasVegas",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "code": "MCI",
   "fullName": "Kansas City International Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Platte County, Missouri — about 15 miles north-northwest of downtown Kansas City (straight-line), roughly 20 road miles via I-29",
     "address": "1 Kansas City Boulevard, Kansas City, MO 64153",
@@ -55,7 +55,7 @@
       "notes": "Reached via a 635-foot walkway with moving walkways. Delta Sky Club (11,200 sq ft, two outdoor patios) is at the concourse hub on the upper level. Pet relief opposite gate B54."
     }
   ],
-  "roads": ["Interstate 29 (main route from downtown Kansas City)", "Interstate 435 (beltway, connects to I-29 south of the airport)", "NW Cookingham Drive", "NW 112th Street (Hilton / hotel district)", "NW Prairie View Road", "N Ambassador Drive", "Brasilia Avenue (cell phone lot / rideshare staging, Marriott)", "Kansas City Boulevard (terminal address)"],
+  "roads": ["Interstate 29 (main route from downtown Kansas City)", "Interstate 435 (beltway, connects to I-29 south of the airport)", "NW Cookingham Drive", "NW 112th Street (Hilton / hotel district)", "NW Prairie View Road", "N Ambassador Drive", "Kansas City Boulevard (terminal address)"],
   "transit": ["RideKC Route 229 Boardwalk-KCI (bus, roughly hourly, $2 single ride since June 1, 2026)", "Free Economy (Blue) Bus — terminal to Economy Lots, 24/7", "Free Rental Car (Gray) Bus — terminal to Rental Car Facility, 24/7"],
   "neighborhoods": ["Kansas City North / Northland", "Platte City", "Parkville", "Riverside", "Gladstone", "Liberty", "North Kansas City", "Weston", "Downtown Kansas City", "Crossroads", "Country Club Plaza", "Overland Park, KS", "Lenexa, KS", "Olathe, KS"],
   "authority": "Kansas City Aviation Department",
@@ -98,7 +98,7 @@
     "rideshare": {
       "providers": ["Uber", "Lyft", "zTrip", "Iris"],
       "pickupLocation": "Arrivals (lower) level Commercial Curb — look for the purple signposts 2K-N. Book only after you have your bags and are at the curb.",
-      "driverStaging": "684 Brasilia Ave (flykc.com also lists 680 Brasilia Ave for the cell phone lot/rideshare staging — verify)",
+      "driverStaging": "Ride share wait lot at 684 Brasilia Ave (one flykc.com section says 680 Brasilia Ave). The cell phone waiting lot is separate, at 50 Bern St.",
       "estimatedFares": {
         "uberXToDowntownKansasCity": "verify"
       },
@@ -122,13 +122,13 @@
       "dailyMax": 30,
       "rateEffective": "2026-09-15 (raised from $28)",
       "lastVerified": "2026-10-13",
-      "source": "https://www.flykc.com/parking",
+      "source": "https://flykc.com/parking",
       "capacity": "More than 6,000 spaces (6,219 per Wikipedia)",
       "clearance": "8 feet",
       "stallWidth": "9 feet",
       "serves": "The single terminal — directly across from the terminal building",
       "features": "Covered, open 24/7/365. Row availability lights (green = open, red = full). 52 EV charging spaces plus 4 ADA EV spaces on Level 4, Row E. Garage info: 816-243-5870.",
-      "preBookingUrl": "https://www.flykc.com/parking"
+      "preBookingUrl": "https://flykc.com/parking"
     },
     "surfaceLot": {
       "name": "Surface Lot",
@@ -136,7 +136,7 @@
       "dailyMax": 22,
       "rateEffective": "2026-09-15 (raised from $20)",
       "lastVerified": "2026-10-13",
-      "source": "https://www.flykc.com/parking",
+      "source": "https://flykc.com/parking",
       "serves": "The terminal — walking distance",
       "features": "Uncovered, sections A through F. 6 EV chargers and 1 ADA EV space in row B2."
     },
@@ -146,7 +146,7 @@
       "dailyMax": 9,
       "rateEffective": "Unchanged in the Sept 15, 2026 increase",
       "lastVerified": "2026-10-13",
-      "source": "https://www.flykc.com/parking",
+      "source": "https://flykc.com/parking",
       "capacity": "More than 15,000 spaces",
       "connection": "FREE Economy (Blue) Bus about every 15-20 minutes, 24/7",
       "features": "Cheapest on-airport option. Wheelchair-accessible buses. Courtesy phone in each shelter or call 816-243-5544. 24 EV charging spaces in Lot C."
@@ -157,7 +157,7 @@
       "dailyMax": 40,
       "rateEffective": "2026-09-15 (raised from $35)",
       "lastVerified": "2026-10-13",
-      "source": "https://www.flykc.com/parking",
+      "source": "https://flykc.com/parking",
       "features": "24/7/365, 8-foot clearance, EV charging offered with valet. Call 816-243-2019 to have your vehicle brought up. Tips accepted."
     },
     "cellPhoneLot": {
@@ -166,7 +166,7 @@
       "cost": "FREE",
       "rules": "45-minute maximum. Driver must stay with vehicle — unattended vehicles are towed. Public restroom on site.",
       "lastVerified": "2026-10-13",
-      "source": "https://www.flykc.com/parking"
+      "source": "https://flykc.com/parking"
     },
     "evCharging": {
       "locations": [
@@ -176,8 +176,8 @@
         "Valet (charging offered)"
       ],
       "totalPorts": "87 EV charging spaces (incl. 5 ADA) across garage, surface and economy",
-      "cost": "Requires a free Evergy Clean Charge Network card or ChargePoint account; charging fees — verify",
-      "source": "https://www.flykc.com/parking"
+      "cost": "Needs a free Evergy Clean Charge Network card, set up in advance, and a ChargePoint account. flykc.com does not list charging fees.",
+      "source": "https://flykc.com/parking"
     },
     "rewards": {
       "frequentParker": "Free membership (flykcrewards.com) — earn points per visit toward free parking; ticketless entry/exit, no blackout dates. Help: 1-877-735-9280.",
@@ -209,9 +209,9 @@
       "phone": "816-464-2200",
       "notes": "Check in at the front desk; you get a validation code and register the vehicle via QR code, then park in the northwest-corner park & fly area. Every-15-minute shuttle is the best frequency of any Triply KCI lot.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 559
     },
     {
@@ -229,9 +229,9 @@
       "phone": "(816) 891-8900",
       "notes": "Show your parking pass at the front desk. NO in/out privileges — you cannot enter and exit more than once. Hourly shuttle means timing matters: arrive well before the 2-hour pre-flight window.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 404
     },
     {
@@ -250,15 +250,15 @@
       "paymentMethod": "Pay at Location",
       "notes": "Lowest-priced Triply KCI lot with a free 24/7 shuttle. Payment is collected at the hotel.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "rateVerified": "2026-11-02",
+      "sellableCheckedOn": "2026-12-14",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 186
     },
     {
       "name": "Days Inn Kansas City Airport",
       "slug": "days-inn-kansas-city-airport",
-      "dailyRate": 10.57,
-      "reservationRate": 10.57,
+      "dailyRate": 16.32,
+      "reservationRate": 16.32,
       "rateNote": "Triply online rate before service fee; 7-day quote Nov 2-8, 2026 = $74.00",
       "parkingType": "Uncovered, self-park (hotel lot, well-lit, cameras)",
       "amenities": ["Free Shuttle", "24/7 Front Desk", "Restaurant", "Wheelchair Access", "Security Cameras"],
@@ -269,16 +269,16 @@
       "phone": "(816) 746-1666",
       "notes": "No shuttle between 11 PM and 4 AM — not for red-eye returns. At $10.57/day it costs more than the on-airport Economy Lot ($9/day), so position it on convenience, not price.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 419
     },
     {
       "name": "Quality Inn Kansas City Airport",
       "slug": "quality-inn-kansas-city-airport",
-      "dailyRate": 4.13,
-      "reservationRate": 4.13,
+      "dailyRate": 5.17,
+      "reservationRate": 5.17,
       "rateNote": "Triply online rate before service fee; 7-day quote Nov 2-8, 2026 = $26.12",
       "parkingType": "Uncovered, self-park (hotel lot, fully lit, camera-monitored)",
       "amenities": ["Security", "24/7 Front Desk", "Wheelchair Access"],
@@ -289,9 +289,9 @@
       "phone": "+1 816-226-4383",
       "notes": "Shuttle costs $10 each way (per the listing) — for 2 travelers a round trip adds up to ~$40 if charged per person (verify per-person vs per-trip), which can erase the savings. Listing description text says 'Sleep Inn' — copy inconsistency in the source feed; use the Quality Inn name.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 57
     },
     {
@@ -310,9 +310,9 @@
       "phone": "816-858-4588",
       "notes": "SHUTTLE SUSPENDED: the shuttle is shut down temporarily, so you need a paid rideshare each way. Do NOT use in CTAs or recommend as a park-and-fly option. Only relevant as a note for oversized vehicles (no extra charge for full-size vans/pickups/large SUVs).",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 158
     }
   ],
@@ -328,13 +328,13 @@
     "competitiveAdvantage": "KCI's single terminal means one garage, one security checkpoint and one curb — short walks from the garage and surface lot. The on-airport Economy Lot at $9/day is unusually cheap, so off-site hotel lots compete mainly on shuttle frequency and closeness (Marriott, 0.9 mi, shuttle every 15 min) rather than on big price gaps."
   },
   "construction2026": {
-    "status": "New terminal fully operational since February 28, 2023. Former Terminals B and C closed that day; demolition began July 15, 2024 (Spirtas Wrecking, ~$17.5M contract, ~10 months planned). Current 2026 status — verify.",
+    "status": "New terminal fully operational since 28 February 2023. Former Terminals B and C closed that day and are being razed under a demolition contract of about $17.5 million awarded in early 2024. A new cell phone lot opened in July 2026.",
     "projects": [
-      "Old Terminal B/C site converted to aircraft apron and deicing pads; the old terminal garages were retained for employee and public parking.",
+      "Old Terminals B and C: The old terminals are being razed; the site becomes remote aircraft parking and deicing positions. The Terminal B garage stays as employee parking and the Terminal C garage is planned for public parking in the future.",
       "Security queue re-layout opened April 10, 2026 — general, TSA PreCheck, TSA touchless ID and one ADA lane now sit side by side mid-check-in-hall; CLEAR uses lanes at either end.",
       "Parking rate increase effective September 15, 2026 (garage $30, surface $22, valet $40; economy unchanged at $9)."
     ],
-    "travelImpact": "No terminal or parking closures known as of 2026-10-13. Check flykc.com for roadway notices before you drive.",
+    "travelImpact": "No terminal or parking closures are announced on flykc.com as of December 2026. For pickups, use the new cell phone lot at 50 Bern St (Bern St and Tel Aviv Ave, just north of the terminal, 167 spaces, opened July 2026); the old cell phone lot is now a rideshare lot.",
     "timeline": {
       "oldTerminalDemolition": "Began July 15, 2024",
       "securityRelayout": "April 10, 2026",
@@ -345,24 +345,23 @@
     "checkpoint": "One centralized checkpoint on the Departures level, 16 lanes (expandable to 18)",
     "tsaPreCheck": {
       "terminals": ["Single terminal — centralized checkpoint"],
-      "note": "Dedicated TSA PreCheck lanes; hours vary — check TSA before travel. TSA touchless ID lane also available (since April 2026)."
+      "note": "Dedicated TSA PreCheck and TSA touchless ID lanes sit next to general boarding in the middle of the security queue (new layout from April 2026)."
     },
     "clear": {
       "terminals": ["Single terminal — lanes at either end of the security queue"],
-      "note": "CLEAR lanes reported 4 AM - 1 AM (verify)"
+      "note": "CLEAR+ lanes across from the Southwest ticket counter on the Departures level: Sun, Mon, Thu and Fri 4:00 AM-6:00 PM; Tue and Wed 4:00 AM-5:30 PM; Sat 4:00 AM-5:00 PM."
     },
     "globalEntry": {
       "note": "Global Entry kiosks in international arrivals (level 1). International arrivals use gates A12, A14 and A16."
     },
     "standardWaitTimes": {
-      "average": "verify — one checkpoint usually moves quickly",
-      "peakHours": "5:00-7:00 AM morning departure bank; holiday rushes",
+      "average": "In 2023, average waits at MCI were 3.8 minutes in standard lanes and 1.9 minutes with TSA PreCheck (MCI Aviation Department).",
       "tips": "Because there is one checkpoint for all 40 gates, a long line affects everyone — check the TSA app on peak mornings and after Chiefs home weekends."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure (airline guidance; hotel lots ask you to arrive at the lot before this window)",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours for Thanksgiving, Christmas and spring break"
+      "holidays": "At least 2 hours before domestic and 2.5 hours before international flights (MCI holiday advice)"
     }
   },
   "lounges": {
@@ -371,79 +370,73 @@
         "name": "Escape Lounge",
         "location": "Concourse A, near Gate A5 (airside)",
         "hours": "4:30 AM - 9:00 PM daily",
-        "access": "Open to any airline passenger with a same-day boarding pass, departing within 3 hours. Pay per visit — from ~$45 online, ~$55 walk-up (verify). Free for Amex Platinum and Delta SkyMiles Reserve cardholders flying Delta that day.",
+        "access": "Pay per visit, open to all passengers on any airline: $45 booked online at least 24 hours ahead, $55 walk-in. Free for American Express Platinum cardholders, and for Delta SkyMiles Reserve cardholders flying Delta that day. Priority Pass members can pre-book.",
         "amenities": "Food, drinks, seating, WiFi. Opened April 2025."
       }
     ],
     "concourseB": [
       {
         "name": "Delta Sky Club",
-        "location": "Concourse B, hub of the concourse, upper level",
-        "hours": "verify",
+        "location": "Mezzanine above Concourse B; entrance on the north side of the City Market food hall",
         "access": "Delta Sky Club membership and eligible Delta passengers; no day passes",
         "amenities": "11,200 sq ft, capacity ~200, two outdoor patios, floor-to-ceiling windows. Opened with the terminal Feb 28, 2023."
       }
     ],
-    "uso": "flykc.com lists a USO room under 'Lounges & USO Room' — location and hours verify"
+    "uso": "USO lounge near Baggage Claim 5 on the lower (Arrivals) level, outside security. Open daily 9 AM to 6 PM for active duty, Reserve and National Guard members and their dependents; free snacks, drinks and Wi-Fi."
   },
   "wifi": {
-    "networkName": "KCI_FREE_WiFi",
-    "cost": "Free",
+    "networkName": "MCI_FREE_WiFi",
+    "cost": "Free, unlimited access",
     "coverage": "Terminal-wide"
   },
   "evCharging": {
     "garage": {
       "chargers": 56,
       "location": "Level 4, Row E (52 spaces + 4 ADA)",
-      "type": "verify",
-      "cost": "Requires free Evergy Clean Charge Network card or ChargePoint account"
+      "cost": "Needs a free Evergy Clean Charge Network card and a ChargePoint account"
     },
     "surfaceLot": {
       "chargers": 7,
       "location": "Row B2 (6 chargers + 1 ADA)",
-      "type": "verify",
       "cost": "Evergy / ChargePoint"
     },
     "economyLot": {
       "chargers": 24,
       "location": "Lot C",
-      "type": "verify",
       "cost": "Evergy / ChargePoint"
     },
     "valet": "EV charging offered with valet",
-    "totalPorts": "87 EV spaces across garage, surface and economy (incl. 5 ADA)",
-    "note": "One of the larger EV charging footprints at a mid-size US airport, and charging spans every price tier — including the $9/day Economy Lot C."
+    "totalPorts": "87 EV spaces across garage, surface and economy (incl. 5 ADA)"
   },
   "luggageStorage": {
-    "onSite": "No luggage storage facilities at MCI (verify).",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "verify", "locations": "Kansas City metro (verify)" },
-      { "provider": "LuggageHero", "rate": "verify", "locations": "Kansas City metro (verify)" }
-    ]
+    "onSite": "No. Kansas City International does not offer lockers."
   },
   "petFacilities": {
-    "total": "Pet relief areas in both concourses",
-    "locations": ["Concourse A — south end near Urban Café", "Concourse A — near Gate A8", "Concourse B — opposite Gate B54"],
-    "note": "Verify current locations on the flykc.com terminal map."
+    "total": "4 pet relief areas",
+    "locations": [
+      "Concourse A, near Gate A18, inside the U.S. Customs area for arriving international flights",
+      "Concourse A, near Gate A8 (indoor, post-security)",
+      "Concourse B, near Gate B54 (indoor, post-security)",
+      "Outdoor courtyard at the north end of baggage claim, Arrivals level (outside security)"
+    ],
+    "note": "The indoor relief areas have a large artificial grass basin with a water spray nozzle, plus bags and cleanup supplies."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-7:00 AM (morning departure bank at the single checkpoint)"],
-    "busiestDays": ["Friday", "Sunday", "Monday (verify)"],
-    "quietestDays": ["Tuesday", "Wednesday (verify)"],
+    "busiestDays": ["Friday", "Sunday", "Monday"],
+    "quietestDays": ["Tuesday", "Wednesday"],
     "seasonalPeak": "Summer vacation season, Thanksgiving, Christmas/New Year and spring break. Chiefs home games and big conventions spike rideshare demand and weekend traffic.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak travel periods"
+      "holidays": "At least 2 hours before domestic and 2.5 hours before international flights (MCI holiday advice)"
     }
   },
   "weatherPatterns": {
     "climate": "Humid continental — hot, humid summers and cold winters with snow and ice.",
     "commonDisruptions": "Winter snow and freezing rain/ice (December-February) cause deicing delays. Spring and early-summer severe thunderstorms (and tornado watches) cause ground stops and delays. Summer heat and afternoon storms.",
-    "bestMonths": "September-October (verify)",
+    "bestMonths": "September-October",
     "worstMonths": "January-February (ice and snow); May-June (severe storms)",
-    "winterNote": "Ice storms are the bigger problem than total snowfall. Economy Lot users: the airport offers free snow dig-out at airport-operated lots.",
-    "note": "The new apron/deicing pads on the old terminal site are part of the post-2023 airfield reuse."
+    "winterNote": "Ice storms are the bigger problem than total snowfall. Economy Lot users: the airport offers free snow dig-out at airport-operated lots."
   },
   "parkSleepFly": {
     "description": "Several hotels near KCI sell parking without a room — the Triply-bookable ones are the Kansas City Airport Marriott, Hilton Kansas City Airport, Super 8 Kansas City Airport, Days Inn Kansas City Airport and Quality Inn Kansas City Airport. Room + parking package pricing — verify with each hotel.",
@@ -488,11 +481,11 @@
     "bookingSites": ["triplypro.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5 (KCI valet says tips are accepted)"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (KCI valet says tips are accepted)"
   },
   "savingsComparison": {
     "scenario": "7-day trip (on-airport rates effective Sept 15, 2026; Triply lot rates from a live Nov 2-8, 2026 quote, before Triply's service fee)",
@@ -543,7 +536,7 @@
     "_description": "Authoritative URLs for article generation. Verified 2026-10-13. NOTE: the official domain is flykc.com — flykci.com does not resolve.",
     "officialAirport": {
       "home": "https://www.flykc.com/",
-      "parking": "https://www.flykc.com/parking",
+      "parking": "https://flykc.com/parking",
       "evCharging": "https://www.flykc.com/parking#electric-charging",
       "rewardsAndCoupons": "https://www.flykc.com/rewards-and-coupons",
       "groundTransportation": "https://www.flykc.com/getting-to-and-from",
@@ -592,6 +585,60 @@
       "kshb": "https://www.kshb.com/",
       "fox4kc": "https://fox4kc.com/",
       "kcur": "https://www.kcur.org/"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://ridekc.org/fares-passes/",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://flykc.com/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://flykc.com/new-terminal-project",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://flykc.com/wi-fi",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://flykc.com/traveler-services",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://flykc.com/travel-tips",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://flykc.com/lounges-and-meeting-rooms",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flykc.com/parking#electric-charging",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://flykc.com/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.flykc.com/security",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://flykc.com/newsroom/news-releases/kansas-city-international-airport-preparing-for-2025-thanksgiving-travel",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00003947&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "code": "CLT",
   "fullName": "Charlotte Douglas International Airport",
-  "lastVerified": "2026-11-01",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Charlotte, North Carolina — 6 miles west of Uptown Charlotte",
     "iataCode": "CLT",
@@ -40,36 +40,58 @@
   "terminals": [
     {
       "name": "Concourse A",
-      "status": "Active — 32 gates. Mixed airlines including all non-American carriers.",
-      "airlines": ["Air Canada", "American Airlines", "Breeze Airways", "Delta Air Lines", "Frontier Airlines", "JetBlue Airways", "Southwest Airlines", "Spirit Airlines", "Sun Country Airlines", "United Airlines", "Vacation Express", "Viva Aerobus", "Volaris"],
+      "status": "Active. Most non-American airlines, including the Concourse A expansion gates.",
+      "airlines": [
+        "Air Canada",
+        "American Airlines",
+        "Delta Air Lines",
+        "Frontier Airlines",
+        "JetBlue Airways",
+        "Southwest Airlines",
+        "Sun Country Airlines",
+        "United Airlines",
+        "Vacation Express",
+        "Viva Aerobus",
+        "Volaris"
+      ],
       "gates": "A1-A32",
       "notes": "Home to all non-American Airlines carriers plus some American flights. Delta Sky Club located on mezzanine near gate A32. Provisions by Admirals Club grab-and-go near gate A1."
     },
     {
       "name": "Concourse B",
-      "status": "Active — 16 gates. Exclusively American Airlines mainline domestic flights.",
-      "airlines": ["American Airlines"],
+      "status": "Active. 16 gates. American Airlines.",
+      "airlines": [
+        "American Airlines"
+      ],
       "gates": "B1-B16",
       "notes": "Admirals Club located near gate B3. Hours: 5:15 AM - 10:45 PM daily. All gates serve American Airlines mainline domestic operations."
     },
     {
       "name": "Concourse C",
-      "status": "Active — 18 gates. Exclusively American Airlines mainline domestic flights.",
-      "airlines": ["American Airlines"],
+      "status": "Active. American Airlines. Gates C2-C19; there is no gate C1.",
+      "airlines": [
+        "American Airlines"
+      ],
       "gates": "C1-C18",
       "notes": "Admirals Club located at C/D connector. Hours: 5:15 AM - 10:45 PM daily. TSA PreCheck checkpoint (Checkpoint 2) located near Concourse C."
     },
     {
       "name": "Concourse D",
-      "status": "Active — 13 gates. International arrivals processed here. Restroom renovations and electrical upgrades underway, completion late 2026.",
-      "airlines": ["American Airlines", "Lufthansa", "Volaris"],
+      "status": "Active. 13 gates. International arrivals processed here. Restroom, electrical and ticket-level renovations due late 2026.",
+      "airlines": [
+        "American Airlines",
+        "Lufthansa",
+        "Volaris"
+      ],
       "gates": "D1-D13",
       "notes": "All international flights without customs preclearance are processed at Concourse D. Amex Centurion Lounge located between Concourses D and E. New art installations (murals + metal wall sculptures) being added 2026."
     },
     {
       "name": "Concourse E",
-      "status": "Active — 45 gates. American Eagle regional operations — largest regional flight hub in the world. Renovations underway: new Terrazzo flooring, moving walkways, updated signage. Completion March 2027.",
-      "airlines": ["American Eagle (PSA Airlines, Piedmont Airlines, Envoy Air, Republic Airways, SkyWest Airlines, Mesa Airlines)"],
+      "status": "Active. 45 gates. American Eagle regional flights. Renovations underway, due March 2027.",
+      "airlines": [
+        "American Eagle (PSA Airlines, Piedmont Airlines, Envoy Air, Republic Airways, SkyWest Airlines, Mesa Airlines)"
+      ],
       "gates": "E1-E45",
       "notes": "Largest regional jet operation in the world. Gameway lounge opposite gate E36. Club CLT also located on Concourse E. Pet relief area near gate E36. Gate renumbering underway as part of renovations."
     }
@@ -146,7 +168,7 @@
       "location": "Directly in front of terminal — closest parking to gates",
       "rentalCarFacility": "Rental Car Facility located on Level 2",
       "features": "Closest parking to terminal. Ideal for short-term parking and pickups/drop-offs. Free first 15 minutes for quick pickups.",
-      "evCharging": "18 ChargePoint Level 2 ports on Levels 4-6 of West Hourly Deck",
+      "evCharging": "18 public EV charging stations on Levels 4, 5 and 6",
       "preBookingUrl": "https://parkCLT.com"
     },
     "dailyDeckEastWest": {
@@ -166,7 +188,7 @@
       "preBookingUrl": "https://parkCLT.com"
     },
     "dailyNorth": {
-      "name": "Daily North",
+      "name": "Daily North Lot",
       "rate": "Free first 15 min",
       "dailyMax": 18,
       "location": "North side of airport, short walk or shuttle to terminal",
@@ -192,25 +214,26 @@
       "preBookingUrl": "https://parkCLT.com"
     },
     "valetParking": {
-      "name": "Curbside Valet Parking",
+      "name": "Valet Parking",
       "rate": "$50/day",
       "hours": "24/7 (book online at least 3 hours ahead)",
-      "location": "Departures level curbside",
-      "features": "Premium drop-off and pick-up at the curb. Valet attendant parks your car. Most convenient option for business travelers.",
+      "location": "Take the last exit on the left before the terminal and follow Valet Parking signs. Pick up at the Valet office on the lower level of the terminal lobby, near the east underground walkway.",
+      "features": "An attendant parks your car. Best price when booked online at parkCLT.com or in the CLT Airport app.",
       "preBookingUrl": "https://parkCLT.com"
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lot",
       "location": "Josh Birmingham Parkway, near Long Term Lot 1",
       "cost": "FREE",
-      "rules": "For passenger pickup only. Driver must remain with vehicle. Monitor flight arrivals and proceed to Arrivals level when passenger is ready."
+      "rules": "For passenger pickup only. Driver must remain with vehicle. Monitor flight arrivals and proceed to Arrivals level when passenger is ready.",
+      "source": "https://www.cltairport.com/parking/parking-options/cell-phone-lot/"
     },
     "evCharging": {
       "locations": [
-        "West Hourly Deck Levels 4-6 (18 ChargePoint Level 2 ports, 3 per level near elevators)"
+        "Hourly Deck, Levels 4, 5 and 6 (18 public charging stations)"
       ],
       "totalPorts": "18 EV charging ports",
-      "note": "All EV chargers are in the West Hourly Deck (Levels 4-6). ChargePoint card required. Parking rates still apply in addition to charging fees."
+      "note": "Public EV chargers are in the Hourly Deck on Levels 4, 5 and 6. Express Deck Preferred also has chargers for Express Deck Preferred and valet customers. Parking rates apply."
     },
     "accessibleParking": "Accessible parking available in all garages and lots. Close-in accessible spaces in Hourly Deck and Daily Decks.",
     "totalCapacity": "~25,000 parking spaces across all lots and decks — 16,000 reservable online",
@@ -234,7 +257,7 @@
       "rating": "4.4/5",
       "notes": "Best-known off-site lot at CLT. 24/7 shuttle is reliable. Covered parking adds a few dollars more per day. Weekly rate approximately $49/week when pre-booked.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Red Lion Hotel Charlotte Airport",
@@ -250,7 +273,7 @@
       "freeCancellation": true,
       "notes": "Cheapest off-site parking option at CLT. Verify shuttle hours before booking — may not run 24/7. Good for budget-conscious travelers with standard departure times.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Microtel Inn & Suites Charlotte Airport",
@@ -266,7 +289,7 @@
       "freeCancellation": true,
       "notes": "Good mid-range option. Close to airport with free shuttle. Pre-booking saves over $1/day.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Royal Inn CLT Airport Parking",
@@ -282,7 +305,7 @@
       "freeCancellation": true,
       "notes": "WARNING: No shuttle service included. You must rideshare or get dropped off at the terminal separately. Only suitable if you have someone to drive you to/from the airport. Cheapest raw rate but factor in rideshare costs.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Country Inn & Suites Charlotte Airport",
@@ -298,7 +321,7 @@
       "freeCancellation": true,
       "notes": "24-hour shuttle is a strong advantage over competitors with limited hours. Gated lot provides extra security. Good value at $6.50/day when pre-booked.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "DoubleTree by Hilton Charlotte Airport",
@@ -314,7 +337,7 @@
       "freeCancellation": true,
       "notes": "Hilton brand provides reliability. Further from airport than other options but shuttle is included. Good option for travelers who want a Park Sleep Fly package.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Radisson Hotel Charlotte Airport",
@@ -332,9 +355,9 @@
       "phone": "980-859-5155",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-01",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 410
     },
     {
@@ -355,9 +378,9 @@
       "phone": "(704) 392-1200",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-01",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 449
     }
   ],
@@ -385,42 +408,42 @@
   "construction2026": {
     "status": "Major construction ongoing with $600M+ Terminal Lobby Expansion completed September 2025. Multiple active projects across concourses, runways, and airfield.",
     "projects": [
-      "Terminal Lobby Expansion (TLE) — $608M project COMPLETED September 2025. 370,000-sq-ft expansion with new 150,000-sq-ft curbside canopy, modernized check-in halls, and improved passenger flow.",
-      "Fourth Parallel Runway — New 10,000-ft runway under construction, approaching halfway point. Scheduled opening fall 2027. Runway redesignation begins May 2026.",
+      "Terminal Lobby Expansion (TLE): $608M project adding 175,000 sq ft of new space and renovating 191,000 sq ft, with a 146,000-sq-ft glass canopy over the curbside, modernized check-in halls and improved passenger flow. Completed September 2025.",
+      "Fourth Parallel Runway: New 10,000-ft Runway 1C-19C, about 53% paved as of September 2026, with paving likely finished March 2027. Scheduled to open in September 2027.",
       "Concourse E Renovations — New Terrazzo flooring, gate renumbering, updated wayfinding signage, improved flight information displays, new moving walkways. Completion March 2027.",
       "Concourse D Improvements — Restroom renovations, electrical upgrades, ticket-level renovations, new carpeting. Completion late 2026.",
       "Art Installations — 8-10 new murals in terminal plus new metal wall sculpture at two Concourse D locations throughout 2026.",
-      "Runway Redesignation — All runway designators being updated beginning May 2026 as part of fourth runway integration."
+      "Runway Redesignation: The three existing runways were renumbered overnight in May, July and September 2026 (now 1L-19R, 1R-19L and 18-36) to make way for the new Runway 1C-19C. Completed September 2026."
     ],
     "travelImpact": "Terminal Lobby Expansion is complete and operational. Concourse E renovations may cause temporary gate changes. Fourth runway construction is airfield-side and does not affect passengers. No parking closures expected in 2026.",
     "timeline": {
       "terminalLobbyExpansion": "COMPLETED September 2025",
       "concourseD": "Late 2026 completion",
-      "runwayRedesignation": "May 2026 start",
+      "runwayRedesignation": "Completed September 2026 (May, July and September 2026)",
       "concourseE": "March 2027 completion",
       "fourthRunway": "Fall 2027 opening"
     }
   },
   "securityAndScreening": {
     "tsaPreCheck": {
-      "checkpoints": ["Checkpoint 2 (near Concourse C — primary TSA PreCheck location)"],
+      "checkpoints": [
+        "Checkpoint 2 (main TSA PreCheck lane, 3:45 AM to 10:45 PM)"
+      ],
       "note": "TSA PreCheck available at Checkpoint 2. All concourses accessible post-security without re-screening."
     },
     "clear": {
-      "note": "CLEAR is NOT currently available at CLT as of early 2026. Check cltairport.com for updates."
+      "note": "CLEAR is not available at CLT; CLEAR does not list Charlotte among its airport locations."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in Concourse D international arrivals area. Mobile Passport Control (MPC) also available."
     },
     "standardWaitTimes": {
-      "average": "10-30 minutes",
-      "peakHours": "5:00-8:00 AM (morning departure banks), 3:00-6:00 PM (afternoon/evening departures)",
-      "tips": "CLT is one of the busiest connecting hubs in the U.S. — allow extra time during peak hours. TSA PreCheck can reduce waits by 50% or more. All concourses are connected post-security, so you can clear at any checkpoint."
+      "tips": "Allow extra time at peak periods. Live wait times are on cltairport.com and the CLT Airport app. All concourses and gates are reachable from any checkpoint."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours for Thanksgiving, Christmas, spring break, and NASCAR weekends"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights, inside the terminal (airport holiday guidance)"
     }
   },
   "lounges": {
@@ -438,6 +461,12 @@
         "hours": "5:00 AM - 8:00 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus, Amex Platinum (when flying Delta)",
         "amenities": "Food, drinks, full-service bar, WiFi, workspaces, shower facilities."
+      },
+      {
+        "name": "The Club CLT",
+        "location": "A Connector, Concourse A, after security",
+        "access": "Priority Pass, paid day passes available",
+        "amenities": "One shower, two private restrooms, three private work pods, four reclining chairs, a full-service bar, an enclosed family space and dining."
       }
     ],
     "concourseB": [
@@ -474,19 +503,13 @@
         "hours": "7:00 AM - 8:00 PM daily",
         "access": "Priority Pass (1-hour visit included), paid walk-ins available",
         "amenities": "Gaming consoles (Xbox, PlayStation), large screens, food, drinks, WiFi. Unique gaming-focused lounge concept."
-      },
-      {
-        "name": "Club CLT",
-        "location": "Concourse E",
-        "access": "Priority Pass, paid day passes available",
-        "amenities": "Food, drinks, WiFi, workspaces."
       }
     ],
     "other": [
       {
         "name": "USO Lounge",
-        "location": "Main terminal",
-        "access": "Active-duty military and families with valid military ID. FREE.",
+        "location": "Atrium, upper level",
+        "access": "Active duty, reserves, National Guard, retired military and their families. Free.",
         "amenities": "Refreshments, snacks, charging stations, WiFi, rest area."
       }
     ]
@@ -498,53 +521,44 @@
   },
   "evCharging": {
     "westHourlyDeck": {
-      "chargers": 9,
       "ports": 18,
-      "location": "West Hourly Deck, Levels 4-6 (3 chargers per level, near elevators)",
-      "type": "ChargePoint Level 2 (J1772)",
-      "cost": "ChargePoint network rates apply (plus parking fees)"
+      "location": "Hourly Deck, Levels 4, 5 and 6"
     },
-    "dcFastCharging": "None available on-airport",
-    "totalPorts": "18 Level 2 EV charging ports",
-    "note": "All EV chargers are in the West Hourly Deck only. ChargePoint card or app required. Hourly Deck parking rates ($35/day max) apply in addition to charging fees. No DC fast chargers available."
+    "note": "Public EV chargers are in the Hourly Deck on Levels 4, 5 and 6. Express Deck Preferred also has chargers for Express Deck Preferred and valet customers. Hourly Deck parking rates ($35 daily max) apply.",
+    "source": "https://www.cltairport.com/parking/parking-options/hourly-deck/"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at CLT.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Uptown Charlotte, South End" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Charlotte locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Uptown Charlotte area" }
-    ]
+    "onSite": "Luggage storage is NOT available on-site at CLT."
   },
   "petFacilities": {
-    "total": "6 pet relief areas throughout airport",
+    "total": "7 pet relief areas",
     "locations": [
-      "Concourse A Connector (post-security, indoor)",
-      "Concourse D/E restroom corridor (post-security, indoor)",
-      "Concourse E near gate E36 (post-security, indoor)",
-      "Baggage Claim between Zone D and Zone E (pre-security, indoor)",
-      "Arrivals/Baggage Claim level west end (pre-security, outdoor)",
-      "Arrivals/Baggage Claim level east end (pre-security, outdoor)"
+      "Baggage Claim curbside (before security)",
+      "Baggage Claim near Carousel 3 (before security)",
+      "Baggage Claim near Carousel 7 (before security)",
+      "Concourse A Connector, between Gates A1 to A13 and A21 to A29 (after security)",
+      "Concourse E near Gate E36 (after security)",
+      "Corner of Concourses D and E across from Checkpoint 3 (after security)",
+      "D/E Connector near the exit (after security)"
     ],
-    "note": "CLT has both indoor (post-security) and outdoor (pre-security) pet relief areas. Indoor facilities are available on the Concourse A Connector, near Concourses D/E, and on Concourse E."
+    "note": "3 relief areas before security at Baggage Claim and 4 after security in Concourse A, Concourse E and the D/E area."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (morning departure banks)", "11:00 AM-2:00 PM (midday connecting waves)", "3:00-6:00 PM (afternoon/evening departures)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Thanksgiving and Christmas/New Year are the busiest periods. Spring break (March-April), summer (June-August), and NASCAR race weekends at Charlotte Motor Speedway create significant spikes. Panthers game days (fall Sundays) and major conventions at Charlotte Convention Center also increase traffic.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak periods"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights, inside the terminal (airport holiday guidance)"
     }
   },
   "weatherPatterns": {
     "climate": "Humid subtropical climate with four distinct seasons. Hot, humid summers and mild winters with occasional ice storms.",
-    "commonDisruptions": "Summer afternoon thunderstorms (June-September) are the most frequent cause of delays — convective storms can cause ground stops and arrival holds. Winter ice storms (January-February) are infrequent but can shut down operations for 1-2 days when they hit. Freezing rain is more dangerous than snow at CLT.",
+    "commonDisruptions": "Summer afternoon thunderstorms (June-September) are the most frequent cause of delays, as convective storms can cause ground stops and arrival holds. Winter ice storms (January-February) are infrequent but can shut down operations when they hit. Freezing rain is more dangerous than snow at CLT.",
     "bestMonths": "October and April — mild temperatures, lower storm risk, manageable passenger volumes",
     "worstMonths": "July-August (daily afternoon thunderstorms + peak heat) and January-February (ice storm risk)",
-    "summerThunderstorms": "June-September: afternoon thunderstorms are common, typically building between 2-5 PM. Usually localized and short-lived but can cause 1-2 hour delays. Morning flights are most reliable.",
+    "summerThunderstorms": "June-September: afternoon thunderstorms are common. Usually localized and short-lived but can cause delays. Averaged over 2023-2025, July had CLT's highest share of delayed departures (U.S. DOT). Morning flights are most reliable.",
     "winterWeather": "Average snowfall 3.5 inches per year, mostly January-February. Ice storms and freezing rain are the bigger threat — even small amounts of ice can close the airport. Charlotte is poorly equipped for winter weather compared to northern cities.",
     "hubEffect": "As a major East Coast connecting hub, delays at CLT cascade nationwide. When thunderstorms or ice degrade CLT operations, dozens of spoke airports experience knock-on delays and cancellations.",
     "note": "Morning flights are the most reliable year-round at CLT. Summer thunderstorms are usually afternoon events. For winter travel, monitor forecasts closely — ice storms can develop quickly in the Piedmont region."
@@ -585,11 +599,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "airportparkingreservations.com", "stayparktravel.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -698,6 +712,64 @@
       "charlotteObserver": "https://www.charlotteobserver.com/",
       "wcnc": "https://www.wcnc.com/",
       "wsocTV": "https://www.wsoctv.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.cltairport.com/parking/parking-options/",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://www.charlottenc.gov/CATS/Fares-Passes",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.cltairport.com/airport-info/airlines/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.cltairport.com/news/stories/item/hello-2026-heres-whats-on-the-horizon-at-clt/",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.cltairport.com/airport-info/services-and-amenities/wifi-and-charging/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.cltairport.com/airport-info/services-and-amenities/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.cltairport.com/airport-info/accessibility/terminal-amenities/service-animal-relief-areas/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.cltairport.com/shop-dine-and-relax/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.cltairport.com/parking/parking-options/hourly-deck/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.cltairport.com/parking/parking-options/cell-phone-lot/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.cltairport.com/airport-info/security/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.cltairport.com/news/stories/item/clt-expecting-record-breaking-holiday-travel-numbers/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.transtats.bts.gov/airports.asp?20=E&Nv42146=PYg&Nv42146_anzr=Pun4y166r,%20aP:%20Pun4y166r%20Q17tyn5%20V06r40n6v10ny&pn44vr4=SNPgf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

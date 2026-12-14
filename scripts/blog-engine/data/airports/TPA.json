@@ -1,7 +1,7 @@
 {
   "code": "TPA",
   "fullName": "Tampa International Airport",
-  "lastVerified": "2026-11-01",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Hillsborough County, Florida — 6 miles west of downtown Tampa",
     "iataCode": "TPA",
@@ -36,31 +36,56 @@
   "terminals": [
     {
       "name": "Airside A",
-      "status": "Active — 16 gates (Gates 1, 3-12, 14-18). Located in the southeast corner of the airport.",
-      "airlines": ["JetBlue Airways", "Spirit Airlines", "United Airlines"],
+      "status": "Active. 16 gates (Gates 1, 3-12, 14-18). Located in the southeast corner of the airport.",
+      "airlines": [
+        "Breeze Airways",
+        "JetBlue",
+        "Sun Country Airlines",
+        "United Airlines"
+      ],
       "gates": "1, 3-12, 14-18",
       "notes": "Home to JetBlue, Spirit, and United operations. TSA PreCheck and CLEAR lanes available at the Airside A security checkpoint. Connected to Main Terminal via automated people mover (APM)."
     },
     {
       "name": "Airside C",
-      "status": "Active — 16 gates (Gates 30-45). Located in the northeast corner of the airport.",
-      "airlines": ["Alaska Airlines", "Avelo Airlines", "Breeze Airways", "Southwest Airlines", "Sun Country Airlines"],
+      "status": "Active. 16 gates (Gates 30-45). Located in the northeast corner of the airport.",
+      "airlines": [
+        "Alaska Airlines",
+        "Avelo Airlines",
+        "Southwest Airlines"
+      ],
       "gates": "30-45",
-      "notes": "Southwest Airlines' primary airside — the airline's largest presence at TPA. Also serves low-cost and ultra-low-cost carriers. TSA PreCheck and CLEAR lanes available."
+      "notes": "Southwest Airlines' primary airside, the airline's largest presence at TPA. Also serves low-cost and ultra-low-cost carriers. TSA PreCheck and CLEAR lanes available."
     },
     {
       "name": "Airside E",
-      "status": "Active — 13 gates (Gates 62, 64-75). Located in the northwest corner of the airport. Roof replacement underway (original 2002 roof being replaced in phases).",
-      "airlines": ["Air Canada", "Delta Air Lines", "Frontier Airlines"],
+      "status": "Active. 13 gates (Gates 62, 64-75). Located in the northwest corner of the airport. Roof replacement underway (original 2002 roof being replaced in phases).",
+      "airlines": [
+        "Aeromexico",
+        "Air Canada",
+        "Delta Air Lines",
+        "Frontier Airlines"
+      ],
       "gates": "62, 64-75",
       "notes": "Delta Air Lines' current airside at TPA. Delta Sky Club lounge located here. Delta will relocate to the new Airside D when it opens in late 2028, becoming the anchor tenant. TSA PreCheck and CLEAR lanes available. Airside E roof replacement project underway."
     },
     {
       "name": "Airside F",
-      "status": "Active — 13 gates (Gates 78-90). Located in the southwest corner of the airport. Primary international terminal with U.S. Customs and Border Protection on the lower level.",
-      "airlines": ["Aeromexico", "American Airlines", "Avianca", "British Airways", "Cayman Airways", "Copa Airlines", "Discover Airlines", "Edelweiss Air", "Havana Air", "Porter Airlines", "Virgin Atlantic", "WestJet"],
+      "status": "Active. 13 gates (Gates 78-90). Located in the southwest corner of the airport. Primary international terminal with U.S. Customs and Border Protection on the lower level.",
+      "airlines": [
+        "American Airlines",
+        "Avianca",
+        "British Airways",
+        "Cayman Airways",
+        "Copa Airlines",
+        "Discover Airlines",
+        "Edelweiss",
+        "Porter Airlines",
+        "Virgin Atlantic",
+        "WestJet"
+      ],
       "gates": "78-90",
-      "notes": "TPA's international hub — home to American Airlines, British Airways, and all Latin American/Caribbean carriers. U.S. Customs and Immigration on the lower level processes all international arrivals. Federal Inspection Station (FIS) facility. TSA PreCheck available."
+      "notes": "TPA's international hub, home to American Airlines, British Airways, and all Latin American/Caribbean carriers. U.S. Customs and Immigration on the lower level processes all international arrivals. Federal Inspection Station (FIS) facility. TSA PreCheck available."
     }
   ],
   "roads": ["Interstate 275", "SR-60 (Memorial Highway / Courtney Campbell Causeway to Clearwater)", "SR-589 (Veterans Expressway, toll)", "SR-616 (Boy Scout Blvd)", "Spruce Street", "West Shore Blvd", "Dale Mabry Highway", "Interstate 4 (via I-275)"],
@@ -152,10 +177,10 @@
   "onAirportParking": {
     "shortTermGarage": {
       "name": "Short-Term Parking Garage",
-      "rate": "First hour FREE. $32 per 24-hour maximum (hourly calculation was simplified in Aug 2026; new hourly steps not published).",
+      "rate": "First hour free, then $8 per hour, up to $32 per 24 hours (tax included); 45-day limit.",
       "dailyMax": 32,
       "lastVerified": "2026-10-13",
-      "source": "https://news.tampaairport.com/changes-to-tpa-parking-coming-this-summer/",
+      "source": "https://www.tampaairport.com/parking",
       "location": "Levels 4-9 directly above the Main Terminal",
       "serves": "All airsides — direct elevator/escalator access to Main Terminal ticketing and baggage claim",
       "features": "Most convenient option — located directly above the terminal. Best for pickups, drop-offs, and short trips (1-2 days). First hour free makes it ideal for meeters/greeters. EV Level 2 charging stations available.",
@@ -163,7 +188,7 @@
     },
     "longTermGarage": {
       "name": "Long-Term Parking Garage",
-      "rate": "First hour FREE. $26 per day maximum (hourly calculation was simplified in Aug 2026; new hourly steps not published).",
+      "rate": "First hour free, then $8 per hour, up to $26 per 24 hours (tax included); 45-day limit.",
       "dailyMax": 26,
       "onlineRate": 18,
       "location": "Adjacent to the Main Terminal",
@@ -173,7 +198,7 @@
     },
     "economyGarage": {
       "name": "Economy Parking Garage",
-      "rate": "First hour FREE. $22/day maximum (gate rate). Pre-booking online is cheaper than drive-up.",
+      "rate": "First hour free, then $5 per hour, up to $22 per 24 hours (tax included); 45-day limit. Pre-booking online is cheaper than drive-up.",
       "dailyMax": 22,
       "onlineRate": 10,
       "capacity": 11000,
@@ -191,11 +216,11 @@
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lot",
-      "location": "South of Main Terminal, adjacent to SkyCenter One office building near the U.S. Post Office",
       "cost": "FREE",
       "driveToTerminal": "5 minutes to Main Terminal curbside",
-      "amenities": ["Free WiFi", "Restrooms", "Vending machines", "Live arrivals/departures board", "EV Level 2 charging stations", "Pet relief area"],
-      "rules": "For passenger pickup only. Driver must remain with vehicle. Follow live arrivals board and drive to terminal when passenger has landed and collected baggage."
+      "amenities": ["Free WiFi", "Restrooms", "Vending machines", "Live arrivals/departures board", "EV Level 2 charging stations"],
+      "timeLimit": "No overnight parking",
+      "source": "https://www.tampaairport.com/parking/green-parking-options/green-parking-cell-phone-lot"
     },
     "evCharging": {
       "locations": [
@@ -205,8 +230,7 @@
         "Cell Phone Waiting Lot (Level 2 chargers)"
       ],
       "totalPorts": "EV chargers available in all parking facilities",
-      "cost": "FREE — TPA provides complimentary EV charging in all airport parking garages and the Cell Phone Lot",
-      "note": "TPA is one of the few major U.S. airports offering FREE EV charging. Level 2 chargers in the Short-Term Garage and Cell Phone Lot charge faster than Level 1 chargers in Long-Term and Economy."
+      "cost": "FREE — TPA provides complimentary EV charging in all airport parking garages and the Cell Phone Lot"
     },
     "accessibleParking": "Accessible parking available in all garages with designated spaces near elevators and terminal access points. ADA-compliant paths to all facilities.",
     "totalCapacity": "~20,000 vehicles across Short-Term, Long-Term, Economy garages and Valet",
@@ -228,7 +252,7 @@
       "freeCancellation": true,
       "notes": "WARNING: No shuttle service. You must arrange your own ride to the terminal. Covered parking available — unusual for off-site lots in Tampa. Best for travelers who can rideshare cheaply.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Godfrey Hotel & Cabanas Tampa (TPA)",
@@ -244,7 +268,7 @@
       "freeCancellation": true,
       "notes": "Good value at $6/day with shuttle included. Confirm shuttle hours before booking for early morning or late night flights.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "DoubleTree by Hilton Tampa Airport - Westshore (TPA)",
@@ -260,7 +284,7 @@
       "freeCancellation": true,
       "notes": "24/7 shuttle is a major advantage — works for any flight time. DoubleTree is a trusted brand with good security. Slightly pricier than budget lots but the 24/7 shuttle justifies it.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Hyatt Place Tampa Airport/Westshore (TPA)",
@@ -276,7 +300,7 @@
       "freeCancellation": true,
       "notes": "Early 4 AM shuttle start covers most morning departures. On-demand shuttle after 8 AM is convenient. Confirm late-night pickup availability for red-eye arrivals.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Holiday Inn Tampa Westshore - Airport Area (TPA)",
@@ -292,7 +316,7 @@
       "freeCancellation": true,
       "notes": "Up to 21 days of parking makes this ideal for extended vacations or cruises. Confirm shuttle hours — may not run 24/7.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Fairfield Inn & Suites Tampa Fairgrounds (TPA)",
@@ -308,7 +332,7 @@
       "freeCancellation": true,
       "notes": "Further from airport but cheaper. Up to 10 days of parking. Confirm shuttle schedule — may have limited hours.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Quality Inn & Suites Tampa/Ybor City",
@@ -330,9 +354,9 @@
       "phone": "(813) 623-6000",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing. The operator describes it for Tampa Cruise Port travelers; shuttle 10 AM-2 PM only, 7.9 mi out. Cheapest TPA lot by rate but NOT a lead recommendation for flights — confirm the airport shuttle first.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-01",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 367
     },
     {
@@ -351,9 +375,9 @@
       "phone": "1-877-886-1583",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing. CRUISE-PORT lot (1236 Channelside Dr, by Port Tampa Bay): the operator pitches it against port garage prices and the shuttle runs 7 AM-3 PM on demand. Do not present it as general TPA airport parking; confirm an airport shuttle before recommending it for flights.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-01",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 230
     },
     {
@@ -373,9 +397,9 @@
       "phone": "(813) 874-1234",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-01",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 455
     }
   ],
@@ -401,17 +425,15 @@
   "construction2026": {
     "status": "Major $1.5 billion Airside D construction underway plus $285.7 million Main Terminal ticketing expansion approved.",
     "projects": [
-      "Airside D ($1.528 billion) — 16-gate state-of-the-art international arrivals and departures facility. Broke ground December 2024. Design hit 100% completion February 2026. Full-scale construction underway. Delta Air Lines is anchor tenant. Will include new Delta Sky Club and second lounge space on mezzanine level, modern TSA checkpoint, new CBP facility, and concessions. Completion late 2028.",
+      "Airside D ($1.528 billion): 16-gate international and domestic airside. Broke ground December 2024, final (100 percent) design approved February 2026, steel frame topped out 4 December 2026. Will include a mezzanine with a new Delta Sky Club and a common-use lounge, a modern TSA checkpoint, an arrivals inspection facility for international flights and more than 10 food and retail units. Delta Air Lines is the anchor tenant. Construction due to finish late 2028, opening to the public in 2029.",
       "Main Terminal Ticketing Level Expansion ($285.7 million total) — $25.4 million initial contract awarded to Austin Commercial in April 2026. Designed to handle projected 38 million passengers. Part Two construction contract in 2027. Full completion Q4 2029.",
-      "Airside E Roof Replacement — Original 2002 metal roof and gutters being replaced in phases. Work underway through 2026.",
-      "Cell Phone Lot Upgrades — New EV charging stations, pet relief area, upgraded arrivals/departures information board."
+      "Airside E Roof Replacement: Original 2002 roof being replaced with a new metal roof and gutters in phases, scheduled to finish by the end of 2027. No significant interruptions to travelers expected."
     ],
-    "travelImpact": "Airside D construction is on the airport's perimeter and does not affect current operations. Airside E roof work may cause minor detours within that airside. No parking closures expected in 2026. Main Terminal ticketing expansion will be phased to minimize disruption.",
+    "travelImpact": "Red Express Departures lanes (Red Side drop-off) closed from 30 November 2026 for about two weeks for road repair and new baggage equipment, reopening mid-December; signs send drivers to the full-service Departures lanes. Construction walls block some Red Side baggage carousels during the multi-year baggage system upgrade. Airside D shuttle guideway work has needed overnight George J. Bean Parkway closures and detours. Airside E reroofing runs to the end of 2027 with no significant interruptions expected, and the Airside A, C and E shuttles are being replaced in 2026.",
     "timeline": {
-      "airsideD": "Late 2028 completion",
+      "airsideD": "Construction complete late 2028, opens to the public 2029",
       "ticketingExpansion": "Q4 2029 completion",
-      "airsideERoof": "2026 (phased)",
-      "cellPhoneLot": "2026"
+      "airsideERoof": "Through end of 2027 (phased)"
     }
   },
   "securityAndScreening": {
@@ -420,9 +442,13 @@
       "note": "TSA PreCheck available at all four airside security checkpoints. TPA's unique design means security is at the entrance to each airside, not in the Main Terminal."
     },
     "clear": {
-      "locations": ["Airside A", "Airside C", "Airside E"],
-      "hours": "4:00 AM - 8:00 PM daily",
-      "note": "CLEAR available at 3 of 4 airsides. Not available at Airside F (international terminal)."
+      "locations": [
+        "Airside C",
+        "Airside E",
+        "Airside F"
+      ],
+      "hours": "4:00 AM - 7:00 PM daily",
+      "note": "CLEAR+ lanes at Airsides C, E and F. CLEAR lists no lane at Airside A."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in Airside F international arrivals area. Mobile Passport Control (MPC) also available for eligible travelers."
@@ -432,14 +458,14 @@
       "note": "TSA PreCheck enrollment office located at the airport for in-person enrollment and renewal."
     },
     "standardWaitTimes": {
-      "average": "8-15 minutes (TPA is known for fast security)",
-      "peakHours": "5:00-8:00 AM (morning departures), 4:00-7:00 PM (evening departures)",
-      "tips": "TPA's landside/airside design distributes security screening across four separate checkpoints, reducing congestion. Security lines are typically shorter than comparable airports. Mid-morning (10-11 AM) and early afternoon (1-3 PM) have the shortest waits."
+      "average": "Allow about 20 minutes to clear security at non-peak times and 45 minutes at peak times (TPA advice)",
+      "peakHours": "6:00-9:00 AM, plus the days before and after holidays",
+      "tips": "Security checkpoints are at each of the four airsides. TSA opens at 3:30 AM at Airsides C and E, 3:45 AM at A and 4:00 AM at F."
     },
     "arrivalRecommendation": {
-      "domestic": "90 minutes before departure (TPA is efficient — 2 hours if anxious)",
-      "international": "2.5-3 hours before departure",
-      "holidays": "2+ hours for Thanksgiving, Christmas, spring break, Gasparilla weekend"
+      "domestic": "2 hours before departure (TPA advice)",
+      "international": "3 hours before departure",
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights; the days before and after holidays are among the busiest (TPA)"
     }
   },
   "lounges": {
@@ -449,7 +475,7 @@
         "location": "Airside E, post-security",
         "hours": "5:15 AM - 8:45 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus, Amex Platinum (with restrictions)",
-        "amenities": "Food, premium drinks, full bar, WiFi, workspaces. Smaller lounge — will be replaced by a larger Delta Sky Club in Airside D when it opens in late 2028."
+        "amenities": "Food, premium drinks, full bar, WiFi, workspaces. Delta also plans a Sky Club on the Airside D mezzanine when Airside D opens in 2029."
       }
     ],
     "airsideF": [
@@ -463,13 +489,13 @@
     "planned": [
       {
         "name": "Delta Sky Club (Airside D)",
-        "location": "Airside D mezzanine level — opening late 2028",
-        "note": "New, larger Delta Sky Club will be one of two lounge spaces on the Airside D mezzanine. Will replace the current Airside E Delta Sky Club."
+        "location": "Airside D mezzanine level, opening 2029",
+        "note": "New Delta Sky Club, one of two lounges on the Airside D mezzanine."
       },
       {
-        "name": "Second Lounge (Airside D)",
-        "location": "Airside D mezzanine level — opening late 2028",
-        "note": "Second lounge space on the Airside D mezzanine. Operator TBD."
+        "name": "Common-use lounge (Airside D)",
+        "location": "Airside D mezzanine level, opening 2029",
+        "note": "Common-use lounge on the Airside D mezzanine, alongside the Delta Sky Club."
       }
     ]
   },
@@ -500,39 +526,37 @@
       "cost": "FREE"
     },
     "totalPorts": "EV chargers in all parking facilities",
-    "note": "TPA offers FREE EV charging at all parking locations — a rarity among major U.S. airports. Level 2 chargers (Short-Term Garage and Cell Phone Lot) charge significantly faster than Level 1 (Long-Term and Economy). Plan accordingly for multi-day trips."
+    "source": "https://www.tampaairport.com/parking/green-parking-options"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at TPA. Smarte Carte luggage carts available ($6 rental) in Short-Term, Long-Term, and Economy garages and Main Terminal.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Tampa, Ybor City" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Tampa locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Downtown Tampa, Channelside" }
-    ]
+    "onSite": "Luggage storage is NOT available on-site at TPA. Smarte Carte luggage carts available ($6 rental) in Short-Term, Long-Term, and Economy garages and Main Terminal."
   },
   "petFacilities": {
-    "preSecurity": "Pet relief areas located outside the Main Terminal building on the Baggage Claim Level — grassy areas across the vehicle drives on both the Red and Blue sides",
+    "preSecurity": "Four pet relief areas just outside the Main Terminal building on the Baggage Claim level",
     "postSecurity": "Service animal relief areas available inside each of the four Airsides (A, C, E, F) after passing through security",
-    "note": "TPA provides pet relief areas both before and after security — a traveler-friendly feature. Post-security relief areas are available in all four airsides."
+    "note": "TPA provides pet relief areas both before and after security, a traveler-friendly feature. Post-security relief areas are available in all four airsides.",
+    "total": "8 pet relief areas (4 outside the Main Terminal, 1 in each of Airsides A, C, E and F)"
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (morning departures)", "11:00 AM-1:00 PM", "4:00-7:00 PM (evening departures)"],
+    "busiestHours": [
+      "6:00-9:00 AM (busiest at TPA checkpoints)"
+    ],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday"],
     "seasonalPeak": "January-April is peak season (snowbird season + spring break + Gasparilla Pirate Festival in late January). Thanksgiving week and Christmas/New Year are the busiest single periods. Summer (June-August) sees steady leisure travel. Cruise ship sailings from Port Tampa Bay create Friday/Saturday spikes.",
     "arrivalRecommendation": {
-      "domestic": "90 minutes before departure",
-      "international": "2.5-3 hours before departure",
-      "holidays": "2+ hours during peak season"
+      "domestic": "2 hours before departure",
+      "international": "3 hours before departure",
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights; the days before and after holidays are among the busiest (TPA)"
     }
   },
   "weatherPatterns": {
     "climate": "Humid subtropical climate. Hot, humid summers. Mild, dry winters. Wet season June-September. Hurricane season June-November.",
-    "commonDisruptions": "Hurricane season (June-November) is the primary disruption risk — Tampa Bay is one of the most hurricane-vulnerable metro areas in the U.S. due to its shallow bay geography. Afternoon thunderstorms are nearly daily June-September and can cause ground stops and 1-2 hour delays.",
+    "commonDisruptions": "Hurricane season (June-November) is the primary disruption risk, and the low-lying Tampa Bay coast is exposed to storm surge. Afternoon thunderstorms are nearly daily June-September and can cause ground stops and delays.",
     "bestMonths": "October through April — dry season, comfortable temperatures (60s-80s°F), peak tourist season but efficient airport handles volume well",
     "worstMonths": "August-October (peak hurricane risk + extreme humidity + daily thunderstorms + tropical storm season)",
-    "hurricaneNote": "Tampa Bay is considered one of the most hurricane-vulnerable metros in the U.S. — the shallow bay can amplify storm surge. Category 3+ hurricanes could shut TPA down for days. Hurricane Ian (2022) and Hurricane Helene/Milton (2024) caused multi-day closures. Travel insurance strongly recommended for June-November travel.",
-    "summerThunderstorms": "June-September: daily afternoon thunderstorms are nearly guaranteed in the Tampa Bay area. Typically 2-5 PM. Usually clear by evening. Can cause 1-2 hour delays but rarely last all day. Morning flights are most reliable.",
+    "hurricaneNote": "The low-lying Tampa Bay coast is exposed to storm surge, and major hurricanes can shut TPA down for days: the airport suspended operations for 2.5 days for Hurricane Ian (September 2022) and 3 days for Hurricane Milton (October 2024), and halted flights for a day for Hurricane Helene (September 2024). Travel insurance strongly recommended for June-November travel.",
+    "summerThunderstorms": "June-September: daily afternoon thunderstorms are nearly guaranteed in the Tampa Bay area. Typically 2-5 PM. Usually clear by evening. Can cause delays but rarely last all day. Morning flights are most reliable.",
     "note": "TPA's location on Tampa Bay makes it particularly vulnerable to tropical weather. Morning flights year-round avoid the worst afternoon thunderstorm delays. The airport has robust storm recovery procedures but cancellations are inevitable during named storms."
   },
   "parkSleepFly": {
@@ -574,11 +598,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "airportparkingreservations.com", "stayparktravel.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -603,7 +627,6 @@
     "bestAirportInAmerica": "TPA is consistently ranked the #1 large airport in the U.S. for customer satisfaction — back-to-back J.D. Power #1 rankings (2022-2023), #2 in 2024-2025, and three consecutive ACI Airport Service Quality #1 awards. Condé Nast Traveler ranked TPA the #2 airport in the world. Travelers routinely cite TPA as the best airport experience in the United States.",
     "landsideAirsideDesign": "TPA pioneered the revolutionary landside/airside terminal concept in 1971. One central Main Terminal handles all ground-level functions (ticketing, baggage, ground transport), while four separate airside satellites house the gates. Automated people movers connect them in under 2 minutes. This design minimizes walking distances, distributes security across four checkpoints (reducing lines), and became a model for airports worldwide including Orlando, Pittsburgh, and others.",
     "skyConnectPeopleMover": "The SkyConnect is a 1.5-mile automated people mover connecting the Main Terminal to the 11,000-space Economy Garage and Rental Car Center. Trains run every 2 minutes, 24/7, and the full journey takes under 5 minutes. Unlike shuttle buses at other airports, the SkyConnect is weather-protected and runs on a fixed schedule.",
-    "freeEvCharging": "TPA offers FREE electric vehicle charging at all parking facilities — Short-Term, Long-Term, Economy garages, and the Cell Phone Lot. This is a rarity among major U.S. airports, most of which charge for EV power.",
     "compactEfficiency": "Despite serving 24+ million passengers, TPA maintains remarkably short distances and transit times. Most travelers get from their car to their gate in 30-40 minutes — faster than airports half its size. The four-airside design means no long terminal walks.",
     "cruisePortProximity": "Port Tampa Bay (Carnival, Royal Caribbean, Celebrity, Norwegian) is just 7 miles from TPA — $35 flat-rate taxi. TPA is the natural airport for Tampa Bay cruise passengers. Many park-sleep-fly hotels offer extended parking (up to 21 days) specifically for cruise travelers.",
     "gateVisitorAccess": "Since November 2025, TPA allows non-ticketed visitors to pass through security and access the airside gate areas — one of very few U.S. airports to offer this post-9/11. Visitors can accompany passengers to the gate or explore airside dining and shopping.",
@@ -684,6 +707,56 @@
       "tampaBayTimes": "https://www.tampabay.com/",
       "bayNews9": "https://www.baynews9.com/",
       "fox13Tampa": "https://www.fox13news.com/"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://www.gohart.org/Pages/fares-cards.aspx",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.tampaairport.com/airlines",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://www.tampaairport.com/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://news.tampaairport.com/tagfeed/en-us/tags/airside__d",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://news.tampaairport.com/tpa-adds-service-animal-relief-areas-to-the-growing-list-of-completed-amenity-projects/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://news.tampaairport.com/elevators-on-the-rise-at-tpas-airside-d/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.tampaairport.com/parking/green-parking-options",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.tampaairport.com/parking/green-parking-options/green-parking-cell-phone-lot",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.tampaairport.com/guest-experience/security-information",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.tampaairport.com/guest-experience/security-information",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://news.tampaairport.com/tampa-international-airport-plans-to-reopen-to-the-public-friday-after-hurricane-milton/",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

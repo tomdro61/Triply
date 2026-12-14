@@ -1,7 +1,7 @@
 {
   "code": "HOU",
   "fullName": "William P. Hobby Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Greater Hobby neighborhood, southeast Houston, Texas — about 7 miles southeast of downtown Houston. NOT George Bush Intercontinental (IAH), Houston's larger airport ~23 miles north of downtown.",
     "iataCode": "HOU",
@@ -36,11 +36,18 @@
   },
   "terminals": [
     {
-      "name": "Main Terminal — Central Concourse and West Concourse",
+      "name": "Main Terminal, Central Concourse and West Concourse",
       "status": "Active. Single terminal serving all airlines.",
-      "airlines": ["Southwest Airlines", "Delta", "American Airlines / American Eagle", "Allegiant", "JSX", "Sun Country"],
+      "airlines": [
+        "Southwest Airlines",
+        "Delta Air Lines",
+        "American Airlines / American Eagle",
+        "Allegiant Air",
+        "Frontier Airlines",
+        "Sun Country Airlines"
+      ],
       "gates": "30 gates: Central Concourse (25) and West Concourse (5, international-capable). Verify airline-to-gate assignments on the fly2houston.com interactive map.",
-      "securityCheckpoints": "TSA checkpoint hours not published in text on fly2houston.com/hou/security (live wait-time widget only) — verify",
+      "securityCheckpoints": "TSA checkpoint hours not published in text on fly2houston.com/hou/security (live wait-time widget only) (verify)",
       "parking": "Red Garage (valet on Level 2) and Blue Garage attached/adjacent; ecopark surface lot by shuttle",
       "notes": "CLEAR available Sunday-Friday 4:30 AM-8:00 PM and Saturday 4:30 AM-7:00 PM (fly2houston.com/hou/security). Southwest international arrivals clear customs in the West Concourse."
     }
@@ -114,15 +121,15 @@
     },
     "cellPhoneLot": {
       "name": "Cell Phone Lot (free)",
-      "location": "Not verified on fly2houston.com (page 404 on 2026-10-16). Third-party sources place it on the airport access road off Airport Blvd — verify before quoting.",
-      "cost": "FREE (verify)",
-      "source": "https://www.fly2houston.com/hou/ground-transportation/"
+      "location": "7450 Airport Boulevard, Houston, TX 77061, on the south side of Airport Boulevard a block east of Telephone Road. Follow the Cell Phone Lot signs.",
+      "cost": "Free",
+      "source": "https://www.fly2houston.com/hou/ground-transportation/pick-up-drop-off/cell-phone-lot/",
+      "hours": "Open 24/7"
     },
     "evCharging": {
-      "locations": ["ecopark lot (fly2houston.com EV charging page)", "Blue Garage Level 2, Row D for self-parkers and Red Garage Level 2 for valet (fly2houston.com HOU parking tips page)"],
+      "locations": ["ecopark lot (fly2houston.com EV charging page)"],
       "network": "Blink — Blink InCard or smartphone QR guest code; support +1-888-998-2546",
-      "cost": "Charging sessions free; standard parking rate applies",
-      "note": "The two official pages disagree on location — verify before quoting a specific spot.",
+      "note": "The official EV charging page lists the Blink chargers in the ecopark lot only.",
       "source": "https://www.fly2houston.com/hou/parking/ev-charging/"
     },
     "parkingPlusProgram": {
@@ -161,9 +168,9 @@
       "phone": "713-645-3000",
       "notes": "Cheapest at HOU on 2026-10-16 (same $4.73/day across Nov 2-9, 9-16 and 16-23 searches). All vehicles must be registered via QR code after front-desk validation. Badge 'lowest_total' on search.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 411
     },
     {
@@ -181,16 +188,16 @@
       "phone": "(713) 943-7979",
       "notes": "Daily-rate lot (minimum 1 booking day). Hotel offers room-and-parking packages directly. Arrive before the 2-hour pre-flight window.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 42
     },
     {
       "name": "Hobby Airport Parking",
       "slug": "hobby-airport-parking",
-      "dailyRate": 5.34,
-      "reservationRate": 5.34,
+      "dailyRate": 5.39,
+      "reservationRate": 5.39,
       "sampleQuote": "$45.93 total for Nov 2-9, 2026 (8 billing days: $39.60 subtotal + $2.98 fees + $3.35 tax), before Triply service fee",
       "parkingType": "Well-lit lot with 24/7 security cameras",
       "amenities": ["24/7 Front Desk", "Security"],
@@ -201,9 +208,9 @@
       "phone": "1-844-376-2435",
       "notes": "Listing description says 'half a mile' from HOU but the search result distance is 1.4 mi — use 1.4 mi. Listing says 'hotel front desk' check-in; confirm what the check-in point is before describing it in detail.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 560
     },
     {
@@ -221,9 +228,9 @@
       "phone": "713-641-6400",
       "notes": "NOT a shuttle lot — the transfer is a hotel-booked Lyft that needs 24 hours' notice. Flag this clearly in every article.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 341
     }
   ],
@@ -236,57 +243,68 @@
     "competitiveAdvantage": "HOU's own ecopark is only $10/day, so off-site savings vs ecopark are modest (~$3-5/day). The big gap is vs the Red/Blue garages ($25/day) and valet ($30/day), and the fact that garages go reservation-only at 85% capacity."
   },
   "construction2026": {
-    "status": "West Concourse expansion under construction — 7 new gates; announced 2022 at $250M, cost rose to $470M at construction start in November 2024; completion scheduled for 2027 (Wikipedia — verify).",
-    "projects": ["West Concourse expansion (+7 gates)"],
-    "travelImpact": "No parking closures verified for 2026. Check fly2houston.com/hou/redevelopment before each trip.",
-    "timeline": { "westConcourseCompletion": "2027 (verify)" },
-    "sources": ["https://en.wikipedia.org/wiki/William_P._Hobby_Airport", "https://www.fly2houston.com/hou/redevelopment/"]
+    "status": "West Concourse expansion under construction: 7 new gates for domestic and international flights, an upgraded baggage system with two more claim carousels, and a canopy linking the Red Garage to the Departures curb. $470 million; final steel beam set 5 December 2025; completion scheduled for 2027.",
+    "projects": ["West Concourse Expansion: 7 new gates for domestic and international flights, an upgraded baggage system with two more claim carousels, and a canopy linking the Red Garage to the Departures curb. $470 million, completion 2027."],
+    "travelImpact": "Expect temporary construction walls in baggage claim while the West Concourse is built. The airport posts no parking or terminal closures for the project.",
+    "timeline": { "westConcourseCompletion": "2027" },
+    "sources": ["https://www.fly2houston.com/hou/redevelopment/west-concourse-expansion/", "https://www.fly2houston.com/hou/redevelopment/"]
   },
   "securityAndScreening": {
     "checkpoints": [
-      { "name": "HOU main checkpoint(s)", "hours": "Not published in text — verify (fly2houston.com shows live wait times)", "airlines": "All" }
+      {
+        "name": "Main Terminal Security Checkpoint",
+        "hours": "3:30 AM - 11:00 PM",
+        "airlines": "All"
+      }
     ],
-    "tsaPreCheck": { "note": "PreCheck availability not stated on fly2houston.com/hou/security — verify." },
+    "tsaPreCheck": { "note": "TSA PreCheck hours at the Main Terminal checkpoint are 3:45 AM to 8:45 PM. When no dedicated PreCheck lane is open, PreCheck travelers are expedited through available lanes." },
     "clear": { "hours": "Sunday-Friday 4:30 AM-8:00 PM; Saturday 4:30 AM-7:00 PM", "source": "https://www.fly2houston.com/hou/security/" },
     "tsaConfirmID": "Travelers without acceptable ID can pay a $45 fee to use TSA ConfirmID",
     "waitTimes": "Live wait times on fly2houston.com/hou/security",
     "arrivalRecommendation": {
-      "domestic": "2 hours before departure (airline guidance per sellable-lot listings — verify airport guidance)",
-      "international": "3 hours before departure (verify)",
+      "domestic": "2 hours before departure (airport guidance)",
+      "international": "3 hours before departure (airport guidance)",
       "parking": "Add time for hotel check-in + shuttle; Hampton Inn's Lyft must be booked 24 hours ahead"
     }
   },
   "lounges": {
     "terminal": [
-      { "name": "Not verified", "note": "No airline club lounge confirmed at HOU on 2026-10-16 — do not name a lounge without checking fly2houston.com/hou/shop-dine-relax." }
+      {
+        "name": "USO",
+        "location": "Central Concourse: take the elevator between Gates 44 and 46 downstairs",
+        "access": "U.S. military members and their families",
+        "amenities": "TVs, computers and snacks.",
+        "note": "HOU has no airline club lounge. The airport directory lists only the USO, an XWell spa near Gate 45 and The Chiroport near Gate 1."
+      }
     ]
   },
   "wifi": {
-    "provider": "verify",
-    "cost": "verify on fly2houston.com",
-    "coverage": "Terminal"
+    "cost": "Free",
+    "coverage": "The terminal and parking garages",
+    "networkName": "Free Airport WIFI"
   },
   "evCharging": {
-    "onAirport": "Free Blink charging (parking fee applies) — at ecopark per the EV page; Blue Garage Level 2 Row D (self-park) and Red Garage Level 2 (valet) per the parking-tips page. Verify location.",
-    "offSiteSellable": "Houston Hobby Marriott South listing says EV charging stations are on site.",
+    "onAirport": "Free Blink charging sessions in the ecopark lot. Use a Blink InCard, or scan the QR code on the charger touchscreen for a Blink Guest Code.",
     "note": "Confirm charger availability before relying on it."
   },
   "luggageStorage": {
-    "onSite": "Not verified — do not state",
-    "source": "verify"
+    "onSite": "No luggage storage service is listed on the airport services page. Baggage carts are available for a small fee.",
+    "source": "https://www.fly2houston.com/hou/visitor-information/services/"
   },
   "petFacilities": {
-    "total": "Not verified — fly2houston.com has a 'Traveling With Pets' page; check before quoting",
-    "locations": [],
-    "note": "verify"
+    "total": "2 service animal relief areas",
+    "locations": [
+      "Level 1, near Ground Transportation Zone 4 and the Red Garage",
+      "Level 2, near the CNBC shop"
+    ],
+    "note": "The airport calls these service animal relief areas and says you can give your pet a break there. It does not say which side of security each is on."
   },
   "peakTravelTimes": {
-    "busiestHours": ["Early-morning Southwest departure bank", "Late afternoon / early evening"],
     "seasonalPeak": "Spring break, summer, Thanksgiving, Christmas/New Year; Houston Livestock Show & Rodeo (Feb-Mar) and big NRG Park events add volume.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "Book parking ahead — garages go reservation-only at 85% capacity"
+      "holidays": "Add buffer time at holiday peaks and book parking ahead; garages go reservation-only once 85% full (airport guidance)"
     }
   },
   "weatherPatterns": {
@@ -305,11 +323,11 @@
     ]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
     "rideshare": "In-app, typically 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-night trip, Nov 2-9, 2026 (8 billing days on Triply for 10 AM drop-off / 2 PM pick-up)",
@@ -393,6 +411,60 @@
     "newsAndMedia": {
       "houstonChronicle": "https://www.houstonchronicle.com/",
       "houstonPublicMedia": "https://www.houstonpublicmedia.org/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.fly2houston.com/parking/hou-parking-rates/",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.fly2houston.com/hou/airlines/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.fly2houston.com/hou/redevelopment/west-concourse-expansion/",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.fly2houston.com/hou/visitor-information/services/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.fly2houston.com/hou/visitor-information/services/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.fly2houston.com/hou/visitor-information/services/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.fly2houston.com/hou/shop-dine-relax/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.fly2houston.com/hou/parking/ev-charging/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.fly2houston.com/hou/ground-transportation/pick-up-drop-off/cell-phone-lot/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.fly2houston.com/hou/security/tsa-screening-hours/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://fly2houston.com/hou/holiday-travel/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-annualseasonal-1991-2020&stations=USW00012918&format=json",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

@@ -1,7 +1,7 @@
 {
   "code": "BUF",
   "fullName": "Buffalo Niagara International Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "4200 Genesee Street, Cheektowaga, New York (mailing address Buffalo, NY 14225) — about 11 miles east of downtown Buffalo in Erie County",
     "iataCode": "BUF",
@@ -148,10 +148,10 @@
     },
     "cellPhoneLot": {
       "name": "Cell Phone Lot",
-      "location": "Off-terminal, near Holtz Drive / Buell Avenue (official pages cite both — verify), under half a mile from the terminal; doubles as a Park & Ride",
+      "location": "Buell Avenue, across from the airport (follow the purple signs), less than half a mile from airport property; doubles as the Park 'n Ride lot",
       "cost": "FREE",
       "lastVerified": "2026-10-13",
-      "source": "https://parking.buffaloairport.com/services/",
+      "source": "https://parking.buffaloairport.com/services",
       "rules": "For drivers waiting to pick up arriving passengers. Stay with your vehicle."
     },
     "evCharging": {
@@ -192,9 +192,9 @@
       "phone": "(716) 634-6969",
       "notes": "Lowest Triply rate at BUF. 24/7 on-demand shuttle makes it safe for first-wave 6am departures.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 381
     },
     {
@@ -212,9 +212,9 @@
       "phone": "(716) 626-4000",
       "notes": "Lowest all-in 7-day total in the Nov 2-8 sample. Good pick for trucks and large SUVs (no oversize charge).",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 189
     },
     {
@@ -232,9 +232,9 @@
       "phone": "716-633-5500",
       "notes": "Closest sellable lot. Shuttle is scheduled, not on-demand, and skips some slots — arrive before your booked check-in time.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 35
     },
     {
@@ -252,9 +252,9 @@
       "phone": "(716) 636-4900",
       "notes": "No overnight shuttle — not suitable for flights before ~8:30-9:00 AM or late-night returns after 10 PM.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 427
     },
     {
@@ -272,9 +272,9 @@
       "phone": "(716) 681-2400",
       "notes": "24/7 scheduled shuttle — fine for early departures; allow for up to a 30-minute wait.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 314
     },
     {
@@ -293,9 +293,9 @@
       "phone": "716-631-0200",
       "notes": "SHUTTLE SUSPENDED — no hotel shuttle to BUF; budget for a rideshare each way. Highest Triply rate at BUF. Do not use as a CTA lot until the shuttle resumes.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 137
     }
   ],
@@ -312,16 +312,14 @@
     "competitiveAdvantage": "For Niagara and GTA-west travelers, BUF trades a border crossing for lower U.S.-bound fares, short security lines and no U.S. preclearance step. The airport's own family-of-four Orlando example (Mar 2025 analysis) showed $335.99 (34%) savings vs Pearson."
   },
   "construction2026": {
-    "status": "Runway 5-23 rehabilitation (surface, lighting, navaids) — Phases 1-2 complete (Sept 2023, Oct 2024), Taxiway A Phase 3 scheduled to finish Nov 2025, project close-out expected early 2026. No published terminal or parking closures for 2026 — verify.",
+    "status": "Runway 5-23 rehabilitation (surface, lighting, navaids) is built: Phase 1 finished September 2023, Phase 2 October 2024 and the Taxiway A work by June 2026, and NFTA is closing out the project. No terminal or parking closures are posted.",
     "projects": [
-      "Runway 5-23 Rehabilitation — runway surface, lighting and navigational aids; close-out early 2026 (NFTA)",
-      "Airport Master Plan — allows for a future pier south of the existing east concourse (planning stage)",
-      "New on-airport parking rates effective September 15, 2026"
+      "Runway 5-23 Rehabilitation: Runway surface, lighting and navigational aids, plus Taxiway A; NFTA is closing out the grants. Completed by June 2026.",
+      "Airport Master Plan Update: Planning study under way, scheduled to finish June 2027 (NFTA)."
     ],
-    "travelImpact": "Minimal passenger impact expected from the runway close-out. The biggest 2026 change for drivers is the Sept 15 parking rate increase.",
+    "travelImpact": "Runway 5-23 construction is finished, so travelers should see no impact. The airport posts no terminal or parking closures.",
     "timeline": {
-      "runway523CloseOut": "Early 2026",
-      "parkingRateIncrease": "September 15, 2026"
+      "runway523CloseOut": "Completed by June 2026 (construction), close-out in progress"
     }
   },
   "securityAndScreening": {
@@ -331,29 +329,29 @@
     },
     "clear": {
       "terminals": ["Main Terminal"],
-      "note": "CLEAR launched at BUF in 2023 with a dedicated lane to the TSA checkpoint; CLEAR also runs a TSA PreCheck enrollment location at BUF (verify hours)."
+      "note": "CLEAR+ lane at the main checkpoint on the Departures level. CLEAR lists hours of 4:00 AM to 7:00 PM Sunday, Monday, Thursday and Friday, and 4:00 AM to 6:00 PM Tuesday, Wednesday and Saturday."
     },
     "globalEntry": {
-      "note": "verify — BUF's international service is seasonal; Canadian travelers clear U.S. border inspection at the land crossing, not the airport."
+      
     },
     "standardWaitTimes": {
       "average": "The airport cites an average PEAK security wait of 12 minutes",
-      "peakHours": "Early-morning departure bank (approx. 4:30-7:00 AM) — verify",
-      "tips": "Short lines are part of BUF's pitch to Canadian travelers. Holiday Sunday mornings and Bills/spring-break weekends run longer."
+      "peakHours": "4:00-7:00 AM and 4:00-7:00 PM (TSA)",
+      "tips": "The TSA checkpoint closes at 9:00 PM daily, so plan late departures around it."
     },
     "arrivalRecommendation": {
-      "domestic": "2 hours before departure (airline guidance; hotel lots ask you to arrive before this window)",
+      "domestic": "2 hours before departure (TSA guidance)",
       "international": "3 hours before departure",
-      "holidays": "2.5 hours, plus border-crossing time if driving from Ontario"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA guidance), plus extra time at peak periods and for the border crossing if driving from Ontario"
     }
   },
   "lounges": {
     "mainTerminal": [
       {
         "name": "The Club BUF",
-        "location": "Post-security, concourse level near Gates 6-7 (verify)",
-        "hours": "Launch hours were 4:00 AM - 8:00 PM daily; later listings differ — verify",
-        "access": "Priority Pass, LoungeKey, Lounge Club; day passes sold subject to availability (~$50 online — verify)",
+        "location": "Post-security, departures level, between Gates 6 and 7",
+        "hours": "4:00 AM to 8:00 PM daily",
+        "access": "Priority Pass, LoungeKey, or a Club pass (about $54 with tax), bought online or at the lounge within 6 hours of departure, subject to space. Walk-ins welcome. Airline lounge memberships not accepted.",
         "amenities": "Complimentary food and drinks, Wi-Fi. Only lounge at BUF; serves all airlines."
       }
     ]
@@ -368,15 +366,13 @@
     "dailyHourlyGarage": {
       "chargers": 3,
       "location": "Level 1, Section F-2, Daily/Hourly Parking Garage",
-      "type": "verify",
       "cost": "FREE (garage parking rates apply — $31/day max)"
     },
     "totalPorts": "3 EV charging stations",
     "note": "Free to use, first-come first-served. None of the Triply hotel lots list EV charging."
   },
   "luggageStorage": {
-    "onSite": "No luggage storage or lockers listed by the airport. SmarteCarte carts in lower-level baggage claim.",
-    "offSiteAlternatives": "verify (Bounce / LuggageHero availability in downtown Buffalo and Niagara Falls)"
+    "onSite": "No luggage storage or lockers listed by the airport. SmarteCarte carts in lower-level baggage claim."
   },
   "petFacilities": {
     "total": "2 pet relief areas",
@@ -384,21 +380,29 @@
     "source": "https://buffaloairport.com/traveler-info/in-the-terminal/amenities"
   },
   "peakTravelTimes": {
-    "busiestHours": ["Early-morning departure bank (approx. 5:00-7:00 AM)", "Late afternoon / evening departures — verify"],
-    "busiestDays": ["Friday", "Sunday", "Monday"],
+    "busiestHours": [
+      "4:00-7:00 AM",
+      "4:00-7:00 PM"
+    ],
+    "busiestDays": [
+      "Thursday",
+      "Friday",
+      "Sunday",
+      "Monday"
+    ],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Winter sun season (Florida — Orlando is BUF's busiest route), February/March school breaks on both sides of the border (U.S. winter break and Ontario March Break), Thanksgiving, Christmas/New Year, and summer. Bills home games (Sept-Jan) bring weekend inbound traffic.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5 hours — add Peace Bridge / Lewiston-Queenston wait if coming from Ontario"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA guidance), plus extra time at peak periods and for the border crossing if driving from Ontario"
     }
   },
   "weatherPatterns": {
     "climate": "Humid continental climate with warm summers and cold, snowy winters dominated by Lake Erie lake-effect snow.",
     "commonDisruptions": "Lake-effect snow bands (November-February) can drop several feet in narrow areas while other parts of the metro stay clear; whiteouts and travel bans on roads can matter more than airport closures. Freezing rain, wind and occasional summer thunderstorms cause delays.",
     "bestMonths": "June through September",
-    "worstMonths": "December-February (lake-effect snow peaks Nov-Dec before Lake Erie freezes)",
+    "worstMonths": "December-February (snowiest months; January averages the most snow, about 27 inches, per NOAA 1991-2020 normals)",
     "winterNote": "BUF is known for strong snow-removal operations and rarely closes, but roads to the airport (Route 33, I-90, Thruway south of the city) can be restricted during major lake-effect events. Brush-off time for a car parked in an open lot for a week can be significant — covered parking at BUF is limited to Reserved Covered spaces on garage Level 1; all Triply hotel lots are uncovered.",
     "lakeEffectSnow": "Buffalo averages roughly 95 inches of snow per season; the heaviest bands often hit the Southtowns while the airport (east of the city) sees less, but conditions change fast.",
     "note": "Pack a snow brush and leave buffer time on winter return trips. Check NWS Buffalo and the airport's flight status before leaving."
@@ -416,10 +420,10 @@
     "bookingSites": ["triplypro.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
     "valet": "N/A — no valet listed at BUF"
   },
   "savingsComparison": {
@@ -469,7 +473,7 @@
     "officialAirport": {
       "home": "https://www.buffaloairport.com/",
       "parking": "https://parking.buffaloairport.com/",
-      "parkingServices": "https://parking.buffaloairport.com/services/",
+      "parkingServices": "https://parking.buffaloairport.com/services",
       "dailyHourlyGarage": "https://parking.buffaloairport.com/parking-information-dailyhourly-parking-garage-red-signs/",
       "reservedCovered": "https://parking.buffaloairport.com/parking-information-reserved-covered-parking/",
       "preferredLot": "https://parking.buffaloairport.com/parking-information-preferred-parking-lot-green-signs/",
@@ -525,6 +529,60 @@
     },
     "comprehensiveGuides": {
       "wikipedia": "https://en.wikipedia.org/wiki/Buffalo_Niagara_International_Airport"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://metro.nfta.com/fares/fare-info",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.buffaloairport.com/flight-info/air-carriers/commercial",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.nfta.com/about/capital-improvement/runway-5-23-rehabilitation",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://buffaloairport.com/traveler-info/in-the-terminal/wifi-access",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://buffaloairport.com/traveler-info/in-the-terminal/amenities",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://buffaloairport.com/traveler-info/in-the-terminal/amenities",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://buffaloairport.com/traveler-info/in-the-terminal/amenities",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://buffaloairport.com/traveler-info/in-the-terminal/amenities",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://parking.buffaloairport.com/services",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.buffaloairport.com/airport-info/faqs",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.tsa.gov/news/press/releases/2022/06/21/tsa-ready-summer-travel-demand-buffalo-niagara-international-airport",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.weather.gov/buf/newnormals",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

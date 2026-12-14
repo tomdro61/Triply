@@ -1,7 +1,7 @@
 {
   "code": "ATL",
   "fullName": "Hartsfield-Jackson Atlanta International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "College Park, Georgia — 7 miles south of downtown Atlanta",
     "iataCode": "ATL",
@@ -39,16 +39,46 @@
   },
   "terminals": [
     {
-      "name": "Domestic Terminal — Concourses T, A, B, C, D",
-      "status": "Active — 152 gates across 5 concourses. Split into North and South wings with separate security checkpoints. $1.4B Concourse D widening project underway through 2029.",
-      "airlines": ["Delta Air Lines (all concourses)", "American Airlines (Concourse T)", "United Airlines (Concourse T)", "Southwest Airlines (Concourse C)", "Alaska Airlines (Concourse C)", "Frontier Airlines (Concourses C/D)", "Spirit Airlines (Concourses C/D)", "JetBlue Airways (Concourse C)", "Breeze Airways (Concourse C)"],
+      "name": "Domestic Terminal, Concourses T, A, B, C, D",
+      "status": "Active. 152 gates across 5 concourses. Delta checks in at Domestic Terminal South; all other domestic airlines check in at Domestic Terminal North.",
+      "airlines": [
+        "Delta Air Lines",
+        "Alaska Airlines",
+        "American Airlines",
+        "Avelo Airlines",
+        "Denver Air Connection",
+        "Frontier Airlines",
+        "JetBlue Airways",
+        "Southern Airways Express",
+        "Southwest Airlines",
+        "Sun Country Airlines",
+        "United Airlines"
+      ],
       "gates": "T1-T21, A1-A34, B1-B32, C1-C48, D1-D40",
-      "notes": "Delta dominates all five domestic concourses (A, B, C, D) plus shares Concourse T with American, United, and other carriers. Concourse T is the only concourse directly connected to the terminal atrium — all others accessible via Plane Train or underground walkways. Concourse D widening project ($1.4B) will deliver 34 widebody-capable gates by 2029. Concourse C $26.8M gate conversion underway. North Terminal security serves Southwest, American, United, Spirit, Alaska, JetBlue, Frontier. South Terminal security serves Delta."
+      "notes": "Delta dominates all five domestic concourses (A, B, C, D) plus shares Concourse T with American, United, and other carriers. Concourse T is the only concourse directly connected to the terminal atrium, all others accessible via Plane Train or underground walkways. Concourse D widening project ($1.4B) will deliver 34 widebody-capable gates by 2029. Concourse C $26.8M gate conversion underway. North Terminal security serves Southwest, American, United, Spirit, Alaska, JetBlue, Frontier. South Terminal security serves Delta."
     },
     {
-      "name": "International Terminal — Concourses E, F",
-      "status": "Active — 40 gates. Opened in 2012. Handles all international arrivals and most international departures. Concourse F has the only A380-capable gate at ATL.",
-      "airlines": ["Delta Air Lines (international flights)", "Air France", "British Airways", "KLM Royal Dutch Airlines", "Korean Air", "Lufthansa", "Turkish Airlines", "Virgin Atlantic", "Qatar Airways", "Aeromexico", "Copa Airlines", "Ethiopian Airlines", "Icelandair", "Japan Airlines", "LATAM Airlines", "Scandinavian Airlines", "Southwest Airlines (seasonal international)", "WestJet"],
+      "name": "International Terminal, Concourses E, F",
+      "status": "Active. 40 gates, opened 2012. Check-in for international airlines and all international arrivals.",
+      "airlines": [
+        "Delta Air Lines (international flights)",
+        "Aeromexico",
+        "Air Canada",
+        "Air France",
+        "British Airways",
+        "Copa Airlines",
+        "Ethiopian Airlines",
+        "Etihad Airways",
+        "KLM",
+        "Korean Air",
+        "LATAM Airlines",
+        "Lufthansa",
+        "Qatar Airways",
+        "Scandinavian Airlines",
+        "Turkish Airlines",
+        "Virgin Atlantic",
+        "WestJet"
+      ],
       "gates": "E1-E36, F1-F12",
       "notes": "Concourse E serves Delta international flights and some partner airlines. Concourse F serves non-Delta international carriers and features the only Airbus A380-capable gate at ATL. International Terminal has its own parking deck, MARTA station access via Plane Train, and separate security checkpoint. Federal Inspection Station processes arriving international passengers."
     }
@@ -69,7 +99,7 @@
       "stationName": "Airport Station (directly connected to Domestic Terminal)",
       "operator": "Metropolitan Atlanta Rapid Transit Authority (MARTA)",
       "lines": ["Red Line (Airport → Five Points → Midtown → Buckhead → North Springs)", "Gold Line (Airport → Five Points → Midtown → Brookhaven → Doraville)"],
-      "fare": "$2.50 single trip. Breeze Card costs $2.00 (reloadable). 1-Day Pass: $9.00. 7-Day Pass: $23.75. 30-Day Pass: $95.00. Payment: Breeze Card only (purchase at station vending machines).",
+      "fare": "$2.50 single trip. Breeze Card costs $2.00 (reloadable). 1-Day Pass: $9.00. 7-Day Pass: $23.75. 30-Day Pass: $95.00. Payment: tap a contactless bank card or phone wallet, or use a Breeze Card from station vending machines.",
       "hours": "Monday-Friday: 4:36 AM - 2:06 AM. Weekends: 5:52 AM - 1:54 AM.",
       "frequency": "Every 10-15 minutes (peak), every 20 minutes (off-peak/weekends)",
       "accessFromTerminal": "Follow signs from Domestic Terminal baggage claim to MARTA Airport Station — direct connection, no shuttle needed",
@@ -217,23 +247,22 @@
       "note": "Only dedicated long-term parking option for International Terminal. Alternative: park at Domestic lots and take the Plane Train to Concourse E/F."
     },
     "cellPhoneLot": {
-      "name": "Cell Phone Waiting Lot",
-      "location": "2300 Sullivan Road, College Park, GA 30337 (north side) and 1999 Sullivan Road (south side)",
+      "name": "Park & Wait Lot",
+      "location": "1920 Autoport Drive, College Park, GA 30337",
       "cost": "FREE",
-      "rules": "For passenger pickup only. Driver must remain with vehicle. Monitor flight arrival boards before driving to terminal."
+      "source": "https://www.atl.com/parking/"
     },
     "evCharging": {
       "locations": [
         "North Daily Deck (ground floor)",
-        "South Daily Deck (ground floor)",
+        "South Domestic Terminal EV Village (Level 1)",
         "North Economy Lot",
-        "South Economy Lot",
+        "International Terminal Hourly Deck (Level 2)",
         "North Hourly Deck (Level 3)",
-        "South Hourly Deck (Level 3)",
+        "International Terminal Park-Ride Lot",
         "ATL West Deck"
       ],
-      "totalPorts": "275 EV charging stations across the ATL campus",
-      "note": "ATL has one of the largest EV charging networks of any U.S. airport with 275 stations. Stations are spread across multiple parking facilities."
+      "totalPorts": "275 EV charging stations across the ATL campus"
     },
     "accessibleParking": "Accessible parking available in all parking facilities. Handicap-accessible spaces located closest to terminal entrances and elevators.",
     "totalCapacity": "~30,000 parking spaces across all on-airport facilities",
@@ -255,7 +284,7 @@
       "freeCancellation": true,
       "notes": "Best off-site option for covered/indoor parking. 24/7 shuttle to BOTH terminals is a major advantage. EV charging available. Book online for best rates (~$8.99/day).",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Spot 1 (ATL)",
@@ -271,7 +300,7 @@
       "freeCancellation": true,
       "notes": "Formerly Park N Fly. Domestic shuttle every 5-7 min is very frequent. International Terminal shuttle only every 30 min — plan accordingly. Nearby Jiffy Lube, car wash, and pet boarding at The Parking Spot Plus.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "WallyPark Premier (ATL)",
@@ -288,7 +317,7 @@
       "rating": "4.5/5",
       "notes": "Pre-book online for $7.49/day — one of the cheapest off-site rates. 24/7 shuttle. Valet service available for premium convenience. Car detailing service while you travel.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "FastPark & Relax (ATL)",
@@ -304,7 +333,7 @@
       "freeCancellation": true,
       "notes": "Best off-site option for International Terminal travelers. Covered parking protects from Atlanta's summer heat and storms. Complimentary coffee in the lobby.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "ATL Economy Parking by PreFlight (ATL)",
@@ -320,7 +349,7 @@
       "freeCancellation": true,
       "notes": "Pre-booking at $6.25/day makes this the cheapest ATL parking option. Uncovered lot — consider covered options during summer months. 24/7 shuttle is reliable.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Park N Go (ATL)",
@@ -336,7 +365,7 @@
       "freeCancellation": true,
       "notes": "Reliable mid-range option with 24/7 shuttle. Covered parking available at slightly higher rate. Good reviews for shuttle reliability.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Quality Inn Atlanta Airport (Park & Fly)",
@@ -352,7 +381,7 @@
       "freeCancellation": true,
       "notes": "Shuttle only runs 5 AM - 11 PM every 30 min. Not ideal for late-night flights or very early departures. Budget-friendly option for daytime travelers.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Four Points by Sheraton Atlanta Airport (ATL)",
@@ -370,9 +399,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 121). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Sky Lot Atlanta Airport Parking (ATL)",
@@ -390,14 +419,14 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 366). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Routes Atlanta Airport Parking (ATL)",
       "slug": "routes-atlanta-airport-parking",
-      "dailyRate": 20.69,
+      "dailyRate": 10.34,
       "address": "2144 Sullivan Rd, College Park, GA 30337",
       "reslabLocationId": 262,
       "amenities": [],
@@ -407,11 +436,11 @@
       "freeCancellation": true,
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 262). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
-      "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellable": false,
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
-      "rateSpreadPct": 27.29
+      "rateVerified": "2026-11-30",
+      "rateSpreadPct": 100.1
     },
     {
       "name": "PreFlight Airport Parking Atlanta",
@@ -424,9 +453,9 @@
       "amenities": ["24/7 Front Desk", "Wheelchair Access"],
       "paymentMethod": "Pay Online",
       "dailyRate": 18.52,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
@@ -470,24 +499,27 @@
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["Domestic Terminal South", "International Terminal"],
-      "note": "TSA PreCheck lanes available at Domestic Terminal South (4 AM - 10 PM) and International Terminal (7 AM - 10 AM and 2 PM - 7 PM). Most PreCheck passengers clear in under 10 minutes."
+      "note": "TSA PreCheck lanes at the Domestic Terminal South checkpoint (PreCheck only, 4:00 AM to 9:00 PM) and the International Terminal departures checkpoint (7:00 AM to 10:00 AM and 2:00 PM to 7:00 PM). Hours can change."
     },
     "clear": {
-      "terminals": ["Domestic Terminal North", "Domestic Terminal South"],
-      "note": "CLEAR biometric identification available at both North and South domestic checkpoints. Allows members to skip the ID check line."
+      "terminals": [
+        "Domestic Terminal North",
+        "Domestic Terminal South",
+        "International Terminal"
+      ],
+      "note": "CLEAR is at the Domestic Terminal Lower North checkpoint (standard screening), the South checkpoint (with TSA PreCheck) and the International Terminal. CLEAR lists hours of 4:30 AM to 9:00 PM at South and 5:00 AM to 7:30 PM at the International Terminal."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in International Terminal arrivals for international passengers. Mobile Passport Control (MPC) also available."
     },
     "standardWaitTimes": {
-      "average": "20-25 minutes",
-      "peakHours": "5:00-9:00 AM (morning departure banks), 3:00-6:00 PM",
-      "tips": "ATL is the busiest airport in the world — security lines can exceed 60 minutes during peak morning hours and holidays. Use TSA PreCheck or CLEAR for significantly faster processing. Check live wait times at atl.com/times/ before arriving."
+      "peakHours": "5:00-9:00 AM (airport guidance)",
+      "tips": "Check live checkpoint wait times at atl.com/times before you leave. The South checkpoint is TSA PreCheck only, and CLEAR is at the North, South and International Terminal checkpoints."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours for Thanksgiving, Christmas, spring break, SEC Championship weekend, and major event days"
+      "holidays": "At least 2 to 3 hours before departure (TSA holiday advice for ATL)"
     }
   },
   "lounges": {
@@ -500,24 +532,11 @@
         "amenities": "Complimentary food, drinks, bar, WiFi, workspaces."
       },
       {
-        "name": "The Club at ATL",
-        "location": "Concourse T, near Gate T5",
-        "access": "Priority Pass, LoungeKey, paid walk-ins (~$45)",
-        "amenities": "Snacks, drinks, WiFi, workspaces. Good option for travelers without airline-specific lounge access."
-      },
-      {
         "name": "United Club",
         "location": "Concourse T, near Gate T17",
         "hours": "5:30 AM - 9:00 PM daily",
         "access": "United Club membership, Star Alliance Gold, United Polaris/Business Class",
         "amenities": "Complimentary food, drinks, bar, WiFi, workspaces."
-      },
-      {
-        "name": "American Express Centurion Lounge",
-        "location": "Concourse T, across from Gate T11",
-        "hours": "5:00 AM - 10:00 PM daily",
-        "access": "Amex Platinum, Centurion, Business Platinum cardholders. Delta SkyMiles Reserve and Reserve Business cardholders (when flying Delta).",
-        "amenities": "Premium food by local chef, cocktails, full bar, WiFi, shower suites, workspaces, phone rooms. One of the newest Centurion Lounges in the network."
       }
     ],
     "concourseA": [
@@ -556,11 +575,11 @@
         "amenities": "Full-service bar, food, WiFi, workspaces."
       },
       {
-        "name": "Delta Sky Club (D16-D18) — NEW",
-        "location": "Concourse D, near Gates D16-D18",
+        "name": "Delta Sky Club (D Centerpoint)",
+        "location": "Concourse D, D Centerpoint, near Gate D18",
         "hours": "5:00 AM - 10:00 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
-        "amenities": "24,000 sq ft, 500+ seats — largest Delta Sky Club at ATL. Multiple food stations, grand bar area, Southern-inspired decor, gallery wall of Southern artwork, abundant natural light. Opened April 2025.",
+        "amenities": "24,500 sq ft, 500+ seats, the largest Delta Sky Club at ATL. Multiple food stations, grand bar area, Southern-inspired decor, gallery wall of Southern artwork, abundant natural light. Opened April 2025.",
         "note": "The newest and largest Sky Club at ATL. Opened April 2025 as part of the Concourse D modernization."
       }
     ],
@@ -571,6 +590,12 @@
         "hours": "5:00 AM - 10:00 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
         "amenities": "Full-service bar, food, WiFi, shower facilities, workspaces."
+      },
+      {
+        "name": "American Express Centurion Lounge",
+        "location": "Concourse E, near Gate E11",
+        "access": "Amex Platinum Card members. Entry subject to space; under 18 must be with an adult.",
+        "amenities": "Premium food, spirits, beer and wine, showers, Wi-Fi, TVs, flight monitors, printers."
       }
     ],
     "concourseF": [
@@ -580,6 +605,12 @@
         "hours": "5:00 AM - 10:00 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
         "amenities": "Full-service bar, food, WiFi, shower facilities, workspaces. International terminal location."
+      },
+      {
+        "name": "The Club ATL",
+        "location": "Concourse F, mezzanine level, past security (reach it from any concourse on the Plane Train)",
+        "hours": "6:00 AM to 10:00 PM daily",
+        "access": "Priority Pass, LoungeKey, or a Club pass ($50 per person, entry up to 3 hours before departure). Airline lounge memberships not accepted."
       }
     ],
     "other": [
@@ -591,7 +622,7 @@
       },
       {
         "name": "Minute Suites",
-        "location": "Concourse B (near Gate B16)",
+        "location": "Concourse B, near Gate B24 (center of concourse)",
         "access": "Paid — starting at $45/hour",
         "amenities": "Private suites with daybed, workstation, TV. Power naps and private workspace between flights."
       }
@@ -606,23 +637,17 @@
     "totalStations": 275,
     "locations": [
       "North Daily Deck (ground floor)",
-      "South Daily Deck (ground floor)",
+      "South Domestic Terminal EV Village (Level 1)",
       "North Economy Lot",
-      "South Economy Lot",
+      "International Terminal Hourly Deck (Level 2)",
       "North Hourly Deck (Level 3)",
-      "South Hourly Deck (Level 3)",
+      "International Terminal Park-Ride Lot",
       "ATL West Deck"
     ],
-    "types": "Level 2 charging stations",
-    "note": "ATL has 275 EV charging stations — one of the largest EV charging networks at any U.S. airport. Part of ATL's sustainability initiative. Check ChargePoint or PlugShare apps for real-time availability."
+    "source": "https://www.atl.com/parking/"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at ATL.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Atlanta, Midtown, Buckhead" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Atlanta locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Downtown Atlanta, Midtown" }
-    ]
+    "onSite": "Luggage storage is NOT available on-site at ATL."
   },
   "petFacilities": {
     "total": "8 indoor pet relief areas + 1 outdoor dog park",
@@ -639,23 +664,25 @@
     "note": "ATL has one of the best pet relief area networks of any airport — dedicated areas in every concourse plus an outdoor dog park. All indoor areas are climate-controlled."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-9:00 AM (morning departure banks — busiest period)", "11:00 AM-2:00 PM", "4:00-7:00 PM (evening departures)"],
+    "busiestHours": [
+      "5:00-9:00 AM"
+    ],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday"],
     "seasonalPeak": "Peak travel occurs during Thanksgiving (busiest single travel period), Christmas/New Year, spring break (March-April), and summer (June-August). Major Atlanta events that spike airport traffic: SEC Championship (December), Chick-fil-A Peach Bowl (December/January), DragonCon (Labor Day weekend), major conventions at Georgia World Congress Center, Braves/Falcons/Hawks game days.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours during Thanksgiving, Christmas, and major event weekends"
+      "holidays": "At least 2 to 3 hours before departure (TSA holiday advice for ATL)"
     }
   },
   "weatherPatterns": {
     "climate": "Humid subtropical climate. Hot, humid summers. Mild winters with occasional ice storms. Thunderstorms frequent spring through fall.",
-    "commonDisruptions": "Severe thunderstorms (spring/summer) are the primary disruption — Atlanta is in the heart of the Southeast thunderstorm belt. Afternoon/evening storms from April-September can cause ground stops, delays averaging 30-60 minutes, and cascade effects nationwide. Winter ice storms (January-February) are less frequent but more impactful — a single ice storm can cause 1,000+ cancellations in one day.",
+    "commonDisruptions": "Severe thunderstorms (spring and summer) are the main disruption. Afternoon and evening storms from April to September can cause ground stops and knock-on delays nationwide. Winter ice storms (January-February) are less frequent but can cancel large numbers of flights in a single day.",
     "bestMonths": "October through November — mild temperatures, low precipitation, past peak thunderstorm season. Also March and April (before summer storms ramp up).",
     "worstMonths": "July-August (daily afternoon thunderstorms + extreme humidity) and January-February (ice storm risk)",
     "thunderstormNote": "April-September: afternoon/evening thunderstorms are very common, especially June-August. Storm lines can produce clusters of delays. Because ATL is the world's busiest hub, weather disruptions here cascade to airports nationwide — ATL delays ripple to JFK, ORD, LAX, BOS, and dozens of others.",
-    "iceStormNote": "Atlanta rarely gets snow, but freezing rain and ice storms (typically January-February) can shut down the airport for 12-48 hours. The city's limited winter weather infrastructure means even minor ice events cause major disruptions. Travel insurance recommended for January-February travel.",
+    "iceStormNote": "Atlanta rarely gets snow (about 2 inches a year on average, NOAA 1991-2020 normals), but freezing rain and ice storms, typically January-February, can shut down the airport. The city's limited winter weather equipment means even minor ice events cause major disruptions. Travel insurance recommended for January-February travel.",
     "note": "Morning flights are most reliable year-round at ATL. Afternoon/evening flights face the highest thunderstorm risk in summer. ATL's status as the world's busiest hub means its weather delays have outsized national impact."
   },
   "parkSleepFly": {
@@ -706,11 +733,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "book2park.com", "airportparkingreservations.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -821,6 +848,48 @@
       "ajc": "https://www.ajc.com/",
       "fox5atlanta": "https://www.fox5atlanta.com/",
       "atlantaNewsFirst": "https://www.atlantanewsfirst.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.atl.com/parking/",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://itsmarta.com/ride/how-to-pay/fares-and-transfers",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.atl.com/passenger-information/airlines-at-atl/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.delta.com/us/en/airports/united-states/atlanta-sky-club-airport-map",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.atl.com/parking/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.atl.com/parking/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.atl.com/passenger-information/passenger-security/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.atl.com/passenger-information/passenger-security/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.transtats.bts.gov/airports.asp?20=E&Nv42146=NgY&Nv42146_anzr=N6yn06n,%20TN:%20Un465svryq-Wnpx510%20N6yn06n%20V06r40n6v10ny&pn44vr4=SNPgf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

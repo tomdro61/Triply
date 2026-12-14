@@ -1,7 +1,7 @@
 {
   "code": "SAN",
   "fullName": "San Diego International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "3225 N Harbor Drive, San Diego, California — 3 miles northwest of downtown San Diego, directly adjacent to the waterfront",
     "iataCode": "SAN",
@@ -37,25 +37,38 @@
   "terminals": [
     {
       "name": "Terminal 1 (New Terminal 1)",
-      "status": "Active — Phase 1A opened September 22, 2025. 19 gates operational. 3 additional gates opening Spring 2026 (Phase 1B). 8 more gates in early 2028. Total: 30 gates at full build-out.",
-      "airlines": ["Breeze Airways", "Frontier Airlines", "JetBlue Airways", "Southwest Airlines", "Spirit Airlines", "Sun Country Airlines"],
-      "phase1bAirlines": ["Air Canada", "WestJet"],
+      "status": "Active. Phase 1A opened September 22, 2025 with 19 gates. Phase 1B is under construction and adds 11 more gates by 2028.",
+      "airlines": [
+        "Air Canada",
+        "Breeze Airways",
+        "Frontier Airlines",
+        "JetBlue",
+        "Southwest Airlines",
+        "Sun Country Airlines",
+        "WestJet"
+      ],
+      "phase1bAirlines": [
+        "Air Canada",
+        "WestJet"
+      ],
       "gates": "Gates 1-19 (Phase 1A). 3 more Spring 2026. 8 more early 2028.",
       "notes": "Brand-new $3.8 billion terminal replacement. 5-story Terminal 1 Parking Plaza with 5,200 spaces. Dual-level roadway separating arrivals and departures. 90,000+ sq ft of concession space. 12 food and beverage outlets: Ambrogio 15, Better Buzz, Cutwater Restaurant and Bar, JT Bros Handcrafted Sandwiches, Lofty Coffee, Luna Grill, Market Hall, McDonalds, Novocientos Grados, Parfait Paris, SIP Wine and Beer, The Taco Stand. 5 specialty retail: Liberty Station Gifts, No Boundaries, The Arts District Market, SAN Supply Co., Univision Travel Store. Powered by 100% carbon-free electricity. 900,000-gallon stormwater capture/reuse system. Underground fuel delivery. Phase 1A contributed to 11%+ passenger increase Oct-Dec 2025 vs same period 2024."
     },
     {
-      "name": "Terminal 2 East",
-      "status": "Active — 12 gates (gates 20-32)",
-      "airlines": ["Alaska Airlines", "American Airlines"],
-      "gates": "Gates 20-32",
-      "notes": "Older concourse. Alaska Airlines hub operations and American Airlines. CLEAR+ available (4:00 AM - 7:30 PM daily). Aspire Lounge located between T2 East security and bridge to T2 West, post-security near gate 33."
-    },
-    {
-      "name": "Terminal 2 West",
-      "status": "Active — 19 gates (gates 33-51) with international arrivals facility",
-      "airlines": ["British Airways", "Delta Air Lines", "Hawaiian Airlines", "Japan Airlines", "KLM Royal Dutch Airlines", "Lufthansa", "United Airlines", "Volaris"],
-      "gates": "Gates 33-51",
-      "notes": "Newer concourse expanded in 2013 via $900M Green Build project adding 10 gates, new security checkpoint, dining, dual-level roadway. 55,000 sq ft International Arrivals Facility (opened June 2018) connecting gates 46-51 for international processing. Chase Sapphire Lounge between gates 46-47. Delta Sky Club on mezzanine. United Club. Indoor pet relief area between gates 46-47. Luggage lockers on Level 1 south of T2 West pet relief area. Stormwater captured from T2 parking plaza recycled for HVAC cooling towers."
+      "name": "Terminal 2",
+      "status": "Active. Gates 20 to 51, with the international arrivals facility.",
+      "airlines": [
+        "Alaska Airlines",
+        "American Airlines",
+        "British Airways",
+        "Copa Airlines",
+        "Delta Air Lines",
+        "Hawaiian Airlines",
+        "Japan Airlines",
+        "KLM",
+        "Lufthansa",
+        "United Airlines"
+      ]
     }
   ],
   "runway": {
@@ -69,20 +82,20 @@
     "capacityNote": "Single runway limits capacity — busiest single-runway airport in the country with 233,275 annual operations (2025)"
   },
   "roads": ["Interstate 5 (Hawthorn Street exit northbound, Sassafras Street exit southbound)", "Interstate 8", "CA-163", "Harbor Drive", "North Harbor Drive", "Pacific Highway", "W Laurel Street"],
-  "transit": ["MTS Route 992 (downtown connector, $2.50)", "San Diego Flyer (FREE shuttle to Old Town Transit Center)", "San Diego Trolley (via Old Town Transit Center or Santa Fe Depot)", "COASTER commuter rail (via Old Town or Santa Fe Depot)", "Amtrak Pacific Surfliner (via Santa Fe Depot)"],
+  "transit": ["MTS Route 992 (downtown connector, $3.00)", "San Diego Flyer (FREE shuttle to Old Town Transit Center)", "San Diego Trolley (via Old Town Transit Center or Santa Fe Depot)", "COASTER commuter rail (via Old Town or Santa Fe Depot)", "Amtrak Pacific Surfliner (via Santa Fe Depot)"],
   "neighborhoods": ["Point Loma", "Middletown", "Midway District", "Little Italy", "Bankers Hill", "Old Town", "Liberty Station", "Hillcrest", "Downtown San Diego", "Gaslamp Quarter", "Mission Valley", "Mission Beach", "Pacific Beach", "Ocean Beach", "La Jolla", "Coronado"],
   "authority": "San Diego County Regional Airport Authority",
   "groundTransportation": {
     "mtsRoute992": {
       "operator": "MTS (San Diego Metropolitan Transit System)",
-      "fare": "$2.50 one-way ($1.25 seniors/disabled/Medicare/youth)",
+      "fare": "$3.00 one-way ($1.50 seniors/disabled/Medicare/youth)",
       "paymentMethod": "PRONTO card — purchase at ticket machines near Information Centers, Santa Fe Depot, or America Plaza Trolley stations",
       "hours": "5:00 AM - 12:30 AM daily",
       "frequency": "Every 15 minutes",
       "route": "Airport Terminal 1 elevated platform to Terminal 2 elevated platform to Santa Fe Depot downtown (15-minute ride)",
       "connections": "Santa Fe Depot connects to all 3 Trolley lines (Blue, Orange, Green), 3 Rapid bus lines, COASTER commuter rail, Amtrak Pacific Surfliner",
       "wheelchairAccessible": true,
-      "competitorNote": "At $2.50, this is the cheapest way to reach downtown San Diego from the airport — 15 minutes, no transfers needed."
+      "competitorNote": "At $3.00, this is the cheapest way to reach downtown San Diego from the airport, 15 minutes, no transfers needed."
     },
     "sanDiegoFlyer": {
       "fare": "FREE",
@@ -96,13 +109,13 @@
     "trolley": {
       "system": "San Diego Trolley (operated by MTS)",
       "nearestStation": "Old Town Transit Center (via free San Diego Flyer shuttle)",
-      "alternateStation": "Santa Fe Depot downtown (via Route 992 bus, $2.50)",
+      "alternateStation": "Santa Fe Depot downtown (via Route 992 bus, $3.00)",
       "lines": {
         "blueLine": "Old Town to Downtown to San Ysidro/Mexico border",
         "greenLine": "Old Town to Mission Valley to SDSU to Santee/12th and Imperial",
         "orangeLine": "Courthouse to Downtown to El Cajon"
       },
-      "fare": "$2.50 one-way (PRONTO card)",
+      "fare": "$3.00 one-way (PRONTO card)",
       "frequency": "Every 15 minutes (peak), every 30 minutes (off-peak)",
       "hours": "Approximately 4:30 AM - 12:30 AM",
       "travelTimeToDowntown": "~15 minutes from Old Town to downtown via trolley"
@@ -153,57 +166,52 @@
     },
     "hotelShuttles": "Many nearby hotels offer free courtesy shuttles to/from the airport. Find hotel vans at the Ground Transportation/Courtesy Shuttles area at baggage claim."
   },
-  "parkingRates": "On-airport: Terminal 1 Parking Plaza $32/day, Terminal 2 Lot $32/day, Terminal 2 Parking Plaza $32/day, Economy Lot $20/day, Valet $40/day. Cell Phone Lot: Free. Off-site: from ~$8.95/day (Four Points, Aladdin, Fox pre-booked). Pre-booking recommended for guaranteed rate and space.",
+  "parkingRates": "On-airport (san.org, checked 2026-11-10): Terminal 1 and Terminal 2 Parking Plazas $3 per 15 minutes, $40/day max; Valet $60/day (curbside at T1 and T2). Cell Phone Lot: Free (1-hour limit). san.org lists no Economy Lot. Off-site: from ~$8.95/day (Four Points, Aladdin, Fox pre-booked). Pre-booking recommended for guaranteed rate and space.",
   "onAirportParking": {
     "terminal1ParkingPlaza": {
-      "rate": "$2.50 per 15 minutes ($10/hour)",
+      "rate": "$3 per 15 minutes ($12/hour)",
       "dailyMax": 40,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.san.org/before-you-go-travel-tips/parking-information/",
       "capacity": "5,200 spaces",
       "levels": 5,
       "heightClearance": "Level 1: 9 ft 6 in. Levels 2-5: 8 ft 4 in.",
       "terminals": "Terminal 1 (direct pedestrian connection)",
-      "evCharging": "185 EV charging ports (Level 2 chargers)",
       "features": "Brand-new 5-story structure. Stage 1 opened August 2024, Stage 2 added 2,400 spaces in late 2025. Direct connection to terminal.",
       "preBookingUrl": "https://www.san.org/parking"
     },
-    "terminal2Lot": {
-      "rate": "$2.50 per 15 minutes ($10/hour)",
-      "dailyMax": 40,
-      "lastVerified": "2026-09-15",
-      "source": "https://www.san.org/before-you-go-travel-tips/parking-information/",
-      "terminals": "Terminal 2",
-      "features": "Surface lot adjacent to Terminal 2"
-    },
     "terminal2ParkingPlaza": {
-      "rate": "$2.50 per 15 minutes ($10/hour)",
+      "rate": "$3 per 15 minutes ($12/hour)",
       "dailyMax": 40,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.san.org/before-you-go-travel-tips/parking-information/",
       "capacity": "2,700 spaces (some sources cite 2,907)",
       "levels": 3,
       "heightClearance": "Level 1: 9 ft 6 in. Levels 2-3: 8 ft 2 in.",
       "size": "920,000 sq ft on 9-acre site",
       "terminals": "Terminal 2",
-      "evCharging": "16 EV charging ports on 1st and 4th floors (included with parking). Additional 20 stalls at NTC Lot.",
+      "evCharging": "16 EV charge points; charging costs $1.00 per session plus $0.55 per kWh",
       "features": "Cast-in-place concrete structure. Glass-backed elevators, open stairwells, natural light via lightwells."
     },
     "economyLot": {
-      "rate": "$20/day",
+      "rate": "Not listed on san.org parking page (checked 2026-11-10)",
       "connection": "Free shuttle to both terminals, approximately 3-minute ride",
       "features": "Budget-friendly option for long-term parking."
     },
     "valetParking": {
-      "rate": "$40/day",
+      "lastVerified": "2026-11-10",
+      "source": "https://www.san.org/before-you-go-travel-tips/parking-information/",
+      "rate": "$60/day",
       "location": "Curbside at both Terminal 1 and Terminal 2",
       "features": "Drive up curbside, hand off keys, walk directly into terminal. Vehicle returned curbside on arrival."
     },
     "cellPhoneLot": {
+      "timeLimit": "1 hour",
+      "lastVerified": "2026-11-10",
+      "source": "https://www.san.org/before-you-go-travel-tips/parking-information/",
       "location": "2311 McCain Road, San Diego, CA 92101",
       "cost": "Free",
-      "hours": "5:00 AM - 12:30 AM daily",
-      "rules": "Driver must remain with vehicle. For drivers waiting to pick up arriving passengers only."
+      "hours": "5:00 AM - 12:30 AM daily"
     },
     "preBookingUrl": "https://www.san.org/parking",
     "paymentMethods": "Credit cards, debit cards accepted. Pre-booking available online.",
@@ -230,7 +238,7 @@
       "vehicleRestrictions": "Standard vehicles max 15 ft at $18/day. SUVs/extended trucks max 17 ft at $19/day. Extra large max 22 ft at $20/day.",
       "notes": "Most-reviewed SAN off-site lot on Yelp. Mixed reviews. Rates vary by vehicle size. Reservation strongly recommended.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Aladdin Airport Parking",
@@ -251,16 +259,16 @@
       "knownCoupons": ["Pre-book via airportparkingreservations.com from $13/day"],
       "notes": "Most established SAN off-airport lot. Also handles cruise ship parking. WallyPark customers redirected here. Shuttle among most frequent (every 5-10 min).",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 39
     },
     {
       "name": "San Diego's Park Shuttle and Fly - LOT A",
       "slug": "san-diego-park-shuttle-fly-lot-a",
-      "dailyRate": 22.15,
-      "reservationRate": 22.15,
+      "dailyRate": 20.1,
+      "reservationRate": 20.1,
       "parkingType": "Valet (outdoor)",
       "amenities": ["Free Shuttle 24/7", "Free Valet", "Personal Service"],
       "shuttleInfo": "FREE express shuttles 24/7. Call (619) 291-1234 for return pickup from Courtesy Shuttle area.",
@@ -275,16 +283,16 @@
       "knownCoupons": ["Book online: $18.95/day vs $24.95 walk-up", "Check sdparkshuttlefly.com/coupons/ for seasonal deals"],
       "notes": "Higher walk-up rates but 24/7 shuttle and personal valet. Additional $4.75 Airport Access fee outside booked times.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 38
     },
     {
       "name": "San Diego Park, Shuttle & Fly (Lot B)",
       "slug": "san-diego-park-shuttle-fly-lot-b",
-      "dailyRate": 22.15,
-      "reservationRate": 22.15,
+      "dailyRate": 20.1,
+      "reservationRate": 20.1,
       "parkingType": "Valet (outdoor)",
       "amenities": ["Free Shuttle 24/7", "Free Valet"],
       "shuttleInfo": "Same shuttle as Lot A. Call (619) 291-1234 for pickup.",
@@ -297,19 +305,19 @@
       "knownCoupons": ["Same deals as Lot A"],
       "notes": "Second lot from Park, Shuttle & Fly. Same rates and shuttle service as Lot A.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 65
     },
     {
       "name": "Fox Auto Parks (San Diego)",
       "slug": "fox-auto-parks-san-diego",
-      "dailyRate": 16.38,
-      "reservationRate": 16.38,
+      "dailyRate": 12.48,
+      "reservationRate": 12.48,
       "parkingType": "Valet (outdoor)",
       "amenities": ["Free Shuttle", "Valet", "Luggage Assistance", "24/7 Operation"],
-      "shuttleInfo": "Free shuttles every 25 minutes or on demand, 24 hours daily. 5-10 minute ride to terminal.",
+      "shuttleInfo": "Listed for San Diego Cruise Port customers: on-demand shuttle to and from the cruise terminal, 4:00 AM to 12:30 AM (no shuttle 12:30 AM to 4:00 AM). Not an airport-shuttle lot.",
       "overview": "Part of Fox Auto Parks chain (also at LAX). 20+ years of California airport parking. Compact cars/SUVs at one rate, larger vehicles higher. Complimentary valet and luggage assistance.",
       "phone": "(619) 625-5253",
       "address": "3630 California Street, San Diego, CA 92110",
@@ -321,11 +329,10 @@
       "vehicleRestrictions": "Compact cars/SUVs: $19.95/day walk-up. Minivans/trucks/large SUVs: $24.95/day walk-up.",
       "notes": "Best value pre-booked ($8/day vs $19.95 walk-up). 1.9 mi from airport. Shuttle every 25 min. Established chain.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 362,
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
-      "rateSpreadPct": 46.88
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Four Points by Sheraton San Diego",
@@ -342,7 +349,7 @@
       "knownCoupons": ["Book via cheapairportparking.org from $8.95/day"],
       "notes": "WARNING: Shuttle NOT 24/7 (6 AM - 12:30 AM only). Not suitable for very early/late flights. Under $10/day. May have limited spaces.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Sheraton San Diego Hotel and Marina",
@@ -360,7 +367,7 @@
       "knownCoupons": ["Book via cheapairportparking.org from $12/day"],
       "notes": "Closest off-site option at 0.3 miles. Shuttle 5 AM - midnight. Good value at $12/day. Best Park-Sleep-Fly candidate.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Aladdin Port Parking",
@@ -373,14 +380,14 @@
       "amenities": ["24/7 Front Desk", "Wheelchair Access", "Valet", "Covered/Garage", "Security"],
       "paymentMethod": "Pay Online",
       "dailyRate": 24.1,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
       "notes": "Added by lot-sync: looks like a cruise-port/downtown lot, not an airport-shuttle lot — do not use in CTAs until a human confirms it serves the airport."
     }
   ],
-  "shuttleInfo": "All off-site lots include free shuttle to both terminals. Frequency varies: Aladdin (every 5-10 min), SDAP (continuous), Park Shuttle & Fly (24/7 express), Fox (every 25 min), hotel lots (every 15-30 min). Hotel lots have limited hours (5-6 AM to midnight). Economy Lot has own shuttle (~3 min). San Diego Flyer provides FREE shuttle between terminals and Old Town Transit Center.",
+  "shuttleInfo": "Airport off-site lots include free shuttle to both terminals (Fox Auto Parks and Aladdin Port Parking are cruise-port listings whose shuttles serve the port). Frequency varies: Aladdin (every 5-10 min), SDAP (continuous), Park Shuttle & Fly (24/7 express), hotel lots (every 15-30 min). Hotel lots have limited hours (5-6 AM to midnight). Economy Lot has own shuttle (~3 min). San Diego Flyer provides FREE shuttle between terminals and Old Town Transit Center.",
   "distanceFromCity": "3 miles northwest of downtown San Diego — one of the closest major airports to a city center in the United States. 7-12 minutes by car. 15 minutes by Route 992 bus.",
   "keyDistances": {
     "toDowntownSanDiego": "3 miles, 7-12 min by car, $10-18 rideshare",
@@ -396,13 +403,13 @@
     "toDelMar": "20 miles, 25-40 min by car, $35-55 rideshare",
     "toEncinitas": "27 miles, 30-45 min by car",
     "toTijuanaBorder": "18 miles, 25-40 min by car (via I-5 South to San Ysidro)",
-    "competitiveAdvantage": "SAN is exceptionally close to downtown (3 miles). MTS Route 992 reaches Santa Fe Depot in 15 minutes for $2.50. Round-trip Uber at $20-36 beats 2+ days of parking."
+    "competitiveAdvantage": "SAN is exceptionally close to downtown (3 miles). MTS Route 992 reaches Santa Fe Depot in 15 minutes for $3.00. Round-trip Uber at $20-36 beats 2+ days of parking."
   },
   "construction2026": {
     "status": "New Terminal 1 Phase 1A opened September 2025. Phase 1B underway. Total: $3.8 billion.",
     "projects": [
       "New Terminal 1 Phase 1A ($3.8B total) — COMPLETE. 19-gate terminal opened September 22, 2025.",
-      "New Terminal 1 Phase 1B — IN PROGRESS. 3 gates Spring 2026 (Air Canada, WestJet). 8 more by early 2028 (30 total).",
+      "New Terminal 1 Phase 1B: In progress. Adds 11 gates for 30 in total, plus lounges, a children's play area and more dining and shopping; completion expected 2028. Air Canada and WestJet moved into Terminal 1 (Gates 116 to 118) on 14 January 2026.",
       "Terminal 1 Parking Plaza — COMPLETE. 5,200 spaces, 5 levels. 185 EV charging ports.",
       "New roadways (4+ miles) — COMPLETE. 3-lane entrance, dual-level arrivals/departures.",
       "Sustainability — COMPLETE. 100% carbon-free electricity, underground fuel, 900K-gallon stormwater capture.",
@@ -411,29 +418,29 @@
       "International Arrivals Facility ($55M) — COMPLETE (June 2018). 55K sq ft at gates 46-51.",
       "Airport Transit Connection — STUDY phase with SANDAG for direct transit link to downtown."
     ],
-    "travelImpact": "Terminal 1 fully operational. Phase 1B may cause minor disruptions. Terminal 2 unaffected. Old Terminal 1 demolished.",
+    "travelImpact": "Terminal 1 is fully operational. During Phase 1B construction the roadway between Terminals 1 and 2 is closed to all traffic; use the Inter-Terminal Shuttle (daily, 4 a.m. to 2 a.m.) to move between terminals. The original Terminal 1 is permanently closed and being demolished.",
     "timeline": {
       "phase1A": "September 2025 (COMPLETE) — 19 gates",
-      "phase1B_partial": "Spring 2026 — 3 additional gates (22 total)",
-      "phase1B_full": "Early 2028 — 8 more gates (30 total)",
+      "phase1B_full": "2028, 11 more gates (30 total)",
       "totalGatesAtCompletion": 30
     },
     "constructionPartners": ["Turner Construction Company", "Flatiron Construction"]
   },
   "securityAndScreening": {
     "tsaPreCheck": {
-      "terminals": ["Terminal 1", "Terminal 2"],
-      "avgWaitTime": "About 11 minutes — roughly half the standard line"
+      "terminals": ["Terminal 1", "Terminal 2"]
     },
     "clear": {
-      "terminals": ["Terminal 2 East"],
+      "terminals": [
+        "Terminal 1",
+        "Terminal 2 East",
+        "Terminal 2 West"
+      ],
       "hours": "4:00 AM - 7:30 PM daily",
       "note": "CLEAR+ lets you skip ID check and proceed directly to physical screening."
     },
     "standardWaitTimes": {
-      "average": "15-20 minutes",
-      "peakHours": "5:00-7:00 AM, 9:00 AM-1:00 PM, 7:00-9:00 PM",
-      "peakWait": "35-40+ minutes during peak hours",
+      "peakHours": "5:00-7:00 AM and 4:00-6:00 PM (TSA peak screening hours, per SAN)",
       "tips": "Use MyTSA app for real-time wait times."
     },
     "arrivalRecommendation": {
@@ -443,11 +450,11 @@
     }
   },
   "lounges": {
-    "terminal1": "No airline lounges in Terminal 1 as of early 2026. Cutwater Restaurant & Bar and SIP Wine & Beer for pre-flight drinks.",
+    "terminal1": "No airline lounges in Terminal 1. All SAN lounges are in Terminal 2. Cutwater Restaurant & Bar and SIP Wine & Beer for pre-flight drinks.",
     "terminal2": [
       {
         "name": "Aspire Lounge (formerly Airspace Lounge)",
-        "location": "Between T2 East security and bridge to T2 West, post-security, near gate 33",
+        "location": "Terminal 2, near Gates 23 and 33 (post-security)",
         "hours": "5:00 AM - 10:00 PM daily",
         "access": "Free: Amex Platinum/Centurion (up to 2 guests). Priority Pass, Dragon Pass, LoungeKey. Day pass: ~$44 adult, ~$37 child.",
         "amenities": "Free WiFi, showers, business areas, full food/beverage menu with bar."
@@ -468,7 +475,7 @@
       },
       {
         "name": "United Club",
-        "location": "Terminal 2 West",
+        "location": "Terminal 2 mezzanine level",
         "hours": "Check united.com",
         "access": "United Club membership, United Polaris, Star Alliance Gold.",
         "amenities": "Complimentary snacks, drinks, WiFi."
@@ -483,48 +490,43 @@
     ]
   },
   "wifi": {
-    "networkName": "#SANfreewifi",
-    "cost": "Free — no registration required",
+    "networkName": "#Official SAN Wi-fi",
+    "cost": "Free, 2-hour sessions (reconnect for more time)",
     "coverage": "All terminals"
   },
   "evCharging": {
     "terminal1ParkingPlaza": {
       "chargers": 185,
-      "type": "Level 2 chargers",
-      "cost": "Fees may apply depending on provider",
+      "cost": "$1.00 per session plus $0.55 per kWh",
       "note": "Largest EV charging installation at SAN"
     },
     "terminal2ParkingPlaza": {
       "chargers": 16,
-      "location": "1st and 4th floors",
-      "cost": "Included with parking",
-      "additionalStalls": "20 stalls at Terminal 2 NTC Lot"
+      "cost": "$1.00 per session plus $0.55 per kWh"
     },
-    "totalPorts": "220+ EV charging ports across all airport parking",
-    "recommendation": "Arrive early for charging spots. Pre-book parking recommended."
+    "recommendation": "Arrive early for charging spots. Pre-book parking recommended.",
+    "source": "https://www.san.org/before-you-go-travel-tips/parking-information/"
   },
   "luggageStorage": {
-    "onSite": "Luggage locker south of Terminal 2 West pet relief area on Level 1.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $3.95/day", "locations": "Multiple downtown San Diego locations" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "note": "Flexible hourly or daily" },
-      { "provider": "Radical Storage", "rate": "From $5.50/day", "locations": "Downtown San Diego" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "note": "Near Old Town and downtown" }
-    ]
+    "onSite": "None. The airport lists no bag storage. The Terminal 1 and Terminal 2 West lockers are bicycle lockers."
   },
   "petFacilities": {
-    "total": "7 pet relief areas — 6 outdoor (pre-security) and 1 indoor (post-security)",
+    "total": "Indoor and outdoor pet relief areas in both terminals",
     "preSecurity": [
-      "Terminal 1 — Outdoor pet relief area near terminal entrance",
-      "Terminal 2 — Multiple outdoor areas near terminal entrances (East and West)"
+      "Terminal 1, outdoors on the Ground Transportation Plaza",
+      "Terminal 2, outdoors on the Ground Transportation Plaza"
     ],
     "postSecurity": [
-      "Terminal 2 West — Indoor pet relief station between Gates 46 and 47"
+      "Terminal 2, indoors near Gate 46",
+      "Terminal 1, indoors across from Gate 117"
     ],
     "features": "All stations: artificial grass, red fire hydrant, waste bags, sink/handwashing."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-7:00 AM", "9:00 AM-1:00 PM", "7:00-9:00 PM"],
+    "busiestHours": [
+      "5:00-7:00 AM",
+      "4:00-6:00 PM"
+    ],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "arrivalRecommendation": {
@@ -534,9 +536,7 @@
     }
   },
   "weatherPatterns": {
-    "onTimeRate": "78.55% overall (2025) — 76.8% arrivals, 80.3% departures on time",
-    "totalFlightsTracked": 16592,
-    "climate": "Mediterranean climate, 266 sunny days/year. One of best U.S. airports for weather reliability.",
+    "climate": "Mediterranean climate, mild year-round with little rain (about 10 inches a year, 1991-2020 normal).",
     "commonDisruptions": "Marine layer/fog (May-June), Santa Ana winds (Oct-Mar), occasional winter storms (Nov-Feb)",
     "singleRunwayImpact": "Busiest single-runway airport in U.S. Any disruption immediately affects all operations.",
     "bestMonths": "July through October — virtually no weather delays",
@@ -583,31 +583,31 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "airportparkingreservations.com", "stayparktravel.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
-    "valetParking": "$3-5 at drop-off, $3-5 at pickup",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
+    "valetParking": "$2-5 (tip when the car is returned to you)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag"
   },
   "savingsComparison": {
     "scenario": "6-day trip for 2 travelers",
     "onAirport": {
-      "terminalParkingPlaza": { "parkingCost": "$192 (6 x $32)", "totalEstimate": "$192" },
-      "economyLot": { "parkingCost": "$120 (6 x $20)", "totalEstimate": "$120" },
-      "valetParking": { "parkingCost": "$240 (6 x $40)", "totalEstimate": "$240" }
+      "terminalParkingPlaza": { "parkingCost": "$240 (6 x $40)", "totalEstimate": "$240" },
+      "economyLot": { "parkingCost": "n/a (no Economy Lot on san.org, 2026-11-10)", "totalEstimate": "n/a" },
+      "valetParking": { "parkingCost": "$360 (6 x $60)", "totalEstimate": "$360" }
     },
     "offSiteWithShuttle": {
-      "foxAutoParks": { "parkingCost": "$48 (6 x ~$8 pre-booked)", "savingsVsTerminal": "~$144 saved", "caveat": "Shuttle every 25 min, 1.9 mi" },
-      "fourPointsSheraton": { "parkingCost": "$54 (6 x ~$9 pre-booked)", "savingsVsTerminal": "~$138 saved", "caveat": "Shuttle 6 AM-12:30 AM only" },
-      "sheratonMarina": { "parkingCost": "$72 (6 x $12)", "savingsVsTerminal": "~$120 saved", "caveat": "Shuttle 5 AM-midnight" },
-      "aladdinParking": { "parkingCost": "$78 (6 x ~$13 pre-booked)", "savingsVsTerminal": "~$114 saved" }
+      "foxAutoParks": { "parkingCost": "$48 (6 x ~$8 pre-booked)", "savingsVsTerminal": "~$192 saved", "caveat": "Shuttle every 25 min, 1.9 mi" },
+      "fourPointsSheraton": { "parkingCost": "$54 (6 x ~$9 pre-booked)", "savingsVsTerminal": "~$186 saved", "caveat": "Shuttle 6 AM-12:30 AM only" },
+      "sheratonMarina": { "parkingCost": "$72 (6 x $12)", "savingsVsTerminal": "~$168 saved", "caveat": "Shuttle 5 AM-midnight" },
+      "aladdinParking": { "parkingCost": "$78 (6 x ~$13 pre-booked)", "savingsVsTerminal": "~$162 saved" }
     },
     "publicTransit": {
-      "route992Bus": { "costPerPersonRoundTrip": 5.00, "travelTime": "15 min to downtown", "note": "Every 15 min, 5 AM-12:30 AM" },
-      "sanDiegoFlyer": { "costPerPerson": "FREE + $2.50 Trolley", "travelTime": "15-20 min to Old Town" },
+      "route992Bus": { "costPerPersonRoundTrip": 6, "travelTime": "15 min to downtown", "note": "Every 15 min, 5 AM-12:30 AM" },
+      "sanDiegoFlyer": { "costPerPerson": "FREE + $3.00 Trolley", "travelTime": "15-20 min to Old Town" },
       "rideshareRoundTrip": { "costForCouple": "$20-$36 (UberX downtown)", "note": "Cheaper than parking for trips under 3 days" }
     },
-    "keyDifference": "SAN has exceptional transit ($2.50 bus, FREE Flyer). Off-site from $8/day. On-airport $20-40/day. For trips under 3 days, rideshare ($18 round trip downtown) beats any parking."
+    "keyDifference": "SAN has exceptional transit ($3.00 bus, FREE Flyer). Off-site from $8/day. On-airport $40/day (plazas) to $60/day (valet). For trips under 3 days, rideshare ($18 round trip downtown) beats any parking."
   },
   "emergencyContacts": {
     "airportInfo": "(619) 400-2404",
@@ -699,6 +699,64 @@
       "ifly": "https://www.ifly.com/airports/san-diego-international-airport",
       "airportGuide": "https://www.airport.guide/ksan",
       "wikipedia": "https://en.wikipedia.org/wiki/San_Diego_International_Airport"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://www.sdmts.com/fares",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.san.org/flights/airlines",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://www.san.org/before-you-go-travel-tips/parking-information/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.san.org/terminal-projects/",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.san.org/services-and-facilities/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.san.org/services-and-facilities/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.san.org/services-and-facilities/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.san.org/relax-before-you-fly/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.san.org/before-you-go-travel-tips/parking-information/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.san.org/before-you-go-travel-tips/parking-information/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.san.org/security-checkpoints-and-tsa-information/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.san.org/media-resources/san-diego-international-airport-offers-tips-for-holiday-travel/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.san.org/about-the-authority/history-of-san/",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

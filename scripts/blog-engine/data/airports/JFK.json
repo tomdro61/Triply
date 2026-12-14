@@ -1,7 +1,7 @@
 {
   "code": "JFK",
   "fullName": "John F. Kennedy International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Queens, New York — 16 miles southeast of Midtown Manhattan",
     "passengerVolume": "55+ million passengers per year",
@@ -13,38 +13,114 @@
   "terminals": [
     {
       "name": "Terminal 1",
-      "status": "Being replaced by New Terminal One (Phase 1 opening June 2026)",
-      "airlines": ["Air China", "Air France", "Austrian Airlines", "Brussels Airlines", "EgyptAir", "EVA Air", "ITA Airlines", "Korean Air", "Lufthansa", "Philippine Airlines", "Royal Air Maroc", "Saudi Arabian Airlines", "Scandinavian Airlines", "SWISS", "TAP Portugal", "Turkish Airlines"],
+      "status": "Active. Will be replaced by New Terminal One, whose first phase is expected to open in 2027.",
+      "airlines": [
+        "Air China",
+        "Air France",
+        "Air New Zealand",
+        "Air Serbia",
+        "Asiana Airlines",
+        "Austrian Airlines",
+        "Azores Airlines",
+        "Brussels Airlines",
+        "China Eastern",
+        "EgyptAir",
+        "EVA Air",
+        "Gulf Air",
+        "HiSky",
+        "ITA Airways",
+        "Korean Air",
+        "LOT Polish Airlines",
+        "Lufthansa",
+        "Neos",
+        "Philippine Airlines",
+        "Royal Air Maroc",
+        "Saudia",
+        "Scandinavian Airlines",
+        "SWISS",
+        "TAP Air Portugal",
+        "Turkish Airlines",
+        "Viva Aerobus"
+      ],
       "notes": "28+ carriers total. New Terminal One ($9.5B) will replace Terminals 1, 2, and 3 sites. Phase 1 opens June 2026 with 13 gates. Full 23-gate completion by 2030. 2.6M sq ft with 300,000+ sq ft of retail/dining/lounges."
     },
     {
       "name": "Terminal 4",
-      "status": "Active — largest current terminal",
-      "airlines": ["Aeromexico", "Air Europa", "Air India", "Arkia", "Avianca", "Caribbean Airlines", "China Airlines", "Copa Airlines", "Delta Air Lines", "EgyptAir", "EL AL", "Emirates", "Etihad Airways", "Kenya Airways", "KLM Royal Dutch Airlines", "LATAM", "Singapore Airlines", "Uzbekistan Airways", "Virgin Atlantic", "WestJet", "XiamenAir"],
+      "status": "Active. Largest current terminal and Delta's hub. JetBlue international flights arriving 10:30 p.m. to 5 a.m. land here.",
+      "airlines": [
+        "Aeromexico",
+        "Air Europa",
+        "Air India",
+        "Arkia",
+        "Avianca",
+        "Caribbean Airlines",
+        "China Airlines",
+        "Copa Airlines",
+        "Delta Air Lines",
+        "El Al",
+        "Emirates",
+        "Etihad Airways",
+        "Kenya Airways",
+        "KLM",
+        "LATAM",
+        "Singapore Airlines",
+        "Sunrise Airways",
+        "Uzbekistan Airways",
+        "Virgin Atlantic",
+        "WestJet",
+        "World Atlantic Airlines",
+        "Xiamen Airlines"
+      ],
       "notes": "22 airlines, 25+ million passengers/year. Delta is the dominant carrier (~30% market share). Operated by JFKIAT."
     },
     {
       "name": "Terminal 5",
-      "status": "Active — undergoing refresh (completion end of 2026)",
-      "airlines": ["JetBlue Airways", "Cape Air"],
+      "status": "Active. JetBlue's home terminal.",
+      "airlines": [
+        "JetBlue",
+        "Cape Air",
+        "Sun Country Airlines"
+      ],
       "notes": "JetBlue's flagship terminal. $100M+ refresh adding 40+ new concessions (Shake Shack, Eataly). BlueHouse premium lounge opened Dec 2025. Will connect seamlessly to new Terminal 6."
     },
     {
       "name": "Terminal 6",
-      "status": "NEW — Phase 1 opening first half of 2026",
-      "airlines": ["Aer Lingus", "Air Canada", "ANA (All Nippon Airways)", "Austrian Airlines", "Avianca", "Brussels Airlines", "Cathay Pacific", "Condor", "Frontier Airlines", "Icelandair", "JetBlue", "Kuwait Airways", "Lufthansa", "Norse Atlantic", "SWISS"],
+      "status": "Open since 3 December 2026 with the first 5 of its 10 gates; the rest open in 2028. Cathay Pacific moves in on 15 December 2026.",
+      "airlines": [
+        "Aer Lingus",
+        "ANA",
+        "Condor",
+        "Ethiopian Airlines",
+        "Icelandair"
+      ],
       "notes": "Brand new $4.2B terminal, 10 gates optimized for widebody aircraft. Phase 1 (6 gates) opening 2026, full completion 2028. Connects to Terminal 5. Developed by JFK Millennium Partners. 15 airlines confirmed."
     },
     {
       "name": "Terminal 7",
-      "status": "Active but CLOSING — scheduled for demolition in 2026",
-      "airlines": ["Aer Lingus", "Alaska Airlines", "ANA", "Aerolineas Argentinas", "Icelandair", "LOT Polish Airlines"],
+      "status": "Closed. Flights ended 3 December 2026 when Terminal 6 opened; the building will be demolished.",
+      "airlines": [],
       "notes": "British Airways moved to Terminal 8 in Nov 2022. Terminal 7 will be demolished to make way for Terminal 6 Phase 2. Airlines will relocate to T6/T8. Managed by JMP until closure."
     },
     {
       "name": "Terminal 8",
-      "status": "Active — $400M expansion completed Nov 2022",
-      "airlines": ["American Airlines", "British Airways", "Cathay Pacific", "China Southern", "Finnair", "Iberia", "Japan Airlines", "Qantas", "Qatar Airways", "Royal Jordanian"],
+      "status": "Active. American hub; $400M expansion completed 2022. Cathay Pacific moves to Terminal 6 on 15 December 2026.",
+      "airlines": [
+        "Alaska Airlines",
+        "American Airlines",
+        "British Airways",
+        "Cathay Pacific",
+        "China Southern",
+        "Finnair",
+        "GOL",
+        "Hawaiian Airlines",
+        "Iberia",
+        "Israir",
+        "Japan Airlines",
+        "LEVEL",
+        "Qantas",
+        "Qatar Airways",
+        "Royal Jordanian"
+      ],
       "notes": "American Airlines hub. British Airways relocated here from T7 in late 2022. 10 carriers."
     }
   ],
@@ -107,29 +183,39 @@
       "routes": "From Grand Central/Penn Station"
     }
   },
-  "parkingRates": "On-airport: Yellow/Blue Garage $6/half-hr ($80/day max, $48 pre-booked), Red Garage (T8) $4/half-hr ($70/day max, $36 pre-booked), Economy Lot 9 $29/first 24hrs then $10/hr. Off-site via Triply: $10.62-$30.45/day. IMPORTANT: AirTrain costs $8.50/person one-way — off-site lots with direct shuttles save this cost vs. on-airport parking + AirTrain from Lot 9.",
+  "parkingRates": "On-airport (jfkairport.com, checked 2026-11-10): Terminal garages $6 per half hour, $12 per additional half hour after 3 hours; T4 Blue $82/day max (as low as $66 pre-booked), T5 Yellow $75/day max (as low as $59), T8 Red $70/day max (as low as $56). Long-Term Parking Lot (Lot 9) $45/day max (as low as $35 pre-booked). Federal Circle Station Lot pre-book only, as low as $45/day. Off-site via Triply: $10.62-$30.45/day. IMPORTANT: AirTrain costs $8.50/person one-way — off-site lots with direct shuttles save this cost vs. on-airport parking + AirTrain from Lot 9.",
   "onAirportParking": {
     "yellowGarage": {
-      "rate": "$6 per half hour",
-      "dailyMax": 80,
-      "preBookRate": 48,
-      "terminals": "Terminal 1 area"
+      "lastVerified": "2026-12-11",
+      "source": "https://www.panynj.gov/content/dam/airports/pdfs/Schedule%20of%20Charges-JFK-JANUARY_26.pdf",
+      "rate": "$6 per half hour, $12 per additional half hour after 3 hours",
+      "dailyMax": 75,
+      "preBookRate": 59,
+      "terminals": "Terminal 5"
     },
     "blueGarage": {
-      "rate": "$6 per half hour",
+      "lastVerified": "2026-12-11",
+      "source": "https://www.panynj.gov/content/dam/airports/pdfs/Schedule%20of%20Charges-JFK-JANUARY_26.pdf",
+      "rate": "$6 per half hour, $12 per additional half hour after 3 hours",
       "dailyMax": 80,
-      "preBookRate": 48,
-      "terminals": "Terminal 4 area"
+      "preBookRate": 64,
+      "terminals": "Terminal 4"
     },
     "redGarage": {
-      "rate": "$4 per half hour",
+      "lastVerified": "2026-12-11",
+      "source": "https://www.panynj.gov/content/dam/airports/pdfs/Schedule%20of%20Charges-JFK-JANUARY_26.pdf",
+      "rate": "$4 per half hour, $8 per additional half hour after 3 hours",
       "dailyMax": 70,
-      "preBookRate": 36,
+      "preBookRate": 56,
       "terminals": "Terminal 8"
     },
     "lot9Economy": {
-      "rate": "$29 for first 24 hours",
-      "additionalRate": "$10/hour after first 24 hours",
+      "name": "Long-Term Parking Lot (Lot 9)",
+      "dailyMax": 49,
+      "lastVerified": "2026-12-11",
+      "source": "https://www.panynj.gov/content/dam/airports/pdfs/Schedule%20of%20Charges-JFK-JANUARY_26.pdf",
+      "rate": "$49 for the first 24 hours, then $24.50 per 12 hours",
+      "preBookRate": 39,
       "location": "Lefferts Boulevard",
       "connection": "Free AirTrain from Lefferts Blvd station to all terminals",
       "notes": "Cheapest on-airport option but still requires AirTrain transfer (free from Lot 9 station)"
@@ -137,9 +223,12 @@
     "cellPhoneLot": {
       "count": 2,
       "cost": "Free",
-      "rules": "Driver must remain with vehicle at all times"
+      "source": "https://www.jfkairport.com/transportation/pick-up-drop-off"
     },
     "federalCircle": {
+      "parkingLot": "Federal Circle Station Lot: pre-book only, $49/day",
+      "lastVerified": "2026-12-11",
+      "source": "https://www.panynj.gov/content/dam/airports/pdfs/Schedule%20of%20Charges-JFK-Jan_26.pdf",
       "description": "AirTrain station for hotel shuttles, rental car offices, and off-site parking lot shuttles",
       "airTrainCost": "Free (no fare charged at Federal Circle)"
     },
@@ -149,23 +238,22 @@
   "shuttleInfo": "Most off-site lots run free shuttles every 10-45 minutes. AirTrain connects all terminals (free for inter-terminal travel). Federal Circle AirTrain station is free and serves as the pickup point for many hotel/parking shuttles. Some budget lots (Parking 4 Airport, Hyatt Place Flushing, Queens Crossing) have limited shuttle hours with NO overnight service.",
   "distanceFromCity": "16 miles southeast of Midtown Manhattan, roughly 45-75 min by car depending on traffic. 20 min via LIRR to Penn Station + AirTrain.",
   "construction2026": {
-    "status": "Major $19 billion redevelopment at peak activity in 2026",
+    "status": "$19 billion JFK redevelopment underway. The new Terminal 6 opened its first phase on 3 December 2026, and New Terminal One opens its first phase in 2027.",
     "projects": [
-      "New Terminal One ($9.5B) — Phase 1 opening June 2026, 13 gates, full completion 2030",
-      "New Terminal 6 ($4.2B) — Phase 1 (6 gates) opening first half 2026, full completion 2028",
-      "Terminal 7 demolition scheduled for 2026 to make room for T6 Phase 2",
+      "New Terminal One ($9.5B): First phase, with new arrivals and departures halls and the first 14 gates, is expected to open in 2027. 23 gates when complete.",
+      "New Terminal 6 ($4.2B): First phase, with the first 5 of 10 gates, opened to passengers on 3 December 2026. Phase 2 completes the terminal in 2028.",
+      "Terminal 7: Closed 3 December 2026 when Terminal 6 opened. It will be demolished to make way for Terminal 6 Phase 2, due 2028.",
       "Terminal 5 refresh by JetBlue — 40+ new concessions, completion end of 2026",
-      "Major roadway reconstruction causing significant traffic delays"
+      "Roadway rebuild: A new, simplified roadway network is being built. A new roadway configuration is in place: use the Van Wyck Expressway for Terminals 1 and 4 and the JFK Expressway for Terminals 5, 6 and 8."
     ],
-    "travelImpact": "Airlines recommend arriving 2-3 hours before departure. Multiple parking lots advise arriving 3 hours early. Roadway construction causing delays getting into airport. About 50 airlines changing terminals in 2026.",
-    "airTrainDiscount": "50% off AirTrain fare ($4.25 instead of $8.50) from June 30 through Labor Day to reduce road congestion during peak construction"
+    "travelImpact": "Construction continues across JFK. The Port Authority urges travelers to take mass transit (subway, bus or LIRR to AirTrain at Jamaica) and offers a free drop-off and pickup lot at the AirTrain Lefferts Blvd station, about 8 minutes by free AirTrain to the terminals. Airlines are moving terminals, including into the new Terminal 6: check your terminal with your airline before you go."
   },
   "parkingLots": [
     {
       "name": "Safe Park JFK",
       "slug": "safe-park-jfk",
-      "dailyRate": 31.95,
-      "totalFor6Days": 210.65,
+      "dailyRate": 35.06,
+      "totalFor6Days": 229.3,
       "taxesFor6Days": 18.96,
       "paymentMethod": "Pay Online",
       "distanceFromAirport": "1.8 mi",
@@ -179,17 +267,17 @@
       "freeCancellation": true,
       "knownCoupons": ["PARKJFK7 ($7 off)", "Up to 20% off via coupon aggregators"],
       "notes": "JFK construction may affect shuttle times. Every 7th day free on their direct website at $24.95/day.",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 428
     },
     {
       "name": "Purchase Park 2 Fly (JFK)",
       "slug": "purchase-park-2-fly-jfk",
-      "dailyRate": 20.5,
-      "totalFor6Days": 133.97,
-      "taxesFor6Days": 11,
+      "dailyRate": 22.57,
+      "totalFor6Days": 147.73,
+      "taxesFor6Days": 12.29,
       "paymentMethod": "Pay at Location",
       "distanceFromAirport": "1.9 mi",
       "driveTime": "5 minutes",
@@ -202,17 +290,17 @@
       "freeCancellation": true,
       "knownCoupons": ["PARKJFK7 ($7 off)", "JFK319 ($8 off via AirportParkingReservations)"],
       "notes": "Third driveway on the right when traveling on South Conduit Avenue. Must leave keys.",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 199
     },
     {
       "name": "DoubleTree by Hilton (JFK)",
       "slug": "doubletree-by-hilton-jfk",
-      "dailyRate": 22.54,
-      "totalFor6Days": 148.93,
-      "taxesFor6Days": 13.69,
+      "dailyRate": 20.49,
+      "totalFor6Days": 135.38,
+      "taxesFor6Days": 12.44,
       "paymentMethod": "Pay Online",
       "distanceFromAirport": "2.1 mi",
       "driveTime": "5 minutes",
@@ -225,9 +313,9 @@
       "freeCancellation": true,
       "knownCoupons": ["JFK319 ($8 off via AirportParkingReservations)"],
       "notes": "No taxes on Triply rate. Renovation traffic warning — arrive at least 3 hours before flight. Must leave keys.",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 132
     },
     {
@@ -248,17 +336,17 @@
       "freeCancellation": true,
       "knownCoupons": ["PARKJFK7 ($7 off)", "JFK319 ($8 off)", "Up to 70% off via aggregators"],
       "notes": "Direct website rate starts at $18.99/day. Must leave keys.",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 415
     },
     {
       "name": "ARB Parking (JFK)",
       "slug": "arb-parking-jfk",
-      "dailyRate": 19.96,
-      "totalFor6Days": 132.33,
-      "taxesFor6Days": 12.58,
+      "dailyRate": 14.44,
+      "totalFor6Days": 95.73,
+      "taxesFor6Days": 9.1,
       "paymentMethod": "Pay at Location",
       "distanceFromAirport": "2.5 mi",
       "driveTime": "5 minutes",
@@ -271,18 +359,18 @@
       "freeCancellation": true,
       "knownCoupons": ["PARKJFK7 ($7 off)", "B2PD25 ($3 off via Book2Park)", "Groupon deals available"],
       "notes": "Surcharge for SUVs: small SUV $5/day extra, large SUV/truck $7/day extra. Available on Groupon. Direct rate from $12.95/day.",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "rateSpreadPct": 25.08,
+      "sellableCheckedOn": "2026-12-14",
+      
       "reslabLocationId": 237
     },
     {
       "name": "PARK AC JFK Airport Parking (JFK)",
       "slug": "park-ac-jfk-airport-parking-jfk",
-      "dailyRate": 18.5,
-      "totalFor6Days": 121.96,
-      "taxesFor6Days": 10.97,
+      "dailyRate": 13.6,
+      "totalFor6Days": 89.65,
+      "taxesFor6Days": 8.06,
       "paymentMethod": "Pay at Location",
       "distanceFromAirport": "2.5 mi (0.5 mi direct)",
       "driveTime": "5 minutes",
@@ -295,10 +383,10 @@
       "freeCancellation": true,
       "knownCoupons": ["PARKJFK7 ($7 off)", "Groupon deals available"],
       "notes": "Lowest daily rate for JFK-proximity lots. JFK renovation may cause traffic delays — arrive 3 hours before flight. Mixed reviews on pickup wait times.",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "rateSpreadPct": 54.05,
+      "sellableCheckedOn": "2026-12-14",
+      
       "reslabLocationId": 275
     },
     {
@@ -321,7 +409,7 @@
       "notes": "NO overnight shuttle — must use rideshare after 9 PM. Arrive 30-60 min before desired airport time. Farther away than other options.",
       "rateVerified": "2026-09-14",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Hyatt Place Flushing - LAZ Parking (LGA)",
@@ -343,7 +431,7 @@
       "notes": "Technically an LGA lot but appears in JFK search results. Covered/indoor parking. No oversized vehicles. Arrive 2 hours before flight. Limited shuttle hours.",
       "rateVerified": "2026-10-05",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Queens Crossing - LAZ Parking (LGA)",
@@ -365,7 +453,7 @@
       "notes": "Cheapest option but 8.7 mi from JFK. LGA lot appearing in JFK results. Limited availability badge shown. Must print receipt — no receipt = no service, no refund. Arrive 2 hours before flight. Limited shuttle hours.",
       "rateVerified": "2026-10-05",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Point JFK",
@@ -376,9 +464,9 @@
       "shuttleInfo": "Shuttle to the terminal (about 10 min)",
       "paymentMethod": "Pay Online",
       "dailyRate": 9.95,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -390,13 +478,12 @@
       "phone": "929-246-2113",
       "shuttleInfo": "24/7 every 10 minutes",
       "amenities": ["Valet", "Covered/Garage", "24/7 Front Desk"],
-      "paymentMethod": "Pay at Location",
-      "dailyRate": 26.22,
-      "rateVerified": "2026-11-06",
+      "paymentMethod": "Pay Online",
+      "dailyRate": 20.95,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
-      "rateSpreadPct": 25.27
+      "sellableCheckedOn": "2026-12-14",
+      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
       "name": "Hampton Inn John F. Kennedy Airport",
@@ -410,9 +497,9 @@
       "minimumBookingDays": 2,
       "paymentMethod": "Pay Online",
       "dailyRate": 29.11,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -426,9 +513,9 @@
       "amenities": ["24/7 Front Desk", "Valet", "Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 38.17,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
@@ -450,43 +537,45 @@
     ]
   },
   "evCharging": {
-    "terminal5": "5 dual-plug ChargePoint stations (10 plugs total) in Yellow Parking Level 2. Requires ChargePoint RFID card.",
-    "fhvHoldLot": "24 brand-new EV chargers in the for-hire vehicle hold lot (accessible via Van Wyck Expressway or Belt Parkway).",
-    "nearbyMegaHub": "Wildflower EV station (largest in NYC) breaking ground 2026 north of JFK between Nassau Expressway and Rockaway Boulevard — 65+ charging stations including 12 rapid chargers, 24/7.",
-    "offSiteLots": "No off-site parking lots currently advertise EV charging. EV drivers should charge before parking."
+    "terminal5": "Level 2 ChargePoint chargers in the Terminals 5 and 6 Parking Zone A lot. Charging is free, but you pay to park in the lot. Most chargers accept contactless payment.",
+    "fhvHoldLot": "Level 3 fast chargers (Revel and Evolve) in FHV Hold Lot 1. These chargers require payment.",
+    "source": "https://www.jfkairport.com/transportation/airport-parking"
   },
   "securityAndScreening": {
     "tsaPreCheck": {
-      "terminals": ["Terminal 1", "Terminal 4", "Terminal 5", "Terminal 8"],
-      "enrollmentHours": "4:30 AM - 8:00 PM",
-      "avgWaitTime": "1-11 minutes"
+      "terminals": ["Terminal 1", "Terminal 4", "Terminal 5", "Terminal 8"]
     },
     "clear": {
       "terminals": ["Terminal 4 only"],
-      "operatingHours": "Until 10:00 PM",
-      "registrationTime": "5 minutes on-site",
-      "waitTimeReduction": "15-20 minutes faster than standard"
+      "operatingHours": "Terminal 4 departures: 4:30 AM to 10:00 PM Sun and Wed to Fri, 4:30 AM to 9:30 PM Mon, Tue and Sat"
     },
     "globalEntry": {
       "waitTimeReduction": "12-15 minutes through customs"
     },
     "standardWaitTimes": {
-      "average": "15-30 minutes",
-      "peakHoliday": "30-60 minutes",
-      "terminal4Range": "6-36 minutes standard, 1-11 minutes PreCheck",
-      "terminal5Note": "Most clear within 10 minutes, but spikes around 9 AM"
+      
     }
   },
   "lounges": {
     "terminal1": ["Lufthansa Business Lounge", "Air France Lounge (9:45AM-11:30PM, near Air France boarding area Gate 1)", "KAL Lounge (8AM-12PM, across from Gate 3)"],
-    "terminal4": ["HelloSky Lounge (Priority Pass accepted)", "Air India Maharaja Lounge (Priority Pass accepted, subject to capacity)", "Delta Sky Club", "Virgin Atlantic Clubhouse", "Emirates Lounge"],
-    "terminal5": ["JetBlue BlueHouse premium lounge (opened Dec 2025)", "Be Relax Spa (opposite Gates 6-7, Priority Pass: select complimentary treatments)"],
+    "terminal4": [
+      "HelloSky Lounge (Priority Pass accepted)",
+      "Air India Maharaja Lounge (Priority Pass accepted, subject to capacity)",
+      "Delta Sky Club (Concourses A and B)",
+      "Virgin Atlantic Clubhouse",
+      "Emirates Lounge",
+      "Capital One Lounge",
+      "American Express Centurion Lounge",
+      "Chase Sapphire Lounge",
+      "Delta One Lounge"
+    ],
+    "terminal5": ["JetBlue BlueHouse (across from Gate 526, 5:00 AM to 10:00 PM daily)", "Be Relax Spa (opposite Gates 6-7, Priority Pass: select complimentary treatments)"],
     "terminal8": ["Bobby Van's Steakhouse (opposite Gate 14, 6AM-9PM, Priority Pass: $28 credit)", "Admirals Club (American Airlines)", "British Airways Galleries Lounge"],
     "priorityPassTip": "Priority Pass holders get $28 off at Bobby Van's Steakhouse (T8) and select treatments at Be Relax Spa (T5). HelloSky and Air India Maharaja lounges in T4 accept Priority Pass subject to capacity."
   },
   "wifi": {
     "networkName": "_Free JFK WiFi",
-    "cost": "Free — no registration, no time limit",
+    "cost": "Free, unlimited",
     "loginUrl": "freeJFKwifi.com (loads automatically or open manually)",
     "avgSpeed": "151 Mbps download",
     "terminal4Speed": "~160 Mbps (after booster installation)",
@@ -500,23 +589,17 @@
       "terminal1": "7:00 AM - 10:00 PM daily",
       "terminal4": "24/7 access",
       "rate": "$25 per bag per day",
-      "maxDuration": "72 hours standard (advance reservation for longer)"
+      "maxDuration": "Up to 72 hours. Book ahead or walk up to the desk; a confirmed ticket is required and bags may be inspected by TSA."
     },
-    "offSiteAlternatives": [
-      { "provider": "Stasher", "rate": "From $2.99/day per item", "coverage": "$1,300 guarantee" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "note": "Flexible hourly or daily rates" },
-      { "provider": "Bounce", "rate": "From $3.25/day", "locations": "Throughout Queens" }
-    ],
     "note": "No luggage lockers inside JFK (removed for security). Only staffed counters at T1 and T4."
   },
   "petFacilities": {
-    "totalReliefAreas": 11,
     "terminals": {
-      "terminal1": "1 area — outside Arrivals, east end, pre-security",
-      "terminal4": "4 areas — indoor on Level 2 near gates, indoor post-security near Gate B31 Level 3, outdoor Level 1 east end, outdoor curbside Level 1 west end",
-      "terminal5": "2 areas — Wooftop outdoor rooftop near Gate 28 Level 3 (largest at JFK, post-security), outdoor curbside Level 1 north end pre-security",
-      "terminal7": "2 areas — outdoor curbside Level 1, indoor post-security Level 3 near Gates 9-10",
-      "terminal8": "2 areas — indoor post-security near Gate 38 Level 3"
+      "terminal1": "1 area, outside Arrivals, east end, pre-security",
+      "terminal4": "4 areas, indoor on Level 2 near gates, indoor post-security near Gate B31 Level 3, outdoor Level 1 east end, outdoor curbside Level 1 west end",
+      "terminal5": "2 areas: the Wooftop dog walk on the post-security rooftop deck across from Gate 528 (open 6:00 AM to 10:00 PM daily), and an outdoor curbside area on Level 1, north end, pre-security",
+      "terminal8": "2 areas, indoor post-security near Gate 38 Level 3",
+      "terminal6": "Several pet relief areas (the airport does not publish the number or locations)"
     },
     "arkFacility": {
       "name": "The ARK at JFK",
@@ -528,16 +611,14 @@
     }
   },
   "peakTravelTimes": {
-    "busiestHours": ["6-9 AM (morning rush, domestic + international)", "3-7 PM (evening peak)"],
     "busiestDays": ["Friday", "Sunday"],
     "quietestDay": "Tuesday",
     "quietDays": ["Tuesday", "Wednesday"],
     "busiestHolidays": ["Thanksgiving", "Christmas", "July 4th", "Memorial Day", "Labor Day"],
-    "bestTimeToFly": "Early morning (6-8 AM) — 80%+ on-time arrival rate",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "during2026Construction": "Add 30-60 extra minutes due to roadway construction and terminal changes"
+      "during2026Construction": "Allow extra time for roadway detours during the JFK redevelopment; the Port Authority recommends AirTrain or the free Lefferts Blvd lot"
     }
   },
   "tolls": {
@@ -558,16 +639,16 @@
     "scenario": "6-day trip for 2 travelers",
     "onAirport": {
       "lot9Economy": {
-        "parkingCost": "~$145 (estimated 6 days)",
+        "parkingCost": "~$270 (6 x $45; ~$210 at $35 pre-booked)",
         "airTrainCost": 0,
         "airTrainNote": "Free from Lot 9 Lefferts Blvd station",
-        "totalEstimate": "~$145"
+        "totalEstimate": "~$270"
       },
       "garagePreBooked": {
-        "parkingCost": "~$216-$288 (6 days at $36-$48/day pre-booked)",
+        "parkingCost": "~$336-$396 (6 days at $56-$66/day pre-booked)",
         "airTrainCost": 0,
         "airTrainNote": "Walk to terminal from garage",
-        "totalEstimate": "~$216-$288"
+        "totalEstimate": "~$336-$396"
       }
     },
     "offSiteWithShuttle": {
@@ -576,14 +657,14 @@
         "airTrainCost": 0,
         "airTrainNote": "Direct shuttle to terminal — no AirTrain needed",
         "totalEstimate": 85.76,
-        "savingsVsLot9": "~$59 saved vs Lot 9"
+        "savingsVsLot9": "~$184 saved vs Lot 9"
       },
       "arbParking": {
         "parkingCost": 102.78,
         "airTrainCost": 0,
         "airTrainNote": "Direct shuttle every 10-15 min — no AirTrain needed",
         "totalEstimate": 102.78,
-        "savingsVsLot9": "~$42 saved vs Lot 9"
+        "savingsVsLot9": "~$167 saved vs Lot 9"
       }
     },
     "publicTransit": {
@@ -639,17 +720,17 @@
   "weatherPatterns": {
     "worstMonths": ["January", "February", "December"],
     "commonDisruptions": "Snow, ice, nor'easters, summer thunderstorms, fog",
-    "winterImpact": "Major storms can cancel 400+ flights. JFK's location (surrounded by water and dense development) limits runway flexibility during severe weather.",
-    "cascadingEffect": "JFK disruptions cascade nationwide — 5,000+ flights affected during major storms as inbound flights are preemptively canceled.",
-    "summerStorms": "Afternoon thunderstorms June-August can cause 1-3 hour delays",
+    "winterImpact": "Major storms can cancel most flights: in the January 25-26, 2026 storm, JFK got 10.3 inches of snow and most flights at New York area airports were cancelled (NWS New York). JFK's location (surrounded by water and dense development) limits runway flexibility during severe weather.",
+    "cascadingEffect": "JFK disruptions cascade nationwide as airlines cancel inbound flights ahead of major storms.",
+    "summerStorms": "Afternoon thunderstorms June-August can cause long delays. Averaged over 2023-2025, July had JFK's highest share of delayed departures (U.S. DOT).",
     "bestMonths": "September-October and April-May typically see fewest weather disruptions"
   },
   "tippingGuide": {
-    "skycap": "$2-3 per bag",
-    "shuttleDriver": "$2-5 per person",
-    "valetParking": "$3-5 at drop-off, $3-5 at pickup",
+    "skycap": "$1-2 per bag",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
+    "valetParking": "$2-5 (tip when the car is returned to you)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app tipping, typically $3-5 or 15-20%"
+    "rideshare": "In-app tipping, typically 15-20%"
   },
   "familyFacilities": {
     "lactationRooms": {
@@ -689,7 +770,7 @@
   "liveSources": {
     "_description": "Authoritative URLs to scrape for fresh data when generating articles. Grouped by topic.",
     "officialAirport": {
-      "parking": "https://www.jfkairport.com/to-from-airport/parking",
+      "parking": "https://www.jfkairport.com/transportation/airport-parking",
       "airTrain": "https://www.jfkairport.com/to-from-airport/air-train",
       "airlines": "https://www.jfkairport.com/flight/airlines",
       "taxiCarService": "https://www.jfkairport.com/to-from-airport/taxi-car-and-van-service",
@@ -763,6 +844,60 @@
     "rentalCars": {
       "kayak": "https://www.kayak.com/New-York-John-F-Kennedy-Intl-Airport-Car-Rentals.JFK.cap.ksp",
       "autoslash": "https://blog.autoslash.com/john-f-kennedy-airport-jfk-car-rental-guide/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.panynj.gov/content/dam/airports/pdfs/Schedule%20of%20Charges-JFK-JANUARY_26.pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.jfkairport.com/flights/airlines",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.portauthoritybuilds.com/redevelopment/us/en/jfk.html",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.jfkairport.com/frequently-asked-questions",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.jfkairport.com/explore-jfk/terminals/terminal-4",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.jfkairport.com/frequently-asked-questions",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.jfkairport.com/explore-jfk/terminals/terminal-4",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.jfkairport.com/transportation/airport-parking",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.jfkairport.com/transportation/pick-up-drop-off",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.clearme.com/all-locations/john-f-kennedy-international-airport",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.panynj.gov/port-authority/en/press-room/press-release-archives/2026-press-releases/2026-thanksgiving-holiday-travel-advisory.html",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.weather.gov/okx/20260125_26",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }
