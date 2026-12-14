@@ -1226,7 +1226,10 @@ async function releaseForRetry(
     // As in handBackWhileSettling: a late hand-back must never erase the mark
     // of a create another caller began after stealing the claim.
     if (clearMarkOf) handBack = handBack.eq("claimed_at", clearMarkOf);
-    const { error } = await handBack;
+    // Bounded: a caller that alerted from its claimed row just before this
+    // hand-back must answer, or after() never sends that alert (pass-2 review).
+    // A late commit matches only a row still processing (and still this claim).
+    const { error } = await handBack.abortSignal(AbortSignal.timeout(RESLAB_ATTEMPT_WRITE_TIMEOUT_MS));
     if (error) throw new Error(error.message);
   } catch (releaseError) {
     // Couldn't hand it back — most likely the same fault we're recovering from.
@@ -1251,8 +1254,10 @@ async function releaseForRetry(
 
 /**
  * Each write around a ResLab create (the attempt mark, the new reservation
- * number, the final parking write) gives up after this long: the codebase's
- * database bound (review lesson 4); the number's tries cover a slow first call.
+ * number, the parking and ambiguous writes, the guard's hold, the hand-back)
+ * gives up after this long: the codebase's database bound (review lesson 4);
+ * the number's tries cover a slow first call. A route that is still waiting at
+ * the 60 s kill never answers, so the alerts it queued with after() never go.
  * The number is tried three times, after these pauses.
  *
  * Worst case after a create: ~11 s of tries, ~16 s with the Sentry flush and
@@ -2145,7 +2150,9 @@ async function holdUnrecordedAttempt(
   const report = { stripePaymentIntentId: piId, amount: pi.amount / 100, fingerprint: ["reslab-unrecorded-attempt", piId], ownDataOnly: true };
   capturePaymentError(new Error(`Unrecorded ResLab attempt for ${piId}: not re-booking (lot ${row.location_id})`), report);
   try {
-    await markTerminal(piId, "needs_reconciliation", lastError);
+    await markTerminalRow(piId, "needs_reconciliation", lastError, ["processing"], {
+      timeoutMs: RESLAB_ATTEMPT_WRITE_TIMEOUT_MS,
+    });
   } catch (writeError) {
     // Hand back WITHOUT replacing last_error: it can be the row's only copy of a
     // created reservation's number ("… RTL… was CREATED …"). The mark stays, so
@@ -2167,7 +2174,7 @@ async function holdUnrecordedAttempt(
       source: "engine",
       row: alertRowFromClaim(row),
     });
-    return releaseForRetry(piId, row.last_error ?? lastError);
+    return releaseForRetry(piId, row.last_error || lastError);
   }
   return {
     kind: "needs_reconciliation",
@@ -2446,17 +2453,25 @@ async function fulfilClaimed(
     // Medium): now nothing is sent to ResLab, so nothing can exist, and the claim
     // is handed back for a retry.
     const supabase = await createAdminClient();
-    const marker = await supabase
+    let markWrite = supabase
       .from("pending_bookings")
       .update({ reslab_attempt_started_at: new Date().toISOString() })
       .eq("stripe_payment_intent_id", piId)
+      .eq("status", "processing");
+    // Pinned to this caller's claim, like the hand-back below: once the mark's
+    // write is abandoned at its timeout, the hand-back can reach the database
+    // first, and a late mark must not land on the handed-back row (the next
+    // caller's guard would hold a payment ResLab never saw). It also stops a
+    // create by a caller whose claim was taken.
+    if (row.claimed_at) markWrite = markWrite.eq("claimed_at", row.claimed_at);
+    const marker = await markWrite
       .select("stripe_payment_intent_id")
       // Bounded, so a stalled write ends in the hand-back below (mark cleared)
       // rather than in the 60 s kill (mark maybe set: a needless guard hold).
       .abortSignal(AbortSignal.timeout(RESLAB_ATTEMPT_WRITE_TIMEOUT_MS))
       .maybeSingle();
     if (marker.error || !marker.data) {
-      const why = marker.error ? marker.error.message : "no row matched";
+      const why = marker.error ? marker.error.message : "no row matched (not this caller's claim)";
       capturePaymentError(
         new Error(
           `Could not record that a ResLab attempt began for ${piId} (${why}). ResLab was NOT called; the claim was handed back for a retry.`
@@ -2506,13 +2521,29 @@ async function fulfilClaimed(
         // matches the pattern, but it can only reach the kept 2,000 if
         // redaction shrank the text by over 2,000 characters (pass-2 review).
         const rawAmbiguous = reslabError instanceof Error ? reslabError.message : String(reslabError);
-        await markTerminal(
-          piId,
-          "needs_reconciliation",
-          // Only ResLab's text is redacted: our own prefix carries no customer
-          // details, and the redaction reads a timestamp's "13T10" as a plate.
-          `ResLab ambiguous failure after ${Math.round(elapsedMs)} ms: ${redactForDigest(rawAmbiguous.slice(0, 4000))}`.slice(0, 2000)
-        );
+        // Only ResLab's text is redacted: our own prefix carries no customer
+        // details, and the redaction reads a timestamp's "13T10" as a plate.
+        const ambiguousError =
+          `ResLab ambiguous failure after ${Math.round(elapsedMs)} ms: ${redactForDigest(rawAmbiguous.slice(0, 4000))}`.slice(0, 2000);
+        try {
+          await markTerminalRow(piId, "needs_reconciliation", ambiguousError, ["processing"], {
+            timeoutMs: RESLAB_ATTEMPT_WRITE_TIMEOUT_MS,
+          });
+        } catch (writeError) {
+          // As after the number's writes: this write may have saved with only
+          // its reply lost, and then no caller would ever alert. Alert now from
+          // the row as claimed (once per payment). If it really failed, the
+          // outer catch hands the row back with its mark, and the next
+          // caller's guard holds it.
+          await scheduleReconciliationAlert({
+            stripePaymentIntentId: piId,
+            status: "needs_reconciliation",
+            reason: ambiguousError,
+            source: "engine",
+            row: alertRowFromClaim(row),
+          });
+          throw writeError;
+        }
         return {
           kind: "needs_reconciliation",
           reason: "ResLab ambiguous failure",
