@@ -1228,7 +1228,8 @@ async function releaseForRetry(
     if (clearMarkOf) handBack = handBack.eq("claimed_at", clearMarkOf);
     // Bounded: a caller that alerted from its claimed row just before this
     // hand-back must answer, or after() never sends that alert (pass-2 review).
-    // A late commit matches only a row still processing (and still this claim).
+    // A late commit matches only a row still processing (and, when clearing
+    // the mark, still this claim; other hand-backs are not pinned to it).
     const { error } = await handBack.abortSignal(AbortSignal.timeout(RESLAB_ATTEMPT_WRITE_TIMEOUT_MS));
     if (error) throw new Error(error.message);
   } catch (releaseError) {
@@ -1512,7 +1513,11 @@ async function releaseCart(pi: string) {
     .from("cart_claims")
     .update({ released_at: new Date().toISOString() })
     .eq("stripe_payment_intent_id", pi)
-    .is("released_at", null);
+    .is("released_at", null)
+    // Bounded: on the "system seems down" path it runs after an after() alert,
+    // which goes only once the route answers (pass-3 review). A late commit
+    // releases the same claim.
+    .abortSignal(AbortSignal.timeout(RESLAB_ATTEMPT_WRITE_TIMEOUT_MS));
 
   // Non-fatal: the booking itself is already settled by the time we release. But
   // a stuck claim blocks this customer from re-booking the same lot and dates for
@@ -2542,7 +2547,12 @@ async function fulfilClaimed(
             source: "engine",
             row: alertRowFromClaim(row),
           });
-          throw writeError;
+          // Carries ResLab's (redacted) answer into the hand-back's last_error,
+          // where the next caller's guard keeps it ("Before: …").
+          throw new DurableStateError(
+            "needs_reconciliation after an ambiguous ResLab answer",
+            `${ambiguousError} Then: ${writeError instanceof Error ? writeError.message : String(writeError)}`
+          );
         }
         return {
           kind: "needs_reconciliation",
@@ -2594,7 +2604,9 @@ async function fulfilClaimed(
         };
         let moved: ReconciliationAlertRow | null;
         try {
-          moved = await markTerminalRow(piId, terminal, `${PROPERTY_DOWN_STORED}: ${moneyWords} — ${failure.detail}`);
+          moved = await markTerminalRow(piId, terminal, `${PROPERTY_DOWN_STORED}: ${moneyWords} — ${failure.detail}`, ["processing"], {
+            timeoutMs: RESLAB_ATTEMPT_WRITE_TIMEOUT_MS,
+          });
         } catch (writeError) {
           // The money is released but the row could not say so, and every later
           // caller finds the payment already released and stops: nobody else
