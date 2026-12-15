@@ -85,7 +85,7 @@
     },
     {
       "name": "Terminal 6",
-      "status": "Open since 3 December 2026 with the first 5 of its 10 gates; the rest open in 2028. Cathay Pacific moves in on 15 December 2026.",
+      "status": "Open since 3 December 2026 with the first 5 of its 10 gates; the rest open in 2028. Cathay Pacific moved here from Terminal 8 on 15 December 2026.",
       "airlines": [
         "Aer Lingus",
         "ANA",
@@ -103,7 +103,7 @@
     },
     {
       "name": "Terminal 8",
-      "status": "Active. American hub; $400M expansion completed 2022. Cathay Pacific moves to Terminal 6 on 15 December 2026.",
+      "status": "Active. American hub; $400M expansion completed 2022. Cathay Pacific moved to Terminal 6 on 15 December 2026.",
       "airlines": [
         "Alaska Airlines",
         "American Airlines",
@@ -187,7 +187,7 @@
   "onAirportParking": {
     "yellowGarage": {
       "lastVerified": "2026-12-11",
-      "source": "https://www.panynj.gov/content/dam/airports/pdfs/Schedule%20of%20Charges-JFK-JANUARY_26.pdf",
+      "source": "https://www.panynj.gov/content/dam/airports/pdfs/2026/Schedule%20of%20Charges-JFK2026.pdf",
       "rate": "$6 per half hour, $12 per additional half hour after 3 hours",
       "dailyMax": 75,
       "preBookRate": 59,
@@ -195,35 +195,37 @@
     },
     "blueGarage": {
       "lastVerified": "2026-12-11",
-      "source": "https://www.panynj.gov/content/dam/airports/pdfs/Schedule%20of%20Charges-JFK-JANUARY_26.pdf",
+      "source": "https://www.panynj.gov/content/dam/airports/pdfs/2026/Schedule%20of%20Charges-JFK2026.pdf",
       "rate": "$6 per half hour, $12 per additional half hour after 3 hours",
-      "dailyMax": 80,
-      "preBookRate": 64,
+      "dailyMax": 82,
       "terminals": "Terminal 4"
     },
     "redGarage": {
       "lastVerified": "2026-12-11",
-      "source": "https://www.panynj.gov/content/dam/airports/pdfs/Schedule%20of%20Charges-JFK-JANUARY_26.pdf",
-      "rate": "$4 per half hour, $8 per additional half hour after 3 hours",
+      "source": "https://www.panynj.gov/content/dam/airports/pdfs/2026/Schedule%20of%20Charges-JFK2026.pdf",
+      "rate": "$6 per half hour, $12 per additional half hour after 3 hours",
       "dailyMax": 70,
       "preBookRate": 56,
       "terminals": "Terminal 8"
     },
     "lot9Economy": {
       "name": "Long-Term Parking Lot (Lot 9)",
-      "dailyMax": 49,
+      "dailyMax": 45,
       "lastVerified": "2026-12-11",
-      "source": "https://www.panynj.gov/content/dam/airports/pdfs/Schedule%20of%20Charges-JFK-JANUARY_26.pdf",
-      "rate": "$49 for the first 24 hours, then $24.50 per 12 hours",
-      "preBookRate": 39,
+      "source": "https://www.panynj.gov/content/dam/airports/pdfs/2026/Schedule%20of%20Charges-JFK2026.pdf",
+      "rate": "$45 for the first 24 hours, then $22.50 per 12 hours",
       "location": "Lefferts Boulevard",
       "connection": "Free AirTrain from Lefferts Blvd station to all terminals",
       "notes": "Cheapest on-airport option but still requires AirTrain transfer (free from Lot 9 station)"
     },
     "cellPhoneLot": {
-      "count": 2,
+      "count": 1,
       "cost": "Free",
-      "source": "https://www.jfkairport.com/transportation/pick-up-drop-off"
+      "source": "https://www.jfkairport.com/transportation/pick-up-drop-off",
+      "lots": [
+        "Cell Phone Lot near the JFK Expressway, less than five minutes from all terminals (closest to Terminals 5, 6 and 8)",
+        "Free Wait Lot at the Lefferts Boulevard AirTrain station, an 8-minute AirTrain ride to all terminals (closest to Terminals 1 and 4)"
+      ]
     },
     "federalCircle": {
       "parkingLot": "Federal Circle Station Lot: pre-book only, $49/day",
@@ -848,8 +850,8 @@
   },
   "sourcesChecked": {
     "onAirportRates": {
-      "url": "https://www.panynj.gov/content/dam/airports/pdfs/Schedule%20of%20Charges-JFK-JANUARY_26.pdf",
-      "checkedOn": "2026-12-11"
+      "url": "https://www.panynj.gov/content/dam/airports/pdfs/2026/Schedule%20of%20Charges-JFK2026.pdf",
+      "checkedOn": "2026-12-15"
     },
     "terminals": {
       "url": "https://www.jfkairport.com/flights/airlines",
@@ -881,7 +883,7 @@
     },
     "cellPhoneLot": {
       "url": "https://www.jfkairport.com/transportation/pick-up-drop-off",
-      "checkedOn": "2026-12-11"
+      "checkedOn": "2026-12-15"
     },
     "security": {
       "url": "https://www.clearme.com/all-locations/john-f-kennedy-international-airport",

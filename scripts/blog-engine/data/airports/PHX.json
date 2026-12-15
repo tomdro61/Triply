@@ -285,7 +285,9 @@
       "name": "Cell Phone Waiting Lots (3)",
       "cost": "FREE, 24 hours",
       "lots": [
-        "44th Street PHX Sky Train Station lot - 25 spaces, restrooms in station"
+        "East of Terminal 4 lot",
+        "West of the West Economy Garage lot (the two lots have about 90 spaces)",
+        "44th Street PHX Sky Train Station lot - about 25 spaces, restrooms in station"
       ],
       "rules": "Drivers must stay in their vehicles; unattended vehicles may be towed or fined. Waits should be 30 minutes or less.",
       "source": "https://www.skyharbor.com/maps-directions/cell-phone-waiting-lots/"
@@ -1083,7 +1085,7 @@
     },
     "cellPhoneLot": {
       "url": "https://www.skyharbor.com/maps-directions/cell-phone-waiting-lots/",
-      "checkedOn": "2026-12-11"
+      "checkedOn": "2026-12-15"
     },
     "security": {
       "url": "https://www.skyharbor.com/flying-from-phx/security-screening/",

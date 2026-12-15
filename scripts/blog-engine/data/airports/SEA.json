@@ -61,12 +61,12 @@
     },
     {
       "name": "Concourse C",
-      "status": "Active. 20 gates. Alaska Airlines hub. Major expansion completing 2026.",
+      "status": "Active. 20 gates. Alaska Airlines hub. C Concourse expansion opened 11 June 2026.",
       "airlines": [
         "Alaska Airlines"
       ],
       "gates": "C2-C20",
-      "notes": "Alaska Airlines' primary concourse. Major C Concourse expansion (Turner Construction, $260M) completing Q2 2026, adds 10+ restaurants, new retail, artwork, and an airside observation deck. Alaska Lounge located in Concourse C."
+      "notes": "Alaska Airlines' primary concourse. The rebuilt C Concourse opened 11 June 2026 with new restaurants and shops, a larger Alaska Lounge and the Lookout at C observation deck. Alaska Lounge located in Concourse C."
     },
     {
       "name": "Concourse D",
@@ -821,8 +821,8 @@
       "checkedOn": "2026-12-11"
     },
     "terminals": {
-      "url": "https://www.portseattle.org/airlines",
-      "checkedOn": "2026-12-11"
+      "url": "https://www.portseattle.org/projects/c-concourse-expansion",
+      "checkedOn": "2026-12-15"
     },
     "onAirportRates": {
       "url": "https://www.portseattle.org/sea/parking/parking-information",
