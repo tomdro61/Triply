@@ -1,9 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const { db, contacts } = await vi.hoisted(async () => {
+const { db, contacts, captureMessage } = await vi.hoisted(async () => {
   const { FakeSupabase } = await import("@/lib/booking/__tests__/supabase-fake");
-  return { db: new FakeSupabase(), contacts: { update: vi.fn(), create: vi.fn(), segments: { add: vi.fn() } } };
+  return {
+    db: new FakeSupabase(),
+    contacts: { update: vi.fn(), create: vi.fn(), get: vi.fn(), segments: { add: vi.fn(), remove: vi.fn() } },
+    captureMessage: vi.fn(),
+  };
 });
 
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: async () => db }));
@@ -12,7 +16,7 @@ vi.mock("@/lib/resend/client", () => ({
   FROM_EMAIL: "Triply <bookings@triplypro.com>",
 }));
 vi.mock("@sentry/nextjs", () => ({
-  captureMessage: vi.fn(),
+  captureMessage,
   captureException: vi.fn(),
   withScope: (fn: (scope: unknown) => void) =>
     fn({ setFingerprint: vi.fn(), setTag: vi.fn(), setContext: vi.fn(), setLevel: vi.fn(), setExtras: vi.fn() }),
@@ -59,6 +63,29 @@ function booking(o: Record<string, unknown> = {}, email?: string) {
   return row;
 }
 
+/** A booking synced by an earlier run (its ledger row). */
+function syncedRow(bookingId: string, email: string, o: Record<string, unknown> = {}) {
+  db.tables.resend_contact_syncs.push({
+    booking_id: bookingId,
+    email,
+    status: "synced",
+    segment_id: "seg-ewr",
+    attempts: 1,
+    last_error: null,
+    created_at: "2026-12-01T00:00:00Z",
+    updated_at: "2026-12-01T00:00:00Z",
+    synced_at: "2026-12-01T00:00:00Z",
+    unsubscribe_pushed_at: null,
+    withdrawn_at: null,
+    ...o,
+  });
+}
+
+/** An older booking (outside the 72 h sync window) in a given state. */
+function oldBooking(o: Record<string, unknown> = {}, email?: string) {
+  return booking({ created_at: "2026-11-01T12:00:00Z", updated_at: "2026-12-14T12:00:00Z", ...o }, email);
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
@@ -75,9 +102,11 @@ beforeEach(() => {
     booking_waitlist: [],
     disputes: [],
   };
+  captureMessage.mockReset();
   contacts.update.mockReset().mockResolvedValue({ data: { id: "c1" }, error: null });
   contacts.create.mockReset().mockResolvedValue({ data: { id: "c1" }, error: null });
   contacts.segments.add.mockReset().mockResolvedValue({ data: { id: "s" }, error: null });
+  contacts.segments.remove.mockReset().mockResolvedValue({ data: { id: "s", deleted: true }, error: null });
   process.env.RESEND_CONTACT_SYNC_ENABLED = "true";
   process.env.RESEND_SEGMENT_EWR = "seg-ewr";
   process.env.RESEND_SEGMENT_LAX = "seg-lax";
@@ -188,5 +217,122 @@ describe("GET /api/cron/resend-contact-sync", () => {
     const body = await (await GET(req())).json();
     expect(body.stoppedEarly).toBe("config");
     expect(db.tables.resend_contact_syncs).toEqual([]);
+  });
+
+  it("an opt-out list that cannot be read: 500, nothing pushed, no ledger rows", async () => {
+    booking();
+    db.failAlways("newsletter_subscribers", "select", "boom");
+    const res = await GET(req());
+    expect(res.status).toBe(500);
+    expect(contacts.update).not.toHaveBeenCalled();
+    expect(contacts.create).not.toHaveBeenCalled();
+    expect(contacts.segments.remove).not.toHaveBeenCalled();
+    expect(db.tables.resend_contact_syncs).toEqual([]);
+  });
+
+  it("a stop caused by our own setup (two identical rejections) uses up no attempt", async () => {
+    booking();
+    booking();
+    contacts.update.mockResolvedValue({ data: null, error: { message: "unknown property", statusCode: 422, name: "validation_error" } });
+    await GET(req());
+    expect(db.tables.resend_contact_syncs.map((r) => [r.status, r.attempts])).toEqual([
+      ["retry", 0],
+      ["retry", 0],
+    ]);
+  });
+
+  it("alarms (error) when a booking has used every attempt", async () => {
+    const b = booking();
+    db.tables.resend_contact_syncs.push({ booking_id: b.id, email: "x@example.com", status: "retry", attempts: 5 });
+    const body = await (await GET(req())).json();
+    expect(body.skipped.outOfAttempts).toBe(1);
+    expect(captureMessage).toHaveBeenCalledWith(expect.stringContaining("used every sync attempt"), "error");
+    expect(contacts.update).not.toHaveBeenCalled();
+  });
+
+  describe("clean-up: opt-outs and cancellations reach Resend", () => {
+    it("an address that opted out (any list) is unsubscribed in Resend, once", async () => {
+      const b = oldBooking({}, "out@example.com");
+      syncedRow(b.id, "out@example.com");
+      db.tables.review_email_optouts.push({ email: "out@example.com" });
+      const body = await (await GET(req())).json();
+      expect(body).toMatchObject({ unsubscribed: 1, cleanupPlanned: { unsubscribe: 1 } });
+      expect(contacts.update).toHaveBeenCalledWith({ email: "out@example.com", unsubscribed: true });
+      expect(db.tables.resend_contact_syncs[0].unsubscribe_pushed_at).toEqual(expect.any(String));
+
+      await GET(req());
+      expect(contacts.update).toHaveBeenCalledTimes(1);
+    });
+
+    it("a Stripe dispute on a synced booking unsubscribes the address", async () => {
+      const b = oldBooking({}, "chargeback@example.com");
+      syncedRow(b.id, "chargeback@example.com");
+      db.tables.disputes.push({ stripe_dispute_id: "dp_1", booking_id: b.id });
+      await GET(req());
+      expect(contacts.update).toHaveBeenCalledWith({ email: "chargeback@example.com", unsubscribed: true });
+    });
+
+    it("every synced booking cancelled: taken out of our three segments (not unsubscribed), once", async () => {
+      const b = oldBooking({ status: "cancelled" }, "cancel@example.com");
+      syncedRow(b.id, "cancel@example.com");
+      const body = await (await GET(req())).json();
+      expect(body).toMatchObject({ removedFromSegments: 1 });
+      expect(contacts.segments.remove.mock.calls.map((c) => c[0])).toEqual([
+        { email: "cancel@example.com", segmentId: "seg-ewr" },
+        { email: "cancel@example.com", segmentId: "seg-lax" },
+        { email: "cancel@example.com", segmentId: "seg-general" },
+      ]);
+      expect(contacts.update).not.toHaveBeenCalled();
+      expect(db.tables.resend_contact_syncs[0].withdrawn_at).toEqual(expect.any(String));
+
+      await GET(req());
+      expect(contacts.segments.remove).toHaveBeenCalledTimes(3);
+    });
+
+    it("a refund on one booking of an address with another valid one: the contact stays", async () => {
+      const gone = oldBooking({ status: "refunded" }, "two@example.com");
+      const kept = oldBooking({}, "two@example.com");
+      syncedRow(gone.id, "two@example.com");
+      syncedRow(kept.id, "two@example.com");
+      const body = await (await GET(req())).json();
+      expect(body).toMatchObject({ withdrawnOnly: 1, removedFromSegments: 0 });
+      expect(contacts.segments.remove).not.toHaveBeenCalled();
+      expect(db.tables.resend_contact_syncs.find((r) => r.booking_id === gone.id)?.withdrawn_at).toEqual(expect.any(String));
+      expect(db.tables.resend_contact_syncs.find((r) => r.booking_id === kept.id)?.withdrawn_at).toBeNull();
+    });
+
+    it("a failed Resend push is not stamped (pushed again next run)", async () => {
+      const b = oldBooking({}, "out@example.com");
+      syncedRow(b.id, "out@example.com");
+      db.tables.trip_email_optouts.push({ email: "out@example.com" });
+      contacts.update.mockResolvedValueOnce({ data: null, error: { message: "down", statusCode: 503, name: "application_error" } });
+      await GET(req());
+      expect(db.tables.resend_contact_syncs[0].unsubscribe_pushed_at).toBeNull();
+      await GET(req());
+      expect(contacts.update).toHaveBeenCalledTimes(2);
+      expect(db.tables.resend_contact_syncs[0].unsubscribe_pushed_at).toEqual(expect.any(String));
+    });
+
+    it("a clean-up read that fails pushes nothing (fail closed)", async () => {
+      const b = oldBooking({}, "out@example.com");
+      syncedRow(b.id, "out@example.com");
+      db.tables.review_email_optouts.push({ email: "out@example.com" });
+      db.failAlways("disputes", "select", "boom");
+      const res = await GET(req());
+      expect(res.status).toBe(500);
+      expect(contacts.update).not.toHaveBeenCalled();
+      expect(captureMessage).toHaveBeenCalledWith(expect.stringContaining("nothing was pushed"), "error");
+    });
+
+    it("a staging run only reports the clean-up", async () => {
+      process.env.STRIPE_SECRET_KEY = "sk_test_dummy_for_unit_tests";
+      const b = oldBooking({}, "out@example.com");
+      syncedRow(b.id, "out@example.com");
+      db.tables.review_email_optouts.push({ email: "out@example.com" });
+      const body = await (await GET(req())).json();
+      expect(body).toMatchObject({ dryRun: true, cleanupPlanned: { unsubscribe: 1 } });
+      expect(contacts.update).not.toHaveBeenCalled();
+      expect(db.tables.resend_contact_syncs[0].unsubscribe_pushed_at).toBeNull();
+    });
   });
 });

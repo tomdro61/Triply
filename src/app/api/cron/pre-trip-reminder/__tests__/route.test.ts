@@ -186,4 +186,89 @@ describe("GET /api/cron/pre-trip-reminder", () => {
     expect(res.status).toBe(500);
     expect(resendSend).not.toHaveBeenCalled();
   });
+
+  it("two identical rejections stop the run: both rows back to retry, the third booking untouched, 500", async () => {
+    booking();
+    booking();
+    const third = booking();
+    resendSend.mockResolvedValue({ data: null, error: { message: "Invalid `to` field", statusCode: 422, name: "validation_error" } });
+    const res = await GET(req());
+    expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({ ok: false, stoppedEarly: "systematic_rejection", sent: 0, deferredToNextRun: 1 });
+    expect(resendSend).toHaveBeenCalledTimes(2);
+    expect(db.tables.trip_emails.map((r) => r.status)).toEqual(["retry", "retry"]);
+    expect(db.tables.trip_emails.some((r) => r.booking_id === third.id)).toBe(false);
+  });
+
+  it("a row that keeps failing is given up (failed) after 3 attempts, so it cannot stop every hourly run", async () => {
+    const b = booking();
+    resendSend.mockResolvedValue({ data: null, error: { message: "slow down", statusCode: 429, name: "rate_limit_exceeded" } });
+    // 18:05, 19:05, 20:05 EST: three attempts.
+    for (const t of ["2026-12-15T23:05:00Z", "2026-12-16T00:05:00Z", "2026-12-16T01:05:00Z"]) {
+      vi.setSystemTime(new Date(t));
+      await GET(req());
+    }
+    expect(resendSend).toHaveBeenCalledTimes(3);
+    expect(db.tables.trip_emails).toMatchObject([{ booking_id: b.id, status: "retry", attempts: 3 }]);
+    // 21:05: no fourth send; the row is set to failed.
+    vi.setSystemTime(new Date("2026-12-16T02:05:00Z"));
+    const body = await (await GET(req())).json();
+    expect(body).toMatchObject({ gaveUp: 1, sent: 0 });
+    expect(resendSend).toHaveBeenCalledTimes(3);
+    expect(db.tables.trip_emails).toMatchObject([{ booking_id: b.id, status: "failed", attempts: 3 }]);
+    // And it is never picked again.
+    vi.setSystemTime(new Date("2026-12-16T03:05:00Z"));
+    expect(await (await GET(req())).json()).toMatchObject({ candidates: 0 });
+  });
+
+  it("a re-claim refreshes the address to this run's recipient", async () => {
+    const b = booking({ stripe_payment_intent_id: "pi_x" });
+    db.tables.pending_bookings.push({ stripe_payment_intent_id: "pi_x", customer: { email: "new@example.com", firstName: "Sam" } });
+    db.tables.trip_emails.push({
+      id: "led-1",
+      booking_id: b.id,
+      kind: "pre_trip",
+      status: "retry",
+      email: "old@example.com",
+      livemode: true,
+      attempts: 1,
+      created_at: "2026-12-15T23:00:00Z",
+      claimed_at: "2026-12-15T23:00:00Z",
+      send_started_at: null,
+      sent_at: null,
+    });
+    await GET(req());
+    expect(resendSend.mock.calls[0][0].to).toEqual(["new@example.com"]);
+    expect(db.tables.trip_emails).toMatchObject([{ id: "led-1", status: "sent", email: "new@example.com", attempts: 2 }]);
+  });
+
+  it("never re-claims a retry row written by the other mode's deployment", async () => {
+    const b = booking();
+    db.tables.trip_emails.push({
+      id: "led-1",
+      booking_id: b.id,
+      kind: "pre_trip",
+      status: "retry",
+      email: `account${n}@example.com`,
+      livemode: false,
+      attempts: 1,
+      created_at: "2026-12-15T23:00:00Z",
+      claimed_at: "2026-12-15T23:00:00Z",
+      send_started_at: null,
+      sent_at: null,
+    });
+    expect(await (await GET(req())).json()).toMatchObject({ sent: 0, alreadyClaimed: 1 });
+    expect(resendSend).not.toHaveBeenCalled();
+  });
+
+  it("reads every page of bookings past the 1,000-row page size", async () => {
+    // 1,001 confirmed bookings whose evening has passed (check-in today), then
+    // the one due booking, last in check-in order: on page 2.
+    for (let i = 0; i < 1_001; i++) booking({ check_in: "2026-12-15T10:00:00" });
+    const due = booking({ check_in: "2026-12-16T10:00:00" });
+    const body = await (await GET(req())).json();
+    expect(body.scanned).toBe(1_002);
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(resendSend.mock.calls[0][1]).toEqual({ idempotencyKey: `pre-trip/${due.id}` });
+  });
 });

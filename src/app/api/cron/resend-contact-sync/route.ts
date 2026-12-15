@@ -12,37 +12,59 @@ import {
   ContactSyncError,
   CONTACT_CALL_TIMEOUT_MS,
   LOOKBACK_HOURS,
+  planCleanup,
+  pushUnsubscribe,
+  removeFromOurSegments,
   segmentIdsFromEnv,
   selectContactSyncs,
   SYNC_STATUSES,
   upsertContact,
+  WITHDRAWN_STATUSES,
+  type CleanupPlan,
   type ContactGroup,
+  type OpenSyncRow,
   type SegmentIds,
   type SyncBookingRow,
   type SyncLedgerRow,
 } from "@/lib/trip-emails/contact-sync";
 import {
+  BOOKINGS_READ_CAP,
   chunks,
   DB_TIMEOUT_MS,
   dbSignal,
   errorMessage,
   IN_CHUNK,
   normalizeEmail,
+  readAllDisputedBookingIds,
+  readAllPages,
+  readAllSuppressed,
   readDisputedBookingIds,
   readSuppressed,
   redact,
-  ROW_CAP,
   type Supabase,
 } from "@/lib/trip-emails/shared";
 
 /**
  * GET /api/cron/resend-contact-sync
  *
- * Hourly (vercel.json). Upserts each recently paid booking's guest as a Resend
- * contact (first/last name; properties airport_code, last_checkin,
- * last_checkout) and adds it to ONE segment: EWR → RESEND_SEGMENT_EWR, LAX →
- * RESEND_SEGMENT_LAX, everything else → RESEND_SEGMENT_GENERAL. Rules in
- * src/lib/trip-emails/contact-sync.ts.
+ * Hourly (vercel.json). Two jobs, in this order:
+ *
+ * 1. CLEAN-UP — what Resend must stop doing (src/lib/trip-emails/contact-sync.ts
+ *    planCleanup). For every synced address: an opt-out in ANY of our lists
+ *    (next-trip, review, recovery, newsletter, waitlist) or a Stripe dispute →
+ *    `unsubscribed: true` in Resend, so a broadcast to our segments skips it;
+ *    every synced booking cancelled / refunded / payment_failed → taken out of
+ *    our three segments (still subscribed: they did not ask to stop). Each
+ *    address is pushed once (resend_contact_syncs.unsubscribe_pushed_at /
+ *    withdrawn_at).
+ * 2. SYNC — each recently paid booking's guest is upserted as a Resend contact
+ *    (first/last name; properties airport_code, last_checkin, last_checkout)
+ *    in ONE of our segments: EWR → RESEND_SEGMENT_EWR, LAX →
+ *    RESEND_SEGMENT_LAX, everything else → RESEND_SEGMENT_GENERAL.
+ *
+ * Every read happens before any Resend call, and any read failure (bookings,
+ * opt-outs, disputes, the ledger) fails the run with nothing pushed (500 +
+ * Sentry).
  *
  * WHY A CRON, not a call in the booking flow: it can never block, slow or fail
  * a booking (a Resend outage just leaves rows for the next run), it is
@@ -50,12 +72,13 @@ import {
  * opt-out lists as our other crons in one place.
  *
  * LEDGER: resend_contact_syncs (migration 053), one row per booking: synced |
- * retry (transient, up to MAX_ATTEMPTS) | failed (Resend rejected it).
+ * retry (transient, up to MAX_ATTEMPTS) | failed (Resend rejected it). A run
+ * stopped by OUR fault (two identical rejections, a 401/403) does not use up
+ * an attempt.
  *
  * MODE: only a LIVE deployment writes to Resend, and only live bookings. A
- * test-key run (staging) is a dry run: it reports what it would sync and
- * writes nothing — staging shares the Resend account, so a test booking must
- * never become a real contact.
+ * test-key run (staging) is a dry run: it reports what it would do and writes
+ * nothing — staging shares the Resend account.
  *
  * Gated by RESEND_CONTACT_SYNC_ENABLED=true (merges dark). Needs the three
  * RESEND_SEGMENT_* ids; 503 without any. Auth: Bearer CRON_SECRET.
@@ -65,9 +88,13 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const MAX_GROUPS_PER_RUN = 40;
+/** Addresses cleaned up per run (unsubscribe pushes + segment removals). */
+const MAX_CLEANUPS_PER_RUN = 20;
 const RUN_DEADLINE_MS = 52_000;
-/** Worst case for one contact: three Resend calls + one ledger write. */
-const GROUP_RESERVE_MS = CONTACT_CALL_TIMEOUT_MS * 3 + DB_TIMEOUT_MS;
+/** Worst case for one contact: five Resend calls + ledger writes. */
+const GROUP_RESERVE_MS = CONTACT_CALL_TIMEOUT_MS * 5 + DB_TIMEOUT_MS * 2;
+/** A cancelled / refunded booking is looked for this far back (by updated_at). */
+const WITHDRAW_LOOKBACK_DAYS = 180;
 const ENDPOINT = "/api/cron/resend-contact-sync";
 
 async function respond(body: Record<string, unknown>, status = 200) {
@@ -133,13 +160,82 @@ async function readLedger(supabase: Supabase, ids: string[]): Promise<SyncLedger
   return out;
 }
 
+const openRowSchema = z.object({
+  booking_id: z.string(),
+  email: z.string(),
+  unsubscribe_pushed_at: z.string().nullable(),
+  withdrawn_at: z.string().nullable(),
+});
+
+/** Synced rows the clean-up has not finished with. Paged; throws (fail closed). */
+async function readOpenRows(supabase: Supabase): Promise<OpenSyncRow[]> {
+  const raw = await readAllPages("resend_contact_syncs (open)", BOOKINGS_READ_CAP, (f, t) =>
+    supabase
+      .from("resend_contact_syncs")
+      .select("booking_id, email, unsubscribe_pushed_at, withdrawn_at")
+      .eq("status", "synced")
+      .or("unsubscribe_pushed_at.is.null,withdrawn_at.is.null")
+      .order("booking_id")
+      .range(f, t)
+      .abortSignal(dbSignal())
+  );
+  return raw.map((r) => {
+    const p = openRowSchema.safeParse(r);
+    if (!p.success) throw new Error(`resend_contact_syncs row failed validation: ${p.error.message}`);
+    return {
+      bookingId: p.data.booking_id,
+      email: p.data.email,
+      unsubscribePushed: p.data.unsubscribe_pushed_at !== null,
+      withdrawn: p.data.withdrawn_at !== null,
+    };
+  });
+}
+
+/** Bookings that turned cancelled / refunded / payment_failed / disputed in the
+ *  lookback, by id → status. Paged; throws (fail closed). */
+async function readWithdrawnBookings(supabase: Supabase, nowMs: number): Promise<Map<string, string>> {
+  const since = new Date(nowMs - WITHDRAW_LOOKBACK_DAYS * 86_400_000).toISOString();
+  const raw = await readAllPages("withdrawn bookings", BOOKINGS_READ_CAP, (f, t) =>
+    supabase
+      .from("bookings")
+      .select("id, status")
+      .in("status", [...WITHDRAWN_STATUSES])
+      .gte("updated_at", since)
+      .order("id")
+      .range(f, t)
+      .abortSignal(dbSignal())
+  );
+  const out = new Map<string, string>();
+  for (const r of z.array(z.object({ id: z.string(), status: z.string() })).parse(raw)) out.set(r.id, r.status);
+  return out;
+}
+
+/** Stamps a clean-up column on rows; a failure is captured and the address is
+ *  simply handled again next run (both pushes are idempotent). */
+async function stamp(
+  supabase: Supabase,
+  column: "unsubscribe_pushed_at" | "withdrawn_at",
+  by: { email: string } | { bookingIds: string[] }
+): Promise<boolean> {
+  const nowIso = new Date().toISOString();
+  const base = supabase.from("resend_contact_syncs").update({ [column]: nowIso, updated_at: nowIso });
+  const q = "email" in by ? base.eq("email", by.email).is(column, null) : base.in("booking_id", by.bookingIds);
+  const { error } = await q.abortSignal(dbSignal());
+  if (error) {
+    capture("ledger_write", `${column} not recorded: ${error.message}`);
+    return false;
+  }
+  return true;
+}
+
 /** One ledger row per booking in the group. Returns false when it was not recorded. */
 async function record(
   supabase: Supabase,
   group: ContactGroup,
   segmentId: string,
   status: "synced" | "retry" | "failed",
-  lastError: string | null
+  lastError: string | null,
+  countAttempt: boolean
 ): Promise<boolean> {
   const nowIso = new Date().toISOString();
   let ok = true;
@@ -152,7 +248,7 @@ async function record(
           email: group.email,
           status,
           segment_id: segmentId,
-          attempts: group.attempts + 1,
+          attempts: group.attempts + (countAttempt ? 1 : 0),
           last_error: lastError,
           updated_at: nowIso,
           synced_at: status === "synced" ? nowIso : null,
@@ -168,33 +264,102 @@ async function record(
   return ok;
 }
 
+type StopReason = "config" | "resend_unreachable" | "systematic_rejection";
+
+/** Runs the clean-up plan against Resend. Returns counts and whether a config
+ *  fault (401/403) must stop the run. */
+async function runCleanup(
+  supabase: Supabase,
+  plan: CleanupPlan,
+  segments: SegmentIds,
+  outOfTime: () => boolean
+): Promise<{ counts: Record<string, number>; stopped: StopReason | null }> {
+  const counts = { unsubscribed: 0, removedFromSegments: 0, withdrawnOnly: 0, cleanupFailed: 0, cleanupDeferred: 0, ledgerWriteFailed: 0 };
+  if (plan.withdrawOnly.length > 0) {
+    if (await stamp(supabase, "withdrawn_at", { bookingIds: plan.withdrawOnly })) counts.withdrawnOnly = plan.withdrawOnly.length;
+    else counts.ledgerWriteFailed++;
+  }
+  const jobs: Array<{ kind: "unsubscribe"; email: string } | { kind: "remove"; email: string; bookingIds: string[] }> = [
+    ...plan.unsubscribe.map((u) => ({ kind: "unsubscribe" as const, email: u.email })),
+    ...plan.removeFromSegments.map((r) => ({ kind: "remove" as const, email: r.email, bookingIds: r.bookingIds })),
+  ];
+  let failuresInARow = 0;
+  for (const [i, job] of jobs.entries()) {
+    if (i >= MAX_CLEANUPS_PER_RUN || outOfTime()) {
+      counts.cleanupDeferred = jobs.length - i;
+      break;
+    }
+    try {
+      if (job.kind === "unsubscribe") await pushUnsubscribe(job.email);
+      else await removeFromOurSegments(job.email, segments);
+    } catch (error) {
+      const message = redact(errorMessage(error)).slice(0, 500);
+      if (classifySyncFailure(error) === "config") {
+        capture("resend_cleanup", message);
+        counts.cleanupDeferred = jobs.length - i;
+        return { counts, stopped: "config" };
+      }
+      counts.cleanupFailed++;
+      capture("resend_cleanup", message);
+      if (++failuresInARow >= 3) {
+        counts.cleanupDeferred = jobs.length - i - 1;
+        alarm("resend_contact_sync_cleanup_stopped", "resend-contact-sync: three clean-up calls in a row failed; clean-up stopped for this run", "error", { error: message });
+        return { counts, stopped: "resend_unreachable" };
+      }
+      continue;
+    }
+    failuresInARow = 0;
+    if (job.kind === "unsubscribe") {
+      counts.unsubscribed++;
+      if (!(await stamp(supabase, "unsubscribe_pushed_at", { email: job.email }))) counts.ledgerWriteFailed++;
+    } else {
+      counts.removedFromSegments++;
+      if (!(await stamp(supabase, "withdrawn_at", { bookingIds: job.bookingIds }))) counts.ledgerWriteFailed++;
+    }
+  }
+  if (counts.cleanupFailed > 0 || counts.ledgerWriteFailed > 0) {
+    alarm(
+      "resend_contact_sync_cleanup_failures",
+      `resend-contact-sync: ${counts.cleanupFailed} clean-up call(s) and ${counts.ledgerWriteFailed} ledger write(s) failed; retried next run`,
+      "warning"
+    );
+  }
+  return { counts, stopped: null };
+}
+
 async function run(segments: SegmentIds, live: boolean) {
   const nowMs = Date.now();
   const supabase = await createAdminClient();
+  const outOfTime = () => Date.now() - nowMs + GROUP_RESERVE_MS > RUN_DEADLINE_MS;
   const since = new Date(nowMs - LOOKBACK_HOURS * 3_600_000).toISOString();
-  const { data, error } = await supabase
-    .from("bookings")
-    .select(BOOKING_COLS)
-    .in("status", [...SYNC_STATUSES])
-    .gte("created_at", since)
-    // Live bookings only, on every run (a dry run reports the same set).
-    .or("livemode.is.null,livemode.eq.true")
-    .order("created_at", { ascending: true })
-    .limit(ROW_CAP)
-    .abortSignal(dbSignal());
-  if (error) return fail("bookings_read", `bookings read failed: ${error.message}`);
-  const rawRows: unknown[] = data ?? [];
-  if (rawRows.length >= ROW_CAP) {
-    alarm("resend_contact_sync_row_cap", `resend-contact-sync: bookings read hit the ${ROW_CAP}-row cap; some contacts wait for a later run`, "warning");
+
+  // ---- Every read first; any failure → 500, nothing pushed ----
+  let rawRows: unknown[];
+  try {
+    rawRows = await readAllPages("bookings", BOOKINGS_READ_CAP, (f, t) =>
+      supabase
+        .from("bookings")
+        .select(BOOKING_COLS)
+        .in("status", [...SYNC_STATUSES])
+        .gte("created_at", since)
+        // Live bookings only, on every run (a dry run reports the same set).
+        .or("livemode.is.null,livemode.eq.true")
+        .order("created_at", { ascending: true })
+        .order("id")
+        .range(f, t)
+        .abortSignal(dbSignal())
+    );
+  } catch (e) {
+    return fail("bookings_read", errorMessage(e));
   }
   const { rows, invalid } = parseBookingRows(rawRows);
   if (invalid > 0) capture("bookings_parse", `${invalid} bookings row(s) failed validation and were skipped`);
-  if (rows.length === 0) return respond({ ok: true, live, dryRun: !live, scanned: rawRows.length, invalidRows: invalid, synced: 0 });
 
   let recipients: Awaited<ReturnType<typeof attachRecipients>>;
   let ledger: SyncLedgerRow[];
   let suppressed: Set<string>;
   let disputed: Set<string>;
+  let plan: CleanupPlan;
   try {
     recipients = await attachRecipients(supabase, rows);
     const ids = rows.map((r) => r.id);
@@ -204,7 +369,14 @@ async function run(segments: SegmentIds, live: boolean) {
     ledger = await readLedger(supabase, ids);
     suppressed = await readSuppressed(supabase, emails);
     disputed = await readDisputedBookingIds(supabase, ids);
+    // Clean-up inputs.
+    const open = await readOpenRows(supabase);
+    plan =
+      open.length === 0
+        ? { unsubscribe: [], removeFromSegments: [], withdrawOnly: [] }
+        : planCleanup(open, await readWithdrawnBookings(supabase, nowMs), await readAllDisputedBookingIds(supabase), await readAllSuppressed(supabase));
   } catch (e) {
+    alarm("resend_contact_sync_read_failed", "resend-contact-sync: a read failed; nothing was pushed to Resend this run", "error");
     return fail("state_read", errorMessage(e));
   }
   if (recipients.noGuest.length > 0) {
@@ -234,6 +406,13 @@ async function run(segments: SegmentIds, live: boolean) {
     suppressed,
     disputedBookingIds: disputed,
   });
+  if (selection.skipped.outOfAttempts > 0) {
+    alarm(
+      "resend_contact_sync_out_of_attempts",
+      `resend-contact-sync: ${selection.skipped.outOfAttempts} booking(s) used every sync attempt and are no longer tried — check last_error in resend_contact_syncs and reset attempts to retry`,
+      "error"
+    );
+  }
   const report = {
     live,
     scanned: rawRows.length,
@@ -246,37 +425,49 @@ async function run(segments: SegmentIds, live: boolean) {
       general: selection.groups.filter((g) => g.segment === "general").length,
     },
     skipped: selection.skipped,
+    cleanupPlanned: {
+      unsubscribe: plan.unsubscribe.length,
+      removeFromSegments: plan.removeFromSegments.length,
+      withdrawOnly: plan.withdrawOnly.length,
+    },
   };
   if (!live) {
     // Dry run: counts only, no address, no Resend call, no ledger write.
     return respond({ ok: !recipients.drift, dryRun: true, ...report }, recipients.drift ? 500 : 200);
   }
 
+  // ---- 1. Clean-up (opt-outs first: they matter most) ----
+  const cleanup = await runCleanup(supabase, plan, segments, outOfTime);
+  if (cleanup.stopped === "config") {
+    return respond({ ok: false, stoppedEarly: "config", ...report, ...cleanup.counts, synced: 0 }, 500);
+  }
+
+  // ---- 2. Sync ----
   const result = { synced: 0, retry: 0, failed: 0, ledgerWriteFailed: 0, deferredToNextRun: 0 };
-  let stoppedEarly: "config" | "resend_unreachable" | "systematic_rejection" | null = null;
+  let stoppedEarly: StopReason | null = null;
   let transientInARow = 0;
   let lastRejection: { key: string; group: ContactGroup } | null = null;
   for (const [i, group] of selection.groups.entries()) {
-    if (i >= MAX_GROUPS_PER_RUN || Date.now() - nowMs + GROUP_RESERVE_MS > RUN_DEADLINE_MS) {
+    if (i >= MAX_GROUPS_PER_RUN || outOfTime()) {
       result.deferredToNextRun = selection.groups.length - i;
       break;
     }
     const segmentId = segments[group.segment];
     try {
-      await upsertContact(group, segmentId);
+      await upsertContact(group, segments);
     } catch (error) {
       const message = redact(errorMessage(error)).slice(0, 500);
       const kind = classifySyncFailure(error);
       if (kind === "config") {
         capture("resend", message);
-        // Not this contact's fault: leave it for a later run, untouched.
+        // Our key or domain, not this contact: untouched, no attempt used.
         result.deferredToNextRun = selection.groups.length - i;
         stoppedEarly = "config";
         break;
       }
       if (kind === "retry") {
         result.retry++;
-        if (!(await record(supabase, group, segmentId, "retry", message))) result.ledgerWriteFailed++;
+        if (!(await record(supabase, group, segmentId, "retry", message, true))) result.ledgerWriteFailed++;
         lastRejection = null;
         if (++transientInARow >= 3) {
           result.deferredToNextRun = selection.groups.length - i - 1;
@@ -291,9 +482,11 @@ async function run(segments: SegmentIds, live: boolean) {
       if (lastRejection && lastRejection.key === key) {
         // The same rejection twice in a row is our payload or setup (a contact
         // property not created in Resend, the plan's contact cap): put both
-        // back for a later run instead of burning every contact as failed.
-        if (!(await record(supabase, group, segmentId, "retry", message))) result.ledgerWriteFailed++;
-        if (!(await record(supabase, lastRejection.group, segments[lastRejection.group.segment], "retry", message))) result.ledgerWriteFailed++;
+        // back for a later run WITHOUT using an attempt, instead of burning
+        // every contact as failed. The alarm repeats each run until fixed.
+        if (!(await record(supabase, group, segmentId, "retry", message, false))) result.ledgerWriteFailed++;
+        const prev = lastRejection.group;
+        if (!(await record(supabase, prev, segments[prev.segment], "retry", message, false))) result.ledgerWriteFailed++;
         result.failed--;
         result.retry += 2;
         result.deferredToNextRun = selection.groups.length - i - 1;
@@ -308,20 +501,24 @@ async function run(segments: SegmentIds, live: boolean) {
       }
       capture("resend", message);
       result.failed++;
-      if (!(await record(supabase, group, segmentId, "failed", message))) result.ledgerWriteFailed++;
+      if (!(await record(supabase, group, segmentId, "failed", message, true))) result.ledgerWriteFailed++;
       lastRejection = { key, group };
       continue;
     }
     transientInARow = 0;
     lastRejection = null;
     result.synced++;
-    if (!(await record(supabase, group, segmentId, "synced", null))) result.ledgerWriteFailed++;
+    if (!(await record(supabase, group, segmentId, "synced", null, true))) result.ledgerWriteFailed++;
   }
 
   if (result.deferredToNextRun > 0) {
     alarm("resend_contact_sync_deferred", `resend-contact-sync: ${result.deferredToNextRun} contact(s) deferred to the next run`, "warning");
   }
   const attempted = result.synced + result.retry + result.failed;
-  const allFailed = (attempted > 0 && result.synced === 0) || (stoppedEarly !== null && result.synced === 0) || recipients.drift;
-  return respond({ ok: !allFailed, stoppedEarly, guestDrift: recipients.drift, ...report, ...result }, allFailed ? 500 : 200);
+  const allFailed =
+    (attempted > 0 && result.synced === 0) || (stoppedEarly !== null && result.synced === 0) || recipients.drift || cleanup.stopped !== null;
+  return respond(
+    { ok: !allFailed, stoppedEarly: stoppedEarly ?? cleanup.stopped, guestDrift: recipients.drift, ...report, ...cleanup.counts, ...result },
+    allFailed ? 500 : 200
+  );
 }

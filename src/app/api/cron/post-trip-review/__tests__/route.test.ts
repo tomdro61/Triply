@@ -70,6 +70,7 @@ beforeEach(() => {
     booking_reviews: [],
     review_email_optouts: [],
     checkout_recovery_optouts: [],
+    trip_email_optouts: [],
     newsletter_subscribers: [],
     booking_waitlist: [],
   };
@@ -304,6 +305,24 @@ describe("GET /api/cron/post-trip-review", () => {
     expect(body).toMatchObject({ sent: 1 });
     expect(body.skipped.optedOut).toBe(4);
     expect(resendSend.mock.calls[0][0].to).toEqual([e]);
+  });
+
+  it("skips an address that opted out of the next-trip email (trip_email_optouts, migration 053)", async () => {
+    const emailOf = (b: { customer_id: string }) =>
+      String(db.tables.customers.find((c) => c.id === b.customer_id)?.email);
+    const [a, b] = [booking(), booking()].map(emailOf);
+    db.tables.trip_email_optouts.push({ email: a });
+    const body = await (await GET(req())).json();
+    expect(body).toMatchObject({ sent: 1 });
+    expect(body.skipped.optedOut).toBe(1);
+    expect(resendSend.mock.calls[0][0].to).toEqual([b]);
+  });
+
+  it("sends nothing when the next-trip opt-out list cannot be read (fail closed)", async () => {
+    booking();
+    db.failOnce("trip_email_optouts", "select", "boom");
+    expect((await GET(req())).status).toBe(500);
+    expect(resendSend).not.toHaveBeenCalled();
   });
 
   it("sends nothing when an opt-out list cannot be read (fail closed)", async () => {

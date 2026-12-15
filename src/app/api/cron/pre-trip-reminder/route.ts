@@ -11,13 +11,14 @@ import { alarm, LEDGER_COLS, sendAll, sweepStaleClaims, toLedgerRow, type TripLe
 import { selectPreTripSends, type PreTripBookingRow } from "@/lib/trip-emails/pre-trip-select";
 import { buildPreTripEmail } from "@/lib/trip-emails/pre-trip-email";
 import {
+  BOOKINGS_READ_CAP,
   chunks,
   dbSignal,
   errorMessage,
   IN_CHUNK,
+  readAllPages,
   readDisputedBookingIds,
   redact,
-  ROW_CAP,
 } from "@/lib/trip-emails/shared";
 
 /**
@@ -99,15 +100,20 @@ async function run(live: boolean) {
   // lot-local decision.
   const from = new Date(nowMs - 86_400_000).toISOString().slice(0, 10);
   const to = new Date(nowMs + 3 * 86_400_000).toISOString().slice(0, 10);
-  const base = supabase.from("bookings").select(BOOKING_COLS).eq("status", "confirmed").gte("check_in", from).lt("check_in", to);
-  const { data, error } = await (live ? base.or("livemode.is.null,livemode.eq.true") : base.eq("livemode", false))
-    .order("check_in", { ascending: true })
-    .limit(ROW_CAP)
-    .abortSignal(dbSignal());
-  if (error) return fail("bookings_read", `bookings read failed: ${error.message}`);
-  const rawRows: unknown[] = data ?? [];
-  if (rawRows.length >= ROW_CAP) {
-    alarm("pre_trip_reminder_row_cap", `pre-trip-reminder: bookings read hit the ${ROW_CAP}-row cap; some trips may be skipped`, "warning");
+  // Every page: a due booking must never be cut off by a row cap. Past
+  // BOOKINGS_READ_CAP the run fails (500 + Sentry) rather than judge part.
+  let rawRows: unknown[];
+  try {
+    rawRows = await readAllPages("bookings", BOOKINGS_READ_CAP, (f, t) => {
+      const base = supabase.from("bookings").select(BOOKING_COLS).eq("status", "confirmed").gte("check_in", from).lt("check_in", to);
+      return (live ? base.or("livemode.is.null,livemode.eq.true") : base.eq("livemode", false))
+        .order("check_in", { ascending: true })
+        .order("id")
+        .range(f, t)
+        .abortSignal(dbSignal());
+    });
+  } catch (e) {
+    return fail("bookings_read", errorMessage(e));
   }
   const { rows, invalid } = parseBookingRows(rawRows);
   if (invalid > 0) {

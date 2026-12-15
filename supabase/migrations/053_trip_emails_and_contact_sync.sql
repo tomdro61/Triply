@@ -19,7 +19,11 @@
 -- and skip, so a booking never gets the same email twice. 429 → 'retry'
 -- (re-claimed by a later run with a conditional UPDATE); a rejection →
 -- 'failed'; an unknown outcome (timeout, 5xx, idempotency conflict) →
--- 'unconfirmed', never retried. send_started_at is stamped right before the
+-- 'unconfirmed', never retried. `attempts` counts the claims (the INSERT is
+-- 1, each re-claim of a 'retry' row adds 1); a 'retry' row that has used
+-- MAX_SEND_ATTEMPTS (3, src/lib/trip-emails/ledger.ts) is set to 'failed'
+-- instead of re-claimed, so one bad row cannot stop every hourly run.
+-- send_started_at is stamped right before the
 -- Resend call: an old 'claimed' row with it NULL provably never reached Resend
 -- and is removed by the cron; one with it set is alarmed for a human.
 --   kind 'pre_trip'  — transactional reminder, the evening before check-in.
@@ -41,6 +45,15 @@
 -- claim/unconfirmed states: 'synced', 'retry' (transient Resend fault, tried
 -- again next run up to the cron's attempt cap) or 'failed' (Resend rejected
 -- this contact). segment_id records which segment the contact was added to.
+-- `email` is the Resend contact's address (lowercased): the only link from a
+-- synced booking to its contact, read by the cron's two clean-up sweeps:
+--   unsubscribe_pushed_at — set once the address's opt-out (any of our
+--     opt-out lists) or a Stripe dispute has been pushed to Resend as
+--     unsubscribed: true. Stamped on every row of the address, so each
+--     address is pushed once.
+--   withdrawn_at — set once the booking turned cancelled / refunded /
+--     payment_failed / disputed and was handled (the contact is removed from
+--     our segments when the address has no other synced booking still valid).
 --
 -- All three tables are server-only: RLS on, no policies, and the 029/031/037
 -- REVOKE/GRANT pair — only the service role reads or writes them.
@@ -58,6 +71,7 @@ CREATE TABLE IF NOT EXISTS trip_emails (
   email TEXT NOT NULL,
   livemode BOOLEAN NOT NULL,
   last_error TEXT,
+  attempts INT NOT NULL DEFAULT 1,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   -- The most recent claim (first INSERT or a re-claim of a 'retry' row).
   claimed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -67,7 +81,8 @@ CREATE TABLE IF NOT EXISTS trip_emails (
   CONSTRAINT trip_emails_booking_kind_unique UNIQUE (booking_id, kind),
   CONSTRAINT trip_emails_kind_check CHECK (kind IN ('pre_trip', 'next_trip')),
   CONSTRAINT trip_emails_status_check CHECK (status IN ('claimed', 'retry', 'sent', 'failed', 'unconfirmed')),
-  CONSTRAINT trip_emails_email_lowercase CHECK (email = lower(email))
+  CONSTRAINT trip_emails_email_lowercase CHECK (email = lower(email)),
+  CONSTRAINT trip_emails_attempts_check CHECK (attempts >= 1)
 );
 
 -- The stale-claim scan (status = 'claimed' AND claimed_at < …) runs every run.
@@ -107,9 +122,16 @@ CREATE TABLE IF NOT EXISTS resend_contact_syncs (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   synced_at TIMESTAMPTZ,
+  unsubscribe_pushed_at TIMESTAMPTZ,
+  withdrawn_at TIMESTAMPTZ,
   CONSTRAINT resend_contact_syncs_status_check CHECK (status IN ('synced', 'retry', 'failed')),
   CONSTRAINT resend_contact_syncs_email_lowercase CHECK (email = lower(email))
 );
+
+-- Both sweeps read the synced rows not yet handled, every hour.
+CREATE INDEX IF NOT EXISTS idx_resend_contact_syncs_open
+  ON resend_contact_syncs (email)
+  WHERE status = 'synced' AND (unsubscribe_pushed_at IS NULL OR withdrawn_at IS NULL);
 
 ALTER TABLE resend_contact_syncs ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE resend_contact_syncs FROM PUBLIC, anon, authenticated;

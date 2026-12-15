@@ -1,14 +1,14 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-const { db, resendSend } = await vi.hoisted(async () => {
+const { db, resendSend, contacts } = await vi.hoisted(async () => {
   const { FakeSupabase } = await import("@/lib/booking/__tests__/supabase-fake");
-  return { db: new FakeSupabase(), resendSend: vi.fn() };
+  return { db: new FakeSupabase(), resendSend: vi.fn(), contacts: { get: vi.fn(), update: vi.fn() } };
 });
 
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: async () => db }));
 vi.mock("@/lib/resend/client", () => ({
-  resend: { emails: { send: resendSend } },
+  resend: { emails: { send: resendSend }, contacts },
   FROM_EMAIL: "Triply <bookings@triplypro.com>",
 }));
 vi.mock("@sentry/nextjs", () => ({
@@ -82,6 +82,9 @@ beforeEach(() => {
   db.tables = emptyTables();
   resendSend.mockReset();
   resendSend.mockResolvedValue({ data: { id: "email_1" }, error: null });
+  // Default: Resend holds no contact for the address.
+  contacts.get.mockReset().mockResolvedValue({ data: null, error: { message: "Contact not found", statusCode: 404, name: "not_found" } });
+  contacts.update.mockReset().mockResolvedValue({ data: { id: "c1" }, error: null });
   process.env.NEXT_TRIP_EMAILS_ENABLED = "true";
   process.env.TRIPLY_POSTAL_ADDRESS = "88 Broadway, Revere, MA 02151";
   process.env.STRIPE_SECRET_KEY = "sk_live_dummy_for_unit_tests";
@@ -187,6 +190,7 @@ describe("GET /api/cron/next-trip", () => {
       kind: "next_trip",
       status: "sent",
       email: "repeat@example.com",
+      livemode: true,
       created_at: "2026-10-20T15:00:00Z",
       claimed_at: "2026-10-20T15:00:00Z",
       sent_at: "2026-10-20T15:00:02Z",
@@ -194,6 +198,61 @@ describe("GET /api/cron/next-trip", () => {
     const body = await (await GET(req())).json();
     expect(body.skipped.recentlyEmailed).toBe(1);
     expect(resendSend).not.toHaveBeenCalled();
+  });
+
+  it("a staging (test-mode) next-trip email does not count toward a live address's 90-day cap", async () => {
+    booking({}, "repeat@example.com");
+    db.tables.trip_emails.push({
+      id: "led-1",
+      booking_id: "00000000-0000-4000-8000-0000000000fe",
+      kind: "next_trip",
+      status: "sent",
+      email: "repeat@example.com",
+      livemode: false,
+      created_at: "2026-10-20T15:00:00Z",
+      claimed_at: "2026-10-20T15:00:00Z",
+      sent_at: "2026-10-20T15:00:02Z",
+    });
+    expect(await (await GET(req())).json()).toMatchObject({ sent: 1 });
+  });
+
+  it("skips an address that unsubscribed in Resend (e.g. from a broadcast); nothing is claimed", async () => {
+    booking({}, "gone@example.com");
+    contacts.get.mockResolvedValue({ data: { id: "c", email: "gone@example.com", unsubscribed: true }, error: null });
+    const body = await (await GET(req())).json();
+    expect(body).toMatchObject({ sent: 0, precheckSkipped: 1 });
+    expect(resendSend).not.toHaveBeenCalled();
+    expect(db.tables.trip_emails).toEqual([]);
+  });
+
+  it("sends to a subscribed Resend contact", async () => {
+    booking({}, "here@example.com");
+    contacts.get.mockResolvedValue({ data: { id: "c", email: "here@example.com", unsubscribed: false }, error: null });
+    expect(await (await GET(req())).json()).toMatchObject({ sent: 1 });
+  });
+
+  it("an unreadable Resend state sends nothing; two in a row stop the run", async () => {
+    booking();
+    booking();
+    booking();
+    contacts.get.mockResolvedValue({ data: null, error: { message: "down", statusCode: 500, name: "application_error" } });
+    const res = await GET(req());
+    expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({ sent: 0, precheckUnknown: 2, stoppedEarly: "precheck" });
+    expect(resendSend).not.toHaveBeenCalled();
+    expect(db.tables.trip_emails).toEqual([]);
+  });
+
+  it("the unsubscribe link also marks the address unsubscribed in Resend (best effort)", async () => {
+    booking({}, "leaving@example.com");
+    await GET(req());
+    const url = resendSend.mock.calls[0][0].headers["List-Unsubscribe"].slice(1, -1);
+    contacts.update.mockResolvedValueOnce({ data: null, error: { message: "down", statusCode: 503, name: "application_error" } });
+    // Resend failing does not undo the opt-out.
+    const res = await UNSUBSCRIBE(new NextRequest(url, { method: "POST" }));
+    expect(res.status).toBe(200);
+    expect(contacts.update).toHaveBeenCalledWith({ email: "leaving@example.com", unsubscribed: true });
+    expect(db.tables.trip_email_optouts).toMatchObject([{ email: "leaving@example.com" }]);
   });
 
   it("the unsubscribe link opts the address out, and the next run skips it", async () => {

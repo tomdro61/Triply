@@ -85,7 +85,21 @@ describe("selectPreTripSends — booked late", () => {
     expect(selectPreTripSends([row({ createdAt: "2026-12-15T15:00:00Z" })], [], NOW, live).candidates).toHaveLength(1);
   });
 
-  it("skips when created_at is missing or unreadable (fail closed)", () => {
+  it("skips a booking made within 6 h of the 18:00 window (no reminder right after the confirmation)", () => {
+    // Check-in 23:00 on the 16th; booked 13:00 EST on the 15th = 34 h ahead, but 5 h before 18:00.
+    const r = row({ checkIn: "2026-12-16T23:00:00", createdAt: "2026-12-15T18:00:00Z" });
+    const s = selectPreTripSends([r], [], NOW, live);
+    expect(s.candidates).toHaveLength(0);
+    expect(s.skipped.bookedRecently).toBe(1);
+  });
+
+  it("sends when booked exactly 6 h before the window", () => {
+    // 12:00 EST on the 15th.
+    const r = row({ checkIn: "2026-12-16T23:00:00", createdAt: "2026-12-15T17:00:00Z" });
+    expect(selectPreTripSends([r], [], NOW, live).candidates).toHaveLength(1);
+  });
+
+    it("skips when created_at is missing or unreadable (fail closed)", () => {
     const s = selectPreTripSends([row({ createdAt: null }), row({ createdAt: "garbage" })], [], NOW, live);
     expect(s.skipped.bookedLate).toBe(2);
   });

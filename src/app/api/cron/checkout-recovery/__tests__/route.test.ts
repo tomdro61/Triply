@@ -134,6 +134,7 @@ beforeEach(() => {
     pending_bookings: [],
     checkout_recovery_emails: [],
     checkout_recovery_optouts: [],
+    trip_email_optouts: [],
     newsletter_subscribers: [],
     booking_waitlist: [],
   };
@@ -636,6 +637,25 @@ describe("GET /api/cron/checkout-recovery — suppression", () => {
     const res = await GET(req());
     expect(sentTo().sort()).toEqual(["fine@example.com", "news-subscribed@example.com"]);
     expect((await res.json()).suppressed).toBe(3);
+  });
+
+  it("honours a next-trip email opt-out (trip_email_optouts, migration 053)", async () => {
+    stripePis = [
+      pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "trip-optout@example.com" } }),
+      pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "fine@example.com" } }),
+    ];
+    db.tables.trip_email_optouts = [{ email: "trip-optout@example.com" }];
+    const res = await GET(req());
+    expect(sentTo()).toEqual(["fine@example.com"]);
+    expect((await res.json()).suppressed).toBe(1);
+  });
+
+  it("fails CLOSED (500, nothing sent) when the next-trip opt-out list cannot be read", async () => {
+    stripePis = [pi()];
+    db.failOnce("trip_email_optouts", "select", "connection reset");
+    const res = await GET(req());
+    expect(res.status).toBe(500);
+    expect(resendSend).not.toHaveBeenCalled();
   });
 
   it("fails CLOSED (500, nothing sent) when the opt-out list cannot be read", async () => {

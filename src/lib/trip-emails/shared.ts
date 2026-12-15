@@ -27,6 +27,9 @@ export const ROW_CAP = 1000;
 export const IN_CHUNK = 150;
 /** Addresses per opt-out lookup; small enough that a full page means trouble. */
 const SUPPRESSION_CHUNK = 50;
+/** The most rows a cron's bookings read pages through; past it the run fails
+ *  (500 + Sentry) rather than judge a partial set. */
+export const BOOKINGS_READ_CAP = 10_000;
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -41,6 +44,27 @@ export function normalizeEmail(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const e = raw.trim().toLowerCase();
   return EMAIL_RE.test(e) ? e : null;
+}
+
+/** Every page of a query in a stable order (the caller orders by a unique
+ *  key last), up to `cap` rows. Throws on a read error, and when the rows run
+ *  past `cap` — the caller fails closed instead of judging a partial set. */
+export async function readAllPages(
+  label: string,
+  cap: number,
+  page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>
+): Promise<unknown[]> {
+  const rows: unknown[] = [];
+  for (let from = 0; from <= cap; from += ROW_CAP) {
+    const to = Math.min(from + ROW_CAP - 1, cap);
+    const { data, error } = await page(from, to);
+    if (error) throw new Error(`${label} read failed: ${error.message}`);
+    const got = data ?? [];
+    rows.push(...got);
+    if (got.length < to - from + 1) break;
+  }
+  if (rows.length > cap) throw new Error(`${label} read exceeds ${cap} rows; refusing to judge a partial set`);
+  return rows;
 }
 
 export function redact(s: string): string {
@@ -182,6 +206,44 @@ export async function readSuppressed(supabase: Supabase, emails: string[]): Prom
       for (const r of unsub.parse(res.data ?? [])) if (r.unsubscribed_at) out.add(r.email.trim().toLowerCase());
     });
   }
+  return out;
+}
+
+/** The most opt-out rows per table the contact sync's opt-out push reads. */
+export const OPTOUTS_READ_CAP = 50_000;
+
+/** EVERY opted-out address in the five sources readSuppressed checks — the
+ *  contact sync pushes these to Resend. Paged; throws on a read error or past
+ *  OPTOUTS_READ_CAP rows in a table (fail closed: nothing is pushed). */
+export async function readAllSuppressed(supabase: Supabase): Promise<Set<string>> {
+  const out = new Set<string>();
+  const rowSchema = z.object({ email: z.string() });
+  for (const table of [...OPTOUT_TABLES, ...UNSUBSCRIBE_TABLES]) {
+    const optedOutOnly = (UNSUBSCRIBE_TABLES as readonly string[]).includes(table);
+    const rows = await readAllPages(table, OPTOUTS_READ_CAP, (f, t) => {
+      const q = supabase.from(table).select("email");
+      return (optedOutOnly ? q.not("unsubscribed_at", "is", null) : q)
+        .order("email")
+        .range(f, t)
+        .abortSignal(dbSignal());
+    });
+    for (const raw of rows) {
+      const p = rowSchema.safeParse(raw);
+      if (!p.success) throw new Error(`${table} row failed validation: ${p.error.message}`);
+      out.add(p.data.email.trim().toLowerCase());
+    }
+  }
+  return out;
+}
+
+/** Every booking id with a Stripe dispute on record (the table is small; paged,
+ *  fails closed). */
+export async function readAllDisputedBookingIds(supabase: Supabase): Promise<Set<string>> {
+  const rows = await readAllPages("disputes", BOOKINGS_READ_CAP, (f, t) =>
+    supabase.from("disputes").select("booking_id").order("booking_id").range(f, t).abortSignal(dbSignal())
+  );
+  const out = new Set<string>();
+  for (const r of z.array(z.object({ booking_id: z.string().nullable() })).parse(rows)) if (r.booking_id) out.add(r.booking_id);
   return out;
 }
 

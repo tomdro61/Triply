@@ -26,6 +26,7 @@ export const CONTACT_CALL_TIMEOUT_MS = 8_000;
 export const SYNC_STATUSES: readonly string[] = ["confirmed", "completed"];
 
 export type SegmentKey = "ewr" | "lax" | "general";
+export const SEGMENT_KEYS: readonly SegmentKey[] = ["ewr", "lax", "general"];
 export type SegmentIds = Record<SegmentKey, string>;
 
 export function segmentKeyFor(airportCode: string | null): SegmentKey {
@@ -193,6 +194,75 @@ export function selectContactSyncs(
   return { groups, skipped };
 }
 
+// --- Clean-up: what Resend must stop doing -------------------------------------
+
+/** Booking statuses that end a synced booking's place in our segments. */
+export const WITHDRAWN_STATUSES: readonly string[] = ["cancelled", "refunded", "payment_failed", "disputed"];
+
+/** A synced resend_contact_syncs row not yet fully handled by the clean-up. */
+export interface OpenSyncRow {
+  bookingId: string;
+  email: string;
+  unsubscribePushed: boolean;
+  withdrawn: boolean;
+}
+
+export interface CleanupPlan {
+  /** Push unsubscribed: true: an opt-out in any of our lists, or a Stripe
+   *  dispute on one of the address's bookings. Then stamp
+   *  unsubscribe_pushed_at on every row of the address (pushed once). */
+  unsubscribe: Array<{ email: string; reason: "opted_out" | "disputed" }>;
+  /** Take out of our segments (still subscribed): every one of the address's
+   *  synced bookings is cancelled / refunded / payment_failed. Then stamp
+   *  withdrawn_at on those rows. */
+  removeFromSegments: Array<{ email: string; bookingIds: string[] }>;
+  /** Cancelled bookings of an address that still has a valid synced booking:
+   *  the contact stays (it is still a customer); only withdrawn_at is stamped. */
+  withdrawOnly: string[];
+}
+
+/**
+ * PURE. Decides the clean-up from the open ledger rows, the bookings now in a
+ * WITHDRAWN_STATUSES status (by id), the disputes on record and every opted-out
+ * address.
+ *
+ * Why cancelled/refunded only REMOVES from segments and does not unsubscribe:
+ * the person did not ask to stop hearing from us, and a later booking puts
+ * them back in a segment. A dispute is a chargeback — we stop marketing to
+ * that address entirely, as an opt-out. An address with another synced
+ * booking still valid keeps its contact as it is (simple rule: a customer is a
+ * customer; its segment is the latest synced trip's).
+ */
+export function planCleanup(
+  open: readonly OpenSyncRow[],
+  withdrawnBookingStatus: ReadonlyMap<string, string>,
+  disputedBookingIds: ReadonlySet<string>,
+  suppressed: ReadonlySet<string>
+): CleanupPlan {
+  const plan: CleanupPlan = { unsubscribe: [], removeFromSegments: [], withdrawOnly: [] };
+  const byEmail = new Map<string, OpenSyncRow[]>();
+  for (const r of open) {
+    const list = byEmail.get(r.email) ?? [];
+    list.push(r);
+    byEmail.set(r.email, list);
+  }
+  for (const [email, rows] of byEmail) {
+    const disputed = rows.some((r) => disputedBookingIds.has(r.bookingId) || withdrawnBookingStatus.get(r.bookingId) === "disputed");
+    const notPushed = rows.some((r) => !r.unsubscribePushed);
+    if (notPushed && (suppressed.has(email) || disputed)) {
+      plan.unsubscribe.push({ email, reason: suppressed.has(email) ? "opted_out" : "disputed" });
+      continue;
+    }
+    if (rows.some((r) => r.unsubscribePushed)) continue; // already unsubscribed in Resend
+    const pending = rows.filter((r) => !r.withdrawn && withdrawnBookingStatus.has(r.bookingId));
+    if (pending.length === 0) continue;
+    const stillValid = rows.some((r) => !r.withdrawn && !withdrawnBookingStatus.has(r.bookingId));
+    if (stillValid) plan.withdrawOnly.push(...pending.map((r) => r.bookingId));
+    else plan.removeFromSegments.push({ email, bookingIds: pending.map((r) => r.bookingId) });
+  }
+  return plan;
+}
+
 /** retry = transient (429, 5xx, timeout, network); config = our key/domain
  *  (401/403, stop the run); permanent = Resend rejected this contact. */
 export type SyncFailure = "retry" | "config" | "permanent";
@@ -219,7 +289,7 @@ export function classifySyncFailure(error: unknown): SyncFailure {
 
 type ResendResult = { error: { message: string; statusCode?: unknown; name?: unknown } | null };
 
-async function bounded(label: string, call: Promise<ResendResult>): Promise<ResendResult> {
+async function bounded<T extends ResendResult>(label: string, call: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(
@@ -244,13 +314,23 @@ function toError(label: string, error: NonNullable<ResendResult["error"]>): Cont
 
 const isNotFound = (e: NonNullable<ResendResult["error"]>) => e.statusCode === 404 || e.name === "not_found";
 
+/** Removes the contact from one segment; "not a member" / no such contact is
+ *  the outcome we wanted. Throws ContactSyncError. */
+async function leaveSegment(email: string, segmentId: string): Promise<void> {
+  const removed = await bounded("segment remove", resend.contacts.segments.remove({ email, segmentId }));
+  if (removed.error && !isNotFound(removed.error)) throw toError("segment remove", removed.error);
+}
+
 /**
  * Update the contact by email; create it when Resend has none; then add it to
- * its segment. Names are only SET, never cleared (a missing name leaves
- * Resend's as it is), and `unsubscribed` is never touched, so an unsubscribe
- * made in Resend survives every sync. Throws ContactSyncError.
+ * its segment and take it out of the other two of OUR segments (one contact =
+ * one of our segments; segments made by hand in Resend are left alone). Names
+ * are only SET, never cleared (a missing name leaves Resend's as it is), and
+ * `unsubscribed` is never touched, so an unsubscribe made in Resend survives
+ * every sync. Throws ContactSyncError.
  */
-export async function upsertContact(group: ContactGroup, segmentId: string): Promise<void> {
+export async function upsertContact(group: ContactGroup, segments: SegmentIds): Promise<void> {
+  const segmentId = segments[group.segment];
   const names = {
     ...(group.firstName && { firstName: group.firstName }),
     ...(group.lastName && { lastName: group.lastName }),
@@ -271,4 +351,37 @@ export async function upsertContact(group: ContactGroup, segmentId: string): Pro
   const added = await bounded("segment add", resend.contacts.segments.add({ email: group.email, segmentId }));
   // Already in the segment is the outcome we wanted.
   if (added.error && added.error.statusCode !== 409) throw toError("segment add", added.error);
+  // Added first, removed after: a fault in between leaves the contact in two
+  // segments (retried next run), never in none.
+  for (const key of SEGMENT_KEYS) {
+    if (key !== group.segment && segments[key] !== segmentId) await leaveSegment(group.email, segments[key]);
+  }
+}
+
+/** Marks the address unsubscribed in Resend (every broadcast then skips it).
+ *  No contact there is fine: nothing to send to. Throws ContactSyncError. */
+export async function pushUnsubscribe(email: string): Promise<void> {
+  const r = await bounded("contact unsubscribe", resend.contacts.update({ email, unsubscribed: true }));
+  if (r.error && !isNotFound(r.error)) throw toError("contact unsubscribe", r.error);
+}
+
+/** Takes the address out of all three of our segments (it stays a contact,
+ *  still subscribed). Throws ContactSyncError. */
+export async function removeFromOurSegments(email: string, segments: SegmentIds): Promise<void> {
+  for (const id of new Set(SEGMENT_KEYS.map((k) => segments[k]))) await leaveSegment(email, id);
+}
+
+/** Whether Resend holds this address as unsubscribed (an unsubscribe made
+ *  from a broadcast lives only there). "unknown" when it can't be read —
+ *  the caller must not send then. Never throws. */
+export async function readResendSubscription(email: string): Promise<"subscribed" | "unsubscribed" | "absent" | "unknown"> {
+  try {
+    const r = await bounded("contact get", resend.contacts.get({ email }));
+    if (r.error) return isNotFound(r.error) ? "absent" : "unknown";
+    const unsubscribed: unknown = r.data?.unsubscribed;
+    if (typeof unsubscribed !== "boolean") return "unknown";
+    return unsubscribed ? "unsubscribed" : "subscribed";
+  } catch {
+    return "unknown";
+  }
 }

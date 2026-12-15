@@ -241,7 +241,8 @@ async function readGuests(supabase: Supabase, paymentIntentIds: string[]): Promi
 }
 
 /** Lowercased addresses that must not get this email: review opt-outs, the
- *  recovery email's opt-outs, and unsubscribed newsletter / waitlist rows.
+ *  recovery email's opt-outs, next-trip opt-outs (trip_email_optouts, migration
+ *  053), and unsubscribed newsletter / waitlist rows.
  *  Throws on any read error (fail closed: nothing is sent). */
 async function readSuppressed(supabase: Supabase, emails: string[]): Promise<Set<string>> {
   const out = new Set<string>();
@@ -250,9 +251,10 @@ async function readSuppressed(supabase: Supabase, emails: string[]): Promise<Set
   // per trip, so an address can have many): fail closed rather than email
   // someone whose opt-out was cut off.
   for (const batch of chunks(emails, SUPPRESSION_CHUNK)) {
-    const [review, recovery, newsletter, waitlist] = await Promise.all([
+    const [review, recovery, trip, newsletter, waitlist] = await Promise.all([
       supabase.from("review_email_optouts").select("email").in("email", batch).limit(ROW_CAP).abortSignal(dbSignal()),
       supabase.from("checkout_recovery_optouts").select("email").in("email", batch).limit(ROW_CAP).abortSignal(dbSignal()),
+      supabase.from("trip_email_optouts").select("email").in("email", batch).limit(ROW_CAP).abortSignal(dbSignal()),
       supabase
         .from("newsletter_subscribers")
         .select("email, unsubscribed_at")
@@ -271,6 +273,7 @@ async function readSuppressed(supabase: Supabase, emails: string[]): Promise<Set
     for (const [name, res] of [
       ["review_email_optouts", review],
       ["checkout_recovery_optouts", recovery],
+      ["trip_email_optouts", trip],
       ["newsletter_subscribers", newsletter],
       ["booking_waitlist", waitlist],
     ] as const) {
@@ -279,7 +282,7 @@ async function readSuppressed(supabase: Supabase, emails: string[]): Promise<Set
     }
     const optout = z.array(z.object({ email: z.string() }));
     const unsub = z.array(z.object({ email: z.string(), unsubscribed_at: z.string().nullable() }));
-    for (const r of [...optout.parse(review.data ?? []), ...optout.parse(recovery.data ?? [])]) {
+    for (const r of [...optout.parse(review.data ?? []), ...optout.parse(recovery.data ?? []), ...optout.parse(trip.data ?? [])]) {
       out.add(r.email.toLowerCase());
     }
     for (const r of [...unsub.parse(newsletter.data ?? []), ...unsub.parse(waitlist.data ?? [])]) {

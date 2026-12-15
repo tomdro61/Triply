@@ -245,20 +245,25 @@ export function checkinStillBookable(
 }
 
 /** Emails (lowercased) that must not be emailed: opted out of this email, the
- *  newsletter, or the waitlist. Throws on any read error — an unreadable
+ *  next-trip email (trip_email_optouts, migration 053), the newsletter, or the
+ *  waitlist. Throws on any read error — an unreadable
  *  opt-out list means we cannot honour it, so nobody gets emailed this run. */
 async function suppressedEmails(supabase: Supabase, emails: string[]): Promise<Set<string>> {
-  const [optouts, newsletter, waitlist] = await Promise.all([
+  const [optouts, tripOptouts, newsletter, waitlist] = await Promise.all([
     supabase.from("checkout_recovery_optouts").select("email").in("email", emails).abortSignal(dbSignal()),
+    supabase.from("trip_email_optouts").select("email").in("email", emails).abortSignal(dbSignal()),
     supabase.from("newsletter_subscribers").select("email, unsubscribed_at").in("email", emails).abortSignal(dbSignal()),
     supabase.from("booking_waitlist").select("email, unsubscribed_at").in("email", emails).abortSignal(dbSignal()),
   ]);
   if (optouts.error) throw new Error(`optouts read failed: ${optouts.error.message}`);
+  if (tripOptouts.error) throw new Error(`trip_email_optouts read failed: ${tripOptouts.error.message}`);
   if (newsletter.error) throw new Error(`newsletter_subscribers read failed: ${newsletter.error.message}`);
   if (waitlist.error) throw new Error(`booking_waitlist read failed: ${waitlist.error.message}`);
 
   const out = new Set<string>();
-  for (const r of (optouts.data ?? []) as Array<{ email: string }>) out.add(r.email.toLowerCase());
+  for (const res of [optouts, tripOptouts]) {
+    for (const r of (res.data ?? []) as Array<{ email: string }>) out.add(r.email.toLowerCase());
+  }
   for (const res of [newsletter, waitlist]) {
     for (const r of (res.data ?? []) as Array<{ email: string; unsubscribed_at: string | null }>) {
       if (r.unsubscribed_at) out.add(r.email.toLowerCase());

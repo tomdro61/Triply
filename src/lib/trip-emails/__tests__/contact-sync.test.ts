@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
 const { contacts } = vi.hoisted(() => ({
-  contacts: { update: vi.fn(), create: vi.fn(), segments: { add: vi.fn() } },
+  contacts: { update: vi.fn(), create: vi.fn(), get: vi.fn(), segments: { add: vi.fn(), remove: vi.fn() } },
 }));
 vi.mock("@/lib/resend/client", () => ({ resend: { contacts }, FROM_EMAIL: "Triply <bookings@triplypro.com>" }));
 
@@ -9,13 +9,21 @@ import {
   classifySyncFailure,
   ContactSyncError,
   MAX_ATTEMPTS,
+  planCleanup,
+  pushUnsubscribe,
+  readResendSubscription,
+  removeFromOurSegments,
   segmentIdsFromEnv,
   segmentKeyFor,
   selectContactSyncs,
   upsertContact,
   type ContactGroup,
+  type OpenSyncRow,
+  type SegmentIds,
   type SyncBookingRow,
 } from "../contact-sync";
+
+const SEGMENTS: SegmentIds = { ewr: "seg-ewr", lax: "seg-lax", general: "seg-general" };
 
 let n = 0;
 function row(o: Partial<SyncBookingRow> = {}): SyncBookingRow {
@@ -158,21 +166,48 @@ describe("upsertContact", () => {
     contacts.update.mockReset();
     contacts.create.mockReset();
     contacts.segments.add.mockReset();
+    contacts.segments.remove.mockReset().mockResolvedValue({ data: { id: "s", deleted: true }, error: null });
   });
 
   it("existing contact: update (never touching unsubscribed or clearing a name), then add to the segment", async () => {
     contacts.update.mockResolvedValue({ data: { id: "c1" }, error: null });
     contacts.segments.add.mockResolvedValue({ data: { id: "s" }, error: null });
-    await upsertContact(group, "seg-ewr");
+    await upsertContact(group, SEGMENTS);
     expect(contacts.update).toHaveBeenCalledWith({ email: "guest@example.com", firstName: "Sam", properties: group.properties });
     expect(contacts.segments.add).toHaveBeenCalledWith({ email: "guest@example.com", segmentId: "seg-ewr" });
     expect(contacts.create).not.toHaveBeenCalled();
   });
 
+  it("existing contact: one of our segments only — taken out of the other two, after the add", async () => {
+    const order: string[] = [];
+    contacts.update.mockResolvedValue({ data: { id: "c1" }, error: null });
+    contacts.segments.add.mockImplementation(async () => {
+      order.push("add");
+      return { data: { id: "s" }, error: null };
+    });
+    contacts.segments.remove.mockImplementation(async (o: { segmentId: string }) => {
+      order.push(`remove:${o.segmentId}`);
+      // Not a member of LAX: Resend says not found — the outcome we wanted.
+      return o.segmentId === "seg-lax"
+        ? { data: null, error: { message: "not found", statusCode: 404, name: "not_found" } }
+        : { data: { id: "s", deleted: true }, error: null };
+    });
+    await upsertContact(group, SEGMENTS);
+    expect(order).toEqual(["add", "remove:seg-lax", "remove:seg-general"]);
+  });
+
+  it("a failed removal surfaces (retried next run; the contact is never left in no segment)", async () => {
+    contacts.update.mockResolvedValue({ data: { id: "c1" }, error: null });
+    contacts.segments.add.mockResolvedValue({ data: { id: "s" }, error: null });
+    contacts.segments.remove.mockResolvedValue({ data: null, error: { message: "down", statusCode: 503, name: "application_error" } });
+    const err = await upsertContact(group, SEGMENTS).catch((e: unknown) => e);
+    expect(classifySyncFailure(err)).toBe("retry");
+  });
+
   it("new contact: create with the segment", async () => {
     contacts.update.mockResolvedValue({ data: null, error: { message: "Contact not found", statusCode: 404, name: "not_found" } });
     contacts.create.mockResolvedValue({ data: { id: "c1" }, error: null });
-    await upsertContact(group, "seg-ewr");
+    await upsertContact(group, SEGMENTS);
     expect(contacts.create).toHaveBeenCalledWith({
       email: "guest@example.com",
       firstName: "Sam",
@@ -180,18 +215,111 @@ describe("upsertContact", () => {
       segments: [{ id: "seg-ewr" }],
     });
     expect(contacts.segments.add).not.toHaveBeenCalled();
+    expect(contacts.segments.remove).not.toHaveBeenCalled();
   });
 
   it("already in the segment is fine", async () => {
     contacts.update.mockResolvedValue({ data: { id: "c1" }, error: null });
     contacts.segments.add.mockResolvedValue({ data: null, error: { message: "exists", statusCode: 409, name: "validation_error" } });
-    await expect(upsertContact(group, "seg-ewr")).resolves.toBeUndefined();
+    await expect(upsertContact(group, SEGMENTS)).resolves.toBeUndefined();
   });
 
   it("Resend errors surface with their status (Resend resolves { error }, never throws)", async () => {
     contacts.update.mockResolvedValue({ data: null, error: { message: "Too many", statusCode: 429, name: "rate_limit_exceeded" } });
-    const err = await upsertContact(group, "seg-ewr").catch((e: unknown) => e);
+    const err = await upsertContact(group, SEGMENTS).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(ContactSyncError);
     expect(classifySyncFailure(err)).toBe("retry");
+  });
+});
+
+describe("Resend opt-out helpers", () => {
+  beforeEach(() => {
+    contacts.update.mockReset();
+    contacts.get.mockReset();
+    contacts.segments.remove.mockReset();
+  });
+
+  it("pushUnsubscribe sets unsubscribed: true; no contact in Resend is fine", async () => {
+    contacts.update.mockResolvedValueOnce({ data: { id: "c1" }, error: null });
+    await pushUnsubscribe("a@example.com");
+    expect(contacts.update).toHaveBeenCalledWith({ email: "a@example.com", unsubscribed: true });
+    contacts.update.mockResolvedValueOnce({ data: null, error: { message: "nope", statusCode: 404, name: "not_found" } });
+    await expect(pushUnsubscribe("b@example.com")).resolves.toBeUndefined();
+    contacts.update.mockResolvedValueOnce({ data: null, error: { message: "bad key", statusCode: 401, name: "invalid_api_key" } });
+    expect(classifySyncFailure(await pushUnsubscribe("c@example.com").catch((e: unknown) => e))).toBe("config");
+  });
+
+  it("removeFromOurSegments leaves all three of ours", async () => {
+    contacts.segments.remove.mockResolvedValue({ data: { id: "s", deleted: true }, error: null });
+    await removeFromOurSegments("a@example.com", SEGMENTS);
+    expect(contacts.segments.remove.mock.calls.map((c) => c[0].segmentId)).toEqual(["seg-ewr", "seg-lax", "seg-general"]);
+  });
+
+  it("readResendSubscription: unsubscribed / subscribed / absent / unknown (never throws)", async () => {
+    contacts.get.mockResolvedValueOnce({ data: { id: "c", email: "a@example.com", unsubscribed: true }, error: null });
+    expect(await readResendSubscription("a@example.com")).toBe("unsubscribed");
+    contacts.get.mockResolvedValueOnce({ data: { id: "c", email: "a@example.com", unsubscribed: false }, error: null });
+    expect(await readResendSubscription("a@example.com")).toBe("subscribed");
+    contacts.get.mockResolvedValueOnce({ data: null, error: { message: "nope", statusCode: 404, name: "not_found" } });
+    expect(await readResendSubscription("a@example.com")).toBe("absent");
+    contacts.get.mockResolvedValueOnce({ data: null, error: { message: "down", statusCode: 500, name: "application_error" } });
+    expect(await readResendSubscription("a@example.com")).toBe("unknown");
+    contacts.get.mockRejectedValueOnce(new Error("network"));
+    expect(await readResendSubscription("a@example.com")).toBe("unknown");
+    contacts.get.mockResolvedValueOnce({ data: { id: "c", email: "a@example.com" }, error: null });
+    expect(await readResendSubscription("a@example.com")).toBe("unknown");
+  });
+});
+
+describe("planCleanup", () => {
+  const row = (bookingId: string, email: string, o: Partial<OpenSyncRow> = {}): OpenSyncRow => ({
+    bookingId,
+    email,
+    unsubscribePushed: false,
+    withdrawn: false,
+    ...o,
+  });
+
+  it("an opted-out address is unsubscribed in Resend, once", () => {
+    const p = planCleanup([row("b1", "out@example.com"), row("b2", "out@example.com"), row("b3", "stay@example.com")], new Map(), new Set(), new Set(["out@example.com"]));
+    expect(p.unsubscribe).toEqual([{ email: "out@example.com", reason: "opted_out" }]);
+    expect(p.removeFromSegments).toEqual([]);
+    // Already pushed: nothing to do.
+    const again = planCleanup([row("b1", "out@example.com", { unsubscribePushed: true })], new Map(), new Set(), new Set(["out@example.com"]));
+    expect(again.unsubscribe).toEqual([]);
+  });
+
+  it("a dispute (status or disputes row) unsubscribes the address", () => {
+    expect(planCleanup([row("b1", "a@example.com")], new Map([["b1", "disputed"]]), new Set(), new Set()).unsubscribe).toEqual([
+      { email: "a@example.com", reason: "disputed" },
+    ]);
+    expect(planCleanup([row("b1", "a@example.com")], new Map(), new Set(["b1"]), new Set()).unsubscribe).toEqual([
+      { email: "a@example.com", reason: "disputed" },
+    ]);
+  });
+
+  it("every synced booking cancelled/refunded: out of our segments (not unsubscribed)", () => {
+    const p = planCleanup(
+      [row("b1", "a@example.com"), row("b2", "a@example.com", { withdrawn: true })],
+      new Map([["b1", "cancelled"], ["b2", "refunded"]]),
+      new Set(),
+      new Set()
+    );
+    expect(p.unsubscribe).toEqual([]);
+    expect(p.removeFromSegments).toEqual([{ email: "a@example.com", bookingIds: ["b1"] }]);
+  });
+
+  it("a cancelled booking of an address with another valid one: the contact stays; the row is only marked", () => {
+    const p = planCleanup([row("b1", "a@example.com"), row("b2", "a@example.com")], new Map([["b1", "cancelled"]]), new Set(), new Set());
+    expect(p.removeFromSegments).toEqual([]);
+    expect(p.withdrawOnly).toEqual(["b1"]);
+  });
+
+  it("nothing withdrawn, nothing opted out: no work", () => {
+    expect(planCleanup([row("b1", "a@example.com")], new Map(), new Set(), new Set())).toEqual({
+      unsubscribe: [],
+      removeFromSegments: [],
+      withdrawOnly: [],
+    });
   });
 });

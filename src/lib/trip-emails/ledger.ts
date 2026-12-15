@@ -15,7 +15,12 @@ import { DB_TIMEOUT_MS, dbSignal, errorMessage, redact, type Supabase } from "./
  * kind + booking with a byte-stable payload. 429 → `retry`; a rejection →
  * `failed`; an unknown outcome (timeout, 5xx, idempotency conflict) →
  * `unconfirmed`, alarmed, never retried. Old `claimed` rows that never reached
- * Resend are removed; ones that did are alarmed. Two identical rejections in
+ * Resend are removed; ones that did are alarmed. A `retry` row is re-claimed
+ * at most until it has used MAX_SEND_ATTEMPTS claims, then set `failed`, so a
+ * row that keeps being rejected cannot stop every hourly run. An optional
+ * `precheck` (the next-trip email asks Resend whether the address unsubscribed
+ * there) runs before the claim: "skip" sends nothing, "unknown" sends nothing
+ * and two in a row stop the run. Two identical rejections in
  * a row, two unknown outcomes in a row, the daily quota, three rate limits in
  * a row, a 401/403, a build fault or two claim errors in a row all stop the
  * run. Every failure mode errs toward NOT emailing.
@@ -50,6 +55,8 @@ export interface BuiltTripEmail {
 export const RUN_DEADLINE_MS = 52_000;
 /** Worst case for one candidate: claim (+ re-claim) + send-start stamp + Resend + mark. */
 const CANDIDATE_RESERVE_MS = DB_TIMEOUT_MS * 4 + RESEND_SEND_TIMEOUT_MS;
+/** Claims per row (the INSERT plus re-claims of a `retry` row); then `failed`. */
+export const MAX_SEND_ATTEMPTS = 3;
 /** A `claimed` row older than this will never be finished by its run. */
 const STALE_CLAIM_MS = 15 * 60_000;
 
@@ -201,14 +208,21 @@ export async function sweepStaleClaims(
   return { released, alarmed: stuck.length };
 }
 
-/** INSERT a `claimed` row, or on 23505 re-claim a `retry` row. */
+const existingRowSchema = z.array(
+  z.object({ id: z.string(), status: z.string(), attempts: z.number().int(), livemode: z.boolean() })
+);
+
+/** INSERT a `claimed` row, or on 23505 re-claim a `retry` row of this mode that
+ *  has claims left (one that has used MAX_SEND_ATTEMPTS is set `failed`:
+ *  "gave_up"). The re-claim is conditional on the status, mode AND attempts
+ *  read, so two overlapping runs cannot both claim it. */
 async function claimRow(
   supabase: Supabase,
   kind: TripEmailKind,
   c: TripCandidateBase,
   live: boolean,
   ctx: RunContext
-): Promise<{ id: string } | "taken" | "error"> {
+): Promise<{ id: string } | "taken" | "gave_up" | "error"> {
   const nowIso = new Date().toISOString();
   const ins = await supabase
     .from("trip_emails")
@@ -218,6 +232,7 @@ async function claimRow(
       email: c.email,
       livemode: live,
       status: "claimed",
+      attempts: 1,
       claimed_at: nowIso,
       send_started_at: null,
       sent_at: null,
@@ -235,13 +250,47 @@ async function claimRow(
     captureStage(ctx, `claim failed: ${ins.error.message}`, "claim", ins.error.code);
     return "error";
   }
-  // send_started_at / last_error are KEPT: evidence an earlier attempt reached Resend.
-  const re = await supabase
+  const cur = await supabase
     .from("trip_emails")
-    .update({ status: "claimed", claimed_at: nowIso })
+    .select("id, status, attempts, livemode")
     .eq("booking_id", c.bookingId)
     .eq("kind", kind)
+    .abortSignal(dbSignal());
+  if (cur.error) {
+    captureStage(ctx, `re-claim read failed: ${cur.error.message}`, "reclaim", cur.error.code);
+    return "error";
+  }
+  const rows = existingRowSchema.safeParse(cur.data ?? []);
+  if (!rows.success) {
+    captureStage(ctx, `re-claim row failed validation: ${rows.error.message}`, "reclaim");
+    return "error";
+  }
+  const row = rows.data[0];
+  if (!row || row.status !== "retry" || row.livemode !== live) return "taken";
+  if (row.attempts >= MAX_SEND_ATTEMPTS) {
+    const gaveUp = await supabase
+      .from("trip_emails")
+      .update({ status: "failed" })
+      .eq("id", row.id)
+      .eq("status", "retry")
+      .eq("attempts", row.attempts)
+      .select("id")
+      .abortSignal(dbSignal());
+    if (gaveUp.error) {
+      captureStage(ctx, `give-up write failed for ${row.id}: ${gaveUp.error.message}`, "give_up", gaveUp.error.code);
+      return "error";
+    }
+    return Array.isArray(gaveUp.data) && gaveUp.data.length === 1 ? "gave_up" : "taken";
+  }
+  // send_started_at / last_error are KEPT: evidence an earlier attempt reached
+  // Resend. The address is refreshed to this run's recipient.
+  const re = await supabase
+    .from("trip_emails")
+    .update({ status: "claimed", claimed_at: nowIso, email: c.email, attempts: row.attempts + 1 })
+    .eq("id", row.id)
     .eq("status", "retry")
+    .eq("livemode", live)
+    .eq("attempts", row.attempts)
     .select("id")
     .abortSignal(dbSignal());
   if (re.error) {
@@ -284,6 +333,10 @@ export interface SendAllOptions<C extends TripCandidateBase> {
   maxSends: number;
   startedMs: number;
   build: (c: C) => BuiltTripEmail;
+  /** Runs before the claim. "skip": this address must not get it (nothing is
+   *  written; counted). "unknown": its state could not be read — nothing is
+   *  sent, and two in a row stop the run. */
+  precheck?: (c: C) => Promise<"ok" | "skip" | "unknown">;
   /** Injectable for tests; defaults to sendTripEmail. */
   send?: (kind: TripEmailKind, c: C, built: BuiltTripEmail) => Promise<void>;
   ctx: RunContext;
@@ -305,6 +358,9 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
     claimFailed: 0,
     sendFailed: 0,
     markFailed: 0,
+    gaveUp: 0,
+    precheckSkipped: 0,
+    precheckUnknown: 0,
     deferredToNextRun: 0,
   };
   let attempted = 0;
@@ -312,7 +368,16 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
   let uncertainInARow = 0;
   let rateLimitedInARow = 0;
   let claimErrorsInARow = 0;
-  let stoppedEarly: "build" | "resend_unreachable" | "config" | "systematic_rejection" | "quota" | "claim" | null = null;
+  let precheckUnknownInARow = 0;
+  let stoppedEarly:
+    | "build"
+    | "resend_unreachable"
+    | "config"
+    | "systematic_rejection"
+    | "quota"
+    | "claim"
+    | "precheck"
+    | null = null;
 
   for (const [i, c] of candidates.entries()) {
     if (attempted >= o.maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
@@ -331,9 +396,45 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
       break;
     }
 
+    if (o.precheck) {
+      let verdict: "ok" | "skip" | "unknown";
+      try {
+        verdict = await o.precheck(c);
+      } catch (error) {
+        captureStage(ctx, `precheck failed: ${errorMessage(error)}`, "precheck");
+        verdict = "unknown";
+      }
+      if (verdict === "skip") {
+        result.precheckSkipped++;
+        precheckUnknownInARow = 0;
+        continue;
+      }
+      if (verdict === "unknown") {
+        result.precheckUnknown++;
+        if (++precheckUnknownInARow >= 2) {
+          result.deferredToNextRun += candidates.length - i - 1;
+          alarm(fp(ctx, "precheck"), `${ctx.label}: two pre-send checks in a row could not be read; run stopped`, "error");
+          stoppedEarly = "precheck";
+          break;
+        }
+        continue;
+      }
+      precheckUnknownInARow = 0;
+    }
+
     const claim = await claimRow(supabase, kind, c, live, ctx);
     if (claim === "taken") {
       result.alreadyClaimed++;
+      continue;
+    }
+    if (claim === "gave_up") {
+      result.gaveUp++;
+      alarm(
+        fp(ctx, "gave_up"),
+        `${ctx.label}: booking ${c.bookingId} was not sent after ${MAX_SEND_ATTEMPTS} attempts; set to failed`,
+        "error",
+        { bookingId: c.bookingId }
+      );
       continue;
     }
     if (claim === "error") {
@@ -440,7 +541,7 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
     alarm(fp(ctx, "capped"), `${ctx.label}: ${result.deferredToNextRun} email(s) deferred to the next run (cap, deadline or an early stop)`, "warning");
   }
   const allFailed =
-    (attempted + result.claimFailed > 0 && result.sent === 0 && result.unconfirmed === 0) ||
+    (attempted + result.claimFailed + result.precheckUnknown > 0 && result.sent === 0 && result.unconfirmed === 0) ||
     (stoppedEarly !== null && result.sent === 0) ||
     o.guestDrift;
   if (result.sendFailed + result.claimFailed + result.markFailed > 0) {

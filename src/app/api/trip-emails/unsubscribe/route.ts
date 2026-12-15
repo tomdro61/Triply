@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
 import { captureAPIError } from "@/lib/sentry";
 import { verifyNextTripUnsubscribe } from "@/lib/trip-emails/next-trip-email";
+import { pushUnsubscribe } from "@/lib/trip-emails/contact-sync";
+import { errorMessage, redact } from "@/lib/trip-emails/shared";
 
 /**
  * GET/POST /api/trip-emails/unsubscribe?id=<booking id>&token=<HMAC>
@@ -13,7 +15,10 @@ import { verifyNextTripUnsubscribe } from "@/lib/trip-emails/next-trip-email";
  *   List-Unsubscribe-Post: List-Unsubscribe=One-Click.
  * Address-level: records the address the email went to (trip_emails.email,
  * kind 'next_trip') in trip_email_optouts, which the next-trip cron and the
- * Resend contact sync check before every send / sync.
+ * Resend contact sync check before every send / sync. Then, best effort, the
+ * address is marked unsubscribed in Resend too (so a broadcast skips it); if
+ * that call fails the opt-out row still stands and the fault goes to Sentry;
+ * for an address the contact sync added, its hourly clean-up pushes it again.
  */
 
 export const dynamic = "force-dynamic";
@@ -112,6 +117,17 @@ export async function POST(request: NextRequest) {
       if (error && error.code !== "23505") {
         captureAPIError(new Error(error.message), { endpoint: ENDPOINT, method: "POST", stage: "insert", code: error.code });
         return htmlPage(GENERIC_ERROR, 500);
+      }
+    }
+    for (const email of found.emails) {
+      try {
+        await pushUnsubscribe(email);
+      } catch (error) {
+        captureAPIError(new Error(`Resend unsubscribe push failed: ${redact(errorMessage(error))}`), {
+          endpoint: ENDPOINT,
+          method: "POST",
+          stage: "resend_unsubscribe",
+        });
       }
     }
   } catch (error) {

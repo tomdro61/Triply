@@ -15,6 +15,7 @@ import {
   type OtherTrip,
 } from "@/lib/trip-emails/next-trip-select";
 import { buildNextTripEmail, type NextTripFooter } from "@/lib/trip-emails/next-trip-email";
+import { readResendSubscription } from "@/lib/trip-emails/contact-sync";
 import {
   chunks,
   customerEmbedSchema,
@@ -24,10 +25,12 @@ import {
   literalWallClock,
   normalizeEmail,
   oneCustomer,
+  readAllPages,
   readDisputedBookingIds,
   readGuests,
   readSuppressed,
   redact,
+  BOOKINGS_READ_CAP,
   ROW_CAP,
   type Supabase,
 } from "@/lib/trip-emails/shared";
@@ -40,7 +43,10 @@ import {
  * (rules in src/lib/trip-emails/next-trip-select.ts, content in
  * next-trip-email.ts): skips every opt-out we hold, anyone with another trip
  * on or after this one's check-out, cancelled/refunded/disputed bookings, and
- * any address emailed by it in the last 90 days.
+ * any address emailed by it in the last 90 days. Right before each send it
+ * also asks Resend whether the address is unsubscribed there (an unsubscribe
+ * from a broadcast lives only in Resend): unsubscribed → skipped; Resend's
+ * answer unreadable → not sent (two in a row stop the run).
  *
  * LEDGER: trip_emails (migration 053), kind 'next_trip' — the post-trip review
  * cron's loop (src/lib/trip-emails/ledger.ts). The 90-day cap reads the
@@ -61,8 +67,6 @@ const MAX_SENDS_PER_RUN = 40;
 /** Check-outs this far back are read; the selector applies the real window. */
 const LOOKBACK_DAYS = 36;
 const LOOKAHEAD_FROM_DAYS = 27;
-/** The "later trip" read pages under ROW_CAP up to this many rows; past it, it refuses. */
-const LATER_TRIPS_ROW_CAP = 10_000;
 const CTX = { label: "next-trip", endpoint: "/api/cron/next-trip" };
 
 async function respond(body: Record<string, unknown>, status = 200) {
@@ -110,26 +114,6 @@ export async function GET(request: NextRequest) {
   }
 }
 
-/** Every page of a query in a stable order, up to `cap` rows. Throws on a read
- *  error or past the cap (the caller fails closed). */
-async function readAllPages(
-  label: string,
-  cap: number,
-  page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: { message: string } | null }>
-): Promise<unknown[]> {
-  const rows: unknown[] = [];
-  for (let from = 0; from <= cap; from += ROW_CAP) {
-    const to = Math.min(from + ROW_CAP - 1, cap);
-    const { data, error } = await page(from, to);
-    if (error) throw new Error(`${label} read failed: ${error.message}`);
-    const got = data ?? [];
-    rows.push(...got);
-    if (got.length < to - from + 1) break;
-  }
-  if (rows.length > cap) throw new Error(`${label} read exceeds ${cap} rows; refusing to judge a partial set`);
-  return rows;
-}
-
 const laterTripSchema = z.object({
   id: z.string(),
   check_in: z.string(),
@@ -143,7 +127,7 @@ const laterTripSchema = z.object({
  * customers-row address — over-matching only ever means fewer emails.
  */
 async function readLaterTrips(supabase: Supabase, live: boolean, fromDate: string): Promise<OtherTrip[]> {
-  const raw = await readAllPages("later trips", LATER_TRIPS_ROW_CAP, (f, t) => {
+  const raw = await readAllPages("later trips", BOOKINGS_READ_CAP, (f, t) => {
     const q = supabase
       .from("bookings")
       .select("id, check_in, stripe_payment_intent_id, customers!inner(email)")
@@ -178,7 +162,12 @@ async function readLaterTrips(supabase: Supabase, live: boolean, fromDate: strin
   return out;
 }
 
-async function readNextTripLedger(supabase: Supabase, bookingIds: string[], emails: string[]): Promise<TripLedgerRow[]> {
+async function readNextTripLedger(
+  supabase: Supabase,
+  live: boolean,
+  bookingIds: string[],
+  emails: string[]
+): Promise<TripLedgerRow[]> {
   const out: TripLedgerRow[] = [];
   const seen = new Set<string>();
   const add = (data: unknown) => {
@@ -196,13 +185,15 @@ async function readNextTripLedger(supabase: Supabase, bookingIds: string[], emai
     if (l.error) throw new Error(`trip_emails read failed: ${l.error.message}`);
     add(l.data);
   }
-  // Every next-trip row for these addresses (one per booking ever emailed —
-  // small), for the 90-day cap. A full page fails closed.
+  // Every next-trip row this deployment's mode sent to these addresses (one
+  // per booking ever emailed — small), for the 90-day cap: a staging test send
+  // never holds back a real customer's email. A full page fails closed.
   for (const batch of chunks(emails, 50)) {
     const l = await supabase
       .from("trip_emails")
       .select(LEDGER_COLS)
       .eq("kind", "next_trip")
+      .eq("livemode", live)
       .in("email", batch)
       .limit(ROW_CAP)
       .abortSignal(dbSignal());
@@ -220,15 +211,24 @@ async function run(footer: NextTripFooter, live: boolean) {
 
   const from = new Date(nowMs - LOOKBACK_DAYS * 86_400_000).toISOString().slice(0, 10);
   const to = new Date(nowMs - LOOKAHEAD_FROM_DAYS * 86_400_000).toISOString().slice(0, 10);
-  const base = supabase.from("bookings").select(BOOKING_COLS).in("status", [...NEXT_TRIP_STATUSES]).gte("check_out", from).lt("check_out", to);
-  const { data, error } = await (live ? base.or("livemode.is.null,livemode.eq.true") : base.eq("livemode", false))
-    .order("check_out", { ascending: true })
-    .limit(ROW_CAP)
-    .abortSignal(dbSignal());
-  if (error) return fail("bookings_read", `bookings read failed: ${error.message}`);
-  const rawRows: unknown[] = data ?? [];
-  if (rawRows.length >= ROW_CAP) {
-    alarm("next_trip_row_cap", `next-trip: bookings read hit the ${ROW_CAP}-row cap; some trips may be skipped`, "warning");
+  // Every page; past BOOKINGS_READ_CAP the run fails (500 + Sentry).
+  let rawRows: unknown[];
+  try {
+    rawRows = await readAllPages("bookings", BOOKINGS_READ_CAP, (f, t) => {
+      const base = supabase
+        .from("bookings")
+        .select(BOOKING_COLS)
+        .in("status", [...NEXT_TRIP_STATUSES])
+        .gte("check_out", from)
+        .lt("check_out", to);
+      return (live ? base.or("livemode.is.null,livemode.eq.true") : base.eq("livemode", false))
+        .order("check_out", { ascending: true })
+        .order("id")
+        .range(f, t)
+        .abortSignal(dbSignal());
+    });
+  } catch (e) {
+    return fail("bookings_read", errorMessage(e));
   }
   const { rows, invalid } = parseBookingRows(rawRows);
   if (invalid > 0) {
@@ -253,7 +253,7 @@ async function run(footer: NextTripFooter, live: boolean) {
     const ids = rows.map((r) => r.id);
     // Later trips: anything checking in from the oldest check-out read onward.
     laterTrips = await readLaterTrips(supabase, live, from);
-    ledger = await readNextTripLedger(supabase, ids, emails);
+    ledger = await readNextTripLedger(supabase, live, ids, emails);
     suppressed = await readSuppressed(supabase, emails);
     disputed = await readDisputedBookingIds(supabase, ids);
   } catch (e) {
@@ -295,6 +295,10 @@ async function run(footer: NextTripFooter, live: boolean) {
     maxSends: MAX_SENDS_PER_RUN,
     startedMs: nowMs,
     build: (c) => buildNextTripEmail(c, footer),
+    precheck: async (c) => {
+      const state = await readResendSubscription(c.email);
+      return state === "unsubscribed" ? "skip" : state === "unknown" ? "unknown" : "ok";
+    },
     ctx: CTX,
     report: {
       scanned: rawRows.length,

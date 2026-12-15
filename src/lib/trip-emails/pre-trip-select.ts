@@ -16,7 +16,8 @@ import { addDays, literalWallClock, lotZone, minutesBetween, normalizeEmail, wal
  * one with a Stripe dispute on record, the OTHER mode than the deployment's
  * (staging and production share one database), our test lots, rows with no
  * usable email, a booking created less than MIN_LEAD_MINUTES before its
- * check-in (the confirmation email is still fresh), and anything already in
+ * check-in or less than MIN_QUIET_BEFORE_WINDOW_MINUTES before the send window
+ * opens (the confirmation email is still fresh), and anything already in
  * the ledger (a `retry` row is re-sent while the evening lasts; `claimed`,
  * `sent`, `failed` and `unconfirmed` never are).
  *
@@ -27,6 +28,9 @@ import { addDays, literalWallClock, lotZone, minutesBetween, normalizeEmail, wal
 export const SEND_FROM_LOCAL_TIME = "18:00";
 /** A booking made within this long of its check-in gets no reminder. */
 export const MIN_LEAD_MINUTES = 24 * 60;
+/** Nor one made within this long before 18:00 the evening before (or after it):
+ *  no reminder right on the heels of the confirmation. */
+export const MIN_QUIET_BEFORE_WINDOW_MINUTES = 6 * 60;
 
 export interface PreTripBookingRow {
   id: string;
@@ -79,6 +83,7 @@ export interface PreTripSelection {
     notDueYet: number;
     windowPassed: number;
     bookedLate: number;
+    bookedRecently: number;
     alreadyHandled: number;
   };
 }
@@ -102,6 +107,7 @@ export function selectPreTripSends(
     notDueYet: 0,
     windowPassed: 0,
     bookedLate: 0,
+    bookedRecently: 0,
     alreadyHandled: 0,
   };
   const testLots = options.testLocationIds ?? new Set<number>();
@@ -167,8 +173,13 @@ export function selectPreTripSends(
     // Booked within MIN_LEAD_MINUTES of check-in: created_at (an instant) is
     // projected into the lot's zone and compared with the literal check-in.
     const createdMs = b.createdAt ? Date.parse(b.createdAt) : Number.NaN;
-    if (!Number.isFinite(createdMs) || minutesBetween(wallClockAt(createdMs, zone), checkIn) < MIN_LEAD_MINUTES) {
+    const createdLocal = Number.isFinite(createdMs) ? wallClockAt(createdMs, zone) : null;
+    if (!createdLocal || minutesBetween(createdLocal, checkIn) < MIN_LEAD_MINUTES) {
       skipped.bookedLate++;
+      continue;
+    }
+    if (minutesBetween(createdLocal, windowStart) < MIN_QUIET_BEFORE_WINDOW_MINUTES) {
+      skipped.bookedRecently++;
       continue;
     }
     const row = ledgerByBooking.get(b.id);
