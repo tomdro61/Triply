@@ -1,0 +1,189 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { NextRequest } from "next/server";
+
+const { db, resendSend } = await vi.hoisted(async () => {
+  const { FakeSupabase } = await import("@/lib/booking/__tests__/supabase-fake");
+  return { db: new FakeSupabase(), resendSend: vi.fn() };
+});
+
+vi.mock("@/lib/supabase/server", () => ({ createAdminClient: async () => db }));
+vi.mock("@/lib/resend/client", () => ({
+  resend: { emails: { send: resendSend } },
+  FROM_EMAIL: "Triply <bookings@triplypro.com>",
+}));
+vi.mock("@sentry/nextjs", () => ({
+  captureMessage: vi.fn(),
+  captureException: vi.fn(),
+  withScope: (fn: (scope: unknown) => void) =>
+    fn({ setFingerprint: vi.fn(), setTag: vi.fn(), setContext: vi.fn(), setLevel: vi.fn(), setExtras: vi.fn() }),
+  flush: vi.fn().mockResolvedValue(true),
+}));
+
+import { GET } from "../route";
+
+const CRON_SECRET = process.env.CRON_SECRET as string;
+const SAVED_STRIPE_KEY = process.env.STRIPE_SECRET_KEY;
+const SAVED_BOOKING_SECRET = process.env.BOOKING_LINK_SIGNING_SECRET;
+// 2026-12-15 18:05 in New York — the first hourly run of the evening.
+const NOW = new Date("2026-12-15T23:05:00Z");
+
+function req(auth: string | null = `Bearer ${CRON_SECRET}`) {
+  return new NextRequest("https://www.triplypro.com/api/cron/pre-trip-reminder", {
+    headers: auth ? { authorization: auth } : {},
+  });
+}
+
+let n = 0;
+function booking(o: Record<string, unknown> = {}) {
+  n++;
+  const customerId = `cust-${n}`;
+  db.tables.customers.push({ id: customerId, email: `account${n}@example.com`, first_name: "Account", last_name: "Holder" });
+  const row = {
+    id: `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    customer_id: customerId,
+    status: "confirmed",
+    cancel_state: null,
+    check_in: "2026-12-16T10:00:00",
+    check_out: "2026-12-20T10:00:00",
+    created_at: "2026-12-01T12:00:00Z",
+    location_name: "Jet Parking EWR",
+    location_address: "1 Main St, Newark, NJ 07114",
+    airport_code: "EWR",
+    reslab_location_id: 10,
+    direct_lot_id: null,
+    location_timezone: "America/New_York",
+    livemode: true,
+    stripe_payment_intent_id: null,
+    reslab_reservation_number: `RL${n}`,
+    ...o,
+  };
+  db.tables.bookings.push(row);
+  return row;
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(NOW);
+  db.clearFailures();
+  db.tables = { pending_bookings: [], bookings: [], customers: [], trip_emails: [], disputes: [] };
+  resendSend.mockReset();
+  resendSend.mockResolvedValue({ data: { id: "email_1" }, error: null });
+  process.env.PRE_TRIP_REMINDER_EMAILS_ENABLED = "true";
+  process.env.BOOKING_LINK_SIGNING_SECRET = "test-booking-link-secret-at-least-32-chars";
+  process.env.STRIPE_SECRET_KEY = "sk_live_dummy_for_unit_tests";
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  delete process.env.PRE_TRIP_REMINDER_EMAILS_ENABLED;
+  process.env.BOOKING_LINK_SIGNING_SECRET = SAVED_BOOKING_SECRET;
+  process.env.STRIPE_SECRET_KEY = SAVED_STRIPE_KEY;
+});
+
+describe("GET /api/cron/pre-trip-reminder", () => {
+  it("refuses without the cron secret", async () => {
+    expect((await GET(req(null))).status).toBe(401);
+    expect((await GET(req("Bearer wrong"))).status).toBe(401);
+  });
+
+  it("does nothing unless enabled", async () => {
+    delete process.env.PRE_TRIP_REMINDER_EMAILS_ENABLED;
+    booking();
+    expect(await (await GET(req())).json()).toEqual({ ok: true, disabled: true });
+    expect(resendSend).not.toHaveBeenCalled();
+  });
+
+  it("503 without BOOKING_LINK_SIGNING_SECRET, nothing sent or claimed", async () => {
+    delete process.env.BOOKING_LINK_SIGNING_SECRET;
+    booking();
+    expect((await GET(req())).status).toBe(503);
+    expect(resendSend).not.toHaveBeenCalled();
+    expect(db.tables.trip_emails).toEqual([]);
+  });
+
+  it("503 when the deployment mode is unknown", async () => {
+    process.env.STRIPE_SECRET_KEY = "garbage";
+    booking();
+    expect((await GET(req())).status).toBe(503);
+    expect(resendSend).not.toHaveBeenCalled();
+  });
+
+  it("emails the booked guest once, skips the rest, and is idempotent on a second run", async () => {
+    const due = booking({ stripe_payment_intent_id: "pi_due" });
+    db.tables.pending_bookings.push({
+      stripe_payment_intent_id: "pi_due",
+      customer: { email: "Guest@Example.com", firstName: "Sam", lastName: "Lee" },
+    });
+    booking({ status: "cancelled" });
+    booking({ status: "refunded" });
+    booking({ livemode: false });
+    booking({ created_at: "2026-12-15T16:00:00Z" }); // booked 23 h before check-in
+    booking({ check_in: "2026-12-17T10:00:00" }); // two days out
+    const disputed = booking();
+    db.tables.disputes.push({ stripe_dispute_id: "dp_1", booking_id: disputed.id });
+
+    const first = await GET(req());
+    const body = await first.json();
+    expect(first.status).toBe(200);
+    expect(body).toMatchObject({ ok: true, sent: 1, candidates: 1 });
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    const [payload, opts] = resendSend.mock.calls[0];
+    expect(payload.to).toEqual(["guest@example.com"]);
+    expect(payload.subject).toBe("Reminder: your parking at Jet Parking EWR is tomorrow");
+    expect(payload.replyTo).toBe("support@triplypro.com");
+    expect(payload.headers).toBeUndefined();
+    expect(payload.text).toContain(`Confirmation number: ${due.reslab_reservation_number}`);
+    expect(opts).toEqual({ idempotencyKey: `pre-trip/${due.id}` });
+    expect(db.tables.trip_emails).toMatchObject([
+      { booking_id: due.id, kind: "pre_trip", status: "sent", email: "guest@example.com", livemode: true },
+    ]);
+
+    const second = await GET(req());
+    expect(await second.json()).toMatchObject({ ok: true, sent: 0 });
+    expect(resendSend).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips (and alarms on) a checkout booking with no guest snapshot rather than email the account holder", async () => {
+    booking({ stripe_payment_intent_id: "pi_missing" });
+    const res = await GET(req());
+    expect(await res.json()).toMatchObject({ sent: 0, noGuestSnapshot: 1 });
+    expect(resendSend).not.toHaveBeenCalled();
+  });
+
+  it("a test-key run emails only test-mode bookings", async () => {
+    process.env.STRIPE_SECRET_KEY = "sk_test_dummy_for_unit_tests";
+    booking({ livemode: true });
+    const t = booking({ livemode: false });
+    await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(resendSend.mock.calls[0][1]).toEqual({ idempotencyKey: `pre-trip/${t.id}` });
+  });
+
+  it("an unknown send outcome is marked unconfirmed and never retried", async () => {
+    const b = booking();
+    resendSend.mockResolvedValueOnce({ data: null, error: { message: "upstream", statusCode: 502, name: "application_error" } });
+    await GET(req());
+    expect(db.tables.trip_emails).toMatchObject([{ booking_id: b.id, status: "unconfirmed" }]);
+    await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
+  });
+
+  it("a rate-limited send is parked as retry and re-sent by a later run that evening", async () => {
+    const b = booking();
+    resendSend.mockResolvedValueOnce({ data: null, error: { message: "slow down", statusCode: 429, name: "rate_limit_exceeded" } });
+    await GET(req());
+    expect(db.tables.trip_emails).toMatchObject([{ booking_id: b.id, status: "retry" }]);
+    vi.setSystemTime(new Date("2026-12-16T00:05:00Z"));
+    await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(2);
+    expect(db.tables.trip_emails).toMatchObject([{ booking_id: b.id, status: "sent" }]);
+  });
+
+  it("fails closed when the ledger cannot be read", async () => {
+    booking();
+    db.failAlways("trip_emails", "select", "boom");
+    const res = await GET(req());
+    expect(res.status).toBe(500);
+    expect(resendSend).not.toHaveBeenCalled();
+  });
+});

@@ -236,6 +236,17 @@ function violatedUnique(table: string, row: Row, rows: Row[]): string | null {
     case "review_email_optouts":
       // 037: the opt-out table's PK.
       return rows.some((r) => r.email === row.email) ? "review_email_optouts_pkey" : null;
+    case "trip_emails":
+      // 053: UNIQUE (booking_id, kind), the pre-trip / next-trip claim-before-send lock.
+      return rows.some((r) => r.booking_id === row.booking_id && r.kind === row.kind)
+        ? "trip_emails_booking_kind_unique"
+        : null;
+    case "trip_email_optouts":
+      // 053: the opt-out table's PK.
+      return rows.some((r) => r.email === row.email) ? "trip_email_optouts_pkey" : null;
+    case "resend_contact_syncs":
+      // 053: booking_id is the PRIMARY KEY.
+      return rows.some((r) => r.booking_id === row.booking_id) ? "resend_contact_syncs_pkey" : null;
     default:
       return null;
   }
