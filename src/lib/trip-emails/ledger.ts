@@ -420,6 +420,13 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
         continue;
       }
       precheckUnknownInARow = 0;
+      // The precheck can take a while (a Resend timeout, a 429 back-off):
+      // check the deadline again before claiming, so a claim is never left
+      // half-sent when the function is cut off.
+      if (elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
+        result.deferredToNextRun += candidates.length - i;
+        break;
+      }
     }
 
     const claim = await claimRow(supabase, kind, c, live, ctx);

@@ -313,15 +313,192 @@ describe("GET /api/cron/resend-contact-sync", () => {
       expect(db.tables.resend_contact_syncs[0].unsubscribe_pushed_at).toEqual(expect.any(String));
     });
 
-    it("a clean-up read that fails pushes nothing (fail closed)", async () => {
+    it("a clean-up read that fails skips the clean-up only (fail closed): nothing is pushed, the sync still runs, 500 + alarm", async () => {
       const b = oldBooking({}, "out@example.com");
       syncedRow(b.id, "out@example.com");
       db.tables.review_email_optouts.push({ email: "out@example.com" });
-      db.failAlways("disputes", "select", "boom");
+      booking({}, "new@example.com"); // a fresh booking for the sync
+      db.failOnce("resend_contact_sync_optout_pending", "select", "boom");
       const res = await GET(req());
       expect(res.status).toBe(500);
+      const body = await res.json();
+      expect(body).toMatchObject({ synced: 1, unsubscribed: 0, cleanupPlanned: { readFailed: true } });
+      expect(contacts.update).not.toHaveBeenCalledWith({ email: "out@example.com", unsubscribed: true });
+      expect(contacts.update).toHaveBeenCalledWith(expect.objectContaining({ email: "new@example.com" }));
+      expect(db.tables.resend_contact_syncs.find((r) => r.email === "out@example.com")?.unsubscribe_pushed_at).toBeNull();
+      expect(captureMessage).toHaveBeenCalledWith(expect.stringContaining("clean-up read failed"), "error");
+    });
+
+    it("the opt-out push reads ONE view of pending rows, not every opted-out address", async () => {
+      // 3,000 opt-outs on record, one of them a synced contact not yet pushed.
+      for (let i = 0; i < 3_000; i++) db.tables.review_email_optouts.push({ email: `x${i}@example.com` });
+      const b = oldBooking({}, "x7@example.com");
+      syncedRow(b.id, "x7@example.com");
+      db.tables.newsletter_subscribers.push({ id: "n1", email: " Upper@Example.com ", unsubscribed_at: "2026-12-01T00:00:00Z" });
+      const u = oldBooking({}, "upper@example.com");
+      syncedRow(u.id, "upper@example.com");
+      const from = vi.spyOn(db, "from");
+      const body = await (await GET(req())).json();
+      const tables = from.mock.calls.map((c) => c[0]);
+      from.mockRestore();
+      expect(body).toMatchObject({ unsubscribed: 2 });
+      expect(tables.filter((t) => t === "resend_contact_sync_optout_pending")).toHaveLength(1);
+      // The opt-out lists themselves are never read by the clean-up.
+      expect(tables).not.toContain("review_email_optouts");
+    });
+
+    it("reads only the small sets: 12,000 valid synced rows (past the old 10,000 cap) and the run still works", async () => {
+      for (let i = 0; i < 12_000; i++) syncedRow(`valid-${i}`, `valid${i}@example.com`);
+      const out = oldBooking({}, "out@example.com");
+      syncedRow(out.id, "out@example.com");
+      db.tables.newsletter_subscribers.push({ email: "out@example.com", unsubscribed_at: "2026-12-10T00:00:00Z" });
+      const gone = oldBooking({ status: "cancelled" }, "gone@example.com");
+      syncedRow(gone.id, "gone@example.com");
+
+      const from = vi.spyOn(db, "from");
+      const rowsRead: number[] = [];
+      const realFrom = (Object.getPrototypeOf(db) as typeof db).from;
+      from.mockImplementation((table: string) => {
+        const q = realFrom.call(db, table);
+        if (table !== "resend_contact_syncs" && table !== "resend_contact_sync_optout_pending") return q;
+        // Count what each ledger read hands back.
+        type Then = (ok: (r: { data: unknown }) => unknown, ko?: (e: unknown) => unknown) => Promise<unknown>;
+        const then = (q.then as unknown as Then).bind(q);
+        (q as unknown as { then: Then }).then = (ok, ko) =>
+          then((r) => {
+            if (Array.isArray(r.data)) rowsRead.push(r.data.length);
+            return ok(r);
+          }, ko);
+        return q;
+      });
+      const res = await GET(req());
+      from.mockRestore();
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ unsubscribed: 1, removedFromSegments: 1 });
+      // Every ledger read was tiny; nothing close to the 12,000 rows.
+      expect(rowsRead.length).toBeGreaterThanOrEqual(3); // opt-out view, withdrawn join, siblings
+      expect(Math.max(...rowsRead)).toBeLessThanOrEqual(2);
+    });
+
+    it("an old cancelled booking never stamped is NOT 'another valid booking' (statuses, not a 180-day window)", async () => {
+      const recent = oldBooking({ status: "refunded" }, "two@example.com");
+      const ancient = booking({ status: "cancelled", created_at: "2025-01-01T12:00:00Z", updated_at: "2025-02-01T12:00:00Z" }, "two@example.com");
+      syncedRow(recent.id, "two@example.com");
+      syncedRow(ancient.id, "two@example.com", { created_at: "2025-01-01T12:00:00Z" });
+      const body = await (await GET(req())).json();
+      expect(body).toMatchObject({ removedFromSegments: 1, withdrawnOnly: 0 });
+      expect(db.tables.resend_contact_syncs.every((r) => typeof r.withdrawn_at === "string")).toBe(true);
+    });
+
+    it("a booking still confirmed a year on keeps the contact, however old it is", async () => {
+      const gone = oldBooking({ status: "cancelled" }, "loyal@example.com");
+      const old = booking({ created_at: "2025-01-01T12:00:00Z", updated_at: "2025-01-01T12:00:00Z" }, "loyal@example.com");
+      syncedRow(gone.id, "loyal@example.com");
+      syncedRow(old.id, "loyal@example.com", { created_at: "2025-01-01T12:00:00Z" });
+      const body = await (await GET(req())).json();
+      expect(body).toMatchObject({ withdrawnOnly: 1, removedFromSegments: 0 });
+      expect(contacts.segments.remove).not.toHaveBeenCalled();
+    });
+
+    it("a PERMANENT Resend rejection is parked (cleanup_failed_at), alarmed once, never retried, and does not count toward the 3-in-a-row stop", async () => {
+      const emails = ["r1@example.com", "r2@example.com", "r3@example.com", "ok@example.com"];
+      for (const e of emails) {
+        const b = oldBooking({}, e);
+        syncedRow(b.id, e);
+        db.tables.review_email_optouts.push({ email: e });
+      }
+      contacts.update.mockImplementation(async (o: { email: string }) =>
+        o.email === "ok@example.com"
+          ? { data: { id: "c" }, error: null }
+          : { data: null, error: { message: "Invalid contact", statusCode: 422, name: "validation_error" } }
+      );
+      const res = await GET(req());
+      const body = await res.json();
+      expect(body).toMatchObject({ cleanupRejected: 3, unsubscribed: 1, cleanupFailed: 0 });
+      expect(body.stoppedEarly).toBeNull();
+      const byEmail = (e: string) => db.tables.resend_contact_syncs.find((r) => r.email === e);
+      for (const e of emails.slice(0, 3)) {
+        expect(byEmail(e)?.cleanup_failed_at).toEqual(expect.any(String));
+        expect(byEmail(e)?.cleanup_error).toContain("Invalid contact");
+        expect(byEmail(e)?.unsubscribe_pushed_at).toBeNull();
+      }
+      expect(byEmail("ok@example.com")?.unsubscribe_pushed_at).toEqual(expect.any(String));
+      const rejected = () => captureMessage.mock.calls.filter((c) => String(c[0]).includes("permanently rejected"));
+      expect(rejected()).toHaveLength(3);
+      expect(rejected()[0][1]).toBe("error");
+
+      // Next run: parked rows are not picked up again — no call, no new alarm.
+      contacts.update.mockClear();
+      captureMessage.mockClear();
+      await GET(req());
       expect(contacts.update).not.toHaveBeenCalled();
-      expect(captureMessage).toHaveBeenCalledWith(expect.stringContaining("nothing was pushed"), "error");
+      expect(rejected()).toHaveLength(0);
+    });
+
+    it("transient faults still stop the clean-up after three in a row", async () => {
+      for (const e of ["t1@example.com", "t2@example.com", "t3@example.com", "t4@example.com"]) {
+        const b = oldBooking({}, e);
+        syncedRow(b.id, e);
+        db.tables.review_email_optouts.push({ email: e });
+      }
+      contacts.update.mockResolvedValue({ data: null, error: { message: "down", statusCode: 503, name: "application_error" } });
+      const body = await (await GET(req())).json();
+      expect(body).toMatchObject({ cleanupFailed: 3, cleanupDeferred: 1, stoppedEarly: "resend_unreachable" });
+      expect(db.tables.resend_contact_syncs.every((r) => r.cleanup_failed_at == null)).toBe(true);
+    });
+
+    it("an address the Resend SDK can't put in a URL is never sent to Resend's contact path: not stamped as pushed, parked and alarmed", async () => {
+      const b = oldBooking({}, "a#b@example.com");
+      syncedRow(b.id, "a#b@example.com");
+      db.tables.trip_email_optouts.push({ email: "a#b@example.com" });
+      // Were the call made, the mangled path would 404 — which reads as "done".
+      contacts.update.mockResolvedValue({ data: null, error: { message: "nope", statusCode: 404, name: "not_found" } });
+      const body = await (await GET(req())).json();
+      expect(contacts.update).not.toHaveBeenCalled();
+      expect(body).toMatchObject({ unsubscribed: 0, cleanupRejected: 1 });
+      expect(db.tables.resend_contact_syncs[0].unsubscribe_pushed_at).toBeNull();
+      expect(db.tables.resend_contact_syncs[0].cleanup_failed_at).toEqual(expect.any(String));
+      expect(captureMessage).toHaveBeenCalledWith(expect.stringContaining("permanently rejected"), "error");
+    });
+
+    it("reads that eat the time budget: every job deferred → 500 + error alarms (not a silent 200)", async () => {
+      const b = oldBooking({}, "out@example.com");
+      syncedRow(b.id, "out@example.com");
+      db.tables.review_email_optouts.push({ email: "out@example.com" });
+      booking({}, "new@example.com");
+      const from = vi.spyOn(db, "from");
+      const realFrom = (Object.getPrototypeOf(db) as typeof db).from;
+      from.mockImplementation((table: string) => {
+        // A slow database: the opt-out read alone takes 30 s.
+        if (table === "resend_contact_sync_optout_pending") vi.setSystemTime(new Date(Date.now() + 30_000));
+        return realFrom.call(db, table);
+      });
+      const res = await GET(req());
+      from.mockRestore();
+      expect(res.status).toBe(500);
+      const body = await res.json();
+      expect(body).toMatchObject({ allDeferred: true, unsubscribed: 0, synced: 0, cleanupDeferred: 1, deferredToNextRun: 1 });
+      expect(contacts.update).not.toHaveBeenCalled();
+      expect(captureMessage).toHaveBeenCalledWith(expect.stringContaining("clean-up job(s) were deferred"), "error");
+      expect(captureMessage).toHaveBeenCalledWith(expect.stringContaining("none was synced"), "error");
+    });
+
+    it("a normal-speed run still has time for its work (the reserve is one job, not the whole budget)", async () => {
+      const b = oldBooking({}, "out@example.com");
+      syncedRow(b.id, "out@example.com");
+      db.tables.review_email_optouts.push({ email: "out@example.com" });
+      booking({}, "new@example.com");
+      const from = vi.spyOn(db, "from");
+      const realFrom = (Object.getPrototypeOf(db) as typeof db).from;
+      from.mockImplementation((table: string) => {
+        // 10 s of reads: under the old 46 s reserve this deferred everything.
+        if (table === "resend_contact_sync_optout_pending") vi.setSystemTime(new Date(Date.now() + 10_000));
+        return realFrom.call(db, table);
+      });
+      const res = await GET(req());
+      from.mockRestore();
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ allDeferred: false, unsubscribed: 1, synced: 1 });
     });
 
     it("a staging run only reports the clean-up", async () => {

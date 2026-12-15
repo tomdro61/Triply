@@ -33,6 +33,20 @@ export const BOOKINGS_READ_CAP = 10_000;
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * True when a PostgREST / Postgres error says the TABLE does not exist
+ * (42P01 undefined_table; PGRST205 "Could not find the table ... in the schema
+ * cache"). Used ONLY for trip_email_optouts in the two live crons, so they keep
+ * running if they deploy before migration 053 is applied. Any other error is
+ * not this.
+ */
+export function isMissingTable(error: { code?: unknown; message?: unknown } | null | undefined): boolean {
+  if (!error) return false;
+  if (error.code === "42P01" || error.code === "PGRST205") return true;
+  const m = typeof error.message === "string" ? error.message : "";
+  return /relation "?[\w.]+"? does not exist|could not find the table/i.test(m);
+}
+
 export function chunks<T>(xs: readonly T[], n: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < xs.length; i += n) out.push(xs.slice(i, i + n));
@@ -209,38 +223,19 @@ export async function readSuppressed(supabase: Supabase, emails: string[]): Prom
   return out;
 }
 
-/** The most opt-out rows per table the contact sync's opt-out push reads. */
-export const OPTOUTS_READ_CAP = 50_000;
-
-/** EVERY opted-out address in the five sources readSuppressed checks — the
- *  contact sync pushes these to Resend. Paged; throws on a read error or past
- *  OPTOUTS_READ_CAP rows in a table (fail closed: nothing is pushed). */
-export async function readAllSuppressed(supabase: Supabase): Promise<Set<string>> {
-  const out = new Set<string>();
-  const rowSchema = z.object({ email: z.string() });
-  for (const table of [...OPTOUT_TABLES, ...UNSUBSCRIBE_TABLES]) {
-    const optedOutOnly = (UNSUBSCRIBE_TABLES as readonly string[]).includes(table);
-    const rows = await readAllPages(table, OPTOUTS_READ_CAP, (f, t) => {
-      const q = supabase.from(table).select("email");
-      return (optedOutOnly ? q.not("unsubscribed_at", "is", null) : q)
-        .order("email")
-        .range(f, t)
-        .abortSignal(dbSignal());
-    });
-    for (const raw of rows) {
-      const p = rowSchema.safeParse(raw);
-      if (!p.success) throw new Error(`${table} row failed validation: ${p.error.message}`);
-      out.add(p.data.email.trim().toLowerCase());
-    }
-  }
-  return out;
-}
-
 /** Every booking id with a Stripe dispute on record (the table is small; paged,
  *  fails closed). */
 export async function readAllDisputedBookingIds(supabase: Supabase): Promise<Set<string>> {
   const rows = await readAllPages("disputes", BOOKINGS_READ_CAP, (f, t) =>
-    supabase.from("disputes").select("booking_id").order("booking_id").range(f, t).abortSignal(dbSignal())
+    // stripe_dispute_id (the primary key) last: one booking can have several
+    // disputes, and paging on a non-unique order can skip rows at a page edge.
+    supabase
+      .from("disputes")
+      .select("booking_id")
+      .order("booking_id")
+      .order("stripe_dispute_id")
+      .range(f, t)
+      .abortSignal(dbSignal())
   );
   const out = new Set<string>();
   for (const r of z.array(z.object({ booking_id: z.string().nullable() })).parse(rows)) if (r.booking_id) out.add(r.booking_id);

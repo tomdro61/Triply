@@ -22,8 +22,8 @@ import {
   WITHDRAWN_STATUSES,
   type CleanupPlan,
   type ContactGroup,
-  type OpenSyncRow,
   type SegmentIds,
+  type SyncedRow,
   type SyncBookingRow,
   type SyncLedgerRow,
 } from "@/lib/trip-emails/contact-sync";
@@ -37,7 +37,7 @@ import {
   normalizeEmail,
   readAllDisputedBookingIds,
   readAllPages,
-  readAllSuppressed,
+  ROW_CAP,
   readDisputedBookingIds,
   readSuppressed,
   redact,
@@ -53,10 +53,14 @@ import {
  *    planCleanup). For every synced address: an opt-out in ANY of our lists
  *    (next-trip, review, recovery, newsletter, waitlist) or a Stripe dispute →
  *    `unsubscribed: true` in Resend, so a broadcast to our segments skips it;
- *    every synced booking cancelled / refunded / payment_failed → taken out of
- *    our three segments (still subscribed: they did not ask to stop). Each
- *    address is pushed once (resend_contact_syncs.unsubscribe_pushed_at /
- *    withdrawn_at).
+ *    no synced booking still confirmed / completed (the rest cancelled /
+ *    refunded / payment_failed) → taken out of our three segments (still
+ *    subscribed: they did not ask to stop). Each address is pushed once
+ *    (resend_contact_syncs.unsubscribe_pushed_at / withdrawn_at). The sweep
+ *    never reads the whole ledger: it starts from the small sets (opted-out
+ *    addresses, disputed bookings, withdrawn bookings not yet handled — see
+ *    readCleanupInputs). A clean-up Resend rejects for good is stamped
+ *    cleanup_failed_at and alarmed once, then left alone.
  * 2. SYNC — each recently paid booking's guest is upserted as a Resend contact
  *    (first/last name; properties airport_code, last_checkin, last_checkout)
  *    in ONE of our segments: EWR → RESEND_SEGMENT_EWR, LAX →
@@ -91,10 +95,10 @@ const MAX_GROUPS_PER_RUN = 40;
 /** Addresses cleaned up per run (unsubscribe pushes + segment removals). */
 const MAX_CLEANUPS_PER_RUN = 20;
 const RUN_DEADLINE_MS = 52_000;
-/** Worst case for one contact: five Resend calls + ledger writes. */
-const GROUP_RESERVE_MS = CONTACT_CALL_TIMEOUT_MS * 5 + DB_TIMEOUT_MS * 2;
-/** A cancelled / refunded booking is looked for this far back (by updated_at). */
-const WITHDRAW_LOOKBACK_DAYS = 180;
+/** Time kept back for ONE more job, worst case: four Resend calls (an upsert:
+ *  update + segment add + two segment removals; a clean-up uses at most three)
+ *  and a ledger write. A job starts only if it can finish before the deadline. */
+const JOB_RESERVE_MS = CONTACT_CALL_TIMEOUT_MS * 4 + DB_TIMEOUT_MS;
 const ENDPOINT = "/api/cron/resend-contact-sync";
 
 async function respond(body: Record<string, unknown>, status = 200) {
@@ -160,54 +164,136 @@ async function readLedger(supabase: Supabase, ids: string[]): Promise<SyncLedger
   return out;
 }
 
-const openRowSchema = z.object({
+const syncedRowSchema = z.object({
   booking_id: z.string(),
   email: z.string(),
   unsubscribe_pushed_at: z.string().nullable(),
   withdrawn_at: z.string().nullable(),
 });
+const SYNCED_COLS = "booking_id, email, unsubscribe_pushed_at, withdrawn_at";
 
-/** Synced rows the clean-up has not finished with. Paged; throws (fail closed). */
-async function readOpenRows(supabase: Supabase): Promise<OpenSyncRow[]> {
-  const raw = await readAllPages("resend_contact_syncs (open)", BOOKINGS_READ_CAP, (f, t) =>
-    supabase
-      .from("resend_contact_syncs")
-      .select("booking_id, email, unsubscribe_pushed_at, withdrawn_at")
-      .eq("status", "synced")
-      .or("unsubscribe_pushed_at.is.null,withdrawn_at.is.null")
-      .order("booking_id")
-      .range(f, t)
-      .abortSignal(dbSignal())
-  );
-  return raw.map((r) => {
-    const p = openRowSchema.safeParse(r);
-    if (!p.success) throw new Error(`resend_contact_syncs row failed validation: ${p.error.message}`);
-    return {
-      bookingId: p.data.booking_id,
-      email: p.data.email,
-      unsubscribePushed: p.data.unsubscribe_pushed_at !== null,
-      withdrawn: p.data.withdrawn_at !== null,
-    };
-  });
+function toSyncedRow(raw: unknown): SyncedRow {
+  const p = syncedRowSchema.safeParse(raw);
+  if (!p.success) throw new Error(`resend_contact_syncs row failed validation: ${p.error.message}`);
+  return {
+    bookingId: p.data.booking_id,
+    email: p.data.email,
+    unsubscribePushed: p.data.unsubscribe_pushed_at !== null,
+    withdrawn: p.data.withdrawn_at !== null,
+  };
 }
 
-/** Bookings that turned cancelled / refunded / payment_failed / disputed in the
- *  lookback, by id → status. Paged; throws (fail closed). */
-async function readWithdrawnBookings(supabase: Supabase, nowMs: number): Promise<Map<string, string>> {
-  const since = new Date(nowMs - WITHDRAW_LOOKBACK_DAYS * 86_400_000).toISOString();
-  const raw = await readAllPages("withdrawn bookings", BOOKINGS_READ_CAP, (f, t) =>
-    supabase
-      .from("bookings")
-      .select("id, status")
-      .in("status", [...WITHDRAWN_STATUSES])
-      .gte("updated_at", since)
-      .order("id")
-      .range(f, t)
-      .abortSignal(dbSignal())
-  );
-  const out = new Map<string, string>();
-  for (const r of z.array(z.object({ id: z.string(), status: z.string() })).parse(raw)) out.set(r.id, r.status);
+/** Synced ledger rows whose `column` is in `values`, in IN_CHUNK chunks.
+ *  `unpushedOnly`: only rows not yet pushed as unsubscribed and not parked by
+ *  a permanent clean-up failure. Throws (fail closed). */
+async function readSyncedRowsIn(
+  supabase: Supabase,
+  column: "email" | "booking_id",
+  values: readonly string[],
+  unpushedOnly: boolean
+): Promise<SyncedRow[]> {
+  const out: SyncedRow[] = [];
+  for (const batch of chunks(values, IN_CHUNK)) {
+    const raw = await readAllPages(`resend_contact_syncs by ${column}`, BOOKINGS_READ_CAP, (f, t) => {
+      const q = supabase.from("resend_contact_syncs").select(SYNCED_COLS).eq("status", "synced").in(column, batch);
+      return (unpushedOnly ? q.is("unsubscribe_pushed_at", null).is("cleanup_failed_at", null) : q)
+        .order("booking_id")
+        .range(f, t)
+        .abortSignal(dbSignal());
+    });
+    for (const r of raw) out.push(toSyncedRow(r));
+  }
   return out;
+}
+
+/**
+ * Synced rows, not yet pushed nor parked, whose address opted out somewhere
+ * (view resend_contact_sync_optout_pending). Why a view: the per-run cost is
+ * one query whose result is only the addresses still to push — the opt-out
+ * lists are joined in the database, never shipped to the cron, and rows drop
+ * out once pushed. At most ROW_CAP a run (the rest next run). Throws (fail
+ * closed for the clean-up).
+ */
+async function readOptoutPending(supabase: Supabase): Promise<{ rows: SyncedRow[]; more: boolean }> {
+  const { data, error } = await supabase
+    .from("resend_contact_sync_optout_pending")
+    .select(SYNCED_COLS)
+    .order("booking_id")
+    .limit(ROW_CAP)
+    .abortSignal(dbSignal());
+  if (error) throw new Error(`resend_contact_sync_optout_pending read failed: ${error.message}`);
+  const rows = (data ?? []).map(toSyncedRow);
+  return { rows, more: rows.length >= ROW_CAP };
+}
+
+const withdrawnJoinSchema = z.object({ bookings: z.object({ status: z.string() }) });
+
+/** Synced rows not yet withdrawn whose booking is NOW cancelled / refunded /
+ *  payment_failed / disputed — one join in the database, so the read is only
+ *  the bookings that changed since they were handled. At most ROW_CAP a run
+ *  (the rest stay for the next run). Throws (fail closed). */
+async function readWithdrawnPending(
+  supabase: Supabase
+): Promise<{ rows: SyncedRow[]; status: Map<string, string>; more: boolean }> {
+  const { data, error } = await supabase
+    .from("resend_contact_syncs")
+    .select(`${SYNCED_COLS}, bookings!inner(status)`)
+    .eq("status", "synced")
+    .is("withdrawn_at", null)
+    .is("cleanup_failed_at", null)
+    .in("bookings.status", [...WITHDRAWN_STATUSES])
+    .order("booking_id")
+    .limit(ROW_CAP)
+    .abortSignal(dbSignal());
+  if (error) throw new Error(`resend_contact_syncs (withdrawn) read failed: ${error.message}`);
+  const rows: SyncedRow[] = [];
+  const status = new Map<string, string>();
+  for (const raw of data ?? []) {
+    const row = toSyncedRow(raw);
+    const j = withdrawnJoinSchema.safeParse(raw);
+    if (!j.success) throw new Error(`resend_contact_syncs bookings embed failed validation: ${j.error.message}`);
+    rows.push(row);
+    status.set(row.bookingId, j.data.bookings.status);
+  }
+  return { rows, status, more: (data ?? []).length >= ROW_CAP };
+}
+
+/** bookings.status by id. Throws (fail closed). */
+async function readBookingStatuses(supabase: Supabase, ids: readonly string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (const batch of chunks(ids, IN_CHUNK)) {
+    const { data, error } = await supabase.from("bookings").select("id, status").in("id", batch).abortSignal(dbSignal());
+    if (error) throw new Error(`bookings (status) read failed: ${error.message}`);
+    for (const r of z.array(z.object({ id: z.string(), status: z.string() })).parse(data ?? [])) out.set(r.id, r.status);
+  }
+  return out;
+}
+
+/**
+ * The clean-up's inputs, read from the small sets only (never the whole
+ * ledger, which only grows):
+ * 1. synced rows not yet pushed whose address opted out of any of our emails:
+ *    ONE read of the view resend_contact_sync_optout_pending (migration 053),
+ *    which joins the five opt-out lists in the database;
+ * 2. every disputed booking → its synced row not yet pushed;
+ * 3. synced rows whose booking is now withdrawn (database join) → then ALL
+ *    synced rows of those addresses and their bookings' CURRENT statuses, so
+ *    "another valid booking" is decided from real statuses, at any age.
+ */
+async function readCleanupInputs(supabase: Supabase): Promise<{ plan: CleanupPlan; backlog: boolean }> {
+  const optedOut = await readOptoutPending(supabase);
+  // Every address the view returns opted out somewhere (that is its filter).
+  const suppressed = new Set(optedOut.rows.map((r) => r.email));
+  const disputedIds = await readAllDisputedBookingIds(supabase);
+  const optedOutRows = optedOut.rows;
+  const disputedRows = await readSyncedRowsIn(supabase, "booking_id", [...disputedIds], true);
+  const withdrawn = await readWithdrawnPending(supabase);
+  const emails = [...new Set(withdrawn.rows.map((r) => r.email))];
+  const siblings = emails.length > 0 ? await readSyncedRowsIn(supabase, "email", emails, false) : [];
+  const unknown = [...new Set(siblings.map((r) => r.bookingId).filter((id) => !withdrawn.status.has(id)))];
+  const status = new Map([...withdrawn.status, ...(await readBookingStatuses(supabase, unknown))]);
+  const plan = planCleanup([...optedOutRows, ...disputedRows, ...withdrawn.rows, ...siblings], status, disputedIds, suppressed);
+  return { plan, backlog: withdrawn.more || optedOut.more };
 }
 
 /** Stamps a clean-up column on rows; a failure is captured and the address is
@@ -218,11 +304,38 @@ async function stamp(
   by: { email: string } | { bookingIds: string[] }
 ): Promise<boolean> {
   const nowIso = new Date().toISOString();
-  const base = supabase.from("resend_contact_syncs").update({ [column]: nowIso, updated_at: nowIso });
-  const q = "email" in by ? base.eq("email", by.email).is(column, null) : base.in("booking_id", by.bookingIds);
+  const update = () => supabase.from("resend_contact_syncs").update({ [column]: nowIso, updated_at: nowIso });
+  // Booking ids in IN_CHUNK batches: a run can withdraw up to ROW_CAP rows.
+  const queries =
+    "email" in by
+      ? [update().eq("email", by.email).is(column, null)]
+      : chunks(by.bookingIds, IN_CHUNK).map((ids) => update().in("booking_id", ids));
+  let ok = true;
+  for (const q of queries) {
+    const { error } = await q.abortSignal(dbSignal());
+    if (error) {
+      capture("ledger_write", `${column} not recorded: ${error.message}`);
+      ok = false;
+    }
+  }
+  return ok;
+}
+
+/** Parks rows whose clean-up Resend rejected for good: cleanup_failed_at +
+ *  cleanup_error. The sweeps skip them from then on (clear to retry). */
+async function stampCleanupFailure(
+  supabase: Supabase,
+  by: { email: string } | { bookingIds: string[] },
+  message: string
+): Promise<boolean> {
+  const nowIso = new Date().toISOString();
+  const base = supabase
+    .from("resend_contact_syncs")
+    .update({ cleanup_failed_at: nowIso, cleanup_error: message, updated_at: nowIso });
+  const q = "email" in by ? base.eq("email", by.email).eq("status", "synced").is("unsubscribe_pushed_at", null) : base.in("booking_id", by.bookingIds);
   const { error } = await q.abortSignal(dbSignal());
   if (error) {
-    capture("ledger_write", `${column} not recorded: ${error.message}`);
+    capture("ledger_write", `cleanup_failed_at not recorded: ${error.message}`);
     return false;
   }
   return true;
@@ -274,7 +387,15 @@ async function runCleanup(
   segments: SegmentIds,
   outOfTime: () => boolean
 ): Promise<{ counts: Record<string, number>; stopped: StopReason | null }> {
-  const counts = { unsubscribed: 0, removedFromSegments: 0, withdrawnOnly: 0, cleanupFailed: 0, cleanupDeferred: 0, ledgerWriteFailed: 0 };
+  const counts = {
+    unsubscribed: 0,
+    removedFromSegments: 0,
+    withdrawnOnly: 0,
+    cleanupFailed: 0,
+    cleanupRejected: 0,
+    cleanupDeferred: 0,
+    ledgerWriteFailed: 0,
+  };
   if (plan.withdrawOnly.length > 0) {
     if (await stamp(supabase, "withdrawn_at", { bookingIds: plan.withdrawOnly })) counts.withdrawnOnly = plan.withdrawOnly.length;
     else counts.ledgerWriteFailed++;
@@ -294,10 +415,27 @@ async function runCleanup(
       else await removeFromOurSegments(job.email, segments);
     } catch (error) {
       const message = redact(errorMessage(error)).slice(0, 500);
-      if (classifySyncFailure(error) === "config") {
+      const kind = classifySyncFailure(error);
+      if (kind === "config") {
         capture("resend_cleanup", message);
         counts.cleanupDeferred = jobs.length - i;
         return { counts, stopped: "config" };
+      }
+      if (kind === "permanent") {
+        // Resend refused THIS address for good (or it can't go in a Resend
+        // URL): park its rows so it is not retried every hour, and alarm (once
+        // — parked rows are never picked up again). Not a sign Resend is down,
+        // so it does not count toward the three-in-a-row stop.
+        counts.cleanupRejected++;
+        const by = job.kind === "unsubscribe" ? { email: job.email } : { bookingIds: job.bookingIds };
+        if (!(await stampCleanupFailure(supabase, by, message))) counts.ledgerWriteFailed++;
+        alarm(
+          "resend_contact_sync_cleanup_rejected",
+          `resend-contact-sync: Resend permanently rejected a clean-up (${job.kind}); its rows are parked (cleanup_failed_at) — check cleanup_error, fix by hand in Resend, then clear cleanup_failed_at`,
+          "error",
+          { error: message, ...(job.kind === "remove" && { bookingIds: job.bookingIds }) }
+        );
+        continue;
       }
       counts.cleanupFailed++;
       capture("resend_cleanup", message);
@@ -330,7 +468,7 @@ async function runCleanup(
 async function run(segments: SegmentIds, live: boolean) {
   const nowMs = Date.now();
   const supabase = await createAdminClient();
-  const outOfTime = () => Date.now() - nowMs + GROUP_RESERVE_MS > RUN_DEADLINE_MS;
+  const outOfTime = () => Date.now() - nowMs + JOB_RESERVE_MS > RUN_DEADLINE_MS;
   const since = new Date(nowMs - LOOKBACK_HOURS * 3_600_000).toISOString();
 
   // ---- Every read first; any failure → 500, nothing pushed ----
@@ -360,6 +498,7 @@ async function run(segments: SegmentIds, live: boolean) {
   let suppressed: Set<string>;
   let disputed: Set<string>;
   let plan: CleanupPlan;
+  let cleanupBacklog = false;
   try {
     recipients = await attachRecipients(supabase, rows);
     const ids = rows.map((r) => r.id);
@@ -369,15 +508,21 @@ async function run(segments: SegmentIds, live: boolean) {
     ledger = await readLedger(supabase, ids);
     suppressed = await readSuppressed(supabase, emails);
     disputed = await readDisputedBookingIds(supabase, ids);
-    // Clean-up inputs.
-    const open = await readOpenRows(supabase);
-    plan =
-      open.length === 0
-        ? { unsubscribe: [], removeFromSegments: [], withdrawOnly: [] }
-        : planCleanup(open, await readWithdrawnBookings(supabase, nowMs), await readAllDisputedBookingIds(supabase), await readAllSuppressed(supabase));
   } catch (e) {
     alarm("resend_contact_sync_read_failed", "resend-contact-sync: a read failed; nothing was pushed to Resend this run", "error");
     return fail("state_read", errorMessage(e));
+  }
+  // Clean-up inputs (small sets only — see readCleanupInputs). A failure here
+  // skips the CLEAN-UP only (fail closed: nothing half-read is pushed); the
+  // sync's own reads above succeeded, so it still runs. The run returns 500.
+  let cleanupReadFailed = false;
+  try {
+    ({ plan, backlog: cleanupBacklog } = await readCleanupInputs(supabase));
+  } catch (e) {
+    cleanupReadFailed = true;
+    plan = { unsubscribe: [], removeFromSegments: [], withdrawOnly: [] };
+    capture("cleanup_read", errorMessage(e));
+    alarm("resend_contact_sync_cleanup_read_failed", "resend-contact-sync: a clean-up read failed; the clean-up was skipped this run (the sync still ran)", "error");
   }
   if (recipients.noGuest.length > 0) {
     alarm(
@@ -406,6 +551,13 @@ async function run(segments: SegmentIds, live: boolean) {
     suppressed,
     disputedBookingIds: disputed,
   });
+  if (selection.skipped.unsafeAddress > 0) {
+    alarm(
+      "resend_contact_sync_unsafe_address",
+      `resend-contact-sync: ${selection.skipped.unsafeAddress} booking(s) have an address that can't go in a Resend URL (# ? / % or a space) and were not synced`,
+      "warning"
+    );
+  }
   if (selection.skipped.outOfAttempts > 0) {
     alarm(
       "resend_contact_sync_out_of_attempts",
@@ -429,11 +581,14 @@ async function run(segments: SegmentIds, live: boolean) {
       unsubscribe: plan.unsubscribe.length,
       removeFromSegments: plan.removeFromSegments.length,
       withdrawOnly: plan.withdrawOnly.length,
+      backlog: cleanupBacklog,
+      readFailed: cleanupReadFailed,
     },
   };
   if (!live) {
     // Dry run: counts only, no address, no Resend call, no ledger write.
-    return respond({ ok: !recipients.drift, dryRun: true, ...report }, recipients.drift ? 500 : 200);
+    const bad = recipients.drift || cleanupReadFailed;
+    return respond({ ok: !bad, dryRun: true, ...report }, bad ? 500 : 200);
   }
 
   // ---- 1. Clean-up (opt-outs first: they matter most) ----
@@ -515,10 +670,25 @@ async function run(segments: SegmentIds, live: boolean) {
     alarm("resend_contact_sync_deferred", `resend-contact-sync: ${result.deferredToNextRun} contact(s) deferred to the next run`, "warning");
   }
   const attempted = result.synced + result.retry + result.failed;
+  const c = cleanup.counts;
+  const cleanupAttempted = c.unsubscribed + c.removedFromSegments + c.cleanupFailed + c.cleanupRejected;
+  if (c.cleanupDeferred > 0 && cleanupAttempted === 0) {
+    alarm("resend_contact_sync_cleanup_all_deferred", `resend-contact-sync: all ${c.cleanupDeferred} clean-up job(s) were deferred — none ran (out of time before the first)`, "error");
+  }
+  if (result.deferredToNextRun > 0 && attempted === 0 && stoppedEarly === null) {
+    alarm("resend_contact_sync_all_deferred", `resend-contact-sync: all ${result.deferredToNextRun} contact(s) were deferred — none was synced (out of time before the first)`, "error");
+  }
+  // Work was waiting and nothing at all ran: not a success.
+  const allDeferred = (c.cleanupDeferred > 0 || result.deferredToNextRun > 0) && cleanupAttempted === 0 && attempted === 0;
   const allFailed =
-    (attempted > 0 && result.synced === 0) || (stoppedEarly !== null && result.synced === 0) || recipients.drift || cleanup.stopped !== null;
+    (attempted > 0 && result.synced === 0) ||
+    (stoppedEarly !== null && result.synced === 0) ||
+    recipients.drift ||
+    cleanup.stopped !== null ||
+    allDeferred ||
+    cleanupReadFailed;
   return respond(
-    { ok: !allFailed, stoppedEarly: stoppedEarly ?? cleanup.stopped, guestDrift: recipients.drift, ...report, ...cleanup.counts, ...result },
+    { ok: !allFailed, stoppedEarly: stoppedEarly ?? cleanup.stopped, allDeferred, guestDrift: recipients.drift, ...report, ...cleanup.counts, ...result },
     allFailed ? 500 : 200
   );
 }

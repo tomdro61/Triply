@@ -15,6 +15,7 @@ import {
   isWaitlistConfigError,
 } from "@/lib/waitlist/unsubscribe-token";
 import { currentCadRate } from "@/lib/fx/cad-usd";
+import { isMissingTable } from "@/lib/trip-emails/shared";
 import { recoveryUnsubscribeUrl } from "@/lib/checkout-recovery/unsubscribe-token";
 import {
   RECOVERY_MAX_AGE_MS,
@@ -256,12 +257,25 @@ async function suppressedEmails(supabase: Supabase, emails: string[]): Promise<S
     supabase.from("booking_waitlist").select("email, unsubscribed_at").in("email", emails).abortSignal(dbSignal()),
   ]);
   if (optouts.error) throw new Error(`optouts read failed: ${optouts.error.message}`);
-  if (tripOptouts.error) throw new Error(`trip_email_optouts read failed: ${tripOptouts.error.message}`);
+  // trip_email_optouts arrives with migration 053. Until it is applied the
+  // table is missing: read it as empty (nobody can have opted out there yet)
+  // and warn, rather than stop every recovery email. Any OTHER error, on any
+  // table, still fails closed.
+  const tripOptoutsMissing = isMissingTable(tripOptouts.error);
+  if (tripOptoutsMissing) {
+    alarm(
+      "checkout_recovery_trip_optouts_missing",
+      "checkout-recovery: table trip_email_optouts does not exist (migration 053 not applied) — read as empty; apply 053",
+      "warning"
+    );
+  } else if (tripOptouts.error) {
+    throw new Error(`trip_email_optouts read failed: ${tripOptouts.error.message}`);
+  }
   if (newsletter.error) throw new Error(`newsletter_subscribers read failed: ${newsletter.error.message}`);
   if (waitlist.error) throw new Error(`booking_waitlist read failed: ${waitlist.error.message}`);
 
   const out = new Set<string>();
-  for (const res of [optouts, tripOptouts]) {
+  for (const res of tripOptoutsMissing ? [optouts] : [optouts, tripOptouts]) {
     for (const r of (res.data ?? []) as Array<{ email: string }>) out.add(r.email.toLowerCase());
   }
   for (const res of [newsletter, waitlist]) {

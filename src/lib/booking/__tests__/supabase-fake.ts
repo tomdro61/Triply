@@ -382,6 +382,25 @@ export class FakeSupabase {
     return new FakeQuery(this, table);
   }
 
+  /** Read-only views, computed from the tables the way their SQL does. */
+  views: Partial<Record<string, (db: FakeSupabase) => Row[]>> = {
+    // Migration 053: synced rows, not yet pushed nor parked, whose address
+    // opted out of any of our emails.
+    resend_contact_sync_optout_pending: (db) => {
+      const norm = (e: unknown) => String(e ?? "").trim().toLowerCase();
+      const out = new Set<string>();
+      for (const t of ["trip_email_optouts", "review_email_optouts", "checkout_recovery_optouts"]) {
+        for (const r of db.tables[t] ?? []) out.add(String(r.email));
+      }
+      for (const t of ["newsletter_subscribers", "booking_waitlist"]) {
+        for (const r of db.tables[t] ?? []) if (r.unsubscribed_at != null) out.add(norm(r.email));
+      }
+      return (db.tables.resend_contact_syncs ?? [])
+        .filter((r) => r.status === "synced" && r.unsubscribe_pushed_at == null && r.cleanup_failed_at == null && out.has(String(r.email)))
+        .map((r) => ({ booking_id: r.booking_id, email: r.email, unsubscribe_pushed_at: r.unsubscribe_pushed_at ?? null, withdrawn_at: r.withdrawn_at ?? null }));
+    },
+  };
+
   /** Postgres functions a test provides by name; an unknown name is a
    *  PGRST202 error, as PostgREST returns for a function it cannot find. */
   rpcHandlers: Record<string, (args: Record<string, unknown>) => { data: unknown; error: unknown }> = {};
@@ -584,6 +603,18 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
     return this;
   }
 
+  private embed(row: Row): Row {
+    return this.embeddedBooking(this.embeddedCustomer(row));
+  }
+
+  /** `bookings!inner(status)` from resend_contact_syncs (the contact sync's
+   *  withdrawn-booking join): the booking's status, by booking_id. */
+  private embeddedBooking(row: Row): Row {
+    if (this.table !== "resend_contact_syncs" || !this.selectStr.includes("bookings!inner(")) return row;
+    const b = this.db.tables.bookings?.find((x) => x.id === row.booking_id);
+    return { ...row, bookings: b ? { status: b.status ?? null } : null };
+  }
+
   private embeddedCustomer(row: Row): Row {
     // `customers!inner(...)` and the plain left-join embed `customers(...)`.
     if (!this.selectStr.includes("customers!inner") && !this.selectStr.includes("customers(")) return row;
@@ -613,7 +644,7 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
   }
 
   private matches(row: Row): boolean {
-    const withEmbed = this.embeddedCustomer(row);
+    const withEmbed = this.embed(row);
     return this.filters.every((f) => {
       if (f.op === "or") return parseOr(String(f.val))(withEmbed);
       if (f.op === "not") return leaf(String(f.val))(withEmbed);
@@ -700,7 +731,9 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
       return { data: null, error: injected };
     }
 
-    const rows = (this.db.tables[this.table] ??= []);
+    const view = this.db.views[this.table];
+    if (view && this.op !== "select") return { data: null, error: { message: `cannot change view ${this.table}`, code: "55000" } };
+    const rows = view ? view(this.db) : (this.db.tables[this.table] ??= []);
 
     if (this.op === "insert") {
       const row = { ...this.payload } as Row;
@@ -804,12 +837,12 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
     const limited = this.db.maxRows != null ? asked.slice(0, this.db.maxRows) : asked;
     if (this.countMode || this.headOnly) {
       return {
-        data: this.headOnly ? null : limited.map((r) => this.embeddedCustomer({ ...r })),
+        data: this.headOnly ? null : limited.map((r) => this.embed({ ...r })),
         count: hit.length,
         error: null,
       };
     }
-    const out = limited.map((r) => this.project(this.embeddedCustomer({ ...r }), this.selectStr));
+    const out = limited.map((r) => this.project(this.embed({ ...r }), this.selectStr));
     // Real PostgREST returns a PGRST116 error for .single() on EITHER zero OR
     // multiple matches — the multiple case matters because customers.email is
     // not UNIQUE in prod, so a duplicate-email lookup errors rather than

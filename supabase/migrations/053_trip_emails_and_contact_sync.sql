@@ -4,7 +4,7 @@
 -- APPLY IN THE SUPABASE SQL EDITOR against Triply-prod (shared by staging +
 -- prod) BEFORE switching on PRE_TRIP_REMINDER_EMAILS_ENABLED,
 -- NEXT_TRIP_EMAILS_ENABLED or RESEND_CONTACT_SYNC_ENABLED. Strictly additive:
--- three new tables, no change to bookings or any existing table. Re-run-safe
+-- three new tables and one view, no change to bookings or any existing table. Re-run-safe
 -- (IF NOT EXISTS).
 --
 -- BEFORE APPLYING, confirm no earlier draft of this migration was applied —
@@ -54,11 +54,14 @@
 --   withdrawn_at — set once the booking turned cancelled / refunded /
 --     payment_failed / disputed and was handled (the contact is removed from
 --     our segments when the address has no other synced booking still valid).
+--   cleanup_failed_at / cleanup_error — Resend permanently rejected the
+--     clean-up for this row (alarmed once); the sweeps skip it until cleared.
 --
 -- All three tables are server-only: RLS on, no policies, and the 029/031/037
 -- REVOKE/GRANT pair — only the service role reads or writes them.
 --
 -- ROLLBACK:
+--   DROP VIEW IF EXISTS resend_contact_sync_optout_pending;
 --   DROP TABLE IF EXISTS resend_contact_syncs;
 --   DROP TABLE IF EXISTS trip_email_optouts;
 --   DROP TABLE IF EXISTS trip_emails;
@@ -124,15 +127,54 @@ CREATE TABLE IF NOT EXISTS resend_contact_syncs (
   synced_at TIMESTAMPTZ,
   unsubscribe_pushed_at TIMESTAMPTZ,
   withdrawn_at TIMESTAMPTZ,
+  -- Set when Resend permanently rejected this row's clean-up (unsubscribe or
+  -- segment removal); the sweep then leaves the row alone (alarmed once).
+  -- Clear it to try again.
+  cleanup_failed_at TIMESTAMPTZ,
+  cleanup_error TEXT,
   CONSTRAINT resend_contact_syncs_status_check CHECK (status IN ('synced', 'retry', 'failed')),
   CONSTRAINT resend_contact_syncs_email_lowercase CHECK (email = lower(email))
 );
 
--- Both sweeps read the synced rows not yet handled, every hour.
-CREATE INDEX IF NOT EXISTS idx_resend_contact_syncs_open
+-- The clean-up never reads the whole table; it starts from the small sets:
+-- 1. synced rows not yet pushed whose address opted out somewhere — ONE query
+--    on the view resend_contact_sync_optout_pending (below), so the opt-out
+--    lists are joined in the database, not shipped to the cron each hour;
+-- 2. disputed booking ids → their rows (primary key);
+-- 3. bookings now cancelled / refunded / payment_failed / disputed, joined to
+--    their synced rows not yet withdrawn (bookings → primary key), then every
+--    synced row of those few addresses (email lookup).
+CREATE INDEX IF NOT EXISTS idx_resend_contact_syncs_email
   ON resend_contact_syncs (email)
-  WHERE status = 'synced' AND (unsubscribe_pushed_at IS NULL OR withdrawn_at IS NULL);
+  WHERE status = 'synced';
+-- (3) filters bookings by status: idx_bookings_status (migration 001) covers it.
 
 ALTER TABLE resend_contact_syncs ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE resend_contact_syncs FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE resend_contact_syncs TO service_role;
+
+-- Synced rows whose address opted out of ANY of our emails (next-trip, review,
+-- recovery, newsletter, waitlist) and whose opt-out is not yet pushed to
+-- Resend (nor parked by a permanent clean-up failure). The contact sync reads
+-- only this: the opt-out lists never leave the database, and once a row is
+-- pushed it drops out. security_invoker: the caller's rights (service role
+-- only), not the view owner's.
+CREATE OR REPLACE VIEW resend_contact_sync_optout_pending
+  WITH (security_invoker = true) AS
+SELECT s.booking_id, s.email, s.unsubscribe_pushed_at, s.withdrawn_at
+FROM resend_contact_syncs s
+WHERE s.status = 'synced'
+  AND s.unsubscribe_pushed_at IS NULL
+  AND s.cleanup_failed_at IS NULL
+  AND (
+    EXISTS (SELECT 1 FROM trip_email_optouts o WHERE o.email = s.email)
+    OR EXISTS (SELECT 1 FROM review_email_optouts o WHERE o.email = s.email)
+    OR EXISTS (SELECT 1 FROM checkout_recovery_optouts o WHERE o.email = s.email)
+    OR EXISTS (SELECT 1 FROM newsletter_subscribers n
+               WHERE lower(trim(n.email)) = s.email AND n.unsubscribed_at IS NOT NULL)
+    OR EXISTS (SELECT 1 FROM booking_waitlist w
+               WHERE lower(trim(w.email)) = s.email AND w.unsubscribed_at IS NOT NULL)
+  );
+
+REVOKE ALL ON TABLE resend_contact_sync_optout_pending FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE resend_contact_sync_optout_pending TO service_role;

@@ -13,6 +13,7 @@ import {
   type ReviewCandidate,
   type ReviewLedgerRow,
 } from "@/lib/reviews/select";
+import { isMissingTable } from "@/lib/trip-emails/shared";
 import { BACKFILL_MAX_DAYS_AFTER, selectBackfillSends, summarizeBackfill } from "@/lib/reviews/backfill";
 import {
   buildReviewEmail,
@@ -246,6 +247,7 @@ async function readGuests(supabase: Supabase, paymentIntentIds: string[]): Promi
  *  Throws on any read error (fail closed: nothing is sent). */
 async function readSuppressed(supabase: Supabase, emails: string[]): Promise<Set<string>> {
   const out = new Set<string>();
+  let tripOptoutsMissing = false;
   // Only opted-out rows are read, and a page that comes back full means rows
   // may be missing (PostgREST caps a response; booking_waitlist holds one row
   // per trip, so an address can have many): fail closed rather than email
@@ -277,17 +279,33 @@ async function readSuppressed(supabase: Supabase, emails: string[]): Promise<Set
       ["newsletter_subscribers", newsletter],
       ["booking_waitlist", waitlist],
     ] as const) {
+      // trip_email_optouts arrives with migration 053. Until it is applied the
+      // table is missing: read it as empty (nobody can have opted out there
+      // yet) and warn, rather than stop every review email. Any OTHER error,
+      // on any table, still fails closed.
+      if (name === "trip_email_optouts" && isMissingTable(res.error)) {
+        tripOptoutsMissing = true;
+        continue;
+      }
       if (res.error) throw new Error(`${name} read failed: ${res.error.message}`);
       if ((res.data ?? []).length >= ROW_CAP) throw new Error(`${name} read hit the ${ROW_CAP}-row cap; opt-outs may be incomplete`);
     }
     const optout = z.array(z.object({ email: z.string() }));
     const unsub = z.array(z.object({ email: z.string(), unsubscribed_at: z.string().nullable() }));
-    for (const r of [...optout.parse(review.data ?? []), ...optout.parse(recovery.data ?? []), ...optout.parse(trip.data ?? [])]) {
+    const tripRows = tripOptoutsMissing ? [] : optout.parse(trip.data ?? []);
+    for (const r of [...optout.parse(review.data ?? []), ...optout.parse(recovery.data ?? []), ...tripRows]) {
       out.add(r.email.toLowerCase());
     }
     for (const r of [...unsub.parse(newsletter.data ?? []), ...unsub.parse(waitlist.data ?? [])]) {
       if (r.unsubscribed_at) out.add(r.email.toLowerCase());
     }
+  }
+  if (tripOptoutsMissing) {
+    alarm(
+      "post_trip_review_trip_optouts_missing",
+      "post-trip-review: table trip_email_optouts does not exist (migration 053 not applied) — read as empty; apply 053",
+      "warning"
+    );
   }
   return out;
 }

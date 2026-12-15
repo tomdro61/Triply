@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readAllPages, ROW_CAP } from "../shared";
+import { readAllDisputedBookingIds, readAllPages, ROW_CAP } from "../shared";
 
 /** A fake paged source of `total` rows. */
 function source(total: number) {
@@ -36,5 +36,37 @@ describe("readAllPages", () => {
 
   it("a read error throws", async () => {
     await expect(readAllPages("t", 10_000, async () => ({ data: null, error: { message: "boom" } }))).rejects.toThrow(/t read failed: boom/);
+  });
+});
+
+describe("readAllDisputedBookingIds", () => {
+  it("pages on a UNIQUE last sort key (several disputes can share a booking), and reads every page", async () => {
+    const orders: string[][] = [];
+    // 2,500 disputes on 1,000 bookings: booking_id alone does not order them.
+    const all = Array.from({ length: 2_500 }, (_, i) => ({
+      stripe_dispute_id: `dp_${String(i).padStart(5, "0")}`,
+      booking_id: `b${String(i % 1_000).padStart(4, "0")}`,
+    }));
+    const stub = {
+      from: () => {
+        const cols: string[] = [];
+        const q = {
+          select: () => q,
+          order: (c: string) => (cols.push(c), q),
+          range: (f: number, t: number) => {
+            orders.push([...cols]);
+            const sorted = [...all].sort((a, b) =>
+              a.booking_id === b.booking_id ? a.stripe_dispute_id.localeCompare(b.stripe_dispute_id) : a.booking_id.localeCompare(b.booking_id)
+            );
+            return { abortSignal: async () => ({ data: sorted.slice(f, t + 1), error: null }) };
+          },
+        };
+        return q;
+      },
+    };
+    const ids = await readAllDisputedBookingIds(stub as unknown as Parameters<typeof readAllDisputedBookingIds>[0]);
+    expect(ids.size).toBe(1_000);
+    expect(orders.length).toBe(3);
+    for (const o of orders) expect(o).toEqual(["booking_id", "stripe_dispute_id"]);
   });
 });

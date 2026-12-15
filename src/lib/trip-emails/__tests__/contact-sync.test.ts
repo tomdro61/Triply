@@ -4,13 +4,18 @@ const { contacts } = vi.hoisted(() => ({
   contacts: { update: vi.fn(), create: vi.fn(), get: vi.fn(), segments: { add: vi.fn(), remove: vi.fn() } },
 }));
 vi.mock("@/lib/resend/client", () => ({ resend: { contacts }, FROM_EMAIL: "Triply <bookings@triplypro.com>" }));
+const { sleep } = vi.hoisted(() => ({ sleep: vi.fn<(ms: number) => Promise<void>>(async () => {}) }));
+vi.mock("@/lib/trip-emails/sleep", () => ({ sleep }));
 
 import {
   classifySyncFailure,
   ContactSyncError,
+  createPacer,
+  isPathSafeEmail,
   MAX_ATTEMPTS,
   planCleanup,
   pushUnsubscribe,
+  RATE_LIMIT_BACKOFF_MS,
   readResendSubscription,
   removeFromOurSegments,
   segmentIdsFromEnv,
@@ -18,7 +23,7 @@ import {
   selectContactSyncs,
   upsertContact,
   type ContactGroup,
-  type OpenSyncRow,
+  type SyncedRow,
   type SegmentIds,
   type SyncBookingRow,
 } from "../contact-sync";
@@ -269,10 +274,88 @@ describe("Resend opt-out helpers", () => {
     contacts.get.mockResolvedValueOnce({ data: { id: "c", email: "a@example.com" }, error: null });
     expect(await readResendSubscription("a@example.com")).toBe("unknown");
   });
+
+  it("readResendSubscription: a 429 waits ~1 s and reads once more", async () => {
+    sleep.mockClear();
+    const limited = { data: null, error: { message: "Too many requests", statusCode: 429, name: "rate_limit_exceeded" } };
+    contacts.get.mockResolvedValueOnce(limited).mockResolvedValueOnce({ data: { id: "c", unsubscribed: true }, error: null });
+    expect(await readResendSubscription("a@example.com")).toBe("unsubscribed");
+    expect(sleep).toHaveBeenCalledWith(RATE_LIMIT_BACKOFF_MS);
+    expect(RATE_LIMIT_BACKOFF_MS).toBeGreaterThanOrEqual(1000);
+    expect(contacts.get).toHaveBeenCalledTimes(2);
+    // Still limited on the re-read: unknown (the caller does not send), no third call.
+    contacts.get.mockReset();
+    contacts.get.mockResolvedValue(limited);
+    expect(await readResendSubscription("a@example.com")).toBe("unknown");
+    expect(contacts.get).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("addresses the Resend SDK can't put in a URL path", () => {
+  // The SDK builds `/contacts/${email}` unencoded (resend 6.x dist/index.mjs).
+  const unsafe = ["a#b@example.com", "a?b@example.com", "a/b@example.com", "a%40b@example.com", "a b@example.com", "a\\b@example.com"];
+
+  beforeEach(() => {
+    contacts.update.mockReset();
+    contacts.get.mockReset();
+    contacts.segments.add.mockReset();
+    contacts.segments.remove.mockReset();
+    // A mis-routed path would 404 — which must NOT read as "no contact" / done.
+    const notFound = { data: null, error: { message: "nope", statusCode: 404, name: "not_found" } };
+    contacts.update.mockResolvedValue(notFound);
+    contacts.get.mockResolvedValue(notFound);
+    contacts.segments.remove.mockResolvedValue(notFound);
+  });
+
+  it("isPathSafeEmail", () => {
+    for (const e of unsafe) expect(isPathSafeEmail(e)).toBe(false);
+    for (const e of ["a@example.com", "first.last+tag@example.co.uk", "o'neil_x-y@example.com"]) expect(isPathSafeEmail(e)).toBe(true);
+  });
+
+  it("precheck → unknown, never calling Resend", async () => {
+    for (const e of unsafe) expect(await readResendSubscription(e)).toBe("unknown");
+    expect(contacts.get).not.toHaveBeenCalled();
+  });
+
+  it("unsubscribe / segment removal / upsert throw a PERMANENT error instead of treating the 404 as done", async () => {
+    for (const e of unsafe) {
+      expect(classifySyncFailure(await pushUnsubscribe(e).catch((x: unknown) => x))).toBe("permanent");
+      expect(classifySyncFailure(await removeFromOurSegments(e, SEGMENTS).catch((x: unknown) => x))).toBe("permanent");
+      const g: ContactGroup = { email: e, firstName: null, lastName: null, segment: "general", properties: {}, bookingIds: ["b"], attempts: 0 };
+      expect(classifySyncFailure(await upsertContact(g, SEGMENTS).catch((x: unknown) => x))).toBe("permanent");
+    }
+    expect(contacts.update).not.toHaveBeenCalled();
+    expect(contacts.segments.remove).not.toHaveBeenCalled();
+  });
+
+  it("the sync skips them (counted), so they never reach Resend", () => {
+    const s = selectContactSyncs([row({ email: "a#b@example.com" }), row()], [], {});
+    expect(s.skipped.unsafeAddress).toBe(1);
+    expect(s.groups).toHaveLength(1);
+  });
+});
+
+describe("createPacer", () => {
+  it("spaces calls by at least the gap", async () => {
+    sleep.mockClear();
+    const now = vi.spyOn(Date, "now");
+    now.mockReturnValue(10_000);
+    const p = createPacer(1_000);
+    await p.wait(); // first call: no wait
+    expect(sleep).not.toHaveBeenCalled();
+    now.mockReturnValue(10_300);
+    await p.wait();
+    expect(sleep).toHaveBeenCalledWith(700);
+    now.mockReturnValue(20_000);
+    sleep.mockClear();
+    await p.wait(); // long after: no wait
+    expect(sleep).not.toHaveBeenCalled();
+    now.mockRestore();
+  });
 });
 
 describe("planCleanup", () => {
-  const row = (bookingId: string, email: string, o: Partial<OpenSyncRow> = {}): OpenSyncRow => ({
+  const row = (bookingId: string, email: string, o: Partial<SyncedRow> = {}): SyncedRow => ({
     bookingId,
     email,
     unsubscribePushed: false,
@@ -310,9 +393,44 @@ describe("planCleanup", () => {
   });
 
   it("a cancelled booking of an address with another valid one: the contact stays; the row is only marked", () => {
-    const p = planCleanup([row("b1", "a@example.com"), row("b2", "a@example.com")], new Map([["b1", "cancelled"]]), new Set(), new Set());
+    const p = planCleanup(
+      [row("b1", "a@example.com"), row("b2", "a@example.com")],
+      new Map([["b1", "cancelled"], ["b2", "confirmed"]]),
+      new Set(),
+      new Set()
+    );
     expect(p.removeFromSegments).toEqual([]);
     expect(p.withdrawOnly).toEqual(["b1"]);
+  });
+
+  it("'another valid booking' is the booking's CURRENT status, whatever its age — not a time window", () => {
+    // b2 was synced long ago and cancelled long ago, but withdrawn_at was never
+    // stamped: it is not valid, so the address leaves our segments.
+    const p = planCleanup(
+      [row("b1", "a@example.com"), row("b2", "a@example.com")],
+      new Map([["b1", "refunded"], ["b2", "cancelled"]]),
+      new Set(),
+      new Set()
+    );
+    expect(p.removeFromSegments).toEqual([{ email: "a@example.com", bookingIds: ["b1", "b2"] }]);
+    // A booking whose status was not found (row gone) is not "valid" either.
+    const q = planCleanup([row("b1", "a@example.com"), row("b9", "a@example.com")], new Map([["b1", "cancelled"]]), new Set(), new Set());
+    expect(q.removeFromSegments).toEqual([{ email: "a@example.com", bookingIds: ["b1"] }]);
+  });
+
+  it("a withdrawn booking of an address already unsubscribed in Resend is only marked (leaves the sweep for good)", () => {
+    const p = planCleanup(
+      [row("b1", "a@example.com", { unsubscribePushed: true })],
+      new Map([["b1", "cancelled"]]),
+      new Set(),
+      new Set(["a@example.com"])
+    );
+    expect(p).toEqual({ unsubscribe: [], removeFromSegments: [], withdrawOnly: ["b1"] });
+  });
+
+  it("the same row found by two reads counts once", () => {
+    const p = planCleanup([row("b1", "a@example.com"), row("b1", "a@example.com")], new Map([["b1", "cancelled"]]), new Set(), new Set());
+    expect(p.removeFromSegments).toEqual([{ email: "a@example.com", bookingIds: ["b1"] }]);
   });
 
   it("nothing withdrawn, nothing opted out: no work", () => {

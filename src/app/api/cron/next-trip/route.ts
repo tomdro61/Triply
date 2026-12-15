@@ -15,7 +15,7 @@ import {
   type OtherTrip,
 } from "@/lib/trip-emails/next-trip-select";
 import { buildNextTripEmail, type NextTripFooter } from "@/lib/trip-emails/next-trip-email";
-import { readResendSubscription } from "@/lib/trip-emails/contact-sync";
+import { createPacer, isPathSafeEmail, readResendSubscription } from "@/lib/trip-emails/contact-sync";
 import {
   chunks,
   customerEmbedSchema,
@@ -64,6 +64,10 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const MAX_SENDS_PER_RUN = 40;
+/** Each candidate costs two Resend calls (the precheck read, then the send);
+ *  one candidate a second keeps the loop at Resend's default 2 requests/s
+ *  instead of running into 429s. */
+const PRECHECK_GAP_MS = 1_000;
 /** Check-outs this far back are read; the selector applies the real window. */
 const LOOKBACK_DAYS = 36;
 const LOOKAHEAD_FROM_DAYS = 27;
@@ -287,6 +291,7 @@ async function run(footer: NextTripFooter, live: boolean) {
     disputedBookingIds: disputed,
   });
 
+  const pacer = createPacer(PRECHECK_GAP_MS);
   const result = await sendAll({
     supabase,
     kind: "next_trip",
@@ -296,6 +301,11 @@ async function run(footer: NextTripFooter, live: boolean) {
     startedMs: nowMs,
     build: (c) => buildNextTripEmail(c, footer),
     precheck: async (c) => {
+      // Resend's SDK can't look such an address up (it goes into the URL path
+      // unencoded): we can't tell whether it unsubscribed there, so it is not
+      // sent — skipped, so a rare address can't stop the whole run.
+      if (!isPathSafeEmail(c.email)) return "skip";
+      await pacer.wait();
       const state = await readResendSubscription(c.email);
       return state === "unsubscribed" ? "skip" : state === "unknown" ? "unknown" : "ok";
     },

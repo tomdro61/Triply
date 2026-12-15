@@ -11,6 +11,9 @@ vi.mock("@/lib/resend/client", () => ({
   resend: { emails: { send: resendSend }, contacts },
   FROM_EMAIL: "Triply <bookings@triplypro.com>",
 }));
+// No real waits: the 429 back-off and the loop's pacing go through this.
+const { sleep } = vi.hoisted(() => ({ sleep: vi.fn<(ms: number) => Promise<void>>(async () => {}) }));
+vi.mock("@/lib/trip-emails/sleep", () => ({ sleep }));
 vi.mock("@sentry/nextjs", () => ({
   captureMessage: vi.fn(),
   captureException: vi.fn(),
@@ -241,6 +244,49 @@ describe("GET /api/cron/next-trip", () => {
     expect(await res.json()).toMatchObject({ sent: 0, precheckUnknown: 2, stoppedEarly: "precheck" });
     expect(resendSend).not.toHaveBeenCalled();
     expect(db.tables.trip_emails).toEqual([]);
+  });
+
+  it("a 429 on the Resend check waits ~1 s and reads again, then sends", async () => {
+    booking({}, "busy@example.com");
+    sleep.mockClear();
+    contacts.get
+      .mockResolvedValueOnce({ data: null, error: { message: "Too many requests", statusCode: 429, name: "rate_limit_exceeded" } })
+      .mockResolvedValueOnce({ data: { id: "c", email: "busy@example.com", unsubscribed: false }, error: null });
+    expect(await (await GET(req())).json()).toMatchObject({ sent: 1, precheckUnknown: 0 });
+    expect(contacts.get).toHaveBeenCalledTimes(2);
+    expect(sleep).toHaveBeenCalledWith(1_000);
+  });
+
+  it("paces the loop: one candidate a second (precheck + send stay under Resend's limit)", async () => {
+    booking();
+    booking();
+    booking();
+    sleep.mockClear();
+    expect(await (await GET(req())).json()).toMatchObject({ sent: 3 });
+    // Clock frozen in this suite: the 2nd and 3rd candidates each wait the full gap.
+    expect(sleep.mock.calls.map((c) => c[0])).toEqual([1_000, 1_000]);
+  });
+
+  it("a slow Resend check that runs past the deadline defers the email: nothing claimed, nothing sent", async () => {
+    booking({}, "slow@example.com");
+    contacts.get.mockImplementation(async () => {
+      // The check takes 45 s (a timeout + back-off): too late to claim and send safely.
+      vi.setSystemTime(new Date(Date.now() + 45_000));
+      return { data: { id: "c", email: "slow@example.com", unsubscribed: false }, error: null };
+    });
+    const body = await (await GET(req())).json();
+    expect(body).toMatchObject({ sent: 0, deferredToNextRun: 1 });
+    expect(resendSend).not.toHaveBeenCalled();
+    expect(db.tables.trip_emails).toEqual([]);
+  });
+
+  it("an address Resend's SDK can't look up (# ? / % in it) is skipped without a Resend call; the run goes on", async () => {
+    booking({}, "odd#name@example.com");
+    booking({}, "fine@example.com");
+    const body = await (await GET(req())).json();
+    expect(body).toMatchObject({ sent: 1, precheckSkipped: 1, precheckUnknown: 0 });
+    expect(contacts.get.mock.calls.map((c) => c[0].email)).toEqual(["fine@example.com"]);
+    expect(resendSend.mock.calls[0][0].to).toEqual(["fine@example.com"]);
   });
 
   it("the unsubscribe link also marks the address unsubscribed in Resend (best effort)", async () => {

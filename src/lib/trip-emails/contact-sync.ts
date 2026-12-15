@@ -1,5 +1,6 @@
 import { resend } from "@/lib/resend/client";
 import { linkableAirport, literalWallClock, normalizeEmail } from "./shared";
+import { sleep } from "./sleep";
 
 /**
  * Resend Contacts sync: each paid booking's guest becomes (or updates) a
@@ -89,6 +90,8 @@ export interface SyncSelection {
     alreadySynced: number;
     failed: number;
     outOfAttempts: number;
+    /** The address can't be put in a Resend URL path (see isPathSafeEmail). */
+    unsafeAddress: number;
   };
 }
 
@@ -109,6 +112,7 @@ export function selectContactSyncs(
     alreadySynced: 0,
     failed: 0,
     outOfAttempts: 0,
+    unsafeAddress: 0,
   };
   const testLots = options.testLocationIds ?? new Set<number>();
   const suppressed = options.suppressed ?? new Set<string>();
@@ -146,6 +150,10 @@ export function selectContactSyncs(
     }
     if (suppressed.has(email)) {
       skipped.optedOut++;
+      continue;
+    }
+    if (!isPathSafeEmail(email)) {
+      skipped.unsafeAddress++;
       continue;
     }
     const checkIn = literalWallClock(b.checkIn);
@@ -199,8 +207,8 @@ export function selectContactSyncs(
 /** Booking statuses that end a synced booking's place in our segments. */
 export const WITHDRAWN_STATUSES: readonly string[] = ["cancelled", "refunded", "payment_failed", "disputed"];
 
-/** A synced resend_contact_syncs row not yet fully handled by the clean-up. */
-export interface OpenSyncRow {
+/** A synced resend_contact_syncs row, as the clean-up reads it. */
+export interface SyncedRow {
   bookingId: string;
   email: string;
   unsubscribePushed: boolean;
@@ -212,53 +220,67 @@ export interface CleanupPlan {
    *  dispute on one of the address's bookings. Then stamp
    *  unsubscribe_pushed_at on every row of the address (pushed once). */
   unsubscribe: Array<{ email: string; reason: "opted_out" | "disputed" }>;
-  /** Take out of our segments (still subscribed): every one of the address's
-   *  synced bookings is cancelled / refunded / payment_failed. Then stamp
-   *  withdrawn_at on those rows. */
+  /** Take out of our segments (still subscribed): none of the address's
+   *  synced bookings is still valid. Then stamp withdrawn_at on those rows. */
   removeFromSegments: Array<{ email: string; bookingIds: string[] }>;
-  /** Cancelled bookings of an address that still has a valid synced booking:
-   *  the contact stays (it is still a customer); only withdrawn_at is stamped. */
+  /** Withdrawn bookings whose contact stays as it is — the address still has
+   *  a valid synced booking, or Resend already holds it unsubscribed: only
+   *  withdrawn_at is stamped, so the row leaves the sweep for good. */
   withdrawOnly: string[];
 }
 
+const isWithdrawnStatus = (status: string | undefined) => status !== undefined && WITHDRAWN_STATUSES.includes(status);
+
 /**
- * PURE. Decides the clean-up from the open ledger rows, the bookings now in a
- * WITHDRAWN_STATUSES status (by id), the disputes on record and every opted-out
- * address.
+ * PURE. Decides the clean-up for the rows the sweep found:
+ * - `rows`: the candidate rows (opted-out / disputed addresses not yet pushed,
+ *   and withdrawn bookings not yet stamped) PLUS, for every address with a
+ *   withdrawn booking, ALL of that address's synced rows — the "another valid
+ *   booking" rule needs the whole picture;
+ * - `bookingStatus`: the CURRENT bookings.status of every booking in `rows`
+ *   that was read (a booking missing here counts as not valid);
+ * - the disputes on record and the opted-out addresses.
  *
  * Why cancelled/refunded only REMOVES from segments and does not unsubscribe:
  * the person did not ask to stop hearing from us, and a later booking puts
  * them back in a segment. A dispute is a chargeback — we stop marketing to
  * that address entirely, as an opt-out. An address with another synced
- * booking still valid keeps its contact as it is (simple rule: a customer is a
- * customer; its segment is the latest synced trip's).
+ * booking still confirmed / completed keeps its contact as it is (a customer
+ * is a customer; its segment is the latest synced trip's).
  */
 export function planCleanup(
-  open: readonly OpenSyncRow[],
-  withdrawnBookingStatus: ReadonlyMap<string, string>,
+  rows: readonly SyncedRow[],
+  bookingStatus: ReadonlyMap<string, string>,
   disputedBookingIds: ReadonlySet<string>,
   suppressed: ReadonlySet<string>
 ): CleanupPlan {
   const plan: CleanupPlan = { unsubscribe: [], removeFromSegments: [], withdrawOnly: [] };
-  const byEmail = new Map<string, OpenSyncRow[]>();
-  for (const r of open) {
-    const list = byEmail.get(r.email) ?? [];
-    list.push(r);
+  const byEmail = new Map<string, Map<string, SyncedRow>>();
+  for (const r of rows) {
+    const list = byEmail.get(r.email) ?? new Map<string, SyncedRow>();
+    list.set(r.bookingId, r); // one row per booking, whichever read found it
     byEmail.set(r.email, list);
   }
-  for (const [email, rows] of byEmail) {
-    const disputed = rows.some((r) => disputedBookingIds.has(r.bookingId) || withdrawnBookingStatus.get(r.bookingId) === "disputed");
-    const notPushed = rows.some((r) => !r.unsubscribePushed);
+  for (const [email, byId] of byEmail) {
+    const list = [...byId.values()];
+    const status = (r: SyncedRow) => bookingStatus.get(r.bookingId);
+    const disputed = list.some((r) => disputedBookingIds.has(r.bookingId) || status(r) === "disputed");
+    const notPushed = list.some((r) => !r.unsubscribePushed);
     if (notPushed && (suppressed.has(email) || disputed)) {
       plan.unsubscribe.push({ email, reason: suppressed.has(email) ? "opted_out" : "disputed" });
       continue;
     }
-    if (rows.some((r) => r.unsubscribePushed)) continue; // already unsubscribed in Resend
-    const pending = rows.filter((r) => !r.withdrawn && withdrawnBookingStatus.has(r.bookingId));
+    const pending = list.filter((r) => !r.withdrawn && isWithdrawnStatus(status(r)));
     if (pending.length === 0) continue;
-    const stillValid = rows.some((r) => !r.withdrawn && !withdrawnBookingStatus.has(r.bookingId));
-    if (stillValid) plan.withdrawOnly.push(...pending.map((r) => r.bookingId));
-    else plan.removeFromSegments.push({ email, bookingIds: pending.map((r) => r.bookingId) });
+    const ids = pending.map((r) => r.bookingId);
+    // Already unsubscribed in Resend: no broadcast reaches it; just close the rows.
+    if (list.some((r) => r.unsubscribePushed)) {
+      plan.withdrawOnly.push(...ids);
+      continue;
+    }
+    const stillValid = list.some((r) => !r.withdrawn && status(r) !== undefined && !isWithdrawnStatus(status(r)));
+    if (stillValid) plan.withdrawOnly.push(...ids);
+    else plan.removeFromSegments.push({ email, bookingIds: ids });
   }
   return plan;
 }
@@ -280,11 +302,33 @@ export class ContactSyncError extends Error {
 
 export function classifySyncFailure(error: unknown): SyncFailure {
   if (!(error instanceof ContactSyncError)) return "retry";
+  if (error.resendName === UNSAFE_ADDRESS) return "permanent";
   const c = error.statusCode;
   // 409: a create raced another (the contact now exists): the next run updates it.
   if (c === undefined || c === 409 || c === 429 || c >= 500) return "retry";
   if (c === 401 || c === 403) return "config";
   return "permanent";
+}
+
+/**
+ * The Resend SDK (6.x) puts the address into the URL path UNENCODED
+ * (`/contacts/${email}`, `/contacts/${email}/segments/${id}`). An address with
+ * `#`, `?`, `/`, `%`, a backslash or whitespace would address a different
+ * path, and the 404 that comes back would look like "no such contact". Such
+ * addresses are never sent to those calls: the caller gets UNSAFE_ADDRESS
+ * (permanent) or "unknown". Encoding them is not an option we can verify — the
+ * API's handling of an encoded path segment is undocumented.
+ */
+export function isPathSafeEmail(email: string): boolean {
+  return !/[#?/%\\\s]/.test(email);
+}
+
+export const UNSAFE_ADDRESS = "unsafe_address";
+
+function assertPathSafe(email: string, label: string): void {
+  if (!isPathSafeEmail(email)) {
+    throw new ContactSyncError(`Resend ${label}: the address cannot be used in a Resend URL path`, undefined, UNSAFE_ADDRESS);
+  }
 }
 
 type ResendResult = { error: { message: string; statusCode?: unknown; name?: unknown } | null };
@@ -317,6 +361,7 @@ const isNotFound = (e: NonNullable<ResendResult["error"]>) => e.statusCode === 4
 /** Removes the contact from one segment; "not a member" / no such contact is
  *  the outcome we wanted. Throws ContactSyncError. */
 async function leaveSegment(email: string, segmentId: string): Promise<void> {
+  assertPathSafe(email, "segment remove");
   const removed = await bounded("segment remove", resend.contacts.segments.remove({ email, segmentId }));
   if (removed.error && !isNotFound(removed.error)) throw toError("segment remove", removed.error);
 }
@@ -330,6 +375,7 @@ async function leaveSegment(email: string, segmentId: string): Promise<void> {
  * every sync. Throws ContactSyncError.
  */
 export async function upsertContact(group: ContactGroup, segments: SegmentIds): Promise<void> {
+  assertPathSafe(group.email, "contact update");
   const segmentId = segments[group.segment];
   const names = {
     ...(group.firstName && { firstName: group.firstName }),
@@ -361,6 +407,7 @@ export async function upsertContact(group: ContactGroup, segments: SegmentIds): 
 /** Marks the address unsubscribed in Resend (every broadcast then skips it).
  *  No contact there is fine: nothing to send to. Throws ContactSyncError. */
 export async function pushUnsubscribe(email: string): Promise<void> {
+  assertPathSafe(email, "contact unsubscribe");
   const r = await bounded("contact unsubscribe", resend.contacts.update({ email, unsubscribed: true }));
   if (r.error && !isNotFound(r.error)) throw toError("contact unsubscribe", r.error);
 }
@@ -368,15 +415,27 @@ export async function pushUnsubscribe(email: string): Promise<void> {
 /** Takes the address out of all three of our segments (it stays a contact,
  *  still subscribed). Throws ContactSyncError. */
 export async function removeFromOurSegments(email: string, segments: SegmentIds): Promise<void> {
+  assertPathSafe(email, "segment remove");
   for (const id of new Set(SEGMENT_KEYS.map((k) => segments[k]))) await leaveSegment(email, id);
 }
 
+/** Wait before the one re-read after a 429 (Resend's default limit is a few
+ *  requests a second). */
+export const RATE_LIMIT_BACKOFF_MS = 1_000;
+
 /** Whether Resend holds this address as unsubscribed (an unsubscribe made
- *  from a broadcast lives only there). "unknown" when it can't be read —
- *  the caller must not send then. Never throws. */
+ *  from a broadcast lives only there). A 429 is waited out once
+ *  (RATE_LIMIT_BACKOFF_MS) and re-read. "unknown" when it can't be read, or
+ *  when the address can't go in a Resend URL path (isPathSafeEmail) — the
+ *  caller must not send then. Never throws. */
 export async function readResendSubscription(email: string): Promise<"subscribed" | "unsubscribed" | "absent" | "unknown"> {
+  if (!isPathSafeEmail(email)) return "unknown";
   try {
-    const r = await bounded("contact get", resend.contacts.get({ email }));
+    let r = await bounded("contact get", resend.contacts.get({ email }));
+    if (r.error?.statusCode === 429) {
+      await sleep(RATE_LIMIT_BACKOFF_MS);
+      r = await bounded("contact get", resend.contacts.get({ email }));
+    }
     if (r.error) return isNotFound(r.error) ? "absent" : "unknown";
     const unsubscribed: unknown = r.data?.unsubscribed;
     if (typeof unsubscribed !== "boolean") return "unknown";
@@ -384,4 +443,18 @@ export async function readResendSubscription(email: string): Promise<"subscribed
   } catch {
     return "unknown";
   }
+}
+
+/** Spaces calls out: each `wait()` resolves no sooner than `gapMs` after the
+ *  previous one did. The next-trip loop uses it so its precheck + send pairs
+ *  stay under Resend's rate limit instead of hitting 429s. */
+export function createPacer(gapMs: number): { wait: () => Promise<void> } {
+  let last = Number.NEGATIVE_INFINITY;
+  return {
+    async wait() {
+      const due = last + gapMs - Date.now();
+      if (due > 0) await sleep(due);
+      last = Date.now();
+    },
+  };
 }

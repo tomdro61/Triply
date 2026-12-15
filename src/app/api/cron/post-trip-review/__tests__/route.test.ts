@@ -325,6 +325,30 @@ describe("GET /api/cron/post-trip-review", () => {
     expect(resendSend).not.toHaveBeenCalled();
   });
 
+  it("keeps sending (and warns) when trip_email_optouts does not exist yet — migration 053 not applied", async () => {
+    booking();
+    vi.mocked(Sentry.captureMessage).mockClear();
+    db.failOnce("trip_email_optouts", "select", 'relation "public.trip_email_optouts" does not exist', "42P01");
+    const res = await GET(req());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ sent: 1 });
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    const warned = vi.mocked(Sentry.captureMessage).mock.calls.filter((c) => String(c[0]).includes("trip_email_optouts does not exist"));
+    expect(warned).toHaveLength(1);
+    expect(warned[0][1]).toBe("warning");
+  });
+
+  it("treats PostgREST's schema-cache miss (PGRST205) the same, but any other trip_email_optouts error still fails closed", async () => {
+    booking();
+    db.failOnce("trip_email_optouts", "select", "Could not find the table 'public.trip_email_optouts' in the schema cache", "PGRST205");
+    expect((await GET(req())).status).toBe(200);
+    resendSend.mockClear();
+    booking();
+    db.failOnce("trip_email_optouts", "select", "permission denied for table trip_email_optouts", "42501");
+    expect((await GET(req())).status).toBe(500);
+    expect(resendSend).not.toHaveBeenCalled();
+  });
+
   it("sends nothing when an opt-out list cannot be read (fail closed)", async () => {
     booking();
     db.failOnce("newsletter_subscribers", "select", "boom");

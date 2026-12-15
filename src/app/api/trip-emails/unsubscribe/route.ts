@@ -96,7 +96,7 @@ export async function GET(request: NextRequest) {
     return htmlPage(GENERIC_ERROR, 500);
   }
   return htmlPage(
-    "Stop Triply emails about your next trip?",
+    "Unsubscribe from Triply marketing emails? You'll still get emails about bookings you make.",
     200,
     `<form method="post" action="${request.nextUrl.toString().replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">
       <button type="submit">Yes, unsubscribe me</button>
@@ -134,5 +134,12 @@ export async function POST(request: NextRequest) {
     captureAPIError(error instanceof Error ? error : new Error(String(error)), { endpoint: ENDPOINT, method: "POST" });
     return htmlPage(GENERIC_ERROR, 500);
   }
-  return htmlPage("You're unsubscribed. You won't get any more emails from Triply about your next trip.", 200);
+  // What this opt-out stops: the next-trip email, the review request and the
+  // unfinished-booking reminder (each cron reads trip_email_optouts) and, via
+  // the Resend push above, every Resend broadcast. Booking emails (the
+  // confirmation, the pre-trip reminder) are service emails and still go out.
+  return htmlPage(
+    "You're unsubscribed from Triply marketing emails. We won't send this address trip suggestions, review requests, unfinished-booking reminders or newsletters. You'll still get emails about bookings you make, like your confirmation and a reminder before your trip.",
+    200
+  );
 }
