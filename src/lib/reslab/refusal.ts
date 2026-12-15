@@ -85,3 +85,29 @@ export function minimumStayRefusal(err: unknown, window: { fromDate: string; toD
   const days = billedDays(window.fromDate, window.toDate);
   return days !== null && days < minimum ? minimum : null;
 }
+
+/** "This property's system seems down…", with any apostrophe, any case. */
+const PROPERTY_DOWN = /^this property['’‘ʼ`´]s system seems down/i;
+
+/**
+ * ResLab's catch-all for "the lot's own system raised an error" (the
+ * 2026-12-04 plan, PR 2): HTTP 500, JSON body {"errors":[],"message":"This
+ * property's system seems down at the moment, please try again later or choose
+ * a different property.","status":500}. Six known creates got it (Oct 8
+ * staging lot 428, Oct 22 Fox lot 362, Dec 1–3 lot 274) and none left a
+ * reservation behind.
+ *
+ * Deliberately narrow, like minimumStayDays: a 500 whose JSON body carries this
+ * message (leading whitespace ignored) and an EMPTY `errors` list, never a
+ * sign-in failure. Anything else (another message, `errors` missing or not
+ * empty, a 502/503, HTML) is false, so the caller keeps treating it as the
+ * ambiguous 5xx it was. How fast ResLab answered is the caller's half of the
+ * rule (create-booking.ts, PROPERTY_DOWN_MAX_MS).
+ */
+export function isPropertyDownRefusal(err: unknown): boolean {
+  if (!(err instanceof ReslabError) || err.statusCode !== 500 || isReslabSignInFailure(err)) return false;
+  const body = reslabBody(err);
+  if (!body || typeof body !== "object" || !("message" in body) || typeof body.message !== "string") return false;
+  if (!("errors" in body) || !Array.isArray(body.errors) || body.errors.length !== 0) return false;
+  return PROPERTY_DOWN.test(body.message.trim());
+}
