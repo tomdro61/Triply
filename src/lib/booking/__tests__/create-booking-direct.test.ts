@@ -462,6 +462,10 @@ describe("direct fulfilment — carts (B6)", () => {
     expect(await createBooking({ source: "webhook", stripePaymentIntentId: PI })).toEqual({ kind: "suspected_duplicate" });
     expect(cancelPaymentIntent).toHaveBeenCalledWith(PI);
     expect(capturePaymentIntent).not.toHaveBeenCalled();
+    // No customer email in the Sentry message (2026-12-04, part D).
+    const messages = vi.mocked(capturePaymentError).mock.calls.map((c) => String(c[0]));
+    expect(messages.some((m) => /Duplicate direct cart detected/.test(m))).toBe(true);
+    for (const m of messages) expect(m).not.toContain("ada@example.com");
   });
 });
 
@@ -562,6 +566,20 @@ describe("direct fulfilment — capture (§10 F-4)", () => {
     capturePaymentIntent.mockRejectedValue(new Error("lost response"));
     stripeMock.paymentIntents.retrieve.mockResolvedValueOnce(pi()).mockResolvedValueOnce(pi({ status: "succeeded" }));
     expect((await createBooking({ source: "webhook", stripePaymentIntentId: PI })).kind).toBe("created");
+    expect(vi.mocked(capturePaymentError).mock.calls.some((c) => String(c[0]).includes("Capture of "))).toBe(false);
+  });
+
+  // 2026-12-04, part F: report only, the booking goes ahead.
+  it("capture returns `processing` → booked, and one Sentry error for this PaymentIntent", async () => {
+    capturePaymentIntent.mockResolvedValue({ id: PI, status: "processing", amount: 6367 });
+    const out = await createBooking({ source: "webhook", stripePaymentIntentId: PI });
+    expect(out.kind).toBe("created");
+    const reports = vi
+      .mocked(capturePaymentError)
+      .mock.calls.filter((c) => JSON.stringify(c[1]?.fingerprint) === JSON.stringify(["capture-not-succeeded", PI]));
+    expect(reports).toHaveLength(1);
+    expect(String(reports[0][0])).toMatch(/returned status "processing".*TRP-/);
+    expect(reports[0][1]).toMatchObject({ stripePaymentIntentId: PI, inventorySource: "direct" });
   });
 });
 

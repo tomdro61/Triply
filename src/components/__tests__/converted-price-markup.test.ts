@@ -123,7 +123,6 @@ const DATA: AirportPageData = {
   closestLot: LOTS[0],
   totalLots: 2,
   priceRange: { min: 11.3, max: 13.58 },
-  hasShuttle: true,
   commonAmenities: ["Free Shuttle"],
   distanceRange: { min: 2.4, max: 2.4 },
   locationsConsidered: 2,
