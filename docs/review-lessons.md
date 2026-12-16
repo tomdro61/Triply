@@ -233,6 +233,8 @@ a human.
 
 One entry per reviewed PR: what the review found, by lesson number. Newest first.
 
+- **Denver and Boston hub copy, #230 (Dec 15):** light review, one fix on the branch: the DEN tip heading said "61st & Pena Lot" while the page's other two mentions say "Peña"; a proper name in prose is a fact too (lesson 2). Left for Vin, not changed: the draft BOS and DEN comparison pages in `src/data/comparison/index.ts` still carry the old DEN rates ($17 and $28 a day); update them before either is published (lesson 2).
+
 - **Never call ResLab twice for one payment: the re-drive guard (Dec 14):** about 700 lines, full sweep: eight reviewers + Codex, then a silent-failure pass on the fixes. No Critical. Mutation check: 38 of 38 after three rounds of fixes (one test compared the fake's live row object with itself until a copy was taken).
   - Lesson 4 (Codex High, triaged Medium): three tries of the number's write after a 30 s create can run past the route's 60 s. Nothing is lost when it does (the log line, a Sentry event from the first failed try, and the guard holding the payment), so the real fix, starting the create only when enough time is left, is its own PR. A retry loop after a slow third-party call spends the same 60 s: count it.
   - Lesson 3 (four reviewers, Medium): an aborted write can still commit. The parking write's reply could be lost after it saved, and then the hand-back matched nothing and no caller ever alerted. When the write that sends the alert may have saved silently, alert from the claimed row in the catch.
