@@ -1,5 +1,5 @@
 import { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { format } from 'date-fns'
@@ -18,6 +18,20 @@ import { ArticleCta, ArticleCtaInline } from '@/components/blog/ArticleCta'
 import { ArticleEmailCapture } from '@/components/blog/ArticleEmailCapture'
 import { getMidArticleInsertIndex } from '@/lib/blog/article-split'
 import { isPromoPost } from '@/lib/blog/promo-post'
+import { blogRedirectTarget, queryString, rewriteBlogLinks } from '@/lib/blog/blog-redirects.mjs'
+import blogRedirectMap from '@/config/blog-redirects.json'
+
+const redirects: Record<string, string> = blogRedirectMap
+
+/**
+ * A merged post's URL answers with a 308 to the post it was merged into (src/config/blog-redirects.json),
+ * keeping the query (utm tags on old email and social links). searchParams is read only for a merged
+ * slug, so every other post stays cached (revalidate below).
+ */
+async function redirectIfMerged(slug: string, searchParams: Props['searchParams']) {
+  const to = blogRedirectTarget(slug, redirects)
+  if (to) permanentRedirect(`/blog/${to}${queryString(await searchParams)}`)
+}
 
 // Cache each post page for 1 hour. The biggest single source of Supabase
 // egress was crawlers walking every /blog/[slug] URL; with this directive
@@ -28,11 +42,13 @@ export const revalidate = 3600
 
 type Props = {
   params: Promise<{ slug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 // Generate metadata for SEO
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
+  await redirectIfMerged(slug, searchParams)
   const post = await getPostBySlug(slug)
 
   if (!post) {
@@ -80,7 +96,7 @@ async function ArticleContent({
     <>
       <TableOfContents content={post.content} />
       <RichText
-        content={post.content}
+        content={rewriteBlogLinks(post.content, redirects)}
         className="text-gray-700"
         articleSlug={post.slug}
         insertAfterIndex={midCtaIndex}
@@ -122,8 +138,9 @@ async function ArticleContent({
   }
 }
 
-export default async function BlogPostPage({ params }: Props) {
+export default async function BlogPostPage({ params, searchParams }: Props) {
   const { slug } = await params
+  await redirectIfMerged(slug, searchParams)
   const post = await getPostBySlug(slug)
 
   if (!post) {

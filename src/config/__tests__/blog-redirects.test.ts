@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import redirects from "../blog-redirects.json";
 
-// Flattened old-slug -> new-slug map read by the app's redirects() and the blog engine's duplicate
+// Flattened old-slug -> new-slug map read by the blog post page (308s), the sitemap and the blog engine's duplicate
 // guard (plan v3.2 W1.1, W2): no chains, no loops, slug -> slug only.
 const map = redirects as Record<string, string>;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

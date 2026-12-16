@@ -44,16 +44,19 @@ Still open in W1: 1.6 sellable-only CAD helpers (Tom's PR #96; it conflicts on `
 ## Redirects and the preview → apply path (stacked PR, roadmap steps 17–18)
 
 **Redirect map wiring (B-3).** `src/config/blog-redirects.json` (repo root, flattened `{ old: new }`)
-now feeds two places through `src/lib/blog/blog-redirects.mjs`:
-- `next.config.mjs` `redirects()`: every entry becomes `/blog/<old>` → `/blog/<new>`, `permanent: true` (308).
-- `src/components/blog/RichText.tsx`: any link to `/blog/<old>` renders as `/blog/<new>`, whether it is
-  absolute (`triplypro.com`, with or without `www`) or relative, and keeps any trailing slash, query or `#fragment`.
-  Readers and crawlers never hop through the redirect.
-The map holds no W2 merges yet. Since Nov 2026 it carries 82 rescues for deleted posts that 404'd in Search Console, each to the closest-intent live post at the same airport; never to a hub, and none at the W2 pilot airports (BWI, LAX, BOS, EWR). `buildBlogRedirects` validates the map at build time (slug → slug,
-no self-redirect, no chain) and fails `next build` on a bad entry — a 308 is cached by browsers, so a wrong
-entry must never ship. Tests: `src/lib/blog/__tests__/blog-redirects.test.ts` and
-`src/config/__tests__/blog-redirects.test.ts`. The sitemap and post cards build URLs from CMS slugs, so a merged
-post must also be unpublished, or the sitemap keeps listing a URL that redirects.
+feeds the app through `src/lib/blog/blog-redirects.mjs`:
+- The blog post page (`src/app/(main)/blog/[slug]/page.tsx`) answers `/blog/<old>` with a 308 to `/blog/<new>`,
+  keeping the query. It is not in `next.config` `redirects()` because the Dec 2026 consolidation (2,486 merged
+  posts after the 12–13 Dec Google drop) is past Vercel's route limit.
+- The same page swaps any body link to `/blog/<old>` for `/blog/<new>` on the server (`rewriteBlogLinks`), whether it
+  is absolute (`triplypro.com`, with or without `www`) or relative, keeping any trailing slash, query or `#fragment`.
+  Readers and crawlers never hop through the redirect, and the map never ships to the browser.
+The map holds 2,577 entries: the Nov 2026 rescues for deleted posts, plus the Dec 2026 merges.
+`next.config.mjs` runs `assertBlogRedirectMap` (slug → slug, no self-redirect, no chain) and fails `next build` on
+a bad entry — a 308 is cached by browsers, so a wrong entry must never ship. Tests:
+`src/lib/blog/__tests__/blog-redirects.test.ts` and `src/config/__tests__/blog-redirects.test.ts`. The sitemap skips
+merged slugs, but post cards and related-post lists build URLs from CMS slugs, so a merged post must also be set to
+draft in the CMS.
 
 **`apply-edit` (B-4): the one way to change an existing post.**
 
