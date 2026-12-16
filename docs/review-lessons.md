@@ -233,6 +233,14 @@ a human.
 
 One entry per reviewed PR: what the review found, by lesson number. Newest first.
 
+- **Merge 2,486 overlapping blog posts into 686, #237 (Dec 16):** Tom's full sweep (10 reviewers + Codex, Codex approved) found no Critical; request changes. Fixed on the branch, then a silent-failure pass on the fixes (passes 2 and 3).
+  - Lesson 17 (about a dozen map entries): a merge must land on a page that answers the same search. Height-clearance posts were sent to a coupon page, YYC block-heater "plug-in" parking to EV charging, named lots (Kurtz, US Airport Parking Denver) to pages that never name them, and Pearson 3-day to 2-week posts to a one-month post. Retargeted or removed.
+  - Lesson 1 (comments): "other posts stay cached (revalidate)" was false: the route renders on every request. Worse, it invited making the route ISR, which turns every merged URL into a 500. The comment now says so, with a warning.
+  - Lesson 13: no test covered the page wiring (deleting either redirect call, moving it below the post fetch, or dropping the query all passed CI), and the link rewrite was never tested on the engine's real link shape (`fields.url`, no top-level `url`). Added both; 8 of 8 mutants caught.
+  - Lesson 5: breadcrumbs built from `parentSlug`/`hubSlug` would point at a 308 and then vanish once merged posts are drafted; now resolved through the map. A survivor that isn't published now alerts Sentry (throttled) instead of 404ing silently.
+  - Pass 2 (lesson 15, High): Tom's "remove these entries" for Park & Zoom and MasterPark would have brought back two posts about lots we can't sell, which main had redirected on purpose on 20 Nov. Restored, with a test that every redirect live before the merge stays in the map. Check a map entry's git history before removing it.
+  - Lesson 11 (rollout): drafting the 2,486 posts is a bulk production CMS write: back up ids and status, dry run, Tom's OK, refuse any survivor slug. After drafting, roll forward only.
+
 - **Denver and Boston hub copy, #230 (Dec 15):** light review, one fix on the branch: the DEN tip heading said "61st & Pena Lot" while the page's other two mentions say "Peña"; a proper name in prose is a fact too (lesson 2). Left for Vin, not changed: the draft BOS and DEN comparison pages in `src/data/comparison/index.ts` still carry the old DEN rates ($17 and $28 a day); update them before either is published (lesson 2).
 
 - **Never call ResLab twice for one payment: the re-drive guard (Dec 14):** about 700 lines, full sweep: eight reviewers + Codex, then a silent-failure pass on the fixes. No Critical. Mutation check: 38 of 38 after three rounds of fixes (one test compared the fake's live row object with itself until a copy was taken).
