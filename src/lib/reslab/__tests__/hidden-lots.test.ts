@@ -24,6 +24,7 @@ describe("hiddenReslabLocationIds", () => {
     expect(isHiddenReslabLocation(196)).toBe(true);
     expect(isHiddenReslabLocation(416)).toBe(true);
     expect(isHiddenReslabLocation(242)).toBe(true); // Toronto lot whose price will not convert
+    expect(isHiddenReslabLocation(274)).toBe(false); // ARB Parking Philadelphia: hidden Dec 3-10, 2026 (#224), back on sale
     expect(isHiddenReslabLocation(422)).toBe(false); // a real lot (Broadway Motor Service, BOS)
   });
 
