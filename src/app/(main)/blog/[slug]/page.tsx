@@ -166,12 +166,15 @@ function reportMissingSurvivor(slug: string) {
   }
   survivorAlerts.set(slug, { at: now, held: 0 })
   const merged = Object.entries(redirects).filter(([, to]) => to === slug).map(([from]) => from)
-  captureAPIError(new Error(`Blog redirect target is not published: /blog/${slug}`), {
-    endpoint: '/blog/[slug]',
+  // One Sentry issue for every missing survivor, not one per slug: a CMS-wide 4xx or a drafting run
+  // that hits survivors would otherwise open hundreds of issues and bury the cause. The slug is the
+  // endpoint tag, so the issue's tag breakdown lists which survivors are missing.
+  captureAPIError(new Error('Blog redirect target is not published: merged posts now 308 into a 404'), {
+    endpoint: `/blog/${slug}`,
     method: 'GET',
     statusCode: 404,
     stage: 'redirect-survivor-missing',
-    fingerprint: ['blog-redirect-survivor-missing', slug],
+    fingerprint: ['blog-redirect-survivor-missing'],
     // getPostBySlug also returns null on a CMS 4xx (e.g. 429), so check the post's status in the CMS first.
     extra: { slug, mergedInto: merged.length, examples: merged.slice(0, 5), heldBackSinceLast: last?.held ?? 0 },
   })

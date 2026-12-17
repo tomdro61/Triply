@@ -100,8 +100,15 @@ describe("a missing post", () => {
     await expect(BlogPostPage(props("newark-airport-parking-rates"))).rejects.toThrow("NOT_FOUND");
     expect(sentry.captureAPIError).toHaveBeenCalledTimes(1);
     const [err, ctx] = sentry.captureAPIError.mock.calls[0];
-    expect(String(err)).toContain("/blog/newark-airport-parking-rates");
-    expect(ctx).toMatchObject({ statusCode: 404, fingerprint: ["blog-redirect-survivor-missing", "newark-airport-parking-rates"], extra: { mergedInto: 2 } });
+    expect(String(err)).toContain("not published");
+    // One issue for all missing survivors (a CMS-wide failure must not open one issue per slug);
+    // the slug rides in the endpoint tag and the detail context.
+    expect(ctx.fingerprint).toEqual(["blog-redirect-survivor-missing"]);
+    expect(ctx).toMatchObject({
+      endpoint: "/blog/newark-airport-parking-rates",
+      statusCode: 404,
+      extra: { slug: "newark-airport-parking-rates", mergedInto: 2 },
+    });
   });
 
   it("reports the same missing survivor at most once per 5 minutes, then again with the held count", async () => {
