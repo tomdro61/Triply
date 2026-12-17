@@ -233,6 +233,12 @@ a human.
 
 One entry per reviewed PR: what the review found, by lesson number. Newest first.
 
+- **Triply inside ChatGPT and Claude, the MCP server (Dec 17):** about 900 lines with tests, full sweep: five reviewers (silent failures, bugs/API, MCP protocol, types/tests, conventions), then a silent-failure pass on the fixes. Codex SKIPPED: plugin not installed on this machine. No Critical.
+  - Lesson 13 (High): two test casts failed `tsc` while Vitest passed. Run `npm run typecheck`, not only the tests.
+  - Lesson 5 (three reviewers): `directUnavailable` is kept out of `degraded` on purpose, so a check on `degraded` alone shows a list missing direct lots as complete. Check all three flags.
+  - Lesson 1: the AI was told "whole stay" totals while searchParking priced a default 10 AM / 2 PM window, and "pay on triplypro.com" while some lots are pay-at-lot. Each sentence an assistant repeats is a customer sentence.
+  - Lesson 10 (two reviewers): the new surface first reused the chat's kill switch, which exists for Anthropic credit outages; a surface that spends no credit gets its own switch.
+
 - **Denver and Boston hub copy, #230 (Dec 15):** light review, one fix on the branch: the DEN tip heading said "61st & Pena Lot" while the page's other two mentions say "Peña"; a proper name in prose is a fact too (lesson 2). Left for Vin, not changed: the draft BOS and DEN comparison pages in `src/data/comparison/index.ts` still carry the old DEN rates ($17 and $28 a day); update them before either is published (lesson 2).
 
 - **Never call ResLab twice for one payment: the re-drive guard (Dec 14):** about 700 lines, full sweep: eight reviewers + Codex, then a silent-failure pass on the fixes. No Critical. Mutation check: 38 of 38 after three rounds of fixes (one test compared the fake's live row object with itself until a copy was taken).

@@ -213,3 +213,27 @@ export function checkGuestLookupRateLimit(key: string, now = Date.now()): boolea
 export function __resetGuestLookupRateLimitForTests(): void {
   guestLookupLimiter.reset();
 }
+
+// The ChatGPT / Claude app (POST /api/mcp/[client]). The assistants call from a
+// handful of their own server IPs on behalf of many people, so the per-IP
+// budget is wide; it stops one caller from sweeping ResLab through us.
+const aiAppLimiter = createBoundedRateLimiter({ limit: 120, windowMs: 60_000, maxKeys: 5000 });
+
+export const AI_APP_RATE_LIMIT_WINDOW_SECONDS = 60;
+
+export function checkAiAppRateLimit(key: string, now = Date.now()): boolean {
+  return aiAppLimiter.check(key, now);
+}
+
+// search_parking alone: each one prices every lot at the airport through ResLab,
+// so it gets a tighter budget than the cheap protocol calls above.
+const aiAppSearchLimiter = createBoundedRateLimiter({ limit: 30, windowMs: 60_000, maxKeys: 5000 });
+
+export function checkAiAppSearchRateLimit(key: string, now = Date.now()): boolean {
+  return aiAppSearchLimiter.check(key, now);
+}
+
+export function __resetAiAppRateLimitForTests(): void {
+  aiAppLimiter.reset();
+  aiAppSearchLimiter.reset();
+}
