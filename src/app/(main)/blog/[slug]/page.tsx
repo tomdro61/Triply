@@ -1,5 +1,5 @@
 import { Metadata } from 'next'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
 import { format } from 'date-fns'
@@ -18,21 +18,46 @@ import { ArticleCta, ArticleCtaInline } from '@/components/blog/ArticleCta'
 import { ArticleEmailCapture } from '@/components/blog/ArticleEmailCapture'
 import { getMidArticleInsertIndex } from '@/lib/blog/article-split'
 import { isPromoPost } from '@/lib/blog/promo-post'
+import { blogRedirectTarget, queryString, rewriteBlogLinks } from '@/lib/blog/blog-redirects.mjs'
+import blogRedirectMap from '@/config/blog-redirects.json'
+import { captureAPIError } from '@/lib/sentry'
 
-// Cache each post page for 1 hour. The biggest single source of Supabase
-// egress was crawlers walking every /blog/[slug] URL; with this directive
-// each slug is served from the Vercel cache and Payload only sees ~1 read
-// per slug per hour. getPostBySlug is also wrapped in React's cache() so
-// the metadata + body double-call within a single render hits the CMS once.
+const redirects: Record<string, string> = blogRedirectMap
+/** Every post a merged post now points at. One of these missing means its 308s land on a 404. */
+const survivors = new Set(Object.values(redirects))
+
+/**
+ * A merged post's URL answers with a 308 to the post it was merged into (src/config/blog-redirects.json),
+ * keeping the query (utm tags on old email and social links). searchParams is awaited only for a merged
+ * slug. That costs nothing today: this route has no generateStaticParams, so every request renders
+ * (production answers `private, no-store`); only the CMS fetch is cached (fetchFromCms in lib/cms.ts).
+ */
+async function redirectIfMerged(slug: string, searchParams: Props['searchParams']) {
+  const to = blogRedirectTarget(slug, redirects)
+  if (to) permanentRedirect(`/blog/${to}${queryString(await searchParams)}`)
+}
+
+// This does NOT cache the page: with no generateStaticParams the route renders on every request
+// (production answers `private, no-store`, cache MISS). The caching that keeps crawlers off
+// Payload/Supabase is the CMS fetch's own 1-hour cache (getPostBySlug -> fetchFromCms in lib/cms.ts).
+// getPostBySlug is also wrapped in React's cache(), so the metadata + body double-call within one
+// render hits the CMS once.
+//
+// WARNING: do not add generateStaticParams or `dynamic = 'force-static'` here without first moving
+// the merged-post redirect (redirectIfMerged) out of this page. As a static/ISR route,
+// `await searchParams` throws "Page changed from static to dynamic at runtime" and every merged URL
+// (2,500+) becomes a 500; with force-static the 308 silently drops the query.
 export const revalidate = 3600
 
 type Props = {
   params: Promise<{ slug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
 // Generate metadata for SEO
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
+  await redirectIfMerged(slug, searchParams)
   const post = await getPostBySlug(slug)
 
   if (!post) {
@@ -80,7 +105,7 @@ async function ArticleContent({
     <>
       <TableOfContents content={post.content} />
       <RichText
-        content={post.content}
+        content={rewriteBlogLinks(post.content, redirects)}
         className="text-gray-700"
         articleSlug={post.slug}
         insertAfterIndex={midCtaIndex}
@@ -122,11 +147,46 @@ async function ArticleContent({
   }
 }
 
-export default async function BlogPostPage({ params }: Props) {
+/**
+ * A post that merged posts redirect to is not published (drafted by mistake, or renamed), so every
+ * 308 into it now ends on a 404. Nobody would see that until Search Console reports it.
+ */
+const SURVIVOR_ALERT_EVERY_MS = 5 * 60 * 1000
+/** slug -> when this server instance last reported it, and how many reports it held back since. */
+const survivorAlerts = new Map<string, { at: number; held: number }>()
+
+function reportMissingSurvivor(slug: string) {
+  // Crawlers follow every 308 into a missing survivor: report each slug at most once per 5 minutes
+  // per instance (like the CMS auth alert in lib/cms.ts), with a count of the reports held back.
+  const now = Date.now()
+  const last = survivorAlerts.get(slug)
+  if (last && now - last.at < SURVIVOR_ALERT_EVERY_MS) {
+    last.held += 1
+    return
+  }
+  survivorAlerts.set(slug, { at: now, held: 0 })
+  const merged = Object.entries(redirects).filter(([, to]) => to === slug).map(([from]) => from)
+  // One Sentry issue for every missing survivor, not one per slug: a CMS-wide 4xx or a drafting run
+  // that hits survivors would otherwise open hundreds of issues and bury the cause. The slug is the
+  // endpoint tag, so the issue's tag breakdown lists which survivors are missing.
+  captureAPIError(new Error('Blog redirect target is not published: merged posts now 308 into a 404'), {
+    endpoint: `/blog/${slug}`,
+    method: 'GET',
+    statusCode: 404,
+    stage: 'redirect-survivor-missing',
+    fingerprint: ['blog-redirect-survivor-missing'],
+    // getPostBySlug also returns null on a CMS 4xx (e.g. 429), so check the post's status in the CMS first.
+    extra: { slug, mergedInto: merged.length, examples: merged.slice(0, 5), heldBackSinceLast: last?.held ?? 0 },
+  })
+}
+
+export default async function BlogPostPage({ params, searchParams }: Props) {
   const { slug } = await params
+  await redirectIfMerged(slug, searchParams)
   const post = await getPostBySlug(slug)
 
   if (!post) {
+    if (survivors.has(slug)) reportMissingSurvivor(slug)
     notFound()
   }
 

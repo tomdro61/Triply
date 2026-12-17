@@ -296,7 +296,7 @@ async function blogPostPages(id: number): Promise<MetadataRoute.Sitemap> {
     };
 
     // A merged post stays published in the CMS until it is unpublished, but its
-    // URL 308s to the survivor (next.config redirects from blog-redirects.json).
+    // URL 308s to the survivor (the blog post page reads blog-redirects.json).
     // Listing it made Search Console report "Page with redirect" (9 URLs on
     // 10 Dec 2026), so the sitemap lists final URLs only.
     const redirected: Record<string, string> = blogRedirectMap;

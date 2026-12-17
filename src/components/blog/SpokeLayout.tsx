@@ -2,6 +2,7 @@ import { ArticleBreadcrumbs } from './ArticleBreadcrumbs'
 import { RelatedArticles } from './RelatedArticles'
 import { getPostBySlug, getRelatedPosts, getSiblingPosts } from '@/lib/cms'
 import Link from 'next/link'
+import { liveParentSlug } from '@/lib/blog/parent-slug'
 
 interface SpokeLayoutProps {
   post: any
@@ -11,9 +12,16 @@ interface SpokeLayoutProps {
 const RELATED_LIMIT = 6
 
 export async function SpokeLayout({ post, children }: SpokeLayoutProps) {
+  // Parent and hub go through the redirect map: a merged parent would otherwise be a crumb to a
+  // 308 (until it is drafted) and then vanish. Siblings keep the raw parentSlug, which is what
+  // the siblings themselves store.
+  const hubSlug = liveParentSlug(post.hubSlug, post.slug)
+  const resolvedParent = liveParentSlug(post.parentSlug, post.slug)
+  // A parent merged into the hub is the hub: one crumb, not the same page twice.
+  const parentSlug = resolvedParent === hubSlug ? null : resolvedParent
   const [parentPost, hubPost, siblings] = await Promise.all([
-    post.parentSlug ? getPostBySlug(post.parentSlug) : null,
-    post.hubSlug ? getPostBySlug(post.hubSlug) : null,
+    parentSlug ? getPostBySlug(parentSlug) : null,
+    hubSlug ? getPostBySlug(hubSlug) : null,
     post.parentSlug ? getSiblingPosts(post.parentSlug, post.slug, RELATED_LIMIT) : [],
   ])
 
