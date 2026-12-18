@@ -1,7 +1,7 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import withPWAInit from "@ducanh2912/next-pwa";
 import blogRedirectMap from "./src/config/blog-redirects.json" with { type: "json" };
-import { buildBlogRedirects } from "./src/lib/blog/blog-redirects.mjs";
+import { assertBlogRedirectMap } from "./src/lib/blog/blog-redirects.mjs";
 import { HTML_LIMITED_BOTS } from "./src/config/html-limited-bots.mjs";
 
 // A Vercel build refuses to start without BOOKING_LINK_SIGNING_SECRET: every
@@ -156,14 +156,16 @@ const nextConfig = {
   // "coverage" — which our Park Guard compliance memo forbids in
   // consumer-facing copy.
   async redirects() {
+    // Merged blog posts (src/config/blog-redirects.json, /blog/<old> -> /blog/<new>, 308) are
+    // answered by the blog post page itself, not here: the Dec 2026 consolidation holds thousands
+    // of merges, past Vercel's route limit. The map is still checked at build time.
+    assertBlogRedirectMap(blogRedirectMap);
     return [
       {
         source: "/claims",
         destination: "https://www.parkguardcoveragehub.com/triplyproclaims",
         permanent: false,
       },
-      // Merged blog posts (W2): /blog/<old> -> /blog/<new>, 308. Also holds deleted-post 404 rescues (Nov 2026).
-      ...buildBlogRedirects(blogRedirectMap),
     ];
   },
 
