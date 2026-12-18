@@ -170,6 +170,20 @@ describe("selectNextTripSends — once per booking, once per 90 days per address
     expect(selectNextTripSends([r], [], [ledgerRow({ email: r.email!, createdAt: "2026-09-01T15:00:00Z" })], NOW, live).candidates).toHaveLength(1);
   });
 
+  it("90-day boundary: emailed 89 days ago → skipped; 91 days ago → eligible", () => {
+    const at = (days: number) => new Date(NOW - days * 86_400_000).toISOString();
+    const a = row();
+    expect(selectNextTripSends([a], [], [ledgerRow({ email: a.email!, createdAt: at(89) })], NOW, live).skipped.recentlyEmailed).toBe(1);
+    const b = row();
+    expect(selectNextTripSends([b], [], [ledgerRow({ email: b.email!, createdAt: at(91) })], NOW, live).candidates).toHaveLength(1);
+  });
+
+  it("an airport whose search shows no lots now (no CAD rate) is skipped", () => {
+    const s = selectNextTripSends([row({ airportCode: "YYZ" })], [], [], NOW, { live: true, unsellableAirports: new Set(["YYZ"]) });
+    expect(s.candidates).toHaveLength(0);
+    expect(s.skipped.unsellableAirport).toBe(1);
+  });
+
   it("a pre-trip ledger row does not count toward the cap", () => {
     const r = row();
     expect(selectNextTripSends([r], [], [ledgerRow({ kind: "pre_trip", email: r.email! })], NOW, live).candidates).toHaveLength(1);

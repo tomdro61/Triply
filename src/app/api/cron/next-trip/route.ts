@@ -15,7 +15,9 @@ import {
   type OtherTrip,
 } from "@/lib/trip-emails/next-trip-select";
 import { buildNextTripEmail, type NextTripFooter } from "@/lib/trip-emails/next-trip-email";
-import { createPacer, isPathSafeEmail, readResendSubscription } from "@/lib/trip-emails/contact-sync";
+import { isPathSafeEmail, readResendSubscription } from "@/lib/trip-emails/contact-sync";
+import { currentCadRate } from "@/lib/fx/cad-usd";
+import { getAirportByCode } from "@/config/airports";
 import {
   chunks,
   customerEmbedSchema,
@@ -28,6 +30,7 @@ import {
   readAllPages,
   readDisputedBookingIds,
   readGuests,
+  MARKETING_SUPPRESSION,
   readSuppressed,
   redact,
   BOOKINGS_READ_CAP,
@@ -64,10 +67,6 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const MAX_SENDS_PER_RUN = 40;
-/** Each candidate costs two Resend calls (the precheck read, then the send);
- *  one candidate a second keeps the loop at Resend's default 2 requests/s
- *  instead of running into 429s. */
-const PRECHECK_GAP_MS = 1_000;
 /** Check-outs this far back are read; the selector applies the real window. */
 const LOOKBACK_DAYS = 36;
 const LOOKAHEAD_FROM_DAYS = 27;
@@ -208,10 +207,18 @@ async function readNextTripLedger(
   return out;
 }
 
+/** The Canadian airports while there is no live CAD rate: their lots are not
+ *  sold then (src/lib/fx/cad-usd.ts), so a search there shows nothing. */
+function unsellableAirports(nowMs: number): Set<string> {
+  if (currentCadRate(new Date(nowMs))) return new Set();
+  return new Set(CANADIAN_AIRPORTS);
+}
+const CANADIAN_AIRPORTS = ["YYZ", "YUL", "YYC", "YOW"].filter((code) => getAirportByCode(code)?.country === "Canada");
+
 async function run(footer: NextTripFooter, live: boolean) {
   const nowMs = Date.now();
   const supabase = await createAdminClient();
-  const stale = await sweepStaleClaims(supabase, "next_trip", nowMs, CTX);
+  const stale = await sweepStaleClaims(supabase, "next_trip", live, nowMs, CTX);
 
   const from = new Date(nowMs - LOOKBACK_DAYS * 86_400_000).toISOString().slice(0, 10);
   const to = new Date(nowMs - LOOKAHEAD_FROM_DAYS * 86_400_000).toISOString().slice(0, 10);
@@ -258,7 +265,9 @@ async function run(footer: NextTripFooter, live: boolean) {
     // Later trips: anything checking in from the oldest check-out read onward.
     laterTrips = await readLaterTrips(supabase, live, from);
     ledger = await readNextTripLedger(supabase, live, ids, emails);
-    suppressed = await readSuppressed(supabase, emails);
+    // Every opt-out list AND every address with a dispute on record (a
+    // customer who disputed an earlier charge is never marketed to).
+    suppressed = await readSuppressed(supabase, emails, MARKETING_SUPPRESSION);
     disputed = await readDisputedBookingIds(supabase, ids);
   } catch (e) {
     return fail("state_read", errorMessage(e));
@@ -289,9 +298,9 @@ async function run(footer: NextTripFooter, live: boolean) {
     testLocationIds: TEST_RESLAB_LOCATION_IDS,
     suppressed,
     disputedBookingIds: disputed,
+    unsellableAirports: unsellableAirports(nowMs),
   });
 
-  const pacer = createPacer(PRECHECK_GAP_MS);
   const result = await sendAll({
     supabase,
     kind: "next_trip",
@@ -305,15 +314,26 @@ async function run(footer: NextTripFooter, live: boolean) {
       // unencoded): we can't tell whether it unsubscribed there, so it is not
       // sent — skipped, so a rare address can't stop the whole run.
       if (!isPathSafeEmail(c.email)) return "skip";
-      await pacer.wait();
-      const state = await readResendSubscription(c.email);
-      return state === "unsubscribed" ? "skip" : state === "unknown" ? "unknown" : "ok";
+      // Paced with every other Resend call (contact-sync.ts resendPacer).
+      const { state, detail } = await readResendSubscription(c.email);
+      if (state === "unknown") {
+        // Each unreadable answer goes to Sentry with Resend's status and
+        // error name (never the address).
+        captureAPIError(new Error(`next-trip: Resend contact read unknown for booking ${c.bookingId}: ${redact(detail ?? "no detail")}`), {
+          endpoint: CTX.endpoint,
+          method: "GET",
+          stage: "precheck",
+        });
+        return "unknown";
+      }
+      return state === "unsubscribed" ? "skip" : "ok";
     },
     ctx: CTX,
     report: {
       scanned: rawRows.length,
       invalidRows: invalid,
       noGuestSnapshot: recipients.noGuest.length,
+      correctedAddress: recipients.corrected,
       candidates: selection.candidates.length,
       staleClaims: stale,
       skipped: selection.skipped,

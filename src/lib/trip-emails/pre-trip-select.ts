@@ -1,4 +1,5 @@
 import type { TripLedgerRow } from "./ledger";
+import { isValidTimeZone } from "@/lib/utils/time";
 import { addDays, literalWallClock, lotZone, minutesBetween, normalizeEmail, wallClockAt } from "./shared";
 
 /**
@@ -34,7 +35,8 @@ export const MIN_QUIET_BEFORE_WINDOW_MINUTES = 6 * 60;
 
 export interface PreTripBookingRow {
   id: string;
-  status: string;
+  /** bookings.status; NULL (no NOT NULL in 001) is never eligible. */
+  status: string | null;
   cancelState: string | null;
   /** Raw bookings.check_in ("2026-12-16T10:00:00"), a lot-local wall clock. */
   checkIn: string;
@@ -60,6 +62,10 @@ export interface PreTripCandidate {
   confirmationNumber: string;
   /** "YYYY-MM-DD HH:mm", lot-local, exactly as booked. */
   checkIn: string;
+  /** bookings.location_timezone when valid, else null: the zone self-cancel
+   *  uses (src/lib/cancellation/eligibility.ts). Without it there is no
+   *  online cancellation, so the email says to write to support. */
+  cancelZone: string | null;
 }
 
 export interface PreTripSelectOptions {
@@ -195,6 +201,7 @@ export function selectPreTripSends(
       lotAddress: b.locationAddress?.trim() || null,
       confirmationNumber,
       checkIn,
+      cancelZone: isValidTimeZone(b.locationTimezone) ? b.locationTimezone : null,
     });
   }
   return { candidates, skipped };

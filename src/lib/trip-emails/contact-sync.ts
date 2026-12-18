@@ -45,7 +45,8 @@ export function segmentIdsFromEnv(env: Readonly<Record<string, string | undefine
 
 export interface SyncBookingRow {
   id: string;
-  status: string;
+  /** bookings.status; NULL (no NOT NULL in 001) is never eligible. */
+  status: string | null;
   cancelState: string | null;
   checkIn: string;
   checkOut: string;
@@ -61,6 +62,16 @@ export interface SyncLedgerRow {
   bookingId: string;
   status: "synced" | "retry" | "failed";
   attempts: number;
+}
+
+/** A booking of this address synced by an EARLIER run (its ledger row) and
+ *  still confirmed / completed: it can be the contact's latest trip. */
+export interface PriorTrip {
+  /** Lowercased. */
+  email: string;
+  checkIn: string;
+  checkOut: string;
+  airportCode: string | null;
 }
 
 export interface ContactGroup {
@@ -98,7 +109,15 @@ export interface SyncSelection {
 export function selectContactSyncs(
   bookings: readonly SyncBookingRow[],
   ledger: readonly SyncLedgerRow[],
-  options: { testLocationIds?: ReadonlySet<number>; suppressed?: ReadonlySet<string>; disputedBookingIds?: ReadonlySet<string> }
+  options: {
+    testLocationIds?: ReadonlySet<number>;
+    suppressed?: ReadonlySet<string>;
+    disputedBookingIds?: ReadonlySet<string>;
+    /** The address's earlier synced bookings still valid, so a new booking
+     *  for an EARLIER date never moves last_checkin backwards (or the contact
+     *  out of the segment of its upcoming trip). */
+    priorTrips?: readonly PriorTrip[];
+  }
 ): SyncSelection {
   const skipped: SyncSelection["skipped"] = {
     notEligible: 0,
@@ -122,7 +141,7 @@ export function selectContactSyncs(
   type Item = { b: SyncBookingRow; email: string; checkIn: string; checkOut: string; attempts: number };
   const byEmail = new Map<string, Item[]>();
   for (const b of bookings) {
-    if (!SYNC_STATUSES.includes(b.status)) {
+    if (b.status === null || !SYNC_STATUSES.includes(b.status)) {
       skipped.notEligible++;
       continue;
     }
@@ -180,16 +199,33 @@ export function selectContactSyncs(
     byEmail.set(email, list);
   }
 
+  const priorByEmail = new Map<string, Array<{ checkIn: string; checkOut: string; airportCode: string | null }>>();
+  for (const t of options.priorTrips ?? []) {
+    const checkIn = literalWallClock(t.checkIn);
+    const checkOut = literalWallClock(t.checkOut);
+    if (!checkIn || !checkOut) continue;
+    const list = priorByEmail.get(t.email) ?? [];
+    list.push({ checkIn, checkOut, airportCode: t.airportCode });
+    priorByEmail.set(t.email, list);
+  }
+
   const groups: ContactGroup[] = [];
   for (const [email, items] of byEmail) {
-    // The latest trip speaks for the contact (its airport, dates and names).
-    const latest = items.reduce((a, b) => (b.checkIn > a.checkIn ? b : a));
-    const airport = linkableAirport(latest.b.airportCode);
+    // Names come from this run's latest booking (the ledger keeps none).
+    const newest = items.reduce((a, b) => (b.checkIn > a.checkIn ? b : a));
+    // The latest TRIP — among this run's bookings AND the address's earlier
+    // synced ones still valid — speaks for its airport and dates.
+    const trips = [
+      ...items.map((i) => ({ checkIn: i.checkIn, checkOut: i.checkOut, airportCode: i.b.airportCode })),
+      ...(priorByEmail.get(email) ?? []),
+    ];
+    const latest = trips.reduce((a, b) => (b.checkIn > a.checkIn ? b : a));
+    const airport = linkableAirport(latest.airportCode);
     groups.push({
       email,
-      firstName: latest.b.firstName?.trim() || null,
-      lastName: latest.b.lastName?.trim() || null,
-      segment: segmentKeyFor(latest.b.airportCode),
+      firstName: newest.b.firstName?.trim() || null,
+      lastName: newest.b.lastName?.trim() || null,
+      segment: segmentKeyFor(latest.airportCode),
       properties: {
         ...(airport && { airport_code: airport.code }),
         last_checkin: latest.checkIn.slice(0, 10),
@@ -204,13 +240,20 @@ export function selectContactSyncs(
 
 // --- Clean-up: what Resend must stop doing -------------------------------------
 
+/** Implied consent from a purchase lasts 24 months (CASL); a booking older
+ *  than this no longer keeps its address in our segments. */
+export const CONSENT_MONTHS = 24;
+
 /** Booking statuses that end a synced booking's place in our segments. */
 export const WITHDRAWN_STATUSES: readonly string[] = ["cancelled", "refunded", "payment_failed", "disputed"];
 
-/** A synced resend_contact_syncs row, as the clean-up reads it. */
+/** A resend_contact_syncs row (any status: a 'retry' or 'failed' row may
+ *  still have reached Resend), as the clean-up reads it. */
 export interface SyncedRow {
   bookingId: string;
   email: string;
+  /** The segment this row put the contact in (null: unknown). */
+  segmentId: string | null;
   unsubscribePushed: boolean;
   withdrawn: boolean;
 }
@@ -222,7 +265,7 @@ export interface CleanupPlan {
   unsubscribe: Array<{ email: string; reason: "opted_out" | "disputed" }>;
   /** Take out of our segments (still subscribed): none of the address's
    *  synced bookings is still valid. Then stamp withdrawn_at on those rows. */
-  removeFromSegments: Array<{ email: string; bookingIds: string[] }>;
+  removeFromSegments: Array<{ email: string; bookingIds: string[]; segmentIds: string[] }>;
   /** Withdrawn bookings whose contact stays as it is — the address still has
    *  a valid synced booking, or Resend already holds it unsubscribed: only
    *  withdrawn_at is stamped, so the row leaves the sweep for good. */
@@ -252,7 +295,10 @@ export function planCleanup(
   rows: readonly SyncedRow[],
   bookingStatus: ReadonlyMap<string, string>,
   disputedBookingIds: ReadonlySet<string>,
-  suppressed: ReadonlySet<string>
+  suppressed: ReadonlySet<string>,
+  /** Bookings made more than CONSENT_MONTHS ago: they no longer keep the
+   *  address in our segments (CASL implied consent), like a cancellation. */
+  expiredBookingIds: ReadonlySet<string> = new Set()
 ): CleanupPlan {
   const plan: CleanupPlan = { unsubscribe: [], removeFromSegments: [], withdrawOnly: [] };
   const byEmail = new Map<string, Map<string, SyncedRow>>();
@@ -270,7 +316,8 @@ export function planCleanup(
       plan.unsubscribe.push({ email, reason: suppressed.has(email) ? "opted_out" : "disputed" });
       continue;
     }
-    const pending = list.filter((r) => !r.withdrawn && isWithdrawnStatus(status(r)));
+    const ends = (r: SyncedRow) => isWithdrawnStatus(status(r)) || expiredBookingIds.has(r.bookingId);
+    const pending = list.filter((r) => !r.withdrawn && ends(r));
     if (pending.length === 0) continue;
     const ids = pending.map((r) => r.bookingId);
     // Already unsubscribed in Resend: no broadcast reaches it; just close the rows.
@@ -278,9 +325,14 @@ export function planCleanup(
       plan.withdrawOnly.push(...ids);
       continue;
     }
-    const stillValid = list.some((r) => !r.withdrawn && status(r) !== undefined && !isWithdrawnStatus(status(r)));
+    const stillValid = list.some((r) => !r.withdrawn && status(r) !== undefined && !ends(r));
     if (stillValid) plan.withdrawOnly.push(...ids);
-    else plan.removeFromSegments.push({ email, bookingIds: ids });
+    else {
+      // Only the segments our rows recorded (one per contact); none recorded
+      // → all three (the caller).
+      const segmentIds = [...new Set(list.map((r) => r.segmentId).filter((v): v is string => !!v))];
+      plan.removeFromSegments.push({ email, bookingIds: ids, segmentIds });
+    }
   }
   return plan;
 }
@@ -333,6 +385,56 @@ function assertPathSafe(email: string, label: string): void {
 
 type ResendResult = { error: { message: string; statusCode?: unknown; name?: unknown } | null };
 
+/** Resend's default limit is 2 requests a second per team: one call per
+ *  RESEND_GAP_MS keeps every trip-email call (contact sync, the next-trip
+ *  pre-check and send) under it, with a margin. */
+export const RESEND_GAP_MS = 550;
+/** Wait before the one repeat of a call Resend answered 429. */
+export const RATE_LIMIT_BACKOFF_MS = 1_000;
+/** Time for one paced Resend call that does not answer: the gap, then the
+ *  call's timeout. */
+export const PACED_CALL_MAX_MS = RESEND_GAP_MS + CONTACT_CALL_TIMEOUT_MS;
+/** Extra time one 429 costs: the back-off and the gap before the repeat (a
+ *  429 comes back at once, so its first call costs almost nothing). */
+export const RATE_LIMIT_REPEAT_MS = RATE_LIMIT_BACKOFF_MS + RESEND_GAP_MS;
+
+/** Spaces calls out: each `wait()` resolves no sooner than `gapMs` after the
+ *  previous one did. */
+export function createPacer(gapMs: number): { wait: () => Promise<void> } {
+  let last = Number.NEGATIVE_INFINITY;
+  return {
+    async wait() {
+      const due = last + gapMs - Date.now();
+      if (due > 0) await sleep(due);
+      last = Date.now();
+    },
+  };
+}
+
+/** One pacer per server instance for every Resend call this module and the
+ *  trip-email sends make (src/lib/trip-emails/ledger.ts sendTripEmail). */
+export const resendPacer = createPacer(RESEND_GAP_MS);
+
+const isRateLimited = (e: ResendResult["error"]) =>
+  !!e && (e.statusCode === 429 || e.name === "rate_limit_exceeded");
+
+/**
+ * One Resend call: paced, bounded by CONTACT_CALL_TIMEOUT_MS, and repeated ONCE
+ * after RATE_LIMIT_BACKOFF_MS when Resend answers 429 — a 429 means the call
+ * was refused, not done, so the repeat is safe and uses no sync attempt. A
+ * second 429 is returned to the caller (classified "retry").
+ */
+async function callResend<T extends ResendResult>(label: string, call: () => Promise<T>): Promise<T> {
+  await resendPacer.wait();
+  let r = await bounded(label, call());
+  if (isRateLimited(r.error)) {
+    await sleep(RATE_LIMIT_BACKOFF_MS);
+    await resendPacer.wait();
+    r = await bounded(label, call());
+  }
+  return r;
+}
+
 async function bounded<T extends ResendResult>(label: string, call: Promise<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
@@ -362,99 +464,125 @@ const isNotFound = (e: NonNullable<ResendResult["error"]>) => e.statusCode === 4
  *  the outcome we wanted. Throws ContactSyncError. */
 async function leaveSegment(email: string, segmentId: string): Promise<void> {
   assertPathSafe(email, "segment remove");
-  const removed = await bounded("segment remove", resend.contacts.segments.remove({ email, segmentId }));
+  const removed = await callResend("segment remove", () => resend.contacts.segments.remove({ email, segmentId }));
   if (removed.error && !isNotFound(removed.error)) throw toError("segment remove", removed.error);
 }
 
 /**
  * Update the contact by email; create it when Resend has none; then add it to
- * its segment and take it out of the other two of OUR segments (one contact =
- * one of our segments; segments made by hand in Resend are left alone). Names
- * are only SET, never cleared (a missing name leaves Resend's as it is), and
- * `unsubscribed` is never touched, so an unsubscribe made in Resend survives
- * every sync. Throws ContactSyncError.
+ * its segment and take it out of the OTHER segments of ours it was recorded
+ * in (`recordedSegmentIds`: the segment_id of the address's ledger rows). When
+ * Resend already had the contact but we recorded none (a ledger write that
+ * failed, or a contact made by hand), it is taken out of the other two of our
+ * segments to be sure: one contact = one of our segments; segments made by
+ * hand in Resend are left alone. Names are only SET, never cleared (a missing
+ * name leaves Resend's as it is), and `unsubscribed` is never touched, so an
+ * unsubscribe made in Resend survives every sync. Throws ContactSyncError.
  */
-export async function upsertContact(group: ContactGroup, segments: SegmentIds): Promise<void> {
+export async function upsertContact(
+  group: ContactGroup,
+  segments: SegmentIds,
+  recordedSegmentIds: readonly string[] = []
+): Promise<void> {
   assertPathSafe(group.email, "contact update");
   const segmentId = segments[group.segment];
   const names = {
     ...(group.firstName && { firstName: group.firstName }),
     ...(group.lastName && { lastName: group.lastName }),
   };
-  const updated = await bounded(
-    "contact update",
+  const updated = await callResend("contact update", () =>
     resend.contacts.update({ email: group.email, ...names, properties: group.properties })
   );
   if (updated.error) {
     if (!isNotFound(updated.error)) throw toError("contact update", updated.error);
-    const created = await bounded(
-      "contact create",
+    const created = await callResend("contact create", () =>
       resend.contacts.create({ email: group.email, ...names, properties: group.properties, segments: [{ id: segmentId }] })
     );
     if (created.error) throw toError("contact create", created.error);
     return;
   }
-  const added = await bounded("segment add", resend.contacts.segments.add({ email: group.email, segmentId }));
+  const added = await callResend("segment add", () => resend.contacts.segments.add({ email: group.email, segmentId }));
   // Already in the segment is the outcome we wanted.
   if (added.error && added.error.statusCode !== 409) throw toError("segment add", added.error);
   // Added first, removed after: a fault in between leaves the contact in two
   // segments (retried next run), never in none.
-  for (const key of SEGMENT_KEYS) {
-    if (key !== group.segment && segments[key] !== segmentId) await leaveSegment(group.email, segments[key]);
-  }
+  const ours = new Set(SEGMENT_KEYS.map((k) => segments[k]));
+  const recorded = recordedSegmentIds.filter((id) => ours.has(id));
+  const leave = recorded.length > 0 ? new Set(recorded) : ours;
+  for (const id of leave) if (id !== segmentId) await leaveSegment(group.email, id);
 }
 
 /** Marks the address unsubscribed in Resend (every broadcast then skips it).
  *  No contact there is fine: nothing to send to. Throws ContactSyncError. */
 export async function pushUnsubscribe(email: string): Promise<void> {
   assertPathSafe(email, "contact unsubscribe");
-  const r = await bounded("contact unsubscribe", resend.contacts.update({ email, unsubscribed: true }));
+  const r = await callResend("contact unsubscribe", () => resend.contacts.update({ email, unsubscribed: true }));
   if (r.error && !isNotFound(r.error)) throw toError("contact unsubscribe", r.error);
 }
 
-/** Takes the address out of all three of our segments (it stays a contact,
- *  still subscribed). Throws ContactSyncError. */
-export async function removeFromOurSegments(email: string, segments: SegmentIds): Promise<void> {
+/** Takes the address out of the given segments of ours — the ones its rows
+ *  recorded; none recorded → all three (it stays a contact, still
+ *  subscribed). Throws ContactSyncError. */
+export async function removeFromOurSegments(
+  email: string,
+  segments: SegmentIds,
+  recordedSegmentIds: readonly string[] = []
+): Promise<void> {
   assertPathSafe(email, "segment remove");
-  for (const id of new Set(SEGMENT_KEYS.map((k) => segments[k]))) await leaveSegment(email, id);
+  const ours = new Set(SEGMENT_KEYS.map((k) => segments[k]));
+  const recorded = recordedSegmentIds.filter((id) => ours.has(id));
+  for (const id of recorded.length > 0 ? new Set(recorded) : ours) await leaveSegment(email, id);
 }
 
-/** Wait before the one re-read after a 429 (Resend's default limit is a few
- *  requests a second). */
-export const RATE_LIMIT_BACKOFF_MS = 1_000;
+export type SubscriptionState = "subscribed" | "unsubscribed" | "absent" | "unknown";
 
 /** Whether Resend holds this address as unsubscribed (an unsubscribe made
- *  from a broadcast lives only there). A 429 is waited out once
- *  (RATE_LIMIT_BACKOFF_MS) and re-read. "unknown" when it can't be read, or
- *  when the address can't go in a Resend URL path (isPathSafeEmail) — the
- *  caller must not send then. Never throws. */
-export async function readResendSubscription(email: string): Promise<"subscribed" | "unsubscribed" | "absent" | "unknown"> {
-  if (!isPathSafeEmail(email)) return "unknown";
+ *  from a broadcast lives only there). Paced; a 429 is waited out once.
+ *  "unknown" when it can't be read, or when the address can't go in a Resend
+ *  URL path (isPathSafeEmail) — the caller must not send then; `detail` says
+ *  why (status and Resend error name, never the address). Never throws. */
+export async function readResendSubscription(
+  email: string
+): Promise<{ state: SubscriptionState; detail?: string }> {
+  if (!isPathSafeEmail(email)) return { state: "unknown", detail: UNSAFE_ADDRESS };
   try {
-    let r = await bounded("contact get", resend.contacts.get({ email }));
-    if (r.error?.statusCode === 429) {
-      await sleep(RATE_LIMIT_BACKOFF_MS);
-      r = await bounded("contact get", resend.contacts.get({ email }));
+    const r = await callResend("contact get", () => resend.contacts.get({ email }));
+    if (r.error) {
+      if (isNotFound(r.error)) return { state: "absent" };
+      return { state: "unknown", detail: `${String(r.error.statusCode ?? "?")}/${String(r.error.name ?? "?")}` };
     }
-    if (r.error) return isNotFound(r.error) ? "absent" : "unknown";
     const unsubscribed: unknown = r.data?.unsubscribed;
-    if (typeof unsubscribed !== "boolean") return "unknown";
-    return unsubscribed ? "unsubscribed" : "subscribed";
-  } catch {
-    return "unknown";
+    if (typeof unsubscribed !== "boolean") return { state: "unknown", detail: "no unsubscribed flag in the answer" };
+    return { state: unsubscribed ? "unsubscribed" : "subscribed" };
+  } catch (error) {
+    return { state: "unknown", detail: error instanceof Error ? error.message : String(error) };
   }
 }
 
-/** Spaces calls out: each `wait()` resolves no sooner than `gapMs` after the
- *  previous one did. The next-trip loop uses it so its precheck + send pairs
- *  stay under Resend's rate limit instead of hitting 429s. */
-export function createPacer(gapMs: number): { wait: () => Promise<void> } {
-  let last = Number.NEGATIVE_INFINITY;
-  return {
-    async wait() {
-      const due = last + gapMs - Date.now();
-      if (due > 0) await sleep(due);
-      last = Date.now();
-    },
-  };
+/** Contacts read per page (Resend's maximum). */
+const LIST_PAGE = 100;
+
+/**
+ * Every address Resend holds as unsubscribed, across the account's contacts
+ * (an unsubscribe from any broadcast), up to `maxPages` pages. Lowercased.
+ * `complete` is false when there were more pages than that. Throws
+ * ContactSyncError on a failed page (the caller copies nothing then).
+ */
+export async function listResendUnsubscribed(maxPages: number): Promise<{ emails: string[]; complete: boolean }> {
+  const out = new Set<string>();
+  let after: string | undefined;
+  for (let page = 0; page < maxPages; page++) {
+    const r = await callResend("contact list", () =>
+      resend.contacts.list(after ? { limit: LIST_PAGE, after } : { limit: LIST_PAGE })
+    );
+    if (r.error) throw toError("contact list", r.error);
+    const data = r.data?.data ?? [];
+    for (const c of data) {
+      const e = normalizeEmail(c.email);
+      if (c.unsubscribed === true && e) out.add(e);
+    }
+    if (!r.data?.has_more || data.length === 0) return { emails: [...out], complete: true };
+    after = data[data.length - 1].id;
+  }
+  return { emails: [...out], complete: false };
 }

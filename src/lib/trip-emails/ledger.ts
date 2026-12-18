@@ -4,6 +4,8 @@ import { captureAPIError } from "@/lib/sentry";
 import { resend, FROM_EMAIL } from "@/lib/resend/client";
 import { classifySendFailure, RESEND_SEND_TIMEOUT_MS, ReviewSendError } from "@/lib/reviews/email";
 import { DB_TIMEOUT_MS, dbSignal, errorMessage, redact, type Supabase } from "./shared";
+import { RESEND_GAP_MS, resendPacer } from "./contact-sync";
+import { isQuotaError, remainingDailyBudget } from "./budget";
 
 /**
  * The claim → send → mark loop for the trip_emails ledger (migration 053),
@@ -21,9 +23,13 @@ import { DB_TIMEOUT_MS, dbSignal, errorMessage, redact, type Supabase } from "./
  * `precheck` (the next-trip email asks Resend whether the address unsubscribed
  * there) runs before the claim: "skip" sends nothing, "unknown" sends nothing
  * and two in a row stop the run. Two identical rejections in
- * a row, two unknown outcomes in a row, the daily quota, three rate limits in
- * a row, a 401/403, a build fault or two claim errors in a row all stop the
- * run. Every failure mode errs toward NOT emailing.
+ * a row, two unknown outcomes in a row, Resend's daily or monthly quota, three
+ * rate limits in a row, a 401/403, a build fault or two claim errors in a row
+ * all stop the run. Before any send the shared daily budget is read
+ * (src/lib/trip-emails/budget.ts): the run sends at most what is left of it,
+ * so booking confirmations always keep their share of Resend's daily quota;
+ * an unreadable budget sends nothing. Every failure mode errs toward NOT
+ * emailing.
  */
 
 export type TripEmailKind = "pre_trip" | "next_trip";
@@ -53,8 +59,9 @@ export interface BuiltTripEmail {
 }
 
 export const RUN_DEADLINE_MS = 52_000;
-/** Worst case for one candidate: claim (+ re-claim) + send-start stamp + Resend + mark. */
-const CANDIDATE_RESERVE_MS = DB_TIMEOUT_MS * 4 + RESEND_SEND_TIMEOUT_MS;
+/** Worst case for one candidate: claim (+ re-claim) + send-start stamp + the
+ *  pacing gap + Resend + mark. */
+const CANDIDATE_RESERVE_MS = DB_TIMEOUT_MS * 4 + RESEND_GAP_MS + RESEND_SEND_TIMEOUT_MS;
 /** Claims per row (the INSERT plus re-claims of a `retry` row); then `failed`. */
 export const MAX_SEND_ATTEMPTS = 3;
 /** A `claimed` row older than this will never be finished by its run. */
@@ -91,6 +98,8 @@ export const tripIdempotencyKey = (kind: TripEmailKind, bookingId: string) =>
 
 /** One Resend send, bounded; throws ReviewSendError (classifySendFailure reads it). */
 export async function sendTripEmail(kind: TripEmailKind, c: TripCandidateBase, built: BuiltTripEmail): Promise<void> {
+  // Paced with every other trip-email Resend call (2 requests a second).
+  await resendPacer.wait();
   const send = resend.emails.send(
     {
       from: FROM_EMAIL,
@@ -156,11 +165,14 @@ function captureStage(ctx: RunContext, message: string, stage: string, code?: st
   });
 }
 
-/** Old `claimed` rows of this kind: never-reached-Resend ones are removed (the
- *  booking is judged afresh next run); reached-Resend ones are alarmed. */
+/** Old `claimed` rows of this kind AND this deployment's mode (staging and
+ *  production share the table: neither sweeps nor alarms on the other's
+ *  rows): never-reached-Resend ones are removed (the booking is judged afresh
+ *  next run); reached-Resend ones are alarmed. */
 export async function sweepStaleClaims(
   supabase: Supabase,
   kind: TripEmailKind,
+  live: boolean,
   nowMs: number,
   ctx: RunContext
 ): Promise<{ released: number; alarmed: number }> {
@@ -168,6 +180,7 @@ export async function sweepStaleClaims(
     .from("trip_emails")
     .select("id, booking_id, send_started_at")
     .eq("kind", kind)
+    .eq("livemode", live)
     .eq("status", "claimed")
     .lt("claimed_at", new Date(nowMs - STALE_CLAIM_MS).toISOString())
     .abortSignal(dbSignal());
@@ -189,6 +202,7 @@ export async function sweepStaleClaims(
       .from("trip_emails")
       .delete()
       .in("id", unsent)
+      .eq("livemode", live)
       .eq("status", "claimed")
       .is("send_started_at", null)
       .select("id")
@@ -362,6 +376,8 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
     precheckSkipped: 0,
     precheckUnknown: 0,
     deferredToNextRun: 0,
+    budgetLeft: 0,
+    budgetUsed: 0,
   };
   let attempted = 0;
   let lastRejection: { key: string; rowId: string; bookingId: string } | null = null;
@@ -377,10 +393,37 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
     | "quota"
     | "claim"
     | "precheck"
+    | "budget_read"
     | null = null;
 
+  // The shared daily budget: what is left caps this run (fail closed).
+  let maxSends = o.maxSends;
+  if (candidates.length > 0) {
+    try {
+      const b = await remainingDailyBudget(supabase, o.startedMs);
+      result.budgetLeft = b.remaining;
+      result.budgetUsed = b.used;
+      maxSends = Math.min(maxSends, b.remaining);
+      if (b.remaining === 0) {
+        alarm(
+          fp(ctx, "budget_spent"),
+          `${ctx.label}: the daily budget for automated emails is spent (${b.used} of ${b.budget} in 24 h); ${candidates.length} email(s) wait for a later run`,
+          "warning"
+        );
+      }
+    } catch (error) {
+      captureStage(ctx, `daily budget read failed: ${errorMessage(error)}`, "budget");
+      result.deferredToNextRun = candidates.length;
+      return {
+        ok: false,
+        status: 500,
+        body: { ok: false, stoppedEarly: "budget_read", guestDrift: o.guestDrift, ...o.report, ...result },
+      };
+    }
+  }
+
   for (const [i, c] of candidates.entries()) {
-    if (attempted >= o.maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
+    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
       result.deferredToNextRun = candidates.length - i;
       break;
     }
@@ -508,10 +551,16 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
       if (failure === "retry") {
         await markRow(supabase, rowId, { status: "retry", last_error: message }, result, ctx);
         lastRejection = null;
-        const quota = error instanceof ReviewSendError && error.resendName === "daily_quota_exceeded";
+        const quota = error instanceof ReviewSendError && isQuotaError(error.resendName);
         if (quota || ++rateLimitedInARow >= 3) {
           result.deferredToNextRun += candidates.length - i - 1;
-          alarm(fp(ctx, "quota"), `${ctx.label}: Resend ${quota ? "daily quota exceeded" : "rate-limited three sends in a row"}; run stopped`, "warning", { error: message });
+          // A spent quota also stops booking confirmations: error level.
+          alarm(
+            fp(ctx, "quota"),
+            `${ctx.label}: Resend ${quota ? `quota exceeded (${error instanceof ReviewSendError ? error.resendName : "?"}) — booking confirmations fail until it resets` : "rate-limited three sends in a row"}; run stopped`,
+            quota ? "error" : "warning",
+            { error: message }
+          );
           stoppedEarly = "quota";
           break;
         }
@@ -551,10 +600,10 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
     (attempted + result.claimFailed + result.precheckUnknown > 0 && result.sent === 0 && result.unconfirmed === 0) ||
     (stoppedEarly !== null && result.sent === 0) ||
     o.guestDrift;
-  if (result.sendFailed + result.claimFailed + result.markFailed > 0) {
+  if (result.sendFailed + result.claimFailed + result.markFailed + result.precheckUnknown > 0) {
     alarm(
       fp(ctx, "failures"),
-      `${ctx.label}: ${result.sendFailed} send / ${result.claimFailed} claim / ${result.markFailed} mark failure(s); ${result.sent} sent`,
+      `${ctx.label}: ${result.sendFailed} send / ${result.claimFailed} claim / ${result.markFailed} mark failure(s), ${result.precheckUnknown} unreadable pre-check(s); ${result.sent} sent`,
       allFailed ? "error" : "warning"
     );
   }

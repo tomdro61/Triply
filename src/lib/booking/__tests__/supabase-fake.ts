@@ -230,6 +230,12 @@ function violatedUnique(table: string, row: Row, rows: Row[]): string | null {
       return rows.some((r) => r.booking_id === row.booking_id && r.kind === row.kind)
         ? "review_emails_booking_kind_unique"
         : null;
+    case "trip_emails":
+      // 053: UNIQUE (booking_id, kind), the trip-email claim-before-send lock.
+      return rows.some((r) => r.booking_id === row.booking_id && r.kind === row.kind) ? "trip_emails_booking_kind_unique" : null;
+    case "trip_email_optouts":
+      // 053: email is the PRIMARY KEY.
+      return rows.some((r) => r.email === row.email) ? "trip_email_optouts_pkey" : null;
     case "booking_reviews":
       // 037: UNIQUE (booking_id), one review per booking.
       return rows.some((r) => r.booking_id === row.booking_id) ? "booking_reviews_booking_unique" : null;
@@ -384,20 +390,44 @@ export class FakeSupabase {
 
   /** Read-only views, computed from the tables the way their SQL does. */
   views: Partial<Record<string, (db: FakeSupabase) => Row[]>> = {
-    // Migration 053: synced rows, not yet pushed nor parked, whose address
-    // opted out of any of our emails.
-    resend_contact_sync_optout_pending: (db) => {
+    // Migration 053: every opted-out address, lower(btrim(email)), by source.
+    email_optouts: (db) => {
       const norm = (e: unknown) => String(e ?? "").trim().toLowerCase();
-      const out = new Set<string>();
-      for (const t of ["trip_email_optouts", "review_email_optouts", "checkout_recovery_optouts"]) {
-        for (const r of db.tables[t] ?? []) out.add(String(r.email));
+      const out: Row[] = [];
+      const lists: Array<[string, string, boolean]> = [
+        ["trip_email_optouts", "trip", false],
+        ["review_email_optouts", "review", false],
+        ["checkout_recovery_optouts", "recovery", false],
+        ["newsletter_subscribers", "newsletter", true],
+        ["booking_waitlist", "waitlist", true],
+      ];
+      for (const [t, source, needsUnsub] of lists) {
+        for (const r of db.tables[t] ?? []) if (!needsUnsub || r.unsubscribed_at != null) out.push({ email: norm(r.email), source });
       }
-      for (const t of ["newsletter_subscribers", "booking_waitlist"]) {
-        for (const r of db.tables[t] ?? []) if (r.unsubscribed_at != null) out.add(norm(r.email));
+      for (const d of db.tables.disputes ?? []) {
+        const b = d.booking_id ? (db.tables.bookings ?? []).find((x) => x.id === d.booking_id) : undefined;
+        const pi = d.payment_intent_id ?? b?.stripe_payment_intent_id;
+        const pb = pi ? (db.tables.pending_bookings ?? []).find((x) => x.stripe_payment_intent_id === pi) : undefined;
+        const guest = (pb?.customer as { email?: unknown } | undefined)?.email;
+        if (guest != null) out.push({ email: norm(guest), source: "dispute" });
+        const c = b ? (db.tables.customers ?? []).find((x) => x.id === b.customer_id) : undefined;
+        if (c?.email != null) out.push({ email: norm(c.email), source: "dispute" });
       }
+      return out;
+    },
+    // Migration 053: contact-sync rows (any status), not yet pushed nor parked,
+    // whose address is in email_optouts.
+    resend_contact_sync_optout_pending: (db) => {
+      const opted = new Set((db.views.email_optouts?.(db) ?? []).map((r) => String(r.email)));
       return (db.tables.resend_contact_syncs ?? [])
-        .filter((r) => r.status === "synced" && r.unsubscribe_pushed_at == null && r.cleanup_failed_at == null && out.has(String(r.email)))
-        .map((r) => ({ booking_id: r.booking_id, email: r.email, unsubscribe_pushed_at: r.unsubscribe_pushed_at ?? null, withdrawn_at: r.withdrawn_at ?? null }));
+        .filter((r) => r.unsubscribe_pushed_at == null && r.cleanup_failed_at == null && opted.has(String(r.email)))
+        .map((r) => ({
+          booking_id: r.booking_id,
+          email: r.email,
+          segment_id: r.segment_id ?? null,
+          unsubscribe_pushed_at: r.unsubscribe_pushed_at ?? null,
+          withdrawn_at: r.withdrawn_at ?? null,
+        }));
     },
   };
 
@@ -503,12 +533,23 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
    *  `resolution=merge-duplicates`, so PostgREST would merge on the primary
    *  key) — a caller that relies on the implicit PK merge gets a duplicate row
    *  here, never a false pass. Callers in this codebase pass the key column. */
-  upsert(payload: Row, opts?: { onConflict?: string }) {
+  upsert(payload: Row | Row[], opts?: { onConflict?: string; ignoreDuplicates?: boolean }) {
     this.op = "insert";
-    this.payload = payload;
     this.upsertOn = opts?.onConflict ?? null;
+    // A multi-row `ON CONFLICT DO NOTHING` (ignoreDuplicates): modelled as one
+    // statement — rows whose key exists are skipped, the rest inserted, and
+    // only the inserted rows come back.
+    if (Array.isArray(payload)) {
+      this.payload = {};
+      this.batchPayload = payload;
+      this.ignoreDuplicates = opts?.ignoreDuplicates === true;
+    } else {
+      this.payload = payload;
+    }
     return this;
   }
+  private batchPayload: Row[] | null = null;
+  private ignoreDuplicates = false;
   delete() {
     this.op = "delete";
     return this;
@@ -612,7 +653,7 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
   private embeddedBooking(row: Row): Row {
     if (this.table !== "resend_contact_syncs" || !this.selectStr.includes("bookings!inner(")) return row;
     const b = this.db.tables.bookings?.find((x) => x.id === row.booking_id);
-    return { ...row, bookings: b ? { status: b.status ?? null } : null };
+    return { ...row, bookings: b ? { status: b.status ?? null, created_at: b.created_at ?? null } : null };
   }
 
   private embeddedCustomer(row: Row): Row {
@@ -735,6 +776,24 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
     if (view && this.op !== "select") return { data: null, error: { message: `cannot change view ${this.table}`, code: "55000" } };
     const rows = view ? view(this.db) : (this.db.tables[this.table] ??= []);
 
+    if (this.op === "insert" && this.batchPayload) {
+      if (!this.upsertOn || !this.ignoreDuplicates) {
+        throw new Error("FakeSupabase: a multi-row write is modelled only as upsert(rows, { onConflict, ignoreDuplicates: true })");
+      }
+      const key = this.upsertOn;
+      const inserted: Row[] = [];
+      for (const p of this.batchPayload) {
+        const row = { ...p } as Row;
+        if (rows.some((r) => String(r[key]) === String(row[key]))) continue;
+        if (!row.id) row.id = `row_${rows.length + 1}`;
+        if (!row.created_at) row.created_at = new Date().toISOString();
+        row.updated_at = new Date().toISOString();
+        rows.push(row);
+        inserted.push(row);
+      }
+      if (!this.selectOnMutation) return { data: null, error: null };
+      return { data: inserted.map((r) => this.project(r, this.mutationSelectStr)), error: null };
+    }
     if (this.op === "insert") {
       const row = { ...this.payload } as Row;
       if (this.upsertOn) {

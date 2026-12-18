@@ -33,20 +33,6 @@ export const BOOKINGS_READ_CAP = 10_000;
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/**
- * True when a PostgREST / Postgres error says the TABLE does not exist
- * (42P01 undefined_table; PGRST205 "Could not find the table ... in the schema
- * cache"). Used ONLY for trip_email_optouts in the two live crons, so they keep
- * running if they deploy before migration 053 is applied. Any other error is
- * not this.
- */
-export function isMissingTable(error: { code?: unknown; message?: unknown } | null | undefined): boolean {
-  if (!error) return false;
-  if (error.code === "42P01" || error.code === "PGRST205") return true;
-  const m = typeof error.message === "string" ? error.message : "";
-  return /relation "?[\w.]+"? does not exist|could not find the table/i.test(m);
-}
-
 export function chunks<T>(xs: readonly T[], n: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < xs.length; i += n) out.push(xs.slice(i, i + n));
@@ -134,12 +120,15 @@ export type CustomerEmbed = {
   email: string | null;
   first_name?: string | null;
   last_name?: string | null;
+  /** customers.user_id: null = a guest checkout; undefined = not read. */
+  user_id?: string | null;
 };
 
 export const customerEmbedSchema = z.object({
   email: z.string().nullable(),
   first_name: z.string().nullish(),
   last_name: z.string().nullish(),
+  user_id: z.string().nullable().optional(),
 });
 
 /** PostgREST returns a many-to-one embed as an object; accept an array too. */
@@ -148,21 +137,31 @@ export function oneCustomer(c: CustomerEmbed | CustomerEmbed[] | null): Customer
 }
 
 /**
- * Who a booking's email goes to — exactly the review cron's rule: the booked
- * guest from the staged checkout payload (a signed-in account can book for
- * someone else, and its customers row keeps the account holder's address);
- * the customers row only for a booking with no PaymentIntent at all (manual
- * recoveries). A checkout booking whose snapshot is missing → "no_guest" (the
- * caller skips it rather than email the wrong person).
+ * Who a booking's email goes to:
+ * - a checkout booking: the booked guest from the staged checkout payload (a
+ *   signed-in account can book for someone else, and its customers row keeps
+ *   the account holder's address). EXCEPT a GUEST checkout (customers.user_id
+ *   NULL): its customers row was found or created by the address typed at
+ *   checkout, so it IS the guest, and when support corrects a mistyped
+ *   address only that row changes. A valid customers address that differs
+ *   from the snapshot therefore wins (`corrected: true`); the names stay the
+ *   snapshot's. A missing snapshot → "no_guest" (the caller skips it rather
+ *   than email the wrong person).
+ * - a booking with no PaymentIntent at all (manual recoveries): the customers row.
  */
 export function resolveRecipient(
   paymentIntentId: string | null,
   customer: CustomerEmbed | null,
   guests: ReadonlyMap<string, Guest>
-): Guest | "no_guest" | null {
+): (Guest & { corrected?: true }) | "no_guest" | null {
   if (paymentIntentId) {
     const guest = guests.get(paymentIntentId);
-    return guest ?? "no_guest";
+    if (!guest) return "no_guest";
+    if (customer && customer.user_id === null) {
+      const corrected = normalizeEmail(customer.email);
+      if (corrected && corrected !== normalizeEmail(guest.email)) return { ...guest, email: corrected, corrected: true };
+    }
+    return guest;
   }
   if (!customer?.email) return null;
   return {
@@ -179,46 +178,44 @@ export function isGuestDrift(noGuest: number, withPaymentIntent: number): boolea
 
 // --- Opt-outs and disputes (fail closed) -----------------------------------------
 
-/** Address-level opt-out tables (every row is an opt-out). */
-const OPTOUT_TABLES = ["review_email_optouts", "checkout_recovery_optouts", "trip_email_optouts"] as const;
-/** Subscription tables where a set unsubscribed_at is an opt-out. */
-const UNSUBSCRIBE_TABLES = ["newsletter_subscribers", "booking_waitlist"] as const;
+/** The sources of the view email_optouts (migration 053). */
+export type OptoutSource = "trip" | "review" | "recovery" | "newsletter" | "waitlist" | "dispute";
+/** Every opt-out list: the review email, the recovery email, the next-trip
+ *  email, the newsletter, the waitlist. */
+export const ALL_OPTOUT_LISTS: readonly OptoutSource[] = ["trip", "review", "recovery", "newsletter", "waitlist"];
+/** Marketing to a customer (the next-trip email, the Resend segments): every
+ *  opt-out list plus any address with a Stripe dispute on record. */
+export const MARKETING_SUPPRESSION: readonly OptoutSource[] = [...ALL_OPTOUT_LISTS, "dispute"];
 
-/** Lowercased addresses that opted out of ANY of our emails: the review email,
- *  the recovery email, the next-trip email, the newsletter, the waitlist.
- *  Throws on any read error or a full page (fail closed: nothing is sent). */
-export async function readSuppressed(supabase: Supabase, emails: string[]): Promise<Set<string>> {
+/**
+ * Lowercased addresses in the view email_optouts (migration 053: the five
+ * opt-out lists and disputed bookings' addresses, every one normalized as
+ * lower(btrim(email))) for the given sources. The ONE opt-out reader: every
+ * email cron calls it with the sources that apply to it. `emails` must be
+ * normalized (normalizeEmail). Throws on any read error or a full page (fail
+ * closed: nothing is sent).
+ */
+export async function readSuppressed(
+  supabase: Supabase,
+  emails: readonly string[],
+  sources: readonly OptoutSource[] = ALL_OPTOUT_LISTS
+): Promise<Set<string>> {
   const out = new Set<string>();
-  const optout = z.array(z.object({ email: z.string() }));
-  const unsub = z.array(z.object({ email: z.string(), unsubscribed_at: z.string().nullable() }));
-  for (const batch of chunks(emails, SUPPRESSION_CHUNK)) {
-    const results = await Promise.all([
-      ...OPTOUT_TABLES.map((t) =>
-        supabase.from(t).select("email").in("email", batch).limit(ROW_CAP).abortSignal(dbSignal())
-      ),
-      ...UNSUBSCRIBE_TABLES.map((t) =>
-        supabase
-          .from(t)
-          .select("email, unsubscribed_at")
-          .in("email", batch)
-          .not("unsubscribed_at", "is", null)
-          .limit(ROW_CAP)
-          .abortSignal(dbSignal())
-      ),
-    ]);
-    const names = [...OPTOUT_TABLES, ...UNSUBSCRIBE_TABLES];
-    results.forEach((res, i) => {
-      if (res.error) throw new Error(`${names[i]} read failed: ${res.error.message}`);
-      if ((res.data ?? []).length >= ROW_CAP) {
-        throw new Error(`${names[i]} read hit the ${ROW_CAP}-row cap; opt-outs may be incomplete`);
-      }
-    });
-    results.slice(0, OPTOUT_TABLES.length).forEach((res) => {
-      for (const r of optout.parse(res.data ?? [])) out.add(r.email.trim().toLowerCase());
-    });
-    results.slice(OPTOUT_TABLES.length).forEach((res) => {
-      for (const r of unsub.parse(res.data ?? [])) if (r.unsubscribed_at) out.add(r.email.trim().toLowerCase());
-    });
+  const rows = z.array(z.object({ email: z.string() }));
+  const asked = [...new Set(emails.map(normalizeEmail).filter((e): e is string => !!e))];
+  for (const batch of chunks(asked, SUPPRESSION_CHUNK)) {
+    const { data, error } = await supabase
+      .from("email_optouts")
+      .select("email")
+      .in("email", batch)
+      .in("source", [...sources])
+      .limit(ROW_CAP)
+      .abortSignal(dbSignal());
+    if (error) throw new Error(`email_optouts read failed: ${error.message}`);
+    // One address can have many rows (a waitlist row per trip, several
+    // disputes): a page that comes back full may have cut some off.
+    if ((data ?? []).length >= ROW_CAP) throw new Error(`email_optouts read hit the ${ROW_CAP}-row cap; opt-outs may be incomplete`);
+    for (const r of rows.parse(data ?? [])) out.add(r.email);
   }
   return out;
 }

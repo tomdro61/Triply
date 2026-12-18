@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from "vitest";
-import { buildPreTripEmail, displayCheckIn } from "../pre-trip-email";
+import { buildPreTripEmail, cancelSentence, displayCheckIn } from "../pre-trip-email";
 import { buildNextTripEmail, verifyNextTripUnsubscribe } from "../next-trip-email";
 import type { PreTripCandidate } from "../pre-trip-select";
 import type { NextTripCandidate } from "../next-trip-select";
@@ -19,6 +19,7 @@ const pre: PreTripCandidate = {
   lotAddress: "1 Main St, Newark, NJ 07114",
   confirmationNumber: "RL123456",
   checkIn: "2026-12-16 10:00",
+  cancelZone: "America/New_York",
 };
 
 const next: NextTripCandidate = {
@@ -56,6 +57,45 @@ describe("pre-trip reminder email", () => {
     expect(e.html.toLowerCase()).not.toMatch(/shuttle|entrance|gate code|arrive \d/);
   });
 
+  it("cancellation wording follows the booking: closed, closes tonight at X, or support only", () => {
+    // 10:00 check-in: the 24 h cutoff (10:00 the day before) is before the 18:00 send window.
+    expect(cancelSentence(pre)).toMatchObject({ kind: "closed" });
+    expect(cancelSentence(pre).text).toContain("Online cancellation closed 24 hours before check-in");
+    const e = buildPreTripEmail(pre);
+    expect(links(e.html).some((h) => h.includes("/reservations?"))).toBe(false);
+    // 21:30 check-in: cutoff 21:30 tonight, lot time.
+    const late = cancelSentence({ checkIn: "2026-12-16 21:30", cancelZone: "America/New_York" });
+    expect(late.kind).toBe("closes_tonight");
+    expect(late.text).toContain("until 9:30 PM tonight");
+    // Exactly 18:00: the cutoff is the window start — still open (not before it).
+    expect(cancelSentence({ checkIn: "2026-12-16 18:00", cancelZone: "America/New_York" }).kind).toBe("closes_tonight");
+    // No zone on the booking: self-cancel is unavailable.
+    expect(cancelSentence({ checkIn: "2026-12-16 21:30", cancelZone: null }).kind).toBe("support_only");
+  });
+
+  it("DST: the cutoff is 24 real hours before check-in, so its lot-local clock time shifts by the hour", () => {
+    // Clocks went forward Sun 8 Mar 2026 02:00 in New York. Check-in Sun 19:30
+    // EDT = 23:30 UTC; 24 h earlier = Sat 23:30 UTC = 6:30 PM EST.
+    const spring = cancelSentence({ checkIn: "2026-03-08 19:30", cancelZone: "America/New_York" });
+    expect(spring.kind).toBe("closes_tonight");
+    expect(spring.text).toContain("until 6:30 PM tonight");
+    // Clocks went back Sun 1 Nov 2026. Check-in Sun 18:30 EST = 23:30 UTC;
+    // 24 h earlier = Sat 23:30 UTC = 7:30 PM EDT.
+    expect(cancelSentence({ checkIn: "2026-11-01 18:30", cancelZone: "America/New_York" }).text).toContain("until 7:30 PM tonight");
+    // Spring forward, check-in Sun 17:30 EDT: cutoff Sat 16:30 EST, before the 18:00 window.
+    expect(cancelSentence({ checkIn: "2026-03-08 17:30", cancelZone: "America/New_York" }).kind).toBe("closed");
+  });
+
+  it("a check-in just after midnight says tonight, not tomorrow", () => {
+    process.env.BOOKING_LINK_SIGNING_SECRET = "test-booking-link-secret-at-least-32-chars";
+    const e = buildPreTripEmail({ ...pre, checkIn: "2026-12-16 00:30" });
+    expect(e.subject).toBe("Reminder: your parking at Jet Parking EWR starts tonight at 12:30 AM");
+    expect(e.text).toContain("starts tonight, just after midnight");
+    expect(e.text).not.toContain("starts tomorrow");
+    // 00:30 check-in: the cutoff (00:30 the night before) is before 18:00 → closed.
+    expect(e.text).toContain("Online cancellation closed");
+  });
+
   it("is transactional: no unsubscribe link or List-Unsubscribe header", () => {
     process.env.BOOKING_LINK_SIGNING_SECRET = "test-booking-link-secret-at-least-32-chars";
     const e = buildPreTripEmail(pre);
@@ -65,7 +105,8 @@ describe("pre-trip reminder email", () => {
 
   it("links: the signed booking page, directions, My Reservations and help; UTM on every triplypro link", () => {
     process.env.BOOKING_LINK_SIGNING_SECRET = "test-booking-link-secret-at-least-32-chars";
-    const hrefs = links(buildPreTripEmail(pre).html);
+    // An evening check-in: online cancellation is still open when the email goes out.
+    const hrefs = links(buildPreTripEmail({ ...pre, checkIn: "2026-12-16 20:00" }).html);
     const booking = new URL(hrefs.find((h) => h.includes("/confirmation/"))!);
     expect(booking.pathname).toBe("/confirmation/RL123456");
     expect(booking.searchParams.get("booking_key")).toMatch(/^[A-Za-z0-9_-]{22}$/);

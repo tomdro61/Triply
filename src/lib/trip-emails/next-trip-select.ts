@@ -16,7 +16,9 @@ import { daysBetween, linkableAirport, literalWallClock, normalizeEmail } from "
  * Skipped: anything but a confirmed/completed booking (cancelled, refunded,
  * disputed, payment_failed), a booking mid-cancellation, one with a Stripe
  * dispute on record, the other mode, test lots, no usable email, opted-out
- * addresses, an airport we cannot link to, an address with ANOTHER booking
+ * addresses (every opt-out list, and any address with a Stripe dispute on
+ * record — the caller's `suppressed`), an airport we cannot link to or whose
+ * search would show no lots now (`unsellableAirports`), an address with ANOTHER booking
  * whose check-in is on or after this trip's check-out date (a future trip, or
  * a trip taken since — that one's own email will follow), an address sent (or
  * claimed, failed, unconfirmed) a next-trip email for another booking in the
@@ -33,7 +35,8 @@ export const NEXT_TRIP_STATUSES: readonly string[] = ["confirmed", "completed"];
 
 export interface NextTripBookingRow {
   id: string;
-  status: string;
+  /** bookings.status; NULL (no NOT NULL in 001) is never eligible. */
+  status: string | null;
   cancelState: string | null;
   /** Raw bookings.check_out, a lot-local wall clock. */
   checkOut: string;
@@ -67,6 +70,9 @@ export interface NextTripSelectOptions {
   testLocationIds?: ReadonlySet<number>;
   suppressed?: ReadonlySet<string>;
   disputedBookingIds?: ReadonlySet<string>;
+  /** Airports whose search would show no lots right now (the Canadian lots
+   *  while there is no live CAD rate): no email links there. */
+  unsellableAirports?: ReadonlySet<string>;
 }
 
 export interface NextTripSelection {
@@ -80,6 +86,7 @@ export interface NextTripSelection {
     noEmail: number;
     optedOut: number;
     noAirport: number;
+    unsellableAirport: number;
     invalidCheckout: number;
     notDue: number;
     tooOld: number;
@@ -106,6 +113,7 @@ export function selectNextTripSends(
     noEmail: 0,
     optedOut: 0,
     noAirport: 0,
+    unsellableAirport: 0,
     invalidCheckout: 0,
     notDue: 0,
     tooOld: 0,
@@ -132,7 +140,7 @@ export function selectNextTripSends(
   const addressesThisRun = new Set<string>();
   const ordered = [...bookings].sort((a, b) => (a.checkOut < b.checkOut ? -1 : a.checkOut > b.checkOut ? 1 : 0));
   for (const b of ordered) {
-    if (!NEXT_TRIP_STATUSES.includes(b.status)) {
+    if (b.status === null || !NEXT_TRIP_STATUSES.includes(b.status)) {
       skipped.notEligible++;
       continue;
     }
@@ -164,6 +172,10 @@ export function selectNextTripSends(
     const airport = linkableAirport(b.airportCode);
     if (!airport) {
       skipped.noAirport++;
+      continue;
+    }
+    if (options.unsellableAirports?.has(airport.code)) {
+      skipped.unsellableAirport++;
       continue;
     }
     const checkout = literalWallClock(b.checkOut);

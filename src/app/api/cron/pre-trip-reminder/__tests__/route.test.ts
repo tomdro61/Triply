@@ -7,6 +7,8 @@ const { db, resendSend } = await vi.hoisted(async () => {
 });
 
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: async () => db }));
+const { sleep } = vi.hoisted(() => ({ sleep: vi.fn<(ms: number) => Promise<void>>(async () => {}) }));
+vi.mock("@/lib/trip-emails/sleep", () => ({ sleep }));
 vi.mock("@/lib/resend/client", () => ({
   resend: { emails: { send: resendSend } },
   FROM_EMAIL: "Triply <bookings@triplypro.com>",
@@ -37,7 +39,9 @@ let n = 0;
 function booking(o: Record<string, unknown> = {}) {
   n++;
   const customerId = `cust-${n}`;
-  db.tables.customers.push({ id: customerId, email: `account${n}@example.com`, first_name: "Account", last_name: "Holder" });
+  // A signed-in account holder (user_id set) who may book for someone else:
+  // the guest snapshot's address wins over the account's.
+  db.tables.customers.push({ id: customerId, email: `account${n}@example.com`, first_name: "Account", last_name: "Holder", user_id: `user-${n}`, ...(o.customer as Record<string, unknown> | undefined) });
   const row = {
     id: `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
     customer_id: customerId,
@@ -55,7 +59,7 @@ function booking(o: Record<string, unknown> = {}) {
     livemode: true,
     stripe_payment_intent_id: null,
     reslab_reservation_number: `RL${n}`,
-    ...o,
+    ...Object.fromEntries(Object.entries(o).filter(([k]) => k !== "customer")),
   };
   db.tables.bookings.push(row);
   return row;
@@ -65,7 +69,15 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
   db.clearFailures();
-  db.tables = { pending_bookings: [], bookings: [], customers: [], trip_emails: [], disputes: [] };
+  db.tables = {
+    pending_bookings: [],
+    bookings: [],
+    customers: [],
+    trip_emails: [],
+    disputes: [],
+    review_emails: [],
+    checkout_recovery_emails: [],
+  };
   resendSend.mockReset();
   resendSend.mockResolvedValue({ data: { id: "email_1" }, error: null });
   process.env.PRE_TRIP_REMINDER_EMAILS_ENABLED = "true";
@@ -148,6 +160,61 @@ describe("GET /api/cron/pre-trip-reminder", () => {
     const res = await GET(req());
     expect(await res.json()).toMatchObject({ sent: 0, noGuestSnapshot: 1 });
     expect(resendSend).not.toHaveBeenCalled();
+  });
+
+  it("a guest checkout whose address support corrected is emailed at the corrected address", async () => {
+    booking({ stripe_payment_intent_id: "pi_fix", customer: { user_id: null, email: " Fixed@Example.com" } });
+    db.tables.pending_bookings.push({
+      stripe_payment_intent_id: "pi_fix",
+      customer: { email: "typo@exmaple.com", firstName: "Sam", lastName: "Lee" },
+    });
+    const body = await (await GET(req())).json();
+    expect(body).toMatchObject({ sent: 1, correctedAddress: 1 });
+    expect(resendSend.mock.calls[0][0].to).toEqual(["fixed@example.com"]);
+    expect(resendSend.mock.calls[0][0].text).toContain("Hi Sam,");
+  });
+
+  it("sends nothing once the daily budget for automated emails is spent (confirmations keep their share)", async () => {
+    booking({ stripe_payment_intent_id: "pi_a" });
+    db.tables.pending_bookings.push({ stripe_payment_intent_id: "pi_a", customer: { email: "a@example.com", firstName: "A" } });
+    const recent = new Date(NOW.getTime() - 3_600_000).toISOString();
+    db.tables.review_emails = Array.from({ length: 70 }, (_, i) => ({ id: `r${i}`, send_started_at: recent }));
+    const res = await GET(req());
+    expect(await res.json()).toMatchObject({ sent: 0, budgetLeft: 0, budgetUsed: 70 });
+    expect(resendSend).not.toHaveBeenCalled();
+    expect(db.tables.trip_emails).toEqual([]);
+  });
+
+  it("sends at most what is left of the daily budget", async () => {
+    for (const k of ["a", "b", "c"]) {
+      booking({ stripe_payment_intent_id: `pi_${k}` });
+      db.tables.pending_bookings.push({ stripe_payment_intent_id: `pi_${k}`, customer: { email: `${k}@example.com`, firstName: k } });
+    }
+    const recent = new Date(NOW.getTime() - 3_600_000).toISOString();
+    db.tables.checkout_recovery_emails = Array.from({ length: 68 }, (_, i) => ({ id: `c${i}`, send_started_at: recent }));
+    expect(await (await GET(req())).json()).toMatchObject({ sent: 2 });
+    expect(resendSend).toHaveBeenCalledTimes(2);
+  });
+
+  it("fails closed (500, nothing sent or claimed) when the daily budget cannot be read", async () => {
+    booking({ stripe_payment_intent_id: "pi_a" });
+    db.tables.pending_bookings.push({ stripe_payment_intent_id: "pi_a", customer: { email: "a@example.com", firstName: "A" } });
+    db.failOnce("checkout_recovery_emails", "select", "boom");
+    const res = await GET(req());
+    expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({ stoppedEarly: "budget_read" });
+    expect(resendSend).not.toHaveBeenCalled();
+    expect(db.tables.trip_emails).toEqual([]);
+  });
+
+  it("Resend's monthly quota stops the run like the daily one", async () => {
+    for (const k of ["a", "b"]) {
+      booking({ stripe_payment_intent_id: `pi_${k}` });
+      db.tables.pending_bookings.push({ stripe_payment_intent_id: `pi_${k}`, customer: { email: `${k}@example.com`, firstName: k } });
+    }
+    resendSend.mockResolvedValue({ data: null, error: { message: "quota", statusCode: 429, name: "monthly_quota_exceeded" } });
+    await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
   });
 
   it("a test-key run emails only test-mode bookings", async () => {

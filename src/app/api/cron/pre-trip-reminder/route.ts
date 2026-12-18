@@ -93,7 +93,7 @@ export async function GET(request: NextRequest) {
 async function run(live: boolean) {
   const nowMs = Date.now();
   const supabase = await createAdminClient();
-  const stale = await sweepStaleClaims(supabase, "pre_trip", nowMs, CTX);
+  const stale = await sweepStaleClaims(supabase, "pre_trip", live, nowMs, CTX);
 
   // check_in is a literal TIMESTAMP; two UTC calendar dates with slack each
   // side bound it without converting it — the selector makes the real,
@@ -185,6 +185,7 @@ async function run(live: boolean) {
       scanned: rawRows.length,
       invalidRows: invalid,
       noGuestSnapshot: recipients.noGuest.length,
+      correctedAddress: recipients.corrected,
       candidates: selection.candidates.length,
       staleClaims: stale,
       skipped: selection.skipped,

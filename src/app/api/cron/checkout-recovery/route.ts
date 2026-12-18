@@ -15,7 +15,8 @@ import {
   isWaitlistConfigError,
 } from "@/lib/waitlist/unsubscribe-token";
 import { currentCadRate } from "@/lib/fx/cad-usd";
-import { isMissingTable } from "@/lib/trip-emails/shared";
+import { readSuppressed } from "@/lib/trip-emails/shared";
+import { isQuotaError, remainingDailyBudget } from "@/lib/trip-emails/budget";
 import { recoveryUnsubscribeUrl } from "@/lib/checkout-recovery/unsubscribe-token";
 import {
   RECOVERY_MAX_AGE_MS,
@@ -28,6 +29,7 @@ import {
   isIdempotencyConflict,
   isSendConfigFailure,
   isTransientSendFailure,
+  RecoverySendError,
   sendRecoveryEmail,
   RESEND_SEND_TIMEOUT_MS,
   type RecoveryLotInfo,
@@ -246,44 +248,14 @@ export function checkinStillBookable(
 }
 
 /** Emails (lowercased) that must not be emailed: opted out of this email, the
- *  next-trip email (trip_email_optouts, migration 053), the newsletter, or the
- *  waitlist. Throws on any read error — an unreadable
- *  opt-out list means we cannot honour it, so nobody gets emailed this run. */
-async function suppressedEmails(supabase: Supabase, emails: string[]): Promise<Set<string>> {
-  const [optouts, tripOptouts, newsletter, waitlist] = await Promise.all([
-    supabase.from("checkout_recovery_optouts").select("email").in("email", emails).abortSignal(dbSignal()),
-    supabase.from("trip_email_optouts").select("email").in("email", emails).abortSignal(dbSignal()),
-    supabase.from("newsletter_subscribers").select("email, unsubscribed_at").in("email", emails).abortSignal(dbSignal()),
-    supabase.from("booking_waitlist").select("email, unsubscribed_at").in("email", emails).abortSignal(dbSignal()),
-  ]);
-  if (optouts.error) throw new Error(`optouts read failed: ${optouts.error.message}`);
-  // trip_email_optouts arrives with migration 053. Until it is applied the
-  // table is missing: read it as empty (nobody can have opted out there yet)
-  // and warn, rather than stop every recovery email. Any OTHER error, on any
-  // table, still fails closed.
-  const tripOptoutsMissing = isMissingTable(tripOptouts.error);
-  if (tripOptoutsMissing) {
-    alarm(
-      "checkout_recovery_trip_optouts_missing",
-      "checkout-recovery: table trip_email_optouts does not exist (migration 053 not applied) — read as empty; apply 053",
-      "warning"
-    );
-  } else if (tripOptouts.error) {
-    throw new Error(`trip_email_optouts read failed: ${tripOptouts.error.message}`);
-  }
-  if (newsletter.error) throw new Error(`newsletter_subscribers read failed: ${newsletter.error.message}`);
-  if (waitlist.error) throw new Error(`booking_waitlist read failed: ${waitlist.error.message}`);
-
-  const out = new Set<string>();
-  for (const res of tripOptoutsMissing ? [optouts] : [optouts, tripOptouts]) {
-    for (const r of (res.data ?? []) as Array<{ email: string }>) out.add(r.email.toLowerCase());
-  }
-  for (const res of [newsletter, waitlist]) {
-    for (const r of (res.data ?? []) as Array<{ email: string; unsubscribed_at: string | null }>) {
-      if (r.unsubscribed_at) out.add(r.email.toLowerCase());
-    }
-  }
-  return out;
+ *  next-trip email, the newsletter, or the waitlist — the view email_optouts
+ *  (migration 053) through the one shared reader, so every cron matches
+ *  addresses the same way (lower(btrim)). The review opt-out is not one of
+ *  them (it only stops review requests). Throws on any read error or a full
+ *  page — an unreadable opt-out list means we cannot honour it, so nobody gets
+ *  emailed this run. */
+function suppressedEmails(supabase: Supabase, emails: string[]): Promise<Set<string>> {
+  return readSuppressed(supabase, emails, ["recovery", "trip", "newsletter", "waitlist"]);
 }
 
 function embeddedEmail(r: { customers: unknown }): string | null {
@@ -791,11 +763,34 @@ async function run(postalAddress: string) {
     for (const loc of (await getChannelLocationsNoSweep()) ?? []) snapshot.set(loc.id, loc);
   }
 
+  // The shared daily budget (src/lib/trip-emails/budget.ts): this run sends at
+  // most what is left, so booking confirmations keep their share of Resend's
+  // daily quota. An unreadable budget sends nothing (fail closed).
+  let maxSends = MAX_SENDS_PER_RUN;
+  let budgetLeft: number | null = null;
+  if (toSend.length > 0) {
+    try {
+      const b = await remainingDailyBudget(supabase, nowMs);
+      budgetLeft = b.remaining;
+      maxSends = Math.min(maxSends, b.remaining);
+      if (b.remaining === 0) {
+        alarm(
+          "checkout_recovery_budget_spent",
+          `checkout-recovery: the daily budget for automated emails is spent (${b.used} of ${b.budget} in 24 h); ${toSend.length} reminder(s) wait`,
+          "warning"
+        );
+      }
+    } catch (error) {
+      captureAPIError(new Error(`checkout-recovery: daily budget read failed: ${redact(errorMessage(error))}`), { ...CTX, stage: "budget" });
+      return respond({ ok: false, stoppedEarly: "budget_read", ...result, deferredToNextRun: toSend.length, skipped }, 500);
+    }
+  }
+
   let attempted = 0;
   for (const c of toSend) {
     // Start a candidate only when its worst case still fits before the
     // deadline: nothing here may be cut off by the function timeout.
-    if (attempted >= MAX_SENDS_PER_RUN || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
+    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
       result.deferredToNextRun++;
       continue;
     }
@@ -866,6 +861,18 @@ async function run(postalAddress: string) {
       }
       captureAPIError(new Error(`checkout-recovery send failed: ${message}`), { ...CTX, stage: "send" });
       result.sendFailed++;
+      if (error instanceof RecoverySendError && isQuotaError(error.resendName)) {
+        // Resend's daily or monthly quota is spent: every later send fails,
+        // and so do booking confirmations until it resets. Park and stop.
+        await markRow(supabase, rowId, { status: "retry", last_error: message.slice(0, 500) }, result);
+        result.deferredToNextRun += toSend.length - toSend.indexOf(c) - 1;
+        alarm(
+          "checkout_recovery_quota",
+          `checkout-recovery: Resend quota exceeded (${error.resendName}) — booking confirmations fail until it resets; run stopped`,
+          "error"
+        );
+        break;
+      }
       if (isWaitlistConfigError(error) || isSendConfigFailure(error)) {
         // Env changed under a running instance, or Resend rejected OUR key /
         // domain — not this row's fault, and every later send would fail
@@ -912,5 +919,5 @@ async function run(postalAddress: string) {
     );
   }
 
-  return respond({ ok: !allFailed, ...result, skipped }, allFailed ? 500 : 200);
+  return respond({ ok: !allFailed, ...result, budgetLeft, skipped }, allFailed ? 500 : 200);
 }

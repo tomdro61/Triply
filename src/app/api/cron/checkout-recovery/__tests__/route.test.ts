@@ -650,40 +650,58 @@ describe("GET /api/cron/checkout-recovery — suppression", () => {
     expect((await res.json()).suppressed).toBe(1);
   });
 
-  it("fails CLOSED (500, nothing sent) when the next-trip opt-out list cannot be read", async () => {
+  it("sends nothing once the shared daily budget is spent; fails closed when it cannot be read", async () => {
     stripePis = [pi()];
-    db.failOnce("trip_email_optouts", "select", "connection reset");
-    const res = await GET(req());
+    const recent = new Date(Date.now() - 3_600_000).toISOString();
+    db.tables.trip_emails = Array.from({ length: 70 }, (_, i) => ({ id: `t${i}`, send_started_at: recent }));
+    let res = await GET(req());
+    expect(await res.json()).toMatchObject({ sent: 0, budgetLeft: 0 });
+    expect(resendSend).not.toHaveBeenCalled();
+    db.tables.trip_emails = [];
+    db.failOnce("review_emails", "select", "boom");
+    res = await GET(req());
     expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({ stoppedEarly: "budget_read" });
     expect(resendSend).not.toHaveBeenCalled();
   });
 
-  it("keeps sending (and warns) when trip_email_optouts does not exist yet — migration 053 not applied", async () => {
-    stripePis = [pi()];
-    sentry.captureMessage.mockClear();
-    db.failOnce("trip_email_optouts", "select", 'relation "public.trip_email_optouts" does not exist', "42P01");
-    const res = await GET(req());
-    expect(res.status).toBe(200);
+  it("Resend's monthly quota stops the run (parked, error alarm)", async () => {
+    stripePis = [
+      pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "q1@example.com" } }),
+      pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "q2@example.com" } }),
+    ];
+    resendSend.mockResolvedValue({ data: null, error: { message: "quota", statusCode: 429, name: "monthly_quota_exceeded" } });
+    await GET(req());
     expect(resendSend).toHaveBeenCalledTimes(1);
-    const warned = sentry.captureMessage.mock.calls.filter((c) => String(c[0]).includes("trip_email_optouts does not exist"));
-    expect(warned).toHaveLength(1);
-    expect(warned[0][1]).toBe("warning");
+    expect(db.tables.checkout_recovery_emails.map((r) => r.status)).toEqual(["retry"]);
   });
 
-  it("still fails CLOSED on any other trip_email_optouts error", async () => {
+  it("fails CLOSED (500, nothing sent) when the opt-out view cannot be read — a missing view included", async () => {
     stripePis = [pi()];
-    db.failOnce("trip_email_optouts", "select", "permission denied for table trip_email_optouts", "42501");
-    expect((await GET(req())).status).toBe(500);
-    expect(resendSend).not.toHaveBeenCalled();
-  });
-
-  it("fails CLOSED (500, nothing sent) when the opt-out list cannot be read", async () => {
-    stripePis = [pi()];
-    db.failOnce("checkout_recovery_optouts", "select", "connection reset");
-    const res = await GET(req());
+    db.failOnce("email_optouts", "select", "connection reset");
+    let res = await GET(req());
     expect(res.status).toBe(500);
     expect(resendSend).not.toHaveBeenCalled();
     expect(db.tables.checkout_recovery_emails).toHaveLength(0);
+    db.failOnce("email_optouts", "select", 'relation "public.email_optouts" does not exist', "42P01");
+    res = await GET(req());
+    expect(res.status).toBe(500);
+    expect(resendSend).not.toHaveBeenCalled();
+  });
+
+  it("a review opt-out or a dispute does NOT stop the unfinished-booking reminder (its lists: recovery, trip, newsletter, waitlist)", async () => {
+    stripePis = [pi()];
+    db.tables.review_email_optouts = [{ email: "Alice@Example.com " }];
+    const res = await GET(req());
+    expect(res.status).toBe(200);
+    expect(sentTo()).toEqual(["alice@example.com"]);
+  });
+
+  it("matches an opt-out whatever its case or spaces (one rule: lower + trim)", async () => {
+    stripePis = [pi()];
+    db.tables.checkout_recovery_optouts = [{ email: "  ALICE@example.COM" }];
+    await GET(req());
+    expect(resendSend).not.toHaveBeenCalled();
   });
 
   it("fails CLOSED when bookings or pending_bookings cannot be read — an unknown trip state is never emailed", async () => {

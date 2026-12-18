@@ -1,0 +1,69 @@
+import { dbSignal, type Supabase } from "./shared";
+
+/**
+ * The shared daily email budget. Resend's plan caps the WHOLE account at
+ * RESEND_DAILY_QUOTA emails a day, and booking confirmations share that cap:
+ * once it is spent, every later confirmation that day fails. So the automated
+ * emails (review request, unfinished-booking reminder, pre-trip reminder,
+ * next-trip email) stop at AUTOMATED_EMAIL_DAILY_BUDGET, counted from their
+ * own ledgers, and the rest is left for confirmations and other booking mail.
+ *
+ * Counted: rows whose send_started_at (set right before the Resend call) falls
+ * in the last 24 hours, in review_emails, checkout_recovery_emails and
+ * trip_emails, any mode (staging shares the Resend account). A rolling 24
+ * hours, never a calendar day: it can only count more than Resend does, so it
+ * errs toward sending fewer automated emails.
+ *
+ * Both numbers come from env so a paid plan needs no code change:
+ *   RESEND_DAILY_QUOTA            default 100 (the free plan)
+ *   AUTOMATED_EMAIL_DAILY_BUDGET  default 70  (30 left for booking mail)
+ * A budget above the quota, or anything unreadable, falls back to the defaults.
+ */
+
+export const DEFAULT_RESEND_DAILY_QUOTA = 100;
+export const DEFAULT_AUTOMATED_DAILY_BUDGET = 70;
+export const BUDGET_LEDGERS = ["review_emails", "checkout_recovery_emails", "trip_emails"] as const;
+
+function positiveInt(raw: string | undefined): number | null {
+  if (!raw || !/^\d+$/.test(raw.trim())) return null;
+  const n = Number(raw.trim());
+  return Number.isSafeInteger(n) && n > 0 ? n : null;
+}
+
+/** The automated-email budget per rolling 24 hours, from env. */
+export function dailyBudget(env: Readonly<Record<string, string | undefined>> = process.env): number {
+  const quota = positiveInt(env.RESEND_DAILY_QUOTA) ?? DEFAULT_RESEND_DAILY_QUOTA;
+  const budget = positiveInt(env.AUTOMATED_EMAIL_DAILY_BUDGET);
+  if (budget === null || budget >= quota) return Math.min(DEFAULT_AUTOMATED_DAILY_BUDGET, quota - 1);
+  return budget;
+}
+
+/**
+ * How many automated emails may still go out now. Throws on any read error
+ * (the caller sends nothing: fail closed).
+ */
+export async function remainingDailyBudget(
+  supabase: Supabase,
+  nowMs: number,
+  env: Readonly<Record<string, string | undefined>> = process.env
+): Promise<{ remaining: number; used: number; budget: number }> {
+  const since = new Date(nowMs - 24 * 3_600_000).toISOString();
+  let used = 0;
+  for (const table of BUDGET_LEDGERS) {
+    const { count, error } = await supabase
+      .from(table)
+      .select("id", { count: "exact", head: true })
+      .gte("send_started_at", since)
+      .abortSignal(dbSignal());
+    if (error) throw new Error(`${table} (daily budget) read failed: ${error.message}`);
+    if (typeof count !== "number") throw new Error(`${table} (daily budget) read returned no count`);
+    used += count;
+  }
+  const budget = dailyBudget(env);
+  return { remaining: Math.max(0, budget - used), used, budget };
+}
+
+/** Resend error names that mean the account's quota is spent. */
+export const QUOTA_ERROR_NAMES: readonly string[] = ["daily_quota_exceeded", "monthly_quota_exceeded"];
+
+export const isQuotaError = (resendName: string | undefined) => resendName !== undefined && QUOTA_ERROR_NAMES.includes(resendName);

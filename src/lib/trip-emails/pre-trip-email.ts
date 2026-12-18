@@ -3,8 +3,9 @@ import { TZDate } from "@date-fns/tz";
 import { bookingKey } from "@/lib/confirmation/booking-key";
 import { confirmationLink } from "@/lib/confirmation/confirmation-link";
 import type { BuiltTripEmail } from "./ledger";
-import type { PreTripCandidate } from "./pre-trip-select";
-import { appBase, escapeHtml, withUtm } from "./shared";
+import { CANCEL_CUTOFF_HOURS, checkInInstantMs } from "@/lib/cancellation/eligibility";
+import { SEND_FROM_LOCAL_TIME, type PreTripCandidate } from "./pre-trip-select";
+import { addDays, appBase, escapeHtml, wallClockAt, withUtm } from "./shared";
 
 /**
  * The pre-trip reminder: the evening before check-in. TRANSACTIONAL — it only
@@ -42,6 +43,46 @@ export function preTripBookingUrl(c: PreTripCandidate): string {
   return withUtm(new URL(confirmationLink(c.confirmationNumber, c.email, { withKey: true })), "pre_trip", "view_booking");
 }
 
+/** "2026-12-16 10:00" → "10:00 AM" (display only, as displayCheckIn). */
+function displayTime(wallClock: string): string {
+  return displayCheckIn(wallClock).replace(/^.* at /, "");
+}
+
+/**
+ * The cancellation sentence for the case the customer is in when the email
+ * goes out (18:00 to midnight the evening before). Decided from the booking
+ * alone, never from "now", so a retried send is byte-identical:
+ * - no lot zone on the booking: self-cancel is unavailable → support;
+ * - the online cutoff (CANCEL_CUTOFF_HOURS before check-in, at the lot) falls
+ *   before the send window opens: it has closed for the whole evening;
+ * - otherwise it closes during the evening: say at what time.
+ */
+export function cancelSentence(c: Pick<PreTripCandidate, "checkIn" | "cancelZone">): {
+  kind: "support_only" | "closed" | "closes_tonight";
+  text: string;
+} {
+  const zone = c.cancelZone;
+  const checkInMs = zone ? checkInInstantMs(c.checkIn, zone) : null;
+  const windowStartMs = zone ? checkInInstantMs(`${addDays(c.checkIn.slice(0, 10), -1)} ${SEND_FROM_LOCAL_TIME}`, zone) : null;
+  if (!zone || checkInMs === null || windowStartMs === null) {
+    return {
+      kind: "support_only",
+      text: `Plans changed? Email ${SUPPORT_EMAIL} and we'll do what we can.`,
+    };
+  }
+  const cutoffMs = checkInMs - CANCEL_CUTOFF_HOURS * 3_600_000;
+  if (cutoffMs < windowStartMs) {
+    return {
+      kind: "closed",
+      text: `Plans changed? Online cancellation closed ${CANCEL_CUTOFF_HOURS} hours before check-in. Email ${SUPPORT_EMAIL} and we'll do what we can.`,
+    };
+  }
+  return {
+    kind: "closes_tonight",
+    text: `Plans changed? You can cancel online from My Reservations until ${displayTime(wallClockAt(cutoffMs, zone))} tonight (${CANCEL_CUTOFF_HOURS} hours before check-in). After that, email ${SUPPORT_EMAIL} and we'll do what we can.`,
+  };
+}
+
 export function directionsUrl(address: string): string {
   const url = new URL("https://www.google.com/maps/dir/");
   url.searchParams.set("api", "1");
@@ -57,12 +98,19 @@ export function buildPreTripEmail(c: PreTripCandidate): BuiltTripEmail {
   const helpUrl = withUtm(new URL("/help", appBase()), "pre_trip", "help");
   const mapsUrl = c.lotAddress ? directionsUrl(c.lotAddress) : null;
 
-  const subject = `Reminder: your parking at ${lot} is tomorrow`;
+  // A check-in between 00:00 and 00:59 is "tomorrow" by date, but most people
+  // read "tomorrow at 12:30 AM" as the NEXT night: say "tonight, just after
+  // midnight" instead.
+  const afterMidnight = c.checkIn.slice(11, 13) === "00";
+  const subject = afterMidnight
+    ? `Reminder: your parking at ${lot} starts tonight at ${displayTime(c.checkIn)}`
+    : `Reminder: your parking at ${lot} is tomorrow`;
   const greeting = c.firstName ? `Hi ${c.firstName},` : "Hi,";
-  const intro = `A quick reminder: your parking at ${lot} starts tomorrow.`;
-  const cancel =
-    "Plans changed? Reservations can be cancelled online from My Reservations up to 24 hours before check-in. " +
-    `Inside 24 hours, email ${SUPPORT_EMAIL} and we'll do what we can.`;
+  const intro = afterMidnight
+    ? `A quick reminder: your parking at ${lot} starts tonight, just after midnight (${when}).`
+    : `A quick reminder: your parking at ${lot} starts tomorrow.`;
+  const cancelCase = cancelSentence(c);
+  const cancel = cancelCase.text;
   const footer = "You received this email because you have a parking reservation booked on triplypro.com.";
 
   const text = [
@@ -78,12 +126,18 @@ export function buildPreTripEmail(c: PreTripCandidate): BuiltTripEmail {
     `View your booking: ${bookingUrl}`,
     "",
     cancel,
-    `My Reservations: ${reservationsUrl}`,
+    ...(cancelCase.kind === "closes_tonight" ? [`My Reservations: ${reservationsUrl}`] : []),
     "",
     `Questions? Reply to this email, write to ${SUPPORT_EMAIL}, or visit ${helpUrl}`,
     "",
     footer,
   ].join("\n");
+
+  // The same sentence with its two links (My Reservations only when it is
+  // still open); escaped first, then the links put in.
+  const supportLink = `<a href="mailto:${SUPPORT_EMAIL}" style="color: #f87356; text-decoration: none;">${SUPPORT_EMAIL}</a>`;
+  const reservationsLink = `<a href="${escapeHtml(reservationsUrl)}" style="color: #f87356; text-decoration: none;">My Reservations</a>`;
+  const cancelHtml = escapeHtml(cancel).replace(SUPPORT_EMAIL, supportLink).replace("My Reservations", reservationsLink);
 
   const row = (label: string, valueHtml: string) => `
             <tr>
@@ -113,8 +167,7 @@ export function buildPreTripEmail(c: PreTripCandidate): BuiltTripEmail {
             <a href="${escapeHtml(bookingUrl)}" style="background-color: #f87356; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: bold; font-size: 15px; display: inline-block;">View your booking</a>
           </div>
           <p style="font-size: 14px; color: #6b7280; line-height: 1.6; margin: 0;">
-            Plans changed? Reservations can be cancelled online from <a href="${escapeHtml(reservationsUrl)}" style="color: #f87356; text-decoration: none;">My Reservations</a> up to 24 hours before check-in.
-            Inside 24 hours, email <a href="mailto:${SUPPORT_EMAIL}" style="color: #f87356; text-decoration: none;">${SUPPORT_EMAIL}</a> and we'll do what we can.
+            ${cancelHtml}
           </p>
         </div>
         <div style="background-color: #f9fafb; padding: 24px 40px; border-top: 1px solid #e5e7eb; text-align: center;">

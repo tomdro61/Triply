@@ -180,9 +180,20 @@ describe("GET /api/cron/next-trip", () => {
 
   it("fails closed when an opt-out list cannot be read", async () => {
     booking();
-    db.failAlways("newsletter_subscribers", "select", "boom");
+    db.failAlways("email_optouts", "select", "boom");
     expect((await GET(req())).status).toBe(500);
     expect(resendSend).not.toHaveBeenCalled();
+  });
+
+  it("fails closed (500, nothing claimed or sent) when the disputes or the ledger cannot be read", async () => {
+    for (const table of ["disputes", "trip_emails"]) {
+      db.clearFailures();
+      booking();
+      db.failAlways(table, "select", "boom");
+      expect((await GET(req())).status).toBe(500);
+      expect(resendSend).not.toHaveBeenCalled();
+      expect(db.tables.trip_emails).toEqual([]);
+    }
   });
 
   it("holds an address to one email per 90 days", async () => {
@@ -257,14 +268,17 @@ describe("GET /api/cron/next-trip", () => {
     expect(sleep).toHaveBeenCalledWith(1_000);
   });
 
-  it("paces the loop: one candidate a second (precheck + send stay under Resend's limit)", async () => {
+  it("paces EVERY Resend call (pre-check and send alike) through the one shared pacer", async () => {
     booking();
     booking();
     booking();
     sleep.mockClear();
     expect(await (await GET(req())).json()).toMatchObject({ sent: 3 });
-    // Clock frozen in this suite: the 2nd and 3rd candidates each wait the full gap.
-    expect(sleep.mock.calls.map((c) => c[0])).toEqual([1_000, 1_000]);
+    // Clock frozen in this suite: each of the 6 calls (3 pre-checks + 3 sends)
+    // waits the full 550 ms gap after the one before it (the first may not).
+    const waits = sleep.mock.calls.map((c) => c[0]);
+    expect(waits.every((ms) => ms === 550)).toBe(true);
+    expect(waits.length).toBeGreaterThanOrEqual(5);
   });
 
   it("a slow Resend check that runs past the deadline defers the email: nothing claimed, nothing sent", async () => {

@@ -13,7 +13,8 @@ import {
   type ReviewCandidate,
   type ReviewLedgerRow,
 } from "@/lib/reviews/select";
-import { isMissingTable } from "@/lib/trip-emails/shared";
+import { readSuppressed } from "@/lib/trip-emails/shared";
+import { isQuotaError, remainingDailyBudget } from "@/lib/trip-emails/budget";
 import { BACKFILL_MAX_DAYS_AFTER, selectBackfillSends, summarizeBackfill } from "@/lib/reviews/backfill";
 import {
   buildReviewEmail,
@@ -113,8 +114,6 @@ const BACKFILL_LOOKAHEAD_DAYS = 120;
 const GUEST_SNAPSHOT_SINCE = "2026-07-22T17:00:00Z";
 /** Ids per `.in()` filter, so the request URL stays short. */
 const IN_CHUNK = 150;
-/** Addresses per opt-out lookup; small enough that a full page means trouble. */
-const SUPPRESSION_CHUNK = 50;
 
 const dbSignal = () => AbortSignal.timeout(DB_TIMEOUT_MS);
 const CTX = { endpoint: "/api/cron/post-trip-review", method: "GET" as const };
@@ -241,74 +240,10 @@ async function readGuests(supabase: Supabase, paymentIntentIds: string[]): Promi
   return out;
 }
 
-/** Lowercased addresses that must not get this email: review opt-outs, the
- *  recovery email's opt-outs, next-trip opt-outs (trip_email_optouts, migration
- *  053), and unsubscribed newsletter / waitlist rows.
- *  Throws on any read error (fail closed: nothing is sent). */
-async function readSuppressed(supabase: Supabase, emails: string[]): Promise<Set<string>> {
-  const out = new Set<string>();
-  let tripOptoutsMissing = false;
-  // Only opted-out rows are read, and a page that comes back full means rows
-  // may be missing (PostgREST caps a response; booking_waitlist holds one row
-  // per trip, so an address can have many): fail closed rather than email
-  // someone whose opt-out was cut off.
-  for (const batch of chunks(emails, SUPPRESSION_CHUNK)) {
-    const [review, recovery, trip, newsletter, waitlist] = await Promise.all([
-      supabase.from("review_email_optouts").select("email").in("email", batch).limit(ROW_CAP).abortSignal(dbSignal()),
-      supabase.from("checkout_recovery_optouts").select("email").in("email", batch).limit(ROW_CAP).abortSignal(dbSignal()),
-      supabase.from("trip_email_optouts").select("email").in("email", batch).limit(ROW_CAP).abortSignal(dbSignal()),
-      supabase
-        .from("newsletter_subscribers")
-        .select("email, unsubscribed_at")
-        .in("email", batch)
-        .not("unsubscribed_at", "is", null)
-        .limit(ROW_CAP)
-        .abortSignal(dbSignal()),
-      supabase
-        .from("booking_waitlist")
-        .select("email, unsubscribed_at")
-        .in("email", batch)
-        .not("unsubscribed_at", "is", null)
-        .limit(ROW_CAP)
-        .abortSignal(dbSignal()),
-    ]);
-    for (const [name, res] of [
-      ["review_email_optouts", review],
-      ["checkout_recovery_optouts", recovery],
-      ["trip_email_optouts", trip],
-      ["newsletter_subscribers", newsletter],
-      ["booking_waitlist", waitlist],
-    ] as const) {
-      // trip_email_optouts arrives with migration 053. Until it is applied the
-      // table is missing: read it as empty (nobody can have opted out there
-      // yet) and warn, rather than stop every review email. Any OTHER error,
-      // on any table, still fails closed.
-      if (name === "trip_email_optouts" && isMissingTable(res.error)) {
-        tripOptoutsMissing = true;
-        continue;
-      }
-      if (res.error) throw new Error(`${name} read failed: ${res.error.message}`);
-      if ((res.data ?? []).length >= ROW_CAP) throw new Error(`${name} read hit the ${ROW_CAP}-row cap; opt-outs may be incomplete`);
-    }
-    const optout = z.array(z.object({ email: z.string() }));
-    const unsub = z.array(z.object({ email: z.string(), unsubscribed_at: z.string().nullable() }));
-    const tripRows = tripOptoutsMissing ? [] : optout.parse(trip.data ?? []);
-    for (const r of [...optout.parse(review.data ?? []), ...optout.parse(recovery.data ?? []), ...tripRows]) {
-      out.add(r.email.toLowerCase());
-    }
-    for (const r of [...unsub.parse(newsletter.data ?? []), ...unsub.parse(waitlist.data ?? [])]) {
-      if (r.unsubscribed_at) out.add(r.email.toLowerCase());
-    }
-  }
-  if (tripOptoutsMissing) {
-    alarm(
-      "post_trip_review_trip_optouts_missing",
-      "post-trip-review: table trip_email_optouts does not exist (migration 053 not applied) — read as empty; apply 053",
-      "warning"
-    );
-  }
-  return out;
-}
+// Opt-outs: src/lib/trip-emails/shared.ts readSuppressed — the view
+// email_optouts (migration 053), every opt-out list (review, recovery,
+// next-trip, newsletter, waitlist) under one normalization rule. Throws on any
+// read error or a full page (fail closed: nothing is sent).
 
 function chunks<T>(xs: readonly T[], n: number): T[][] {
   const out: T[][] = [];
@@ -839,13 +774,14 @@ async function sendAll(
   footer: ReviewEmailFooter,
   live: boolean,
   toSend: readonly ReviewCandidate[],
-  maxSends: number,
+  maxSendsAsked: number,
   nowMs: number,
   report: Record<string, unknown>,
   guestDrift: boolean,
   backfill: boolean
 ) {
   const elapsed = () => Date.now() - nowMs;
+  let maxSends = maxSendsAsked;
   const fp = (name: string) => (backfill ? `post_trip_review_backfill_${name}` : `post_trip_review_${name}`);
   const result = {
     live,
@@ -878,6 +814,24 @@ async function sendAll(
   let unclaimedThisRun = 0;
   // Why the run stopped before its candidates ran out (a cap is not a stop).
   let stoppedEarly: "build" | "resend_unreachable" | "config" | "systematic_rejection" | "quota" | "claim" | null = null;
+
+  // The shared daily budget (src/lib/trip-emails/budget.ts): this run sends at
+  // most what is left, so booking confirmations keep their share of Resend's
+  // daily quota. An unreadable budget sends nothing (fail closed).
+  let budgetLeft: number | null = null;
+  if (toSend.length > 0) {
+    try {
+      const b = await remainingDailyBudget(supabase, nowMs);
+      budgetLeft = b.remaining;
+      maxSends = Math.min(maxSends, b.remaining);
+      if (b.remaining === 0) {
+        alarm(fp("budget_spent"), `post-trip-review: the daily budget for automated emails is spent (${b.used} of ${b.budget} in 24 h); ${toSend.length} email(s) wait`, "warning");
+      }
+    } catch (error) {
+      captureAPIError(new Error(`post-trip-review: daily budget read failed: ${redact(errorMessage(error))}`), { ...CTX, stage: "budget" });
+      return respond({ ok: false, stoppedEarly: "budget_read", guestDrift, ...report, ...result, deferredToNextRun: toSend.length }, 500);
+    }
+  }
   for (const [i, c] of toSend.entries()) {
     if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
       result.deferredToNextRun = toSend.length - i;
@@ -987,13 +941,14 @@ async function sendAll(
         await markRow(supabase, rowId, { status: "retry", last_error: message }, result);
         parkedThisRun++;
         lastRejection = null;
-        const quota = error instanceof ReviewSendError && error.resendName === "daily_quota_exceeded";
+        const quota = error instanceof ReviewSendError && isQuotaError(error.resendName);
         if (quota || ++rateLimitedInARow >= 3) {
           result.deferredToNextRun += toSend.length - i - 1;
+          // A spent Resend quota also stops booking confirmations: error level.
           alarm(
             fp("quota"),
-            `post-trip-review: Resend ${quota ? "daily quota exceeded" : "rate-limited three sends in a row"}; run stopped, the rows are parked for a later run`,
-            "warning",
+            `post-trip-review: Resend ${quota ? "quota exceeded — booking confirmations fail until it resets" : "rate-limited three sends in a row"}; run stopped, the rows are parked for a later run`,
+            quota ? "error" : "warning",
             { error: message }
           );
           stoppedEarly = "quota";
@@ -1061,7 +1016,7 @@ async function sendAll(
   }
   return respond(
     // `remaining` = still owed after this batch: not reached + parked for a later run + unclaimed.
-    { ok: !allFailed, stoppedEarly, guestDrift, ...report, ...result, ...(backfill && { remaining: result.deferredToNextRun + parkedThisRun + unclaimedThisRun }) },
+    { ok: !allFailed, stoppedEarly, guestDrift, ...report, ...result, budgetLeft, ...(backfill && { remaining: result.deferredToNextRun + parkedThisRun + unclaimedThisRun }) },
     allFailed ? 500 : 200
   );
 }
