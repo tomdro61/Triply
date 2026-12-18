@@ -209,11 +209,9 @@
       "source": "https://www.flydenver.com/parking-and-transportation/parking-lots/",
       "status": "Currently closed. The airport lists it at a new location.",
       "name": "Longs Peak Shuttle Parking",
-      "rate": "$10.00 per day",
-      "dailyMax": 10,
-      "serves": "Jeppesen Terminal via free 24/7 shuttle",
-      "connection": "FREE 24/7 shuttle service to terminal",
-      "features": "Same rate and service as Pikes Peak lot. Named after Longs Peak in Rocky Mountain National Park. Choose based on availability.",
+      "rate": "Closed (not taking cars; the airport lists it at a new location)",
+      "serves": "Closed",
+      "connection": "Closed",
       "preBookingUrl": "https://www.flydenver.com/parking-and-transportation/parking-lots/"
     },
     "premiumReserved": {
@@ -538,7 +536,7 @@
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
-  "shuttleInfo": "On-airport: FREE 24/7 shuttles connect Economy Lots and Pikes Peak/Longs Peak Shuttle Lots to Jeppesen Terminal every 7-10 minutes. Off-site: All major off-site lots include free shuttle — frequency ranges from every 5 minutes (WallyPark, ParkDIA) to every 15-25 minutes (Canopy). Most shuttles run 24/7. CRITICAL: Park2Jet after-hours pickup (midnight-4 AM) requires a phone call — plan ahead for late arrivals.",
+  "shuttleInfo": "On-airport: FREE 24/7 shuttles connect Economy Lots and the Pikes Peak Shuttle Lot to Jeppesen Terminal (Longs Peak is closed) every 7-10 minutes. Off-site: All major off-site lots include free shuttle — frequency ranges from every 5 minutes (WallyPark, ParkDIA) to every 15-25 minutes (Canopy). Most shuttles run 24/7. CRITICAL: Park2Jet after-hours pickup (midnight-4 AM) requires a phone call — plan ahead for late arrivals.",
   "distanceFromCity": "25 miles northeast of downtown Denver. 30-45 minutes by car via Pena Blvd/I-70. 37 minutes by RTD A Line train ($10.00). Denver's sole commercial airport, gateway to the Rocky Mountains, ski resorts, and the Colorado Front Range.",
   "keyDistances": {
     "toDowntownDenver": "25 miles, 30-45 min by car, 37 min by A Line ($10.00), $35-55 rideshare, $56 flat-rate taxi",

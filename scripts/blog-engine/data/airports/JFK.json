@@ -89,6 +89,7 @@
       "airlines": [
         "Aer Lingus",
         "ANA",
+        "Cathay Pacific",
         "Condor",
         "Ethiopian Airlines",
         "Icelandair"
@@ -108,7 +109,6 @@
         "Alaska Airlines",
         "American Airlines",
         "British Airways",
-        "Cathay Pacific",
         "China Southern",
         "Finnair",
         "GOL",
@@ -121,7 +121,7 @@
         "Qatar Airways",
         "Royal Jordanian"
       ],
-      "notes": "American Airlines hub. British Airways relocated here from T7 in late 2022. 10 carriers."
+      "notes": "American Airlines hub. British Airways relocated here from T7 in late 2022. 14 carriers."
     }
   ],
   "terminalChanges2026": "Around 50 airlines (~2/3 of all JFK carriers) are expected to change terminals in 2026 due to the opening of New Terminal One and Terminal 6, plus the demolition of Terminal 7. Travelers should verify their terminal before every trip.",
