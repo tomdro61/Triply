@@ -12,3 +12,13 @@
 export function isAiChatEnabled(): boolean {
   return (process.env.NEXT_PUBLIC_AI_CHAT_ENABLED ?? "").trim().toLowerCase() !== "false";
 }
+
+/**
+ * AI_APP_ENABLED — kill switch for Triply's app inside ChatGPT and Claude
+ * (POST /api/mcp/[client]). Unset = on. Separate from the chat switch above:
+ * the app spends no Anthropic credit, so a credit outage must not take it down.
+ * Server-only (no NEXT_PUBLIC_); set `false` and redeploy to turn it off.
+ */
+export function isAiAppEnabled(): boolean {
+  return (process.env.AI_APP_ENABLED ?? "").trim().toLowerCase() !== "false";
+}

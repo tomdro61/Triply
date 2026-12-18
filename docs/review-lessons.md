@@ -233,6 +233,12 @@ a human.
 
 One entry per reviewed PR: what the review found, by lesson number. Newest first.
 
+- **Triply inside ChatGPT and Claude, the MCP server (Dec 17):** about 900 lines with tests, full sweep: five reviewers (silent failures, bugs/API, MCP protocol, types/tests, conventions), then a silent-failure pass on the fixes. Codex SKIPPED: plugin not installed on this machine. No Critical.
+  - Lesson 13 (High): two test casts failed `tsc` while Vitest passed. Run `npm run typecheck`, not only the tests.
+  - Lesson 5 (three reviewers): `directUnavailable` is kept out of `degraded` on purpose, so a check on `degraded` alone shows a list missing direct lots as complete. Check all three flags.
+  - Lesson 1: the AI was told "whole stay" totals while searchParking priced a default 10 AM / 2 PM window, and "pay on triplypro.com" while some lots are pay-at-lot. Each sentence an assistant repeats is a customer sentence.
+  - Lesson 10 (two reviewers): the new surface first reused the chat's kill switch, which exists for Anthropic credit outages; a surface that spends no credit gets its own switch.
+
 - **Merge 2,486 overlapping blog posts into 686, #237 (Dec 16):** Tom's full sweep (10 reviewers + Codex, Codex approved) found no Critical; request changes. Fixed on the branch, then a silent-failure pass on the fixes (passes 2 and 3).
   - Lesson 17 (about a dozen map entries): a merge must land on a page that answers the same search. Height-clearance posts were sent to a coupon page, YYC block-heater "plug-in" parking to EV charging, named lots (Kurtz, US Airport Parking Denver) to pages that never name them, and Pearson 3-day to 2-week posts to a one-month post. Retargeted or removed.
   - Lesson 1 (comments): "other posts stay cached (revalidate)" was false: the route renders on every request. Worse, it invited making the route ISR, which turns every merged URL into a 500. The comment now says so, with a warning.
