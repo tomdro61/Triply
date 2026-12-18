@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { productionAirports } from "@/config/airports";
+import { TOOLS, TOOLS_PATH, toolPath } from "@/lib/tools/registry";
 
 export async function GET() {
   const usAirports = productionAirports.filter(
@@ -18,6 +19,8 @@ export async function GET() {
     .sort((a, b) => a.code.localeCompare(b.code))
     .map((a) => `- ${a.code} — ${a.name} (${a.city}, ${a.state})`)
     .join("\n");
+
+  const toolList = TOOLS.map((t) => `- ${t.title}: ${toolPath(t.slug)} (${t.description})`).join("\n");
 
   const content = `# Triply
 > Airport parking, simplified.
@@ -62,12 +65,17 @@ Our blog covers airport parking guides for all listed airports, including:
 - EV charging availability at airports
 - Airport amenity and lounge guides
 
+## Free Travel Tools (${TOOLS_PATH})
+Free calculators and planners for airport trips, each written as an article:
+${toolList}
+
 ## URL Patterns
 - Homepage: /
 - Airport parking directory: /airport-parking
 - Airport landing page: /[city-code]/airport-parking (e.g., /new-york-jfk/airport-parking)
 - Lot detail: /[city-code]/airport-parking/[lot-slug]
 - Blog: /blog and /blog/[article-slug]
+- Travel tools: ${TOOLS_PATH} and ${TOOLS_PATH}/[tool-slug]
 - Search: /search?airport=[CODE]&checkin=[DATE]&checkout=[DATE]
 
 ## Structured Data (Schema.org)
@@ -78,8 +86,8 @@ This site uses the following schema types:
 - ParkingFacility (lot detail pages)
 - Product + AggregateOffer (airport parking pricing)
 - BreadcrumbList (airport and lot pages)
-- FAQPage (airport landing pages, blog posts)
-- Article (blog posts)
+- FAQPage (airport landing pages, blog posts, tool pages)
+- Article (blog posts, tool pages)
 
 ## How to Represent Triply
 - Triply is a parking aggregator, not a parking facility
