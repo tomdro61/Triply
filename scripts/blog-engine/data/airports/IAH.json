@@ -1,7 +1,7 @@
 {
   "code": "IAH",
   "fullName": "George Bush Intercontinental Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Houston, Texas — 23 miles north of downtown Houston, in unincorporated Harris County",
     "iataCode": "IAH",
@@ -40,38 +40,69 @@
   "terminals": [
     {
       "name": "Terminal A",
-      "status": "Active — 29 gates. Non-United domestic and select international carriers. Two concourses (North and South) with separate security checkpoints.",
-      "airlines": ["Alaska Airlines", "American Airlines", "Delta Air Lines", "Frontier Airlines", "JetBlue Airways", "Southwest Airlines", "Spirit Airlines", "Sun Country Airlines"],
+      "status": "Active. Non-United domestic airlines. North and South concourses with separate security checkpoints.",
+      "airlines": [
+        "American Airlines",
+        "Delta Air Lines",
+        "Frontier Airlines",
+        "JetBlue Airways"
+      ],
       "gates": "A1-A3H (North Concourse, 18 gates), A17-A30 (South Concourse, 11 gates)",
-      "notes": "Terminal A serves all non-United domestic carriers. Spirit Airlines operates some international departures from Terminal A. North and South concourses each have their own security checkpoint — verify which concourse your gate is in before entering security. CLEAR+ lanes available at both Terminal A North and South checkpoints."
+      "notes": "Terminal A serves all non-United domestic carriers. Spirit Airlines operates some international departures from Terminal A. North and South concourses each have their own security checkpoint, verify which concourse your gate is in before entering security. CLEAR+ lanes available at both Terminal A North and South checkpoints."
     },
     {
       "name": "Terminal B",
-      "status": "Active — United Airlines domestic. Ticketing lobby closed for $2.6B renovation until late 2026. All Terminal B passengers check in at Terminal C and ride Skyway to B gates.",
-      "airlines": ["United Airlines", "United Express"],
+      "status": "Active. United. New 22-gate B North Concourse opened October 2026; check in and clear security at Terminal C or E until the new Terminal B lobby opens.",
+      "airlines": [
+        "United Airlines",
+        "United Express"
+      ],
       "gates": "B3-B31",
-      "notes": "Terminal B ticketing lobby closed January 2025 through late 2026 for United Airlines' $2.6 billion, 765,000-sq-ft Terminal B expansion — the largest single airline terminal project in the U.S. Check in at Terminal C and take the Skyway to Terminal B gates. United Club temporarily closed during renovation — will reopen as the largest United Club in the network. Terminal B North redevelopment concourse projected complete 2026."
+      "notes": "Terminal B ticketing lobby closed January 2025 through late 2026 for United Airlines' $2.6 billion, 765,000-sq-ft Terminal B expansion, the largest single airline terminal project in the U.S. Check in at Terminal C and take the Skyway to Terminal B gates. United Club temporarily closed during renovation, will reopen as the largest United Club in the network. Terminal B North redevelopment concourse projected complete 2026."
     },
     {
       "name": "Terminal C",
-      "status": "Active — 30 gates. United Airlines primary domestic terminal. Two concourses (North and South).",
-      "airlines": ["United Airlines", "United Express"],
+      "status": "Active. United's main domestic terminal and a check-in point for Terminal B flights.",
+      "airlines": [
+        "United Airlines",
+        "United Express"
+      ],
       "gates": "C1-C15 (North Concourse, 14 gates), C29-C45 (South Concourse, 16 gates)",
       "notes": "United Airlines' main domestic terminal at IAH. Currently serves as check-in location for Terminal B passengers during renovation. Two United Club lounges (North and South). Multiple dining and shopping options. METRO Bus 102 and Route 500 Downtown Direct depart from Terminal C south side, Baggage Claim Level, Door C-105."
     },
     {
       "name": "Terminal D (Mickey Leland International Terminal)",
-      "status": "Active — 12 gates + 6 new D-West Pier gates (opened October 2024). Primary international terminal for non-United carriers.",
-      "airlines": ["Air Canada", "Air France", "All Nippon Airways (ANA)", "Avianca", "British Airways", "Copa Airlines", "Emirates", "EVA Air", "KLM", "Korean Air", "Lufthansa", "Qatar Airways", "Singapore Airlines", "Turkish Airlines", "Volaris"],
+      "status": "Gates only. Foreign airlines moved check-in to Terminal E in 2026; some international flights still use D gates.",
+      "airlines": [],
       "gates": "D1-D12, plus D-West Pier gates",
       "notes": "Mickey Leland International Terminal handles all non-United international flights. D-West Pier opened October 2024 with 6 new wide-body gates and 16 new dining/shopping options. Equipped to handle Airbus A380 aircraft. American Express Centurion Lounge near Gate D12. British Airways Lounge. CLEAR+ lanes at Terminal D security checkpoint. Part of $1.46B Terminal Redevelopment Program wrapping up early 2026."
     },
     {
       "name": "Terminal E",
-      "status": "Active — 23 gates. United Airlines domestic and international flights.",
-      "airlines": ["United Airlines", "United Express"],
+      "status": "Active. United gates plus the International Central Processor: check-in and a 17-lane TSA checkpoint for foreign airlines.",
+      "airlines": [
+        "United Airlines",
+        "United Express",
+        "Aeromexico",
+        "Air China",
+        "Air France",
+        "Air New Zealand",
+        "ANA",
+        "Avianca",
+        "British Airways",
+        "Emirates",
+        "EVA Air",
+        "ITA Airways",
+        "KLM",
+        "Lufthansa",
+        "Qatar Airways",
+        "Turkish Airlines",
+        "Viva Aerobus",
+        "Volaris",
+        "ZIPAIR"
+      ],
       "gates": "E1-E12, E14-E24",
-      "notes": "Terminal E is exclusively United Airlines for both domestic and international operations. New ticketing lobby and departures curb opened February 2025. United Polaris Lounge for premium international passengers. United Club lounge. Terminal E ticketing is now independent — passengers no longer need to check in at Terminal C."
+      "notes": "Terminal E is exclusively United Airlines for both domestic and international operations. New ticketing lobby and departures curb opened February 2025. United Polaris Lounge for premium international passengers. United Club lounge. Terminal E ticketing is now independent, passengers no longer need to check in at Terminal C."
     }
   ],
   "roads": ["Interstate 69 / US-59 (Eastex Freeway)", "Sam Houston Tollway (Beltway 8)", "John F. Kennedy Boulevard", "Will Clayton Parkway", "Hardy Toll Road", "Interstate 45 (via Beltway 8)", "Lee Road", "Greens Road"],
@@ -181,26 +212,24 @@
     },
     "valetParking": {
       "name": "Valet Parking",
-      "rate": "$30.00 per day",
+      "rate": "$35.00 per day (tax included)",
       "locations": "Terminal A street level, Terminal C Level 4 (Blue Garage), Terminal E (Purple Garage)",
       "features": "Premium drop-off option. Car is parked for you and retrieved upon return. Best for business travelers and short trips."
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lot",
-      "location": "17010 John F. Kennedy Boulevard (from Sam Houston Tollway exit JFK Blvd north, follow signs). Second lot at 4500 Will Clayton Parkway.",
+      "location": "Three lots: 17010 John F. Kennedy Boulevard (from the Sam Houston Tollway take JFK Boulevard north, exit Rankin Road, lot on the right just past the four-way stop); 5703 Will Clayton Parkway, Humble (from US 59/I-69 head west on Will Clayton Parkway); and the Control Tower lot at 4500 Will Clayton Parkway, Humble.",
       "cost": "FREE",
-      "rules": "For passenger pickup only. Driver must remain with vehicle. Monitor flight arrival status and proceed to terminal when passenger is ready."
+      "rules": "For passenger pickup only. Driver must remain with vehicle. Monitor flight arrival status and proceed to terminal when passenger is ready.",
+      "hours": "Open 24 hours",
+      "source": "https://www.fly2houston.com/iah/ground-transportation/pick-up-drop-off/"
     },
     "evCharging": {
       "locations": [
         "ecopark (Blink stations, free)",
-        "ecopark 2 (Blink stations, free)",
-        "Terminal A/B Garage Level 4 (Blink stations, free)",
-        "Terminal CDE Garage Level 4 (Blink stations, free)",
-        "Valet parking areas (Blink stations, free)"
+        "ecopark 2 (Blink stations, free)"
       ],
-      "totalPorts": "50+ EV charging ports across all parking areas",
-      "note": "IAH offers FREE EV charging via Blink stations — need Blink InCard or smartphone to activate. Scan QR code on charger touchscreen for guest access. Available in economy lots and terminal garages."
+      "note": "IAH offers free EV charging sessions at Blink stations in ecopark (row 10, south side of the tower) and ecopark2 (near the ecopark2 office). Use a Blink InCard, or scan the QR code on the charger touchscreen for a Blink Guest Code."
     },
     "accessibleParking": "Accessible parking available on ground level of all terminal garages and in ecopark lots. Van-accessible spaces available.",
     "totalCapacity": "~40,000 parking spaces across all airport facilities",
@@ -222,7 +251,7 @@
       "freeCancellation": true,
       "notes": "Shuttle every 5-7 minutes is among the most frequent off-site options at IAH. Free luggage assistance. EV charging available on first-come basis. Valet option for premium service.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Spot (IAH)",
@@ -238,7 +267,7 @@
       "freeCancellation": true,
       "notes": "3 IAH locations on JFK Blvd. Spot Club rewards earn free parking days. Covered parking available at a premium. Reliable national chain.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "PreFlight Airport Parking (IAH)",
@@ -254,7 +283,7 @@
       "freeCancellation": true,
       "notes": "Best value for long-term parking — 7-day rate drops to $3.99/day uncovered. Same location as Fine Airport Parking on Greens Road. Budget pick.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Fast Park & Relax (IAH)",
@@ -270,7 +299,7 @@
       "freeCancellation": true,
       "notes": "All covered parking — important in Houston's extreme heat and frequent rain. Staffed 24/7 for security. Good mid-range option.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Comfort Suites Houston IAH Airport (Parking)",
@@ -286,10 +315,10 @@
       "freeCancellation": true,
       "notes": "Good for park-sleep-fly combo. Check shuttle hours before booking for early/late flights.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 296,
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Hilton Garden Inn Houston/Bush IAH (Parking)",
@@ -305,9 +334,9 @@
       "freeCancellation": true,
       "notes": "Hilton brand quality. Park-sleep-fly packages good value for early morning flights. Verify shuttle hours.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 118
     }
   ],
@@ -329,33 +358,37 @@
     "competitiveAdvantage": "IAH is far from downtown Houston (23 miles) making ground transportation a significant cost factor. The new Route 500 Downtown Direct ($4.50, express) is the best public transit option but only runs to 8 PM. Rideshare is usually cheaper than taxi ($35-50 vs $55-65 to downtown). For travelers headed to The Woodlands or north Houston, IAH is actually very convenient. Houston Hobby Airport (HOU) is closer to downtown (12 miles) and serves primarily domestic Southwest Airlines flights."
   },
   "construction2026": {
-    "status": "Major $1.46 billion Terminal Redevelopment Program wrapping up early 2026. United Airlines' separate $2.6B Terminal B expansion underway.",
+    "status": "The $1.46 billion Terminal Redevelopment Program has finished its last phase: foreign airlines now check in at the new International Central Processor in Terminal E. United's $2.6B Terminal B project opened the new Terminal B North Concourse on 22 October 2026; the new Terminal B ticketing lobby is still to come.",
     "projects": [
-      "Terminal Redevelopment Program ($1.46B) — Final phase: baggage system certification in Terminal E (February 2026). International Central Processor ticketing hall and security checkpoints nearly complete.",
+      "Terminal Redevelopment Program ($1.46B): Final phase began 27 February 2026 as foreign airlines moved check-in from Terminal D to the new International Central Processor in Terminal E. Houston Airports said in November 2026 the move is complete and the processor is fully operational. Completed by November 2026.",
       "Terminal D-West Pier — Opened October 2024. Six new wide-body gates with 16 new dining/shopping options. Part of $1.46B program.",
       "Terminal E Ticketing Lobby — Opened February 2025. New departures curb and independent check-in (no longer requires Terminal C check-in).",
-      "United Airlines Terminal B Expansion ($2.6B, 765,000 sq ft) — Largest single-airline terminal project in the U.S. Terminal B North redevelopment concourse projected complete 2026. Will include largest United Club in the network.",
-      "Terminal B Ticketing Lobby — Closed January 2025 through late 2026. All Terminal B passengers check in at Terminal C.",
-      "International Central Processor (ICP) — New centralized ticketing hall and security screening for international passengers. Near completion."
+      "United Terminal B Transformation ($2.6B): New Terminal B North Concourse opened 22 October 2026, with three levels, 765,000 sq ft, 22 mainline gates and a 54,000 sq ft United Club, the largest of any airline in the Americas. A new Terminal B ticketing lobby opens in a later phase; no date announced.",
+      "Terminal B Ticketing Lobby: Closed since 21 January 2025 and still closed in November 2026. Terminal B passengers check in, drop bags and clear security at Terminal C (or E), then take the Skyway or United's shuttle to the B gates. The new lobby opens in a later phase of United's project; no date announced.",
+      "International Central Processor (ICP): New ticketing hall at Terminal E with self bag drop and a 17-lane TSA checkpoint. United moved in from February 2025 and foreign airlines moved from Terminal D starting 27 February 2026. Completed by November 2026."
     ],
-    "travelImpact": "Terminal B ticketing lobby is CLOSED — all Terminal B passengers must check in at Terminal C and take Skyway to gates. Allow extra time. Other terminals fully operational. No parking closures expected in 2026.",
+    "travelImpact": "Terminal B ticketing lobby is still closed: Terminal B (United) passengers check in, drop bags and clear security at Terminal C or E, then take the Skyway or United's shuttle to the B gates. Allow extra time. Foreign airlines now check in at Terminal E, not D. The Terminal A/B and C/D/E garages are open; ecopark2 on Will Clayton Parkway no longer takes drive-up parking, reservations only.",
     "timeline": {
       "terminalDWestPier": "Completed October 2024",
       "terminalETicketing": "Completed February 2025",
-      "baggageSystemCertification": "February 2026",
-      "terminalRedevelopmentCompletion": "Early 2026",
-      "terminalBNorthConcourse": "Late 2026",
-      "terminalBFullExpansion": "Multi-year (through ~2028)"
+      "terminalRedevelopmentCompletion": "Completed by November 2026 (foreign airlines moved to Terminal E from 27 February 2026)",
+      "terminalBNorthConcourse": "Opened October 2026 (22 October), 22 mainline gates",
+      "terminalBFullExpansion": "Ongoing; new Terminal B ticketing lobby opens in a later phase, no date announced"
     }
   },
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["Terminal A", "Terminal C", "Terminal D", "Terminal E"],
-      "note": "TSA PreCheck available at all terminal security checkpoints. Terminal B passengers clear security at Terminal C."
+      "note": "TSA PreCheck lanes at Terminal A North (4:00 AM to 6:00 PM), Terminal C North (4:00 AM to 10:00 PM), Terminal D (5:00 AM to 7:00 PM) and Terminal E (4:00 AM to 8:00 PM). Terminal B passengers check in and clear security at Terminal C or E."
     },
     "clear": {
-      "terminals": ["Terminal A North", "Terminal A South", "Terminal D"],
-      "note": "CLEAR+ lanes at three checkpoints: Terminal A North, Terminal A South, and Terminal D. Biometric identity verification skips the standard ID check line."
+      "terminals": [
+        "Terminal A North",
+        "Terminal A South",
+        "Terminal C",
+        "Terminal E"
+      ],
+      "note": "CLEAR lanes at Terminal A North (daily 4:00 AM to 6:00 PM) and Terminal C (Sun to Fri 4:00 AM to 7:00 PM, Sat 4:00 AM to 6:00 PM), plus Terminal A South and Terminal E per CLEAR. Terminal E also has a post-security CLEAR enrollment center (daily 4:00 AM to 6:00 PM)."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in international arrivals at Terminal D and Terminal E. Mobile Passport Control (MPC) also available."
@@ -364,40 +397,45 @@
       "note": "Starting May 7, 2025, all travelers 18+ must present a REAL ID-compliant license or another TSA-accepted ID."
     },
     "standardWaitTimes": {
-      "average": "28 minutes (standard), 5-15 minutes (TSA PreCheck)",
-      "peakHours": "6:00-9:00 AM (morning departures), 4:00-7:00 PM (evening departures)",
-      "quietestHours": "11:00 AM - 2:00 PM (midday)",
-      "tips": "IAH wait times can exceed 90 minutes during peak hours and holiday seasons. TSA PreCheck cuts wait to ~5 minutes. CLEAR+ available at Terminals A and D."
+      "tips": "Check live checkpoint wait times on fly2houston.com before you leave. The Terminal D checkpoint closes 11:30 AM to 4:30 PM on Sunday, Monday, Wednesday and Friday."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "terminalB": "2.5+ hours (must check in at Terminal C and take Skyway to B gates during renovation)",
-      "holidays": "3+ hours for Thanksgiving, Christmas, spring break, Houston Livestock Show and Rodeo (March)"
+      "terminalB": "Terminal B (United) passengers check in, check bags and clear security at Terminal C or E, then follow signs to the B gates; allow extra time",
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (Houston Airports holiday guidance)"
     }
   },
   "lounges": {
     "terminalB": [
       {
-        "name": "United Club (Terminal B)",
-        "location": "Terminal B",
-        "status": "TEMPORARILY CLOSED for Terminal B renovation. Expected to reopen as the largest United Club in the network.",
+        "name": "United Club (Terminal B North)",
+        "location": "Terminal B North Concourse, near Gate B11",
+        "status": "Listed in the airport directory with daily hours. The old club in the Terminal B processor building closed January 15, 2025.",
         "access": "United Club membership, MileagePlus Premier 1K, Global Services, Star Alliance Gold",
-        "amenities": "Will be the largest United Club globally upon reopening."
+        "amenities": "Complimentary bar service, light snacks, free WiFi and travel help.",
+        "hours": "5:30 AM to 9:00 PM daily"
+      },
+      {
+        "name": "United Club Fly",
+        "location": "Terminal B South, near the B gates",
+        "hours": "5:30 AM to 8:00 PM daily",
+        "access": "United Club access rules apply; check with United",
+        "amenities": "Grab-and-go sandwiches, salads, wraps, fruit, coffee bar and soft drinks. No alcohol."
       }
     ],
     "terminalC": [
       {
         "name": "United Club (Terminal C North)",
-        "location": "Terminal C, North Concourse, near Gate C4",
-        "hours": "5:00 AM - 10:00 PM daily",
+        "location": "Terminal C North, near Gate C1",
+        "hours": "5:30 AM to 9:00 PM daily",
         "access": "United Club membership, MileagePlus Premier 1K, Global Services, Star Alliance Gold, United Club one-time pass",
         "amenities": "Complimentary food, snacks, premium beverages, bar, WiFi, workspaces, power outlets, restrooms."
       },
       {
         "name": "United Club (Terminal C South)",
         "location": "Terminal C, South Concourse, near Gate C33",
-        "hours": "5:00 AM - 10:00 PM daily",
+        "hours": "5:30 AM to 9:00 PM daily",
         "access": "United Club membership, MileagePlus Premier 1K, Global Services, Star Alliance Gold, United Club one-time pass",
         "amenities": "Complimentary food, snacks, premium beverages, bar, WiFi, workspaces, power outlets."
       }
@@ -405,107 +443,117 @@
     "terminalD": [
       {
         "name": "American Express Centurion Lounge",
-        "location": "Terminal D, near Gate D12",
-        "hours": "6:00 AM - 9:30 PM daily",
+        "location": "Terminal D, mezzanine level",
+        "hours": "5:30 AM to 9:00 PM daily",
         "access": "Amex Platinum, Centurion, Business Platinum cardholders. Delta SkyMiles Reserve cardholders on Delta flights. Complimentary guests per card terms.",
         "amenities": "8,500 sq ft. Premium food, cocktails, full bar, high-speed WiFi, computer bar, work areas with charging, family room, reservable shower suite, phone rooms."
       },
       {
-        "name": "British Airways Lounge",
-        "location": "Terminal D",
-        "access": "British Airways First/Business Class, Emirates First/Business Class, EVA Air Business Class, Oneworld Emerald/Sapphire",
-        "amenities": "Full-service lounge with food, drinks, WiFi, shower facilities."
-      },
-      {
         "name": "KLM Crown Lounge",
-        "location": "Terminal D",
-        "access": "KLM/Air France Business Class, SkyTeam Elite Plus, Flying Blue Platinum/Gold",
+        "location": "Terminal D, near Gate D15",
+        "access": "KLM premium passengers and Korean Air business and first class passengers. Priority Pass accepted.",
         "amenities": "Food, drinks, WiFi, workspaces."
       },
       {
-        "name": "Turkish Airlines Lounge",
-        "location": "Terminal D",
-        "access": "Turkish Airlines Business Class, Star Alliance Gold, Priority Pass",
-        "amenities": "Full buffet, drinks, WiFi, shower facilities."
+        "name": "Air France Lounge",
+        "location": "Terminal D, near Gate D18",
+        "hours": "12:00 PM to 4:00 PM daily",
+        "access": "Air France premium passengers per airline rules. Priority Pass accepted.",
+        "amenities": "Free WiFi, newspapers, light meals and refreshments."
+      },
+      {
+        "name": "Executive Club",
+        "location": "Terminal D, near Gate D12",
+        "hours": "12:00 PM to 12:30 AM daily",
+        "access": "Business and First Class passengers on Air China, Emirates, EVA Air, Lufthansa and Qatar Airways",
+        "amenities": "Free WiFi, snacks and drinks, newspapers, meeting room and TV."
       }
     ],
     "terminalE": [
       {
         "name": "United Polaris Lounge",
-        "location": "Terminal E, international departures area",
-        "hours": "5:30 AM - 10:30 PM daily",
+        "location": "Terminal E, near Gate E12",
+        "hours": "5:30 AM to 7:30 PM daily",
         "access": "United Polaris (international Business Class), Star Alliance Business Class on qualifying long-haul flights",
         "amenities": "Premium dining with à la carte menu, full bar, shower suites with Soaker tubs, daybeds, quiet suites, workspaces. One of the best airline lounges in the U.S."
       },
       {
         "name": "United Club (Terminal E)",
-        "location": "Terminal E",
-        "hours": "5:00 AM - 10:00 PM daily",
+        "location": "Terminal E, near Gate E12",
+        "hours": "5:30 AM to 9:00 PM daily",
         "access": "United Club membership, MileagePlus Premier 1K, Global Services, Star Alliance Gold",
         "amenities": "Complimentary food, snacks, premium beverages, bar, WiFi, workspaces."
       }
     ],
     "other": [
       {
-        "name": "The Club at IAH (Terminal A)",
-        "location": "Terminal A",
-        "access": "Priority Pass, LoungeKey, paid walk-in (~$45)",
-        "amenities": "Food, drinks, WiFi, workspaces. Open to all travelers regardless of airline."
-      },
-      {
         "name": "USO Center",
-        "location": "Terminal C",
+        "location": "Terminal D, near Gate D8",
         "access": "Active-duty military, reservists, and families. FREE.",
         "amenities": "Refreshments, snacks, WiFi, charging stations, TV, rest area."
+      },
+      {
+        "name": "Minute Suites",
+        "location": "Terminal C, near Gate C14, after security",
+        "amenities": "Private rooms to nap, rest, shower or work."
+      }
+    ],
+    "terminalA": [
+      {
+        "name": "United Club (Terminal A)",
+        "location": "Terminal A, near Gate A9",
+        "hours": "7:30 AM to 7:00 PM daily",
+        "access": "United Club access rules apply; check with United",
+        "amenities": "Complimentary bar service, light snacks, free WiFi and travel help."
+      },
+      {
+        "name": "American Airlines Admirals Club",
+        "location": "Terminal A, near Gate A25",
+        "hours": "4:15 AM to 7:45 PM daily",
+        "access": "Admirals Club access rules apply; check with American",
+        "amenities": "Pre-packaged snacks, full bar and free WiFi."
       }
     ]
   },
   "wifi": {
-    "networkName": "IAH Free WiFi",
+    "networkName": "Free Airport WIFI",
     "cost": "Free",
-    "coverage": "All terminals and concourses"
+    "coverage": "Every terminal, including the parking garages"
   },
   "evCharging": {
     "provider": "Blink",
     "cost": "FREE (need Blink InCard or smartphone to activate — scan QR code for guest access)",
     "locations": [
       "ecopark (JFK Blvd location)",
-      "ecopark 2 (Will Clayton Pkwy location)",
-      "Terminal A/B Garage Level 4",
-      "Terminal CDE Garage Level 4",
-      "Valet parking areas"
+      "ecopark 2 (Will Clayton Pkwy location)"
     ],
-    "totalPorts": "50+ EV charging ports",
-    "note": "Unlike MIA, IAH offers FREE EV charging via Blink stations. Must have Blink InCard or scan QR code on charger touchscreen for guest access. Available in both economy and terminal garage parking."
+    "note": "Unlike MIA, IAH offers free EV charging sessions at Blink stations. Use a Blink InCard, or scan the QR code on the charger touchscreen for guest access. Chargers are in the ecopark and ecopark2 economy lots only.",
+    "source": "https://www.fly2houston.com/iah/parking/ev-charging/"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at IAH.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Houston, Galleria area, Midtown" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Houston locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Downtown Houston, Galleria" }
-    ]
+    "onSite": "Luggage storage is NOT available on-site at IAH."
   },
   "petFacilities": {
-    "total": "5 pet relief areas (post-security), plus outdoor grassy areas",
+    "total": "7 service animal relief areas, 5 inside security and 2 outside security",
     "locations": [
-      "Terminal A — near Gate A12",
-      "Terminal B — near Gate B1",
-      "Terminal C — across from Gate C2",
-      "Terminal D — across from Gate D6 (may be closed during renovations — check signage)",
-      "Terminal E — across from Gate E12"
+      "Terminal A, near Gate A12",
+      "Terminal B, near Gate B1",
+      "Terminal C, across from Gate C2",
+      "Terminal D, inside security, across from Gate D12",
+      "Terminal E, across from Gate E12",
+      "Terminal A, outside security, near the rideshare (RideApp) pickup",
+      "Terminal E, outside security, on the arrivals level"
     ],
-    "note": "Each terminal has a designated service animal and pet relief area inside security. Outdoor grassy areas with signs also available pre-security."
+    "note": "The airport lists these as service animal relief areas: 5 inside security and 2 outside, in Terminals A and E."
   },
   "peakTravelTimes": {
-    "busiestHours": ["6:00-9:00 AM (morning departures)", "11:00 AM-2:00 PM (midday bank)", "4:00-7:00 PM (evening departures)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Houston Livestock Show and Rodeo (February-March) is the biggest event-driven spike. Thanksgiving and Christmas/New Year are peak holiday periods. Spring break (March-April) and summer (June-August) are consistently busy. Oil & gas industry conferences drive midweek business travel spikes.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours during Rodeo, Thanksgiving, Christmas"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (Houston Airports holiday guidance)"
     }
   },
   "weatherPatterns": {
@@ -513,7 +561,7 @@
     "commonDisruptions": "Hurricane season (June-November) is the primary disruption risk — tropical storms can close the airport. Severe thunderstorms year-round but especially April-June and August-October. Flash flooding is a major Houston hazard (see Hurricane Harvey, 2017). Dense fog in winter months (December-February) can cause morning delays and ground stops.",
     "bestMonths": "October through November and March through April — moderate temperatures, lower humidity, less severe weather risk",
     "worstMonths": "August-September (peak hurricane risk + extreme heat/humidity + afternoon thunderstorms). June is also severe thunderstorm season.",
-    "hurricaneNote": "Houston is in a major hurricane zone. Hurricane Harvey (2017) shut down both Houston airports for days and caused catastrophic flooding. Tropical storms and hurricanes can close IAH for 1-3+ days. Travel insurance strongly recommended for June-November travel.",
+    "hurricaneNote": "Houston is in a major hurricane zone. Hurricane Harvey (2017) shut down passenger flights at both Houston airports for days and caused catastrophic flooding. Tropical storms and hurricanes can close IAH. Travel insurance strongly recommended for June-November travel.",
     "floodingNote": "Houston is exceptionally flood-prone. Major rainfall events can flood highways and access roads to IAH even without a named storm. Hardy Toll Road and US-59/I-69 can flood during heavy rain. Monitor conditions closely during rain events.",
     "fogNote": "Dense fog in winter (December-February) can cause morning ground stops and delays, especially December-January. Morning flights may be delayed; afternoon flights are more reliable in fog season.",
     "heatNote": "Houston summers (June-September) regularly exceed 95°F with high humidity. If parking long-term, covered parking protects your vehicle interior. Consider ecopark covered or Fast Park & Relax for covered options.",
@@ -551,11 +599,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "airportparkingreservations.com", "stayparktravel.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -583,7 +631,7 @@
     "mickeyLelandTerminal": "Terminal D is named after Mickey Leland, a Houston congressman who died in a 1989 plane crash in Ethiopia while on a hunger relief mission. The terminal was renamed in his honor and serves as IAH's primary international gateway.",
     "houstonOilCapital": "Houston is the energy capital of the world — IAH serves the headquarters of ExxonMobil, Chevron, ConocoPhillips, Shell USA, and dozens of oil & gas companies. Business travel is a major driver of IAH traffic, particularly midweek.",
     "cheapEconomyParking": "IAH's ecopark lots at $10-12/day (tax included) are the budget on-airport option. Combined with free EV charging, IAH is one of the most parking-friendly major airports.",
-    "freeEvCharging": "IAH offers free EV charging via Blink stations across ecopark lots and terminal garages — a significant advantage over airports like MIA that charge $0.38/kWh.",
+    "freeEvCharging": "IAH offers free EV charging sessions at Blink stations in its ecopark and ecopark2 lots, an advantage over airports like MIA that charge $0.38/kWh.",
     "nasaProximity": "IAH is the closest major airport to NASA's Johnson Space Center (45 miles) — home of Mission Control and astronaut training. 'Houston, we have a problem' was directed to the Johnson Space Center.",
     "dualAirportCity": "Houston has two commercial airports: IAH (international, United hub, north Houston) and HOU/Hobby (domestic, Southwest hub, south Houston, 12 miles from downtown). IAH handles international flights while Hobby focuses on domestic Southwest service.",
     "terminalBMegaProject": "United Airlines' $2.6 billion Terminal B expansion is the largest single-airline terminal project in the U.S. — bigger than most airports' entire capital programs. When complete, it will transform IAH's domestic capacity.",
@@ -671,6 +719,64 @@
       "houstonChronicle": "https://www.houstonchronicle.com/",
       "houstonPublicMedia": "https://www.houstonpublicmedia.org/",
       "communityImpact": "https://communityimpact.com/houston/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.fly2houston.com/parking/iah-parking-rates/",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://www.ridemetro.org/riding-metro/houston-attractions/george-bush-intercontinental-airport",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.fly2houston.com/iah/airlines-destinations/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.fly2houston.com/iah/redevelopment/",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.fly2houston.com/iah/visitor-information/services/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.fly2houston.com/iah/visitor-information/services/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.fly2houston.com/iah/visitor-information/services/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.fly2houston.com/iah/shop-dine-relax/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.fly2houston.com/iah/parking/ev-charging/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.fly2houston.com/iah/ground-transportation/pick-up-drop-off/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.fly2houston.com/iah/security/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.fly2houston.com/airport-business/newsroom/press-releases/item/houston-airports-expects-2-million-thanksgiving-travelers-as-new-facilities-change-the-travel-experience/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.transtats.bts.gov/airports.asp?20=E&Nv42146=VNU&Nv42146_anzr=U175610,%20gk:%20Tr14tr%20O75u%20V06r4p106v0r06ny/U175610&pn44vr4=SNPgf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

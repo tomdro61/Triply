@@ -1,7 +1,7 @@
 {
   "code": "SFO",
   "fullName": "San Francisco International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Unincorporated San Mateo County, California — 12 miles south of downtown San Francisco",
     "passengerVolume": "54.5 million passengers per year (2025) — 13th busiest in the U.S., 2nd busiest in California after LAX",
@@ -17,30 +17,96 @@
     {
       "name": "Harvey Milk Terminal 1 (Boarding Areas B & C)",
       "gates": "37 gates (B2-B27, C1-C11)",
-      "status": "Active — $2.4 billion modernization completed 2024",
-      "airlines": ["Southwest Airlines", "JetBlue Airways", "American Airlines", "Hawaiian Airlines", "WestJet", "Alaska Airlines (select flights)"],
+      "status": "Active. $2.4 billion modernization completed 2024.",
+      "airlines": [
+        "Aer Lingus",
+        "Alaska Airlines",
+        "Hawaiian Airlines",
+        "American Airlines",
+        "Delta Air Lines",
+        "Frontier Airlines",
+        "JetBlue",
+        "Porter Airlines",
+        "Sun Country Airlines"
+      ],
       "notes": "Named after Harvey Milk since 2019. Boarding Areas B and C. New terminal features extensive art collection, local restaurant concessions, and sustainability features (LEED Gold). Southwest Airlines is the dominant carrier here."
     },
     {
       "name": "Terminal 2 (Boarding Area D)",
       "gates": "14 gates (D1-D12, D14-D16)",
-      "status": "Active — renovated 2011 ($383 million), LEED Gold certified",
-      "airlines": ["Alaska Airlines", "Air Canada", "Breeze Airways", "Sun Country Airlines", "Southwest Airlines (as of March 2025)"],
+      "status": "Active. Renovated 2011 ($383 million), LEED Gold certified. Also some United domestic flights.",
+      "airlines": [
+        "Air Canada",
+        "Breeze Airways",
+        "Southwest Airlines",
+        "United Airlines",
+        "WestJet"
+      ],
       "notes": "Smallest terminal. Connected to Terminal 1 and Terminal 3 post-security. First U.S. airport terminal to achieve LEED Gold status. Houses the SkyTerrace observation deck (opened February 2020). Known for local food options and sustainability focus."
     },
     {
       "name": "Terminal 3 (Boarding Areas E & F)",
       "gates": "31 gates (E1-E13, F5-F22)",
-      "status": "Active — Terminal 3 West undergoing $2.6 billion renovation (completion expected 2029)",
-      "airlines": ["United Airlines (domestic)"],
-      "notes": "United Airlines domestic hub. Boarding Areas E and F. Terminal 3 East reopened January 2014 ($138 million renovation). Terminal 3 West renovation began 2024 — will add new gates, wider concourses, and improved passenger amenities. United Club lounges in both boarding areas. Solar roof installed 2007."
+      "status": "Active. Terminal 3 West undergoing $2.6 billion renovation (completion expected 2029).",
+      "airlines": [
+        "United Airlines"
+      ],
+      "notes": "United Airlines domestic hub. Boarding Areas E and F. Terminal 3 East reopened January 2014 ($138 million renovation). Terminal 3 West renovation began 2024, will add new gates, wider concourses, and improved passenger amenities. United Club lounges in both boarding areas. Solar roof installed 2007."
     },
     {
-      "name": "International Terminal (Boarding Areas A & G)",
-      "gates": "29 gates (A1-A15, G1-G14) — six gates can accommodate Airbus A380",
-      "status": "Active — opened December 2000 ($2.4 billion)",
-      "airlines": ["United Airlines (international)", "Air France", "ANA", "British Airways", "Cathay Pacific", "China Airlines", "Copa Airlines", "Delta Air Lines", "Emirates", "EVA Air", "Fiji Airways", "Finnair", "Japan Airlines", "KLM", "Korean Air", "LATAM", "Lufthansa", "Philippine Airlines", "Qantas", "Singapore Airlines", "Swiss", "Turkish Airlines", "Virgin Atlantic", "Volaris"],
-      "notes": "Boarding Areas A and G. Largest international terminal in North America when opened. Largest building in the world built on base isolators for earthquake protection. Houses BART station on Level 3. SFO Museum gallery with rotating exhibitions (American Alliance of Museums accredited since 1999). Multiple international airline lounges. Global Entry and TSA PreCheck available."
+      "name": "Dianne Feinstein International Terminal (Boarding Area A)",
+      "status": "Active. Opened December 2000.",
+      "airlines": [
+        "Aeromexico",
+        "Air France",
+        "Air India",
+        "Air Premia",
+        "Asiana Airlines",
+        "Avianca",
+        "British Airways",
+        "Cathay Pacific",
+        "China Airlines",
+        "China Eastern",
+        "China Southern",
+        "Condor",
+        "Copa Airlines",
+        "El Al",
+        "Emirates",
+        "EVA Air",
+        "Fiji Airways",
+        "Flair Airlines",
+        "French Bee",
+        "Iberia",
+        "ITA Airways",
+        "Japan Airlines",
+        "KLM",
+        "Korean Air",
+        "LOT Polish Airlines",
+        "Philippine Airlines",
+        "Porter Airlines",
+        "Qantas",
+        "Qatar Airways",
+        "Scandinavian Airlines",
+        "Singapore Airlines",
+        "STARLUX Airlines",
+        "TAP Air Portugal",
+        "Turkish Airlines",
+        "Vietnam Airlines",
+        "Virgin Atlantic",
+        "Zipair"
+      ]
+    },
+    {
+      "name": "Dianne Feinstein International Terminal (Boarding Area G)",
+      "status": "Active. United international hub.",
+      "airlines": [
+        "United Airlines",
+        "Air China",
+        "Air New Zealand",
+        "ANA",
+        "Lufthansa",
+        "SWISS"
+      ]
     }
   ],
   "runways": [
@@ -217,43 +283,57 @@
       }
     }
   },
-  "parkingRates": "On-airport: Domestic Garage $39/day, International Garage $37/day, Long-Term Garage $27/day, ParkFAST $60/day, ParkVALET $45/day. Off-site: from $8/day with free shuttle. Cell Phone Waiting Lot: free (up to 60 minutes). BART from downtown SF: $8.95 one-way (~30 min).",
+  "parkingRates": "On-airport: Domestic Garage $41/day, International Garage $37/day, Long-Term Garage $27/day, ParkFAST $70/day, ParkVALET $45/day (drop-off at Grand Hyatt at SFO). Booking Long-Term online is about $25/day. Off-site: from about $9/day; most Triply hotel lots at SFO have no shuttle (rideshare each way), and Best Western Grosvenor runs one only 5:00-10:15 AM and 5:00-10:25 PM. Cell Phone Waiting Lot: free (up to 60 minutes). BART from downtown SF: $8.95 one-way (~30 min).",
   "onAirportParking": {
     "domesticGarage": {
-      "rate": "$2 per 15 minutes",
-      "dailyMax": 39,
+      "rate": "$4 per 30 minutes",
+      "dailyMax": 41,
       "terminals": "Terminal 1, 2, 3 (connected via walkways)",
       "heightClearance": "6'6\" max",
       "features": "Direct elevator access to terminals. EV charging available in Green Vehicle Parking Zones."
     },
     "internationalGarage": {
-      "rate": "$2 per 15 minutes",
+      "rate": "$4 per 30 minutes",
       "dailyMax": 37,
+      "lastVerified": "2026-11-10",
+      "source": "https://parking.flysfo.com/book/SFO/Parking",
+
       "terminals": "International Terminal (Boarding Areas A & G)",
       "heightClearance": "8'2\" max",
       "features": "Direct access to International Terminal. EV charging in Green Vehicle Parking Zones."
     },
     "longTermGarage": {
-      "rate": "$2 per 15 minutes",
+      "rate": "$4 per 30 minutes",
       "dailyMax": 27,
+      "onlineRate": "about $25/day booked online ($175 for 7 days vs $189 drive-up)",
+      "lastVerified": "2026-11-10",
+      "source": "https://parking.flysfo.com/book/SFO/Parking",
+
       "address": "794 South Airport Boulevard, San Francisco, CA 94128",
       "connection": "Free AirTrain Blue Line to all terminals (Level 5 access)",
       "heightClearance": "Garage 1: 6'10\" max, Garage 2: 8'2\" max",
       "features": "Most affordable on-airport option. Best for trips of 3+ days."
     },
     "parkFast": {
-      "dailyMax": 60,
+      "dailyMax": 70,
+      "lastVerified": "2026-11-10",
+      "source": "https://parking.flysfo.com/book/SFO/Parking",
+
       "terminals": "Domestic terminals",
       "features": "Premium reserved spots closest to terminal entrances. Guaranteed spot."
     },
     "parkValet": {
       "dailyMax": 45,
-      "features": "Drop off your car at the terminal curbside, valet parks it for you. No online reservations."
+      "lastVerified": "2026-11-10",
+      "source": "https://parking.flysfo.com/book/SFO/Parking",
+      "features": "Drop off and pick up at the Grand Hyatt at SFO, connected to all terminals by AirTrain. Bookable online, 24/7."
     },
     "cellPhoneLot": {
-      "location": "North Access Road, near airport entrance",
+      "location": "North McDonnell Rd. and San Bruno Ave., next to the Long-Term Parking facility, about five minutes from the terminals",
       "cost": "Free",
-      "rules": "Maximum 60 minutes. Driver must remain with vehicle."
+      "rules": "Maximum 60 minutes. Driver must remain with vehicle.",
+      "hours": "Closed 1:00 a.m. to 5:00 a.m.",
+      "source": "https://www.flysfo.com/passengers/ground-transportation/cell-phone-waiting-lot"
     }
   },
   "evCharging": {
@@ -261,51 +341,40 @@
     "garageStations": {
       "internationalGarageA": {
         "level2Stalls": "4 stalls (near Terminal walkway)",
-        "level7Stalls": "6 stalls (near AirTrain terminal)",
-        "totalStalls": 10
+        "level7Stalls": "15 stalls (near AirTrain terminal)",
+        "totalStalls": 19
       },
       "internationalGarageG": {
-        "level1Stalls": "6 stalls (Level 1, near elevators)",
+        "level1Stalls": "8 stalls (Level 1, near the elevators)",
         "level3Stalls": "4 stalls (near Terminal walkway)",
-        "level7Stalls": "6 stalls (near AirTrain terminal)",
-        "totalStalls": 16
-      },
-      "longTermGarage": {
-        "levels2to6": "6 Level 1 stalls per floor near elevators (30 total)",
-        "level5Extra": "4 additional Level 1 stalls",
-        "totalStalls": 34,
-        "note": "Level 2 ChargePoint stations also available — 4th floor of Garage 2 has up to 104 ports"
-      },
-      "domesticGarage": {
-        "level1Stalls": "25 stalls distributed near elevator lobbies",
+        "level7Stalls": "13 stalls (near AirTrain terminal)",
         "totalStalls": 25
       },
+      "longTermGarage": {
+        "levels2to6": "Garage 1: 6 stalls on each floor, Levels 2 through 6 (30 total)",
+        "totalStalls": 144,
+        "note": "Garage 2: 18 stalls on each floor, Levels 2 through 6, plus 24 stalls on Level 1 (114 total)"
+      },
+      "domesticGarage": {
+        "level1Stalls": "60 stalls on Level 1, next to the elevator lobbies in each section",
+        "totalStalls": 60
+      },
       "surfaceLot": {
-        "stalls": "Level 1 charging adjacent to Bus Stops 5, 7, and 8"
+        
       },
       "parkValetService": {
-        "location": "Level 4 of Domestic Garage — plug-in EV charging for valet customers"
+        "location": "SFO Valet at Grand Hyatt at SFO (hotel entrance); book Valet Parking with EV Charging"
       }
     },
-    "totalEstimatedPorts": "85+ Level 1/Level 2 ports across all garages, plus 104 ChargePoint Level 2 ports in Long-Term Garage 2",
+    "totalEstimatedPorts": "248 plug-in stalls across the public garages: International Garage A 19, International Garage G 25, Long-Term Garage 144, Domestic Garage 60",
     "chargingTypes": {
-      "level1": "Standard 120V outlet — bring your own cable. Adds ~4-5 miles of range per hour.",
-      "level2": "240V ChargePoint stations — J1772 connector. Adds ~25 miles of range per hour."
+      
     },
     "cost": "Free with paid parking. No separate charging fee.",
     "findStations": "Search 'SFO' on chargepoint.com or ChargePoint app for real-time availability",
     "skychargerHub": {
-      "status": "Under development (lease awarded 2025)",
-      "ports": "24 DC fast-charging ports at 400 kW",
-      "hardware": "Kempower — 12 Power Cabinets and 24 Satellite dispensers with dynamic power distribution",
-      "targetUsers": "Electric rideshare drivers (Uber/Lyft), airport guests, and general public",
-      "chargeTime": "15-30 minutes for meaningful range",
-      "amenities": "Convenience store on-site",
-      "access": "24/7",
-      "partners": "Burns & McDonnell (engineering/construction), Kempower (hardware)",
-      "context": "Supports California's Clean Miles Standard — 90% of Uber/Lyft miles must be EV by 2030"
-    },
-    "dcFastCharging": "No public DC fast charging currently at SFO garages. The Skycharger Hub (24 ports, 400 kW) will be the first when completed."
+      
+    }
   },
   "luggageStorage": {
     "onAirport": {
@@ -323,56 +392,7 @@
       "additionalServices": "Bag wrapping, travel insurance, passport photos, notary public, photocopies, faxing, showers",
       "booking": "No pre-booking required — walk-in only",
       "phone": "Check flysfo.com for current number"
-    },
-    "offSiteAlternatives": [
-      {
-        "name": "Bounce (formerly usebounce.com)",
-        "website": "bounce.com",
-        "ratePerBag": "From $5.90/day",
-        "locations": "Partner shops and hotels near SFO and in downtown SF",
-        "insurance": "Up to $10,000 per bag",
-        "booking": "Online booking required — app or website",
-        "hours": "Varies by location (many open 7 AM - 10 PM)"
-      },
-      {
-        "name": "LuggageHero",
-        "website": "luggagehero.com",
-        "ratePerBag": "From $1.49/hour or $7.39-$9.95/day",
-        "locations": "1000+ partner locations in San Francisco (hotels, shops, cafes)",
-        "insurance": "Up to $3,000 per bag included",
-        "booking": "Online — book now, pay later",
-        "hours": "Varies by location",
-        "note": "Hourly pricing is unique — good for short layovers"
-      },
-      {
-        "name": "Radical Storage",
-        "website": "radicalstorage.com",
-        "ratePerBag": "$6.00/day flat rate (all bag sizes)",
-        "locations": "Multiple partner locations in San Francisco",
-        "insurance": "Up to $3,000 per bag",
-        "booking": "Online booking",
-        "hours": "Varies by location"
-      },
-      {
-        "name": "Vertoe",
-        "website": "vertoe.com",
-        "ratePerBag": "From $5.95/day",
-        "locations": "1000+ locations including near SFO",
-        "insurance": "Up to $5,000 per bag",
-        "booking": "Online booking — guaranteed space",
-        "hours": "Varies by location"
-      },
-      {
-        "name": "Nannybag",
-        "website": "nannybag.com",
-        "ratePerBag": "From $2.50/day",
-        "locations": "Partner businesses and hotels near SFO and throughout SF",
-        "insurance": "Included (amount varies)",
-        "booking": "Online booking",
-        "hours": "Varies by location"
-      }
-    ],
-    "comparison": "Airport Travel Agency ($3-$15/day) is convenient but limited to International Terminal hours. Off-site services like Nannybag ($2.50/day) and LuggageHero ($1.49/hr) are cheaper but require travel to partner locations in the city. For quick airport layovers, the on-airport option is most practical."
+    }
   },
   "petReliefAreas": {
     "overview": "SFO has 7+ designated pet relief areas: outdoor pre-security areas at Terminals 1, 2, and 3, plus indoor post-security areas in all four terminals. All are open 24 hours, handicap accessible, and provide water bowls and waste bags.",
@@ -491,7 +511,7 @@
       },
       {
         "name": "American Express Centurion Lounge",
-        "location": "Level 2, post-security",
+        "location": "Terminal 2, Concourse D (temporary location)",
         "hours": "5:00 AM - 11:00 PM daily",
         "access": {
           "membership": "Not required — card-based access",
@@ -648,17 +668,13 @@
     "customerServiceNumber": "(650) 821-8211 (SFO Airport Information)"
   },
   "securityAndScreening": {
-    "provider": "Covenant Aviation Security (private contractor under TSA oversight — SFO does NOT use federal TSA screeners)",
+    "provider": "VMD Corp (a private company under contract with TSA) screens passengers and bags at SFO",
     "standardWaitTimes": {
-      "average": "15-25 minutes",
-      "peakHours": "20-30 minutes (6-9 AM and 4-7 PM)",
-      "offPeak": "Under 15 minutes",
-      "bestTimes": "5:00-6:00 AM (early morning) and 2:00-4:00 PM (mid-afternoon)"
+      
     },
     "tsaPreCheck": {
       "available": true,
       "terminals": ["Harvey Milk Terminal 1", "Terminal 2", "Terminal 3", "International Terminal"],
-      "avgWaitTime": "~2 minutes (roughly half of standard line)",
       "benefits": "No need to remove shoes, light outerwear, belts; keep laptops and 3-1-1 liquids in carry-on",
       "cost": "$78 for 5-year enrollment (or $85 via TSA direct)"
     },
@@ -666,12 +682,12 @@
       "available": true,
       "annualCost": "$209/year (discounts for Delta SkyMiles members, United MileagePlus members)",
       "locations": [
-        {"terminal": "International Terminal, A Gates", "hours": "6:00 AM - 10:00 PM"},
+        {"terminal": "International Terminal, A Gates", "hours": "7:00 AM - 9:30 PM"},
         {"terminal": "Harvey Milk Terminal 1, B Gates", "hours": "4:00 AM - 11:00 PM"},
-        {"terminal": "Terminal 2, D Gates", "hours": "5:00 AM - 9:00 PM"},
+        {"terminal": "Terminal 2, D Gates", "hours": "4:30 AM - 10:00 PM"},
         {"terminal": "Terminal 3, E & F Gates (Checkpoint F1)", "hours": "4:00 AM - 12:00 AM"},
         {"terminal": "Terminal 3, E & F Gates (Checkpoint F3)", "hours": "4:00 AM - 12:00 AM"},
-        {"terminal": "International Terminal, G Gates", "hours": "6:00 AM - 10:00 PM"}
+        {"terminal": "International Terminal, G Gates", "hours": "6:00 AM - 9:00 PM"}
       ],
       "howItWorks": "Biometric verification (fingerprint + iris scan) lets you skip the ID check line and go directly to physical screening"
     },
@@ -691,21 +707,17 @@
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "busyPeriods": "2.5+ hours before departure (especially during 2026 construction/FAA restrictions)"
+      "busyPeriods": "At least 2 hours before domestic and 3 hours before international flights (TSA holiday advice)"
     }
   },
   "peakTravelTimes": {
-    "busiestHours": [
-      "6:00-9:00 AM (morning departure bank — heaviest security queues)",
-      "4:00-7:00 PM (afternoon and early-evening peak)"
-    ],
     "busiestDays": ["Monday", "Thursday", "Friday", "Sunday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Summer (June-August) is the heaviest season and coincides with peak marine-layer fog delays. Thanksgiving week and the Christmas/New Year stretch are the busiest periods of the year. SFO also sees sharp business-travel spikes around major Bay Area conferences. In 2026 the permanent FAA parallel-approach restriction and the runway 1R closure (March 30 - October 2, 2026) compound congestion during all of these periods.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5+ hours during holidays, summer fog season, and the 2026 construction/FAA restriction period"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA holiday advice)"
     }
   },
   "weatherAndDelays": {
@@ -810,15 +822,14 @@
       "dailyRate": 11.54,
       "parkingType": "Outdoor Self-Park",
       "amenities": ["Security", "24/7 Front Desk", "Restaurant"],
-      "shuttleInfo": "No Shuttle. Guests must arrange their own transportation (Uber/Lyft) to and from the airport.",
+      "shuttleInfo": "No shuttle. Guests arrange their own transportation (Uber/Lyft) to and from the airport.",
       "freeCancellation": true,
       "notes": "Budget option. Hotel parking lot available to non-guests.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 432,
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
-      "rateSpreadPct": 23.4
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Travelodge SFO Airport Parking",
@@ -835,7 +846,7 @@
       "knownCoupons": [],
       "notes": "Budget-friendly option with strong reviews. Hotel parking lot.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Aloft Westin SFO Airport Parking",
@@ -852,7 +863,7 @@
       "knownCoupons": [],
       "notes": "Closest off-site lot at 0.8 mi. Best seller on multiple platforms. Minimum 2-day booking.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Burlingame Airport Parking",
@@ -865,7 +876,7 @@
       "knownCoupons": [],
       "notes": "Mid-range option in Burlingame.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Hyatt Regency SFO Parking",
@@ -878,7 +889,7 @@
       "knownCoupons": [],
       "notes": "Hotel parking with upscale amenities. Park-sleep-fly packages available (5 days self-parking included with overnight stay).",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Westin SFO Parking",
@@ -895,7 +906,7 @@
       "knownCoupons": [],
       "notes": "Close proximity (0.9 mi). Frequently sells out — book in advance. Minimum 2-day booking.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Park N Fly SFO",
@@ -912,7 +923,7 @@
       "knownCoupons": [],
       "notes": "Highest-rated SFO lot (5.0/5 with 971 reviews). Premium pricing but excellent service. Established airport parking operator with locations nationwide.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Crowne Plaza SFO Parking",
@@ -925,7 +936,7 @@
       "knownCoupons": [],
       "notes": "Premium hotel parking. Park-sleep-fly packages available (7 days complimentary parking with overnight stay). Highest off-site rate — only worth it with hotel package.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Best Western Grosvenor Hotel (SFO)",
@@ -945,9 +956,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 111). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Hampton Inn (SFO)",
@@ -966,9 +977,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 55). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Courtyard San Francisco Airport (SFO)",
@@ -987,9 +998,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 400). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Home2Suites by Hilton (SFO)",
@@ -1009,12 +1020,12 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 44). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     }
   ],
-  "shuttleInfo": "All off-site lots include free shuttle service to SFO terminals. On-airport Long-Term Garage connects via free AirTrain Blue Line (24/7 service, every 4 minutes). Rental Car Center also connected via AirTrain Blue Line.",
+  "shuttleInfo": "Most off-site hotel lots sold on Triply at SFO have no shuttle (rideshare each way); Best Western Grosvenor runs a shuttle 5:00-10:15 AM and 5:00-10:25 PM only. On-airport Long-Term Garage connects via free AirTrain Blue Line (24/7 service, every 4 minutes). Rental Car Center also connected via AirTrain Blue Line.",
   "distanceFromCity": "12 miles south of downtown San Francisco, roughly 25-45 min by car depending on US-101 traffic. BART takes ~30 minutes.",
   "keyDistances": {
     "toDowntownSF": "~12 miles, 25-45 min by car, ~30 min by BART",
@@ -1031,11 +1042,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "stayparktravel.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
-    "valetParking": "$3-5 at drop-off, $3-5 at pickup",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
+    "valetParking": "$2-5 (tip when the car is returned to you)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app tipping, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag"
+    "rideshare": "In-app tipping, typically 15-20%",
+    "skycap": "$1-2 per bag"
   },
   "savingsComparison": {
     "scenario": "5-day trip",
@@ -1087,7 +1098,7 @@
       "securityWaitTimes": "https://www.flysfo.com/passengers/security-screening",
       "lounges": "https://www.flysfo.com/services-amenities/airport-lounges",
       "petRelief": "https://www.flysfo.com/services-amenities/pet-relief-areas",
-      "evCharging": "https://www.flysfo.com/parking/electric-vehicle-charging",
+      "evCharging": "https://www.flysfo.com/passengers/parking/plugin-electric-car",
       "wifi": "https://www.flysfo.com/services-amenities/wifi",
       "luggageStorage": "https://www.flysfo.com/services-amenities/luggage-storage"
     },
@@ -1145,6 +1156,44 @@
     "comprehensiveGuides": {
       "upgradedPoints": "https://upgradedpoints.com/travel/airports/san-francisco-sfo-airport/",
       "wikipedia": "https://en.wikipedia.org/wiki/San_Francisco_International_Airport"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://www.bart.gov/tickets/calculator",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.flysfo.com/passengers/flight-info/airlines-sfo",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://www.flysfo.com/passengers/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flysfo.com/passengers/parking/plugin-electric-car",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flysfo.com/passengers/ground-transportation/cell-phone-waiting-lot",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.flysfo.com/passengers/flight-info/check-in-security",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.flysfo.com/passengers/flight-info/check-in-security",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00023234&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

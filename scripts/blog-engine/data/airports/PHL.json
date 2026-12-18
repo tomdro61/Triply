@@ -1,7 +1,7 @@
 {
   "code": "PHL",
   "fullName": "Philadelphia International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Philadelphia, Pennsylvania — 7 miles southwest of downtown Philadelphia (Center City)",
     "iataCode": "PHL",
@@ -38,50 +38,77 @@
   "terminals": [
     {
       "name": "Terminal A-East",
-      "status": "Active — 12 gates. American Airlines domestic and pre-clearance international flights.",
-      "airlines": ["American Airlines"],
+      "status": "Active. 12 gates. American Airlines domestic and pre-clearance international flights.",
+      "airlines": [
+        "American Airlines",
+        "Aeromexico"
+      ],
       "gates": "A2-A4, A6, A6A, A7, A9-A13",
       "notes": "Handles American Airlines domestic flights and international services from countries with US Customs pre-clearance (Canada, Ireland). Admirals Club lounge located in terminal. Connected to Terminal A-West post-security."
     },
     {
       "name": "Terminal A-West",
-      "status": "Active — 13 gates. Primary international terminal.",
-      "airlines": ["Aer Lingus", "American Airlines", "British Airways", "Condor", "Icelandair", "Qatar Airways"],
+      "status": "Active. 13 gates. Primary international terminal.",
+      "airlines": [
+        "Aer Lingus",
+        "American Airlines",
+        "British Airways",
+        "Discover Airlines",
+        "Lufthansa",
+        "Qatar Airways"
+      ],
       "gates": "A14-A26",
       "notes": "Main international terminal for transatlantic flights. Home to the new American Airlines Flagship Lounge and Admirals Club (opened May 2025, 13,750 sq ft combined, between gates A15-A16). British Airways Galleries Club Lounge also located here. Some domestic American Airlines flights operate from A-West."
     },
     {
       "name": "Terminal B",
-      "status": "Active — 15 gates. American Airlines domestic operations.",
-      "airlines": ["American Airlines"],
+      "status": "Active. 15 gates. American Airlines domestic operations.",
+      "airlines": [
+        "American Airlines"
+      ],
       "gates": "B1-B16 (except B12)",
       "notes": "Dedicated to American Airlines mainline domestic flights. B/C connector houses an Admirals Club lounge. Connected to Terminal C post-security."
     },
     {
       "name": "Terminal C",
-      "status": "Active — 14 gates. American Airlines domestic operations.",
-      "airlines": ["American Airlines"],
+      "status": "Active. 14 gates. American Airlines domestic operations.",
+      "airlines": [
+        "American Airlines"
+      ],
       "gates": "C18-C31",
       "notes": "American Airlines mainline domestic flights. Connected to both Terminal B and Terminal D post-security. Part of the core American Airlines hub complex."
     },
     {
       "name": "Terminal D",
-      "status": "Active — 16 gates. Multi-carrier terminal.",
-      "airlines": ["Air Canada", "Alaska Airlines", "Delta Air Lines", "United Airlines"],
+      "status": "Active. 16 gates. Multi-carrier terminal. Alaska, JetBlue and Sun Country check in at Terminal E, then board here.",
+      "airlines": [
+        "Air Canada",
+        "Alaska Airlines",
+        "Delta Air Lines",
+        "JetBlue",
+        "Sun Country Airlines",
+        "United Airlines"
+      ],
       "gates": "D1-D16",
       "notes": "Home to non-American carriers including Delta, United, Alaska, and Air Canada. Delta Sky Club lounge located here. New exterior facade with energy-efficient windows being installed as part of 2026 upgrades. New glass exit corridor lanes installed August 2025."
     },
     {
       "name": "Terminal E",
-      "status": "Active — 17 gates. Low-cost and Southwest operations.",
-      "airlines": ["Frontier Airlines", "JetBlue Airways", "Southwest Airlines", "Spirit Airlines"],
+      "status": "Active. 17 gates. Low-cost and Southwest operations. Also check-in for Alaska, JetBlue and Sun Country.",
+      "airlines": [
+        "Allegiant Air",
+        "Frontier Airlines",
+        "Southwest Airlines"
+      ],
       "gates": "E1-E17",
       "notes": "Hub for low-cost carriers and Southwest Airlines. Spirit ticketing is in Terminal D but gates are in Terminal E. New 1,900 sq ft restroom set with adult changing tables, lactation suites, and service animal relief areas installed for 2026. Shared D/E security checkpoint."
     },
     {
       "name": "Terminal F",
-      "status": "Active — 38 gates. Regional operations.",
-      "airlines": ["American Eagle (Envoy Air, PSA Airlines, Piedmont Airlines, Republic Airways)", "Contour Airlines"],
+      "status": "Active. 38 gates. Regional operations.",
+      "airlines": [
+        "American Eagle"
+      ],
       "gates": "F1-F39 (except F8)",
       "notes": "Largest terminal by gate count. Dedicated to regional operations (American Eagle feeders). Three concourses: F1-F9, F10-F23, F24-F39. Admirals Club above food court. Food court, art exhibits, Mamava Pod, massage chairs, and passenger lounge area by gate F30."
     }
@@ -95,7 +122,7 @@
       "description": "SEPTA Regional Rail Airport Line with 4 stations on airport property: Terminal B, Terminal C/D, Terminal E/F, and Eastwick. Direct service to Center City (30th Street, Suburban, Jefferson stations) and Temple University.",
       "stationName": "Airport Terminal B, Airport Terminal C-D, Airport Terminal E-F, Eastwick",
       "operator": "SEPTA (Southeastern Pennsylvania Transportation Authority)",
-      "fare": "$5.00 to Center City (SEPTA Key or contactless). $7.00 if paying on board. Zone-based pricing for further destinations ($8.75+ for outer zones).",
+      "fare": "$8.75 to Center City (SEPTA Key, contactless or Quick Trip). $11.00 if paying on board. $5.00 to Eastwick ($7.00 on board). Same fares toward the airport.",
       "hours": "Approximately 4:45 AM to 11:45 PM daily",
       "frequency": "Every 30 minutes",
       "accessFromTerminal": "Follow signs to 'Ground Transportation' then 'Regional Rail.' Stations are located directly below or adjacent to terminals — no shuttle required.",
@@ -105,7 +132,7 @@
         "toJeffersonStation": "~25-30 minutes (Center City east, Convention Center)",
         "toTempleUniversity": "~35-40 minutes"
       },
-      "competitorNote": "At $5.00, the SEPTA Airport Line is the cheapest option from PHL to Center City — significantly cheaper than the $30-40 taxi/rideshare fare. 25-minute travel time is competitive with driving (which can take 20-45 min depending on I-95 traffic). Runs every 30 minutes, so plan accordingly."
+      "competitorNote": "At $8.75, the SEPTA Airport Line is the cheapest option from PHL to Center City, significantly cheaper than the $30-40 taxi/rideshare fare. 25-minute travel time is competitive with driving (which can take 20-45 min depending on I-95 traffic). Runs every 30 minutes, so plan accordingly."
     },
     "amtrak": {
       "description": "Amtrak intercity rail at 30th Street Station, accessible via SEPTA Airport Line (~20-25 min ride)",
@@ -159,84 +186,88 @@
     },
     "hotelShuttles": "Many nearby hotels in Essington, Tinicum Township, and along I-95 offer complimentary airport shuttle service. Check with your hotel before booking."
   },
-  "parkingRates": "On-airport: Garage upper levels $20/day, Short-term ground level $38/day, Economy Lot $15/day. Off-site: from ~$6.50/day with shuttle. Managed by the Philadelphia Parking Authority (PPA).",
+  "parkingRates": "On-airport (phl.org, checked 2026-11-10): Garages (upper levels) $32/day max, Short-term (ground level) $54/day max, both $5 up to 30 min and $28 up to 4 hours; Economy Lot $18/day flat; Garage C currently closed for upgrades. Off-site: from ~$6.50/day with shuttle. Managed by the Philadelphia Parking Authority (PPA).",
   "onAirportParking": {
     "garageA": {
       "name": "Garage A",
-      "rate": "$3.00 per 30 min (upper levels)",
+      "rate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $32 up to 24 hrs (upper levels)",
       "dailyMax": 32,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.phl.org/parking/garages",
-      "shortTermRate": "$3.00 per 30 min (ground level)",
-      "shortTermDailyMax": 38,
+      "shortTermRate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $54 up to 24 hrs (ground level)",
+      "shortTermDailyMax": 54,
       "serves": "Terminals A-East and A-West (American Airlines international, Aer Lingus, British Airways, Icelandair, Qatar Airways)",
-      "features": "Direct covered walkway to Terminal A. Ground level is short-term ($38/day max). Upper levels are long-term ($32/day max, verified 2026-09-15).",
+      "features": "Direct covered walkway to Terminal A. Ground level is short-term ($54/day max). Upper levels are long-term ($32/day max, verified 2026-11-10).",
       "note": "Best for international departures from Terminal A-West."
     },
     "garageB": {
       "name": "Garage B",
-      "rate": "$3.00 per 30 min (upper levels)",
+      "rate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $32 up to 24 hrs (upper levels)",
       "dailyMax": 32,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.phl.org/parking/garages",
-      "shortTermRate": "$3.00 per 30 min (ground level)",
-      "shortTermDailyMax": 38,
+      "shortTermRate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $54 up to 24 hrs (ground level)",
+      "shortTermDailyMax": 54,
       "serves": "Terminal B (American Airlines domestic)",
-      "features": "Direct covered walkway to Terminal B. Ground level is short-term ($38/day max). Upper levels are long-term ($32/day max, verified 2026-09-15)."
+      "features": "Direct covered walkway to Terminal B. Ground level is short-term ($54/day max). Upper levels are long-term ($32/day max, verified 2026-11-10)."
     },
     "garageC": {
+      "status": "Currently closed for upgrades (phl.org, 2026-11-10)",
       "name": "Garage C",
-      "rate": "$3.00 per 30 min (upper levels)",
+      "rate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $32 up to 24 hrs (upper levels)",
       "dailyMax": 32,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.phl.org/parking/garages",
-      "shortTermRate": "$3.00 per 30 min (ground level)",
-      "shortTermDailyMax": 38,
+      "shortTermRate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $54 up to 24 hrs (ground level)",
+      "shortTermDailyMax": 54,
       "serves": "Terminal C (American Airlines domestic)",
       "features": "Direct covered walkway to Terminal C. EV charging stations on Level 1 (2 ChargePoint stations, 4 ports). Ground level short-term, upper levels long-term.",
       "evCharging": "2 ChargePoint stations on Level 1 (FREE while parked — regular parking rates apply)"
     },
     "garageD": {
       "name": "Garage D",
-      "rate": "$3.00 per 30 min (upper levels)",
+      "rate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $32 up to 24 hrs (upper levels)",
       "dailyMax": 32,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.phl.org/parking/garages",
-      "shortTermRate": "$3.00 per 30 min (ground level)",
-      "shortTermDailyMax": 38,
+      "shortTermRate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $54 up to 24 hrs (ground level)",
+      "shortTermDailyMax": 54,
       "serves": "Terminal D (Delta, United, Alaska, Air Canada)",
       "features": "Direct covered walkway to Terminal D. EV charging stations on Level 1 (2 ChargePoint stations, 4 ports). Ground level short-term, upper levels long-term.",
       "evCharging": "2 ChargePoint stations on Level 1 (FREE while parked — regular parking rates apply)"
     },
     "garageEF": {
       "name": "Garage E/F",
-      "rate": "$3.00 per 30 min (upper levels)",
+      "rate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $32 up to 24 hrs (upper levels)",
       "dailyMax": 32,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://www.phl.org/parking/garages",
-      "shortTermRate": "$3.00 per 30 min (ground level)",
-      "shortTermDailyMax": 38,
+      "shortTermRate": "$5 up to 30 min, $7 up to 1 hr, $12 up to 2 hrs, $17 up to 3 hrs, $28 up to 4 hrs; $54 up to 24 hrs (ground level)",
+      "shortTermDailyMax": 54,
       "serves": "Terminals E and F (Southwest, Frontier, JetBlue, Spirit, American Eagle)",
       "features": "Serves both Terminal E and Terminal F. Direct covered walkway. Ground level short-term, upper levels long-term."
     },
     "economyLot": {
+      "lastVerified": "2026-11-10",
+      "source": "https://www.phl.org/parking/garages/economy-parking",
       "name": "Economy Parking Lot",
-      "rate": "$15.00 flat rate per 24 hours (includes all taxes and fees)",
-      "dailyMax": 15,
+      "rate": "$18.00 flat rate per 24 hours (includes all taxes and fees)",
+      "dailyMax": 18,
       "connection": "FREE 24/7 shuttle service to all PHL terminals",
       "shuttleFrequency": "Continuous loop — shuttles run frequently",
-      "features": "Best budget option for on-airport parking. Flat $15/day rate includes everything. Free shuttle to all terminals. EV charging available (3 stations, 6 ports — FREE).",
+      "features": "Best budget option for on-airport parking. Flat $18/day rate includes everything. Free shuttle to all terminals. EV charging available (3 stations, 6 ports — FREE).",
       "evCharging": "3 ChargePoint stations near toll plaza (FREE while parked — regular parking rates apply)",
-      "note": "The Economy Lot is the best value for on-airport parking at PHL. $15/day flat rate vs $20/day in garages. Shuttle runs 24/7."
+      "note": "The Economy Lot is the best value for on-airport parking at PHL. $18/day flat rate vs $32/day in garages. Shuttle runs 24/7."
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lot",
-      "location": "8500 Essington Avenue, Philadelphia, PA 19113",
+      "location": "On airport property, reached from the Arriving Flights roadway (GPS 39°52'40\"N, 75°14'50\"W)",
       "cost": "FREE",
       "capacity": 150,
       "rules": "For passenger pickup only. Driver must remain with vehicle. Less than 1 minute drive to baggage claim areas.",
       "access": "Accessible from both I-95 and Route 291. Follow signs for 'Cell Phone Waiting Lot' from Arriving Flights roadway.",
-      "phone": "(215) 683-9842"
+      "timeLimit": "30 minutes",
+      "source": "https://www.phl.org/to-and-from/meeting-passengers/cellphone-lot"
     },
     "evCharging": {
       "locations": [
@@ -245,8 +276,7 @@
         "Economy Lot near toll plaza (3 ChargePoint stations, 6 ports)"
       ],
       "totalPorts": "14 EV charging ports (7 stations)",
-      "cost": "FREE — EV charging is complimentary at PHL. Regular parking rates still apply.",
-      "note": "PHL offers FREE EV charging — a significant advantage over airports like MIA that charge $0.38/kWh. All stations are ChargePoint Level 2."
+      "cost": "FREE — EV charging is complimentary at PHL. Regular parking rates still apply."
     },
     "accessibleParking": "Accessible parking available on ground level and designated areas in all garages. Contact PPA Airport Operations at (215) 683-9842 for assistance.",
     "totalCapacity": "~12,000+ vehicles across all garages and the Economy Lot",
@@ -273,7 +303,7 @@
       "rating": "4.8/5",
       "notes": "#1 rated off-site PHL parking. 24/7 on-demand shuttle with professional drivers. Slightly pricier than competitors but consistently top-rated for service quality.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Spot North (PHL)",
@@ -290,7 +320,7 @@
       "freeCancellation": true,
       "notes": "National brand with consistent quality. Covered parking available (few off-site lots offer this). Premium tier gives priority pickup.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Spot South (PHL)",
@@ -307,7 +337,7 @@
       "freeCancellation": true,
       "notes": "Best for travelers coming from the south (Delaware, Maryland, South Jersey). Same national-brand quality as North location.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Expresspark South Lot (PHL)",
@@ -325,7 +355,7 @@
       "rating": "4.9/5",
       "notes": "98% 5-star Google rating — one of the highest-rated lots in the PHL market. Fast 2-minute shuttle. Competitive pricing.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Park N Jet (PHL)",
@@ -343,7 +373,7 @@
       "phone": "610-521-6247",
       "notes": "Note the one-time $10.11 surcharge and PHL Airport Access Fee on top of the daily rate. Factor this into total cost calculations for short stays.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Jet Stream Parking (PHL)",
@@ -360,7 +390,7 @@
       "freeCancellation": true,
       "notes": "Best budget option when pre-booked at $6.50/day. Walk-up rate is higher. 24/7 on-demand shuttle is a strong advantage at this price point.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Regal Philly Parking (PHL)",
@@ -376,9 +406,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 294). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Motel 6 (PHL)",
@@ -397,9 +427,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 113). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Red Carpet Inn Philadelphia Airport (PHL)",
@@ -417,9 +447,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 114). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "MS Parking Philly (PHL)",
@@ -441,9 +471,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 240). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "ARB Parking Philadelphia (PHL)",
@@ -463,9 +493,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 274). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Quality Inn Philadelphia Airport (PHL)",
@@ -486,7 +516,7 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 340). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
       "rateVerified": "2026-10-26"
     },
@@ -501,9 +531,9 @@
       "amenities": ["24/7 Front Desk", "Free Internet/Wifi", "Restaurant", "Fitness Center"],
       "paymentMethod": "Pay Online",
       "dailyRate": 9.96,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
@@ -526,47 +556,45 @@
     "competitiveAdvantage": "PHL's SEPTA Airport Line provides affordable ($5.00) direct rail service to Center City in ~25 minutes — no shuttle or transfer needed. For longer trips, Amtrak at 30th Street Station (reachable via SEPTA in ~20 min) connects PHL to NYC in 1h15m and DC in 1h45m via Acela. PHL's position on the Northeast Corridor makes train travel competitive with flying for regional trips."
   },
   "construction2026": {
-    "status": "$500 million capital improvement program underway in preparation for 2026 FIFA World Cup, MLB All-Star Game, and America's 250th anniversary celebrations.",
+    "status": "Transform PHL, a nearly $2 billion modernization program, is underway. Many passenger upgrades were finished for 2026, including remodeled restrooms, seating with charging, upgraded terminal exits and signage, and new automatic exit portals. Work continues on baggage and utility systems, sustainability and the airfield.",
     "projects": [
-      "Restroom Renovation Program — 30 restroom sets reconstructed + 2 new sets built. New Terminal E restroom (1,900 sq ft) features adjustable adult changing tables, lactation suites, and service animal relief areas.",
+      "Restroom Renovation Program: Phase 5 (8 restrooms, a lactation suite and a service animal relief area) was completed in August 2025. Phase 6 adds 8 more restroom sets and is scheduled for completion by the end of 2026.",
       "Terminal D/E Exterior Facade — New energy-efficient window system replacing old exterior. Modern appearance and improved insulation.",
       "Glass Exit Corridor Lanes — First opened in Terminal D (August 2025). Being expanded to other terminals. Improves passenger flow and security.",
       "Runway 9R-27L Resurfacing — $23 million project (70% FAA-funded). Completed 2024. Longest runway at 12,000 ft.",
-      "SEPTA Platform Rehabilitation — $13 million upgrade to airport rail stations.",
+      "SEPTA Airport Line Platform Upgrade: $15.5 million rebuild of the airport rail platforms with new LED lighting, heating and cooling, flooring and signage. Completed November 2024.",
       "Terminal Refresh — $16 million for new carpeting, tiles, signage, and cosmetic updates across all terminals.",
-      "FIFA World Cup Viewing Areas — Special terminal areas where passengers can watch World Cup matches live.",
       "Art Installations — New art and cultural exhibits throughout terminals celebrating Philadelphia's history."
     ],
-    "travelImpact": "Most construction is finishing by May 2026 ahead of the busy summer. Airport remains fully operational throughout. Some temporary detours may be in place. No major parking disruptions expected.",
+    "travelImpact": "Garage C is closed while PHL completes upgrades; use other parking and allow extra time. Restroom renovation (Phase 6) continues through the end of 2026. The airport remains fully operational.",
     "timeline": {
-      "restroomRenovation": "Rolling completion through Spring 2026",
+      "restroomRenovation": "Phase 6 (8 restroom sets) scheduled for completion by end of 2026",
       "facadeReplacement": "2026 completion",
-      "glassExitCorridors": "Phased rollout (Terminal D complete Aug 2025)",
-      "allUpgrades": "Target completion May 2026 before FIFA World Cup"
-    },
-    "fifaWorldCup2026": "Philadelphia is hosting 6 FIFA World Cup matches at Lincoln Financial Field in June-July 2026. An estimated 450,000+ visitors expected. PHL is the primary airport — expect significantly higher traffic. Book parking in advance."
+      "glassExitCorridors": "Phased rollout (Terminal D complete Aug 2025)"
+    }
   },
   "securityAndScreening": {
     "tsaPreCheck": {
-      "terminals": ["Terminal A-East", "Terminal D/E (shared checkpoint)"],
-      "note": "TSA PreCheck available at open checkpoint locations. As of 2026, only Terminal A-East and the shared D/E checkpoint are open. Checkpoints at A-West, C, and F are currently closed — passengers use open checkpoints and walk to their gates post-security."
+      "terminals": [
+        "Terminal A-East",
+        "Terminal C (TSA PreCheck only)",
+        "Terminal D/E"
+      ],
+      "note": "TSA PreCheck hours: Terminal A-East 4:15 AM-6:30 PM, Terminal C 4:15 AM-8:00 PM (PreCheck-only checkpoint), Terminal D/E 3:45 AM-8:00 PM. Checkpoints at A-West, B and F are also open daily, and every gate can be reached from any checkpoint."
     },
     "clear": {
-      "terminals": ["Available at select checkpoints"],
-      "note": "CLEAR lanes available to expedite identity verification before TSA screening."
+      "note": "CLEAR is not offered at PHL; it is not on CLEAR's list of airport locations."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in international arrivals (Terminal A-West). Mobile Passport Control (MPC) also available."
     },
     "standardWaitTimes": {
-      "average": "15-25 minutes",
-      "peakHours": "5:00-8:00 AM (morning departure bank), 11:00 AM-1:00 PM, 3:00-6:00 PM (evening departure bank)",
-      "tips": "With only 2 checkpoint locations currently open, lines can build up. Allow extra time. All terminals are connected post-security, so you can enter at any open checkpoint and walk to your gate."
+      "tips": "All terminals are connected after security, so you can use any open checkpoint and walk to your gate. PHL posts average waits for each checkpoint on phl.org."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours for Thanksgiving, Christmas, spring break, and 2026 FIFA World Cup match days"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA advice, per PHL Thanksgiving 2026)"
     }
   },
   "lounges": {
@@ -574,116 +602,120 @@
       {
         "name": "American Airlines Flagship Lounge",
         "location": "Terminal A-West, between gates A15 and A16",
-        "hours": "Based on flight schedules",
+        "hours": "4:30 AM to 10:30 PM daily",
         "access": "American Airlines First/Business Class on qualifying long-haul flights, AAdvantage Executive Platinum, Oneworld Emerald",
         "amenities": "13,750 sq ft combined space (with adjacent Admirals Club). Complimentary champagne greeting, panoramic runway views, six spa-style showers, premium food and beverage, variety of seating options. Opened May 2025."
       },
       {
         "name": "American Airlines Admirals Club (A-West)",
         "location": "Terminal A-West, between gates A15 and A16 (adjacent to Flagship Lounge)",
-        "hours": "Based on flight schedules",
+        "hours": "4:30 AM to 10:30 PM daily",
         "access": "Admirals Club membership, Oneworld Emerald/Sapphire, AAdvantage Executive Platinum/Platinum Pro, Citi/AAdvantage Executive card",
         "amenities": "Complimentary food, beverages, bar, WiFi, workspaces. Part of the new 13,750 sq ft dual-lounge facility opened May 2025."
-      },
-      {
-        "name": "British Airways Galleries Club Lounge",
-        "location": "Terminal A-West",
-        "access": "British Airways Club World/First, Oneworld Emerald/Sapphire on BA flights",
-        "amenities": "Food, drinks, WiFi, workspaces."
       }
     ],
     "terminalAEast": [
-      {
-        "name": "American Airlines Admirals Club (A-East)",
-        "location": "Terminal A-East",
-        "access": "Admirals Club membership, Oneworld Emerald/Sapphire, qualifying AAdvantage status, Citi/AAdvantage Executive card",
-        "amenities": "Complimentary food, drinks, bar, WiFi, workspaces."
-      }
+      
     ],
     "terminalBC": [
       {
         "name": "American Airlines Admirals Club (B/C Connector)",
-        "location": "B/C Connector, between Terminals B and C",
+        "location": "B/C Connector, third floor",
         "access": "Admirals Club membership, Oneworld Emerald/Sapphire, qualifying AAdvantage status, Citi/AAdvantage Executive card",
-        "amenities": "Complimentary food, drinks, bar, WiFi, workspaces."
+        "amenities": "Complimentary food, drinks, bar, WiFi, workspaces.",
+        "hours": "4:30 AM to 9:00 PM daily"
       }
     ],
     "terminalD": [
       {
         "name": "Delta Sky Club",
-        "location": "Terminal D",
+        "location": "D/E Connector",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
-        "amenities": "Full-service bar, food, shower facilities, WiFi, workspaces."
+        "amenities": "Full-service bar, food, shower facilities, WiFi, workspaces.",
+        "hours": "4:30 AM to 7:15 PM daily"
+      },
+      {
+        "name": "United Club",
+        "location": "C/D Connector",
+        "hours": "5:00 AM to 7:30 PM daily",
+        "access": "United Club members and eligible passengers"
       }
     ],
     "terminalF": [
       {
         "name": "American Airlines Admirals Club (F)",
-        "location": "Terminal F, above food court",
+        "location": "Terminal F, second floor above the food court",
         "access": "Admirals Club membership, Oneworld Emerald/Sapphire, qualifying AAdvantage status, Citi/AAdvantage Executive card",
-        "amenities": "Complimentary food, drinks, bar, WiFi, workspaces. Located above the Terminal F food court."
+        "amenities": "Complimentary food, drinks, bar, WiFi, workspaces. Located above the Terminal F food court.",
+        "hours": "7:00 AM to 8:30 PM daily"
       }
     ],
     "other": [
       {
-        "name": "Chase Sapphire Lounge by The Club (coming)",
-        "location": "TBD",
+        "name": "Chase Sapphire Lounge by The Club",
+        "location": "D/E Connector",
         "access": "Chase Sapphire Reserve cardholders, Priority Pass",
-        "amenities": "Premium food, cocktails, WiFi, workspaces. Part of Chase's airport lounge expansion program."
+        "amenities": "Premium food, cocktails, WiFi, workspaces. Part of Chase's airport lounge expansion program.",
+        "hours": "5:00 AM to 10:00 PM daily"
       },
       {
         "name": "Minute Suites",
-        "location": "Terminal B/C Connector",
-        "access": "Paid walk-ins, hourly rates",
-        "amenities": "Private suites with daybed, workstation, TV. By-the-hour rest pods for napping or working between flights."
+        "location": "Terminal A/B Link, past security",
+        "access": "Hourly fee. Priority Pass accepted.",
+        "amenities": "Private suites with daybed, workstation, TV. By-the-hour rest pods for napping or working between flights.",
+        "hours": "Open 24 hours"
       }
     ]
   },
   "wifi": {
-    "networkName": "PHL Free WiFi",
+    "networkName": "PHL free Wi-Fi",
     "cost": "Free",
-    "coverage": "All terminals and concourses"
+    "coverage": "All terminals and concourses",
+    "note": "Provided by AT&T. Free every day with no data limits."
   },
   "evCharging": {
     "garageC": {
       "chargers": 2,
       "ports": 4,
       "location": "Level 1",
-      "type": "ChargePoint Level 2",
       "cost": "FREE (regular parking rates still apply)"
     },
     "garageD": {
       "chargers": 2,
       "ports": 4,
       "location": "Level 1",
-      "type": "ChargePoint Level 2",
       "cost": "FREE (regular parking rates still apply)"
     },
     "economyLot": {
       "chargers": 3,
       "ports": 6,
       "location": "Near toll plaza",
-      "type": "ChargePoint Level 2",
       "cost": "FREE (regular parking rates still apply)"
     },
     "totalPorts": "14 EV charging ports across 7 stations",
-    "note": "PHL offers FREE EV charging — a significant perk. Regular parking rates still apply ($15-20/day). Chargers are ChargePoint Level 2 stations. The Economy Lot has the most chargers (6 ports)."
+    "source": "https://www.phl.org/parking/garages"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT widely available on-site at PHL.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Center City Philadelphia, 30th Street Station area" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Philadelphia locations including Center City and Old City" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Center City, University City" }
-    ]
+    "onSite": "No. The airport does not provide luggage storage or lockers."
   },
   "petFacilities": {
-    "total": "Pet relief areas available in multiple terminals",
-    "locations": ["Terminal E — new service animal relief area (part of 2026 restroom renovation)", "Outdoor pet relief areas accessible from terminals"],
-    "note": "PHL has indoor and outdoor pet relief areas. The new Terminal E facility (2026) includes a dedicated service animal relief area."
+    "total": "16 animal relief areas: 9 inside the terminals and 7 outside",
+    "locations": [
+      "Terminal A-West, near Gate A-16",
+      "Terminal A-East, before the A-B connector",
+      "Terminal B, near the B side of the A-B walkway",
+      "Terminal C, near the C side of the C-D walkway",
+      "Terminal D, next to the United Club",
+      "Terminal D, next to Gate D-3",
+      "Terminal D, between Gates D-4 and D-5",
+      "Terminal E, near Gate E-1 across from Good 2 Go",
+      "Terminal F, just beyond the security checkpoint and the police stand",
+      "Outside on the Departing Flights Road: between Terminals A-West and A-East, between Terminal B/C ticketing and the Airport Communications Center, after Terminal E, and after Terminal F",
+      "Outside on the Arrivals side: next to Terminal A-East bag claim, Terminal B bag claim and Terminal E bag claim"
+    ],
+    "note": "PHL has animal relief areas inside every terminal near the gates, plus outdoor areas on the Departing Flights Road and outside the bag claim buildings."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (morning departure bank)", "11:00 AM-1:00 PM", "3:00-6:00 PM (evening departure bank)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday (morning)"],
     "seasonalPeak": "Summer (June-August) is the busiest season. 2026 will see extraordinary demand due to FIFA World Cup (6 matches in Philadelphia, June-July 2026), MLB All-Star Game, and America's 250th anniversary celebrations. Thanksgiving week and Christmas/New Year are also peak. Spring break (March-April) busy for family travel.",
@@ -691,7 +723,7 @@
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak periods and 2026 FIFA World Cup"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA advice, per PHL Thanksgiving 2026)"
     }
   },
   "weatherPatterns": {
@@ -699,8 +731,8 @@
     "commonDisruptions": "Winter snowstorms (December-March) are the primary disruption risk — nor'easters can shut down the airport for hours or cause widespread cancellations. Summer thunderstorms (June-August) can cause temporary ground stops. Fog in spring/fall occasionally delays morning flights.",
     "bestMonths": "September through November — comfortable temperatures, lower humidity, fall foliage season, moderate airport traffic",
     "worstMonths": "January-February (heaviest snow risk, coldest temperatures, nor'easter season)",
-    "winterNote": "PHL is in the I-95 snow corridor. Major nor'easters can dump 6-18 inches of snow and shut down air travel for 12-24 hours. PHL has robust de-icing operations but delays and cancellations are inevitable during major winter storms. Travel insurance recommended for winter travel.",
-    "summerThunderstorms": "June-August: afternoon thunderstorms are common, especially July-August. Usually 2-5 PM. Can cause 1-3 hour delays but rarely cancel flights. Morning flights are most reliable.",
+    "winterNote": "PHL is in the I-95 snow corridor. Major nor'easters can bring heavy snow and halt air travel. PHL has robust de-icing operations but delays and cancellations are inevitable during major winter storms. Travel insurance recommended for winter travel.",
+    "summerThunderstorms": "June-August: afternoon thunderstorms are common, especially July-August. Usually 2-5 PM. Can cause delays but rarely cancel flights. Morning flights are most reliable.",
     "note": "PHL's four-season climate means weather disruptions are most likely in winter (snow) and summer (thunderstorms). Spring and fall are the most reliable travel seasons."
   },
   "parkSleepFly": {
@@ -732,29 +764,29 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "airportparkingreservations.com", "buyreservations.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
     "onAirport": {
-      "garageParking": { "parkingCost": "$140 (7 × $20)", "totalEstimate": "$140" },
-      "shortTermGarage": { "parkingCost": "$266 (7 × $38)", "totalEstimate": "$266" },
-      "economyLot": { "parkingCost": "$105 (7 × $15)", "totalEstimate": "$105" }
+      "garageParking": { "parkingCost": "$224 (7 × $32)", "totalEstimate": "$224" },
+      "shortTermGarage": { "parkingCost": "$378 (7 × $54)", "totalEstimate": "$378" },
+      "economyLot": { "parkingCost": "$126 (7 × $18)", "totalEstimate": "$126" }
     },
     "offSiteWithShuttle": {
-      "jetStreamParking": { "parkingCost": "$45.50 (7 × $6.50 pre-booked)", "savingsVsGarage": "~$95 saved", "caveat": "24/7 on-demand shuttle" },
-      "expressparkSouthLot": { "parkingCost": "$90.65 (7 × $12.95)", "savingsVsGarage": "~$49 saved", "caveat": "24/7 shuttle, 98% 5-star rating" },
-      "smartPark": { "parkingCost": "$97.65 (7 × $13.95)", "savingsVsGarage": "~$42 saved", "caveat": "24/7 shuttle, #1 rated, luggage assistance" }
+      "jetStreamParking": { "parkingCost": "$45.50 (7 × $6.50 pre-booked)", "savingsVsGarage": "~$179 saved", "caveat": "24/7 on-demand shuttle" },
+      "expressparkSouthLot": { "parkingCost": "$90.65 (7 × $12.95)", "savingsVsGarage": "~$133 saved", "caveat": "24/7 shuttle, 98% 5-star rating" },
+      "smartPark": { "parkingCost": "$97.65 (7 × $13.95)", "savingsVsGarage": "~$126 saved", "caveat": "24/7 shuttle, #1 rated, luggage assistance" }
     },
     "publicTransit": {
-      "septaRoundTrip": { "costPerPersonRoundTrip": "$10.00", "travelTime": "~25 min to Center City", "note": "$5.00 per ride. Cheapest option for Center City-based travelers. No parking cost at all." },
+      "septaRoundTrip": { "costPerPersonRoundTrip": "$17.50", "travelTime": "~25 min to Center City", "note": "$8.75 per ride with SEPTA Key or contactless. Cheapest option for Center City-based travelers. No parking cost at all." },
       "rideshareRoundTrip": { "costForCouple": "$40-$70 (UberX Center City round trip)", "note": "Cheaper than 4+ days of garage parking if headed to Center City" }
     },
-    "keyDifference": "PHL offers solid off-site parking value — $6.50-13.95/day with shuttle vs $20/day in garages. The Economy Lot at $15/day is only $5 more than the cheapest off-site and avoids the shuttle. SEPTA at $5.00 per ride is unbeatable for Center City travelers. For travelers near 30th Street Station, SEPTA is the clear winner on both cost and convenience."
+    "keyDifference": "PHL offers solid off-site parking value — $6.50-13.95/day with shuttle vs $32/day in garages. The Economy Lot at $18/day flat is the cheapest on-airport option (free 24/7 shuttle). SEPTA at $5.00 per ride is unbeatable for Center City travelers. For travelers near 30th Street Station, SEPTA is the clear winner on both cost and convenience."
   },
   "uniqueFeatures": {
     "americanAirlinesNortheastHub": "PHL is American Airlines' primary hub in the Northeastern United States and its #1 European/transatlantic gateway. American accounts for approximately 50% of all PHL flight operations, with nonstop service to London, Dublin, Edinburgh, Madrid, Barcelona, Zurich, Athens, Rome, and more.",
@@ -846,6 +878,64 @@
       "philadelphiaInquirer": "https://www.inquirer.com/",
       "nbcPhiladelphia": "https://www.nbcphiladelphia.com/",
       "whyy": "https://whyy.org/"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://www.septa.org/fares/",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.phl.org/about/airlines",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://www.phl.org/parking/garages",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.phl.org/newsroom/upgrades_26",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.phl.org/at-phl/services-and-amenities/free-wifi",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.phl.org/faqs",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.phl.org/at-phl/services-and-amenities/petports",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.phl.org/at-phl/services-and-amenities/lounges-and-concierge-services",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.phl.org/parking/garages",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.phl.org/to-and-from/meeting-passengers/cellphone-lot",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.phl.org/flights/security-information/checkpoint-hours",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.phl.org/newsroom/Thanksgiving-2026",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00013739&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

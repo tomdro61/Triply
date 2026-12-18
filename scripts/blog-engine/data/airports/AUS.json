@@ -1,7 +1,7 @@
 {
   "code": "AUS",
   "fullName": "Austin-Bergstrom International Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Southeastern Austin, Texas — 5 miles southeast of downtown Austin, built on the former Bergstrom Air Force Base",
     "iataCode": "AUS",
@@ -30,27 +30,50 @@
     "founded": "May 23, 1999 (airport); September 19, 1942 (original Del Valle Airfield/Bergstrom AFB)",
     "hubCarriers": ["Southwest Airlines (focus city)", "Delta Air Lines (focus city)", "American Airlines (focus city)", "United Airlines (focus city)", "Allegiant Air (focus city)", "Frontier Airlines (focus city)"],
     "slotControlled": false,
-    "metroAccess": "Capital Metro Route 20 bus service from lower level outside baggage claim — $1.75 fare to downtown Austin in ~35 minutes. No rail service directly to airport.",
+    "metroAccess": "Capital Metro Route 20 bus service from lower level outside baggage claim, $1.25 fare to downtown Austin in ~35 minutes. No rail service directly to airport.",
     "internationalNote": "AUS offers limited but growing international service to Mexico (Aeromexico, VivaAerobus), Canada (Air Canada, WestJet), the UK (British Airways seasonal to London Heathrow), Netherlands (KLM seasonal to Amsterdam), and Germany (Lufthansa seasonal to Frankfurt)."
   },
   "terminals": [
     {
       "name": "Barbara Jordan Terminal",
-      "status": "Active — 34 gates (Gates 1-34). Primary and only active terminal as of April 2026. Named after Congresswoman Barbara Jordan in 2007. West Infill expansion (3 new gates + Checkpoint 4) completed February 2026.",
-      "airlines": ["Aeromexico", "Air Canada", "Alaska Airlines", "Allegiant Air", "American Airlines", "American Eagle", "British Airways (seasonal)", "Delta Air Lines", "Delta Connection", "Frontier Airlines", "JetBlue Airways", "KLM (seasonal)", "Lufthansa (seasonal)", "Southwest Airlines", "Spirit Airlines", "Sun Country Airlines", "United Airlines", "United Express", "VivaAerobus", "WestJet"],
+      "status": "Active. Gates 1-34. The only passenger terminal since the South Terminal closed; Allegiant and Frontier moved here.",
+      "airlines": [
+        "Aeromexico",
+        "Air Canada",
+        "Alaska Airlines",
+        "Allegiant Air",
+        "American Airlines",
+        "American Eagle",
+        "British Airways",
+        "Cayman Airways",
+        "Copa Airlines",
+        "Delta Air Lines",
+        "Delta Connection",
+        "Frontier Airlines",
+        "JetBlue Airways",
+        "KLM",
+        "Lufthansa",
+        "Porter Airlines",
+        "Southwest Airlines",
+        "Sun Country Airlines",
+        "United Airlines",
+        "United Express",
+        "Viva Aerobus",
+        "WestJet"
+      ],
       "gates": "1-34",
       "notes": "Single-terminal airport with all airlines under one roof. The 53-foot-high central marketplace features live music performances, local Austin restaurants, and shops. Built with Texas Pearl pink granite and extensive public art. Checkpoint 3 reopened early 2026 with expanded TSA lanes. Allegiant and Frontier relocated here from the South Terminal (which closed March 31, 2026). Delta Sky Club on mezzanine near Gate 4. American Airlines Admirals Club on mezzanine near Gate 22."
     },
     {
       "name": "South Terminal",
-      "status": "PERMANENTLY CLOSED — Ceased operations March 31, 2026. Site will be demolished for new midfield taxiways and future Concourse B construction.",
+      "status": "Permanently closed April 1, 2026. Its airlines moved to the Barbara Jordan Terminal.",
       "airlines": [],
       "gates": "N/A",
       "notes": "The South Terminal was a small, low-cost terminal that opened in 2017, serving Allegiant Air and Frontier Airlines. It permanently closed on March 31, 2026 as part of the Journey With AUS expansion program. Both carriers relocated to the Barbara Jordan Terminal. The site will be repurposed for critical airfield infrastructure."
     }
   ],
   "roads": ["SH 71 (Ben White Boulevard / Spirit of Texas Drive)", "US 183 (Ed Bluestein Boulevard)", "SH 130 (toll road — eastern bypass)", "Presidential Boulevard", "Emma Browning Avenue", "Interstate 35 (via SH 71)", "Burleson Road"],
-  "transit": ["Capital Metro Route 20 (Manor Road/Riverside — bus to downtown Austin, ~35 min, $1.75)", "Capital Metro Route 350 (Airport Blvd/Lamar — connects to North Austin)", "MetroRapid Route 803 (connects at Riverside — rapid bus to downtown/UT campus area)", "No direct rail service to airport (MetroRail Red Line does not extend to AUS)"],
+  "transit": ["Capital Metro Route 20 (Manor Road/Riverside, bus to downtown Austin, ~35 min, $1.25)", "Capital Metro Route 350 (Airport Blvd/Lamar — connects to North Austin)", "MetroRapid Route 803 (connects at Riverside — rapid bus to downtown/UT campus area)", "No direct rail service to airport (MetroRail Red Line does not extend to AUS)"],
   "neighborhoods": ["South Congress (SoCo)", "East Austin", "Riverside", "Downtown Austin", "Zilker", "Barton Hills", "Mueller", "Hyde Park", "University of Texas area", "Round Rock", "Cedar Park", "Pflugerville", "San Marcos", "Kyle", "Del Valle"],
   "authority": "City of Austin Department of Aviation",
   "groundTransportation": {
@@ -58,7 +81,7 @@
       "description": "Capital Metro Route 20 provides frequent bus service between AUS and downtown Austin. Bus stop is on the lower level (baggage claim) outside the terminal.",
       "operator": "Capital Metro",
       "route": "Route 20 (Manor Road/Riverside)",
-      "fare": "$1.75 single ride ($3.50 day pass). Payment: CapMetro app, contactless tap, cash.",
+      "fare": "$1.25 single ride ($2.50 day pass). Rises to $1.50 a ride with a $3.00 daily cap on January 10, 2027. Payment: Umo app, contactless tap, CapMetro reloadable fare card.",
       "hours": "24 hours a day, 7 days a week",
       "frequency": "Every 15 minutes during peak hours, every 30 minutes off-peak",
       "travelTimes": {
@@ -66,7 +89,7 @@
         "toRiverside": "~15 minutes",
         "toEastAustin": "~25 minutes"
       },
-      "competitorNote": "At $1.75, Route 20 is the cheapest ground transportation from AUS. The 35-minute ride to downtown competes with rideshare on cost but not speed (rideshare is ~15-20 minutes). Best for solo budget travelers."
+      "competitorNote": "At $1.25, Route 20 is the cheapest ground transportation from AUS. The 35-minute ride to downtown competes with rideshare on cost but not speed (rideshare is ~15-20 minutes). Best for solo budget travelers."
     },
     "taxi": {
       "fareType": "METERED",
@@ -118,7 +141,7 @@
       "maxStay": "30 days",
       "serves": "Closest garage to terminal — direct covered walkway to check-in and baggage claim",
       "features": "Closest parking to terminal. Best for short stays and passenger pickup/drop-off. Covered, multi-level garage. Direct connection to departures (upper level) and arrivals (lower level).",
-      "preBookingUrl": "https://www.austintexas.gov/airport"
+      "preBookingUrl": "https://www.abiaparking.com/"
     },
     "blueGarage": {
       "name": "Blue Garage (Long-Term Covered)",
@@ -126,9 +149,7 @@
       "dailyMax": 26,
       "maxStay": "30 days",
       "serves": "Connected to terminal via covered walkway through CRCF. Best value for covered on-airport parking.",
-      "evCharging": "EV charging stations on ground floor (Rows A and B) — free with paid parking",
-      "features": "Best on-airport option for multi-day trips needing covered parking. EV chargers available on ground floor at no extra charge. Connected to Consolidated Rental Car Facility.",
-      "preBookingUrl": "https://www.austintexas.gov/airport"
+      "preBookingUrl": "https://www.abiaparking.com/"
     },
     "economyLot": {
       "name": "Economy Lot (Long-Term Uncovered)",
@@ -141,12 +162,12 @@
       "note": "Can fill up during peak events (SXSW, ACL, F1). Pre-book online or arrive early. Shuttle ride is approximately 5-7 minutes to the terminal."
     },
     "yellowGarage": {
-      "name": "Yellow Garage (NEW — Under Construction)",
+      "name": "Yellow Garage (under construction)",
       "rate": "TBD (pricing not yet announced)",
       "dailyMax": null,
-      "status": "Phase 1 (3,000 spaces) opening 2026. Full garage (7,100 spaces) completion expected 2027.",
+      "status": "Under construction. The airport expects it to open to travelers by early 2027.",
       "location": "North of the Blue Garage",
-      "features": "Seven-story garage with smart parking technology. Will nearly double on-airport covered parking capacity. Phase 1 delivering 3,000 spaces on an accelerated schedule in 2026. Full build-out adds 7,100 total spaces by 2027.",
+      "features": "New 7,000-space multi-level garage north of the Blue Garage. Will nearly double on-airport parking capacity.",
       "note": "The Yellow Garage is part of the Journey With AUS expansion program. It will significantly ease parking capacity constraints, especially during peak events."
     },
     "valetParking": {
@@ -159,21 +180,19 @@
       "name": "Cell Phone Waiting Lot",
       "location": "2901 Spirit of Texas Drive — follow signs from SH 71",
       "cost": "FREE",
-      "features": "Free waiting area for passenger pickup. Restrooms available. DC fast EV charging stations powered by Green Choice (can fully charge most EVs in ~20 minutes). Driver must remain with vehicle.",
-      "evCharging": "DC fast chargers available in Cell Phone Lot — powered by Austin Energy Green Choice"
+      "hours": "Open 24/7",
+      "source": "https://www.flyaustin.com/aus-cell-phone-waiting-lot"
     },
     "evCharging": {
       "locations": [
-        "Blue Garage ground floor, Rows A and B (Level 2 chargers — free with paid parking)",
-        "Cell Phone Waiting Lot (DC fast chargers — Austin Energy Green Choice)"
+        
       ],
-      "totalPorts": "20+ EV charging ports across airport facilities",
-      "note": "Blue Garage EV charging is FREE with paid parking — a significant perk compared to airports that charge per kWh. Cell Phone Lot has DC fast chargers capable of full charge in ~20 minutes."
+      "note": "AUS has a partnership with Tesla to install 20 Superchargers in the Cell Phone Lot, with installation expected to begin in 2026."
     },
     "accessibleParking": "ADA-accessible parking spaces available on ground level of Red Garage and Blue Garage, and in the Economy Lot near shuttle pickup. Valid disabled parking permit required.",
     "totalCapacity": "~7,000 vehicles across all current parking facilities (will nearly double to ~14,000 when Yellow Garage is complete)",
-    "paymentMethods": "Credit/debit cards (Visa, Mastercard, Amex, Discover), Apple Pay, Google Pay. Cash accepted at exit lanes. Pre-book online at austintexas.gov/airport.",
-    "garageServiceAreas": "Red Garage → closest to terminal (short-term). Blue Garage → covered long-term + rental cars. Economy Lot → budget long-term (shuttle). Yellow Garage → opening 2026."
+    "paymentMethods": "Credit/debit cards (Visa, Mastercard, Amex, Discover), Apple Pay, Google Pay. Cash accepted at exit lanes. Pre-book online at abiaparking.com.",
+    "garageServiceAreas": "Red Garage → closest to terminal (short-term). Blue Garage → covered long-term + rental cars. Economy Lot → budget long-term (shuttle). Yellow Garage → expected to open early 2027."
   },
   "parkingLots": [
     {
@@ -190,7 +209,7 @@
       "freeCancellation": true,
       "notes": "Best off-site option overall — covered parking + 24/7 shuttle + 3-minute ride. Pre-book online for $10.81/day (vs. $13.99 drive-up). Excellent for protecting cars from Texas sun.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Spot East AUS",
@@ -206,7 +225,7 @@
       "freeCancellation": true,
       "notes": "Reliable national chain with frequent shuttles. Loyalty program earns free days. Covered option available at premium. Pre-book for $13.25/day.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Spot West AUS",
@@ -222,7 +241,7 @@
       "freeCancellation": true,
       "notes": "Same as Parking Spot East — choose based on which direction you're coming from. West location may be slightly less crowded.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Park & Zoom AUS",
@@ -239,7 +258,7 @@
       "valetRate": 16.95,
       "notes": "Unique advantage: located ON airport property so shuttles skip public road traffic. Covered valet at $16.95/day is a great mid-price option. Self-park at $12.95 pre-booked competes with on-airport Economy Lot.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Hilton Austin Airport",
@@ -255,7 +274,7 @@
       "freeCancellation": true,
       "notes": "Closest hotel to AUS — literally on airport grounds. 2-minute shuttle is unbeatable. Higher daily rate but excellent for park-sleep-fly packages.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Comfort Suites Austin Airport",
@@ -271,16 +290,16 @@
       "freeCancellation": true,
       "notes": "Gated hotel lot with decent security. Shuttle operates during standard hours — verify late night/early morning availability before booking.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 288
     }
   ],
   "shuttleInfo": "On-airport: Economy Lot has FREE 24/7 shuttle every 10-15 minutes (~5-7 minute ride). Off-site: FastPark & Relax runs 24/7 shuttles every 5-10 minutes (3-minute ride). The Parking Spot East/West runs 24/7 shuttles every 5-7 minutes. Park & Zoom has shuttles on airport property (no public road traffic). Hotel lots (Hilton, Comfort Suites) offer complimentary shuttles. During SXSW and ACL Festival weekends, shuttle and curbside traffic is significantly heavier — allow extra time.",
-  "distanceFromCity": "5 miles southeast of downtown Austin. 15-20 minutes by car (no traffic). ~35 minutes by Capital Metro Route 20 bus ($1.75). Austin's only commercial airport.",
+  "distanceFromCity": "5 miles southeast of downtown Austin. 15-20 minutes by car (no traffic). ~35 minutes by Capital Metro Route 20 bus ($1.25). Austin's only commercial airport.",
   "keyDistances": {
-    "toDowntownAustin": "5 miles, 15-20 min by car, 35 min by bus ($1.75), $15-25 rideshare",
+    "toDowntownAustin": "5 miles, 15-20 min by car, 35 min by bus ($1.25), $15-25 rideshare",
     "toSouthCongress": "4 miles, 10-18 min by car, $12-22 rideshare",
     "toUniversityOfTexas": "7 miles, 15-25 min by car, $15-25 rideshare",
     "toEastAustin": "4 miles, 10-18 min by car, $10-20 rideshare",
@@ -295,52 +314,47 @@
     "toWaco": "100 miles, 90-110 min by car (via I-35)",
     "toHouston": "165 miles, 2.5-3 hours by car (via SH 71/I-10 or US 290)",
     "toDallasFortWorth": "195 miles, 3-3.5 hours by car (via I-35)",
-    "competitiveAdvantage": "AUS is Austin's only commercial airport — there is no competing airport nearby. The 15-20 minute drive to downtown is short compared to many major U.S. airports. Capital Metro Route 20 provides 24/7 bus service for $1.75. For Circuit of the Americas (F1, MotoGP), AUS is just 5 miles away — the closest major airport to a Formula 1 venue in the U.S."
+    "competitiveAdvantage": "AUS is Austin's only commercial airport, there is no competing airport nearby. The 15-20 minute drive to downtown is short compared to many major U.S. airports. Capital Metro Route 20 provides 24/7 bus service for $1.25. For Circuit of the Americas (F1, MotoGP), AUS is just 5 miles away, the closest major airport to a Formula 1 venue in the U.S."
   },
   "construction2026": {
-    "status": "Massive Journey With AUS expansion program underway — $4+ billion in capital improvements to nearly double airport capacity.",
+    "status": "Journey With AUS, a multibillion-dollar expansion program, is underway: the Yellow Garage, new midfield taxiways, West Gate Expansion, Atrium Infill and Concourse M are under construction, with a 26-gate Concourse B planned for the early 2030s.",
     "projects": [
-      "Yellow Garage Phase 1 (3,000 spaces) — Seven-story smart parking garage north of Blue Garage. Phase 1 opening 2026. Full 7,100-space completion by 2027.",
-      "West Infill & Checkpoint 4 — COMPLETED February 2026. Added 80,000 sq ft, 3 new gates, and a fourth security checkpoint with expanded TSA screening lanes.",
+      "Yellow Garage (7,000 spaces): Multi-level garage under construction north of the Blue Garage, linked to it by a pedestrian bridge. Expected to open to the public by early 2027.",
+      "West Infill and Checkpoint 4: More than 75,000 sq ft over four levels, a new four-lane TSA Checkpoint 4 (room for up to eight lanes) and three new ticket counters; Checkpoint 4 opened to passengers on 23 February 2026. Completed February 2026.",
       "South Terminal Closure — Permanently closed March 31, 2026. Allegiant and Frontier relocated to Barbara Jordan Terminal. Site being demolished for new midfield taxiways.",
-      "New Midfield Taxiways — Construction underway on former South Terminal site. Intermittent lane closures on Burleson Road and Emma Browning Avenue through December 2026.",
-      "Checkpoint 3 Renovation — Reopened early 2026 with more TSA screening lanes and ticket counters after nearly 2 years of renovation.",
-      "Concourse M (6 temporary gates) — Standalone midfield facility, passengers reach it via 3-5 minute bus ride from Gate 13. Expected to open 2027.",
-      "Concourse B (future) — Major new concourse on former South Terminal site. Southwest to anchor with 18 gates. Delta expanding to 15 gates. American expanding from 4 to 9 gates. Timeline extends into the 2030s.",
-      "Blue Garage Exit Ramp Modifications — Overnight closures during Yellow Garage ramp construction through 2026."
+      "New Midfield Taxiways: Two miles of new parallel taxiways and two taxiway bridges, with the South Terminal removed to make room. Completion estimated 2027.",
+      "Concourse M (6 temporary gates): Standalone midfield concourse with six narrow-body gates, reached by shuttle bus from Gate 13. Construction started with a groundbreaking on 29 September 2026; opening targeted as early as 2028.",
+      "Concourse B (future): New 26-gate midfield concourse with a tunnel to the Barbara Jordan Terminal, with 18 gates for Southwest, 5 for United and 3 common-use. Opening estimated early 2030s.",
+      "Blue Garage Exit Ramp Closures: The exit ramp closes intermittently from 1 a.m. to 8 a.m. while crews work on the Yellow Garage; drivers are detoured through the garage and exit at the Red Garage toll booth. Expected through 2026."
     ],
-    "travelImpact": "Airport remains fully operational during construction. South Terminal closure moved all flights to Barbara Jordan Terminal — expect increased congestion at gates and security. Curbside and roadway construction may cause temporary lane closures and detours. Yellow Garage opening in 2026 will significantly ease parking constraints. Allow extra time for airport access during construction.",
+    "travelImpact": "Airport remains fully operational during construction. Since the South Terminal closed on 31 March 2026, all airlines fly from the Barbara Jordan Terminal. The Blue Garage exit ramp closes intermittently overnight (1 a.m. to 8 a.m.) through 2026, with drivers exiting via the Red Garage toll booth. The 7,000-space Yellow Garage is expected to open by early 2027. Allow extra time for airport access during construction.",
     "timeline": {
       "westInfillCheckpoint4": "COMPLETED February 2026",
       "southTerminalClosure": "Closed March 31, 2026",
-      "checkpoint3Renovation": "Reopened early 2026",
-      "yellowGaragePhase1": "Opening 2026 (3,000 spaces)",
-      "yellowGarageFull": "Completion 2027 (7,100 spaces)",
-      "concourseM": "Expected 2027 (6 gates)",
-      "concourseB": "2030s (32 new gates total across expansion)"
+      "yellowGarageFull": "Expected to open by early 2027 (7,000 spaces)",
+      "concourseM": "Groundbreaking September 2026, opening targeted as early as 2028 (6 gates)",
+      "concourseB": "Opening estimated early 2030s (26 gates)"
     }
   },
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["Barbara Jordan Terminal"],
-      "note": "TSA PreCheck available at all security checkpoints (Checkpoints 1, 2, 3, and new Checkpoint 4)"
+      "note": "TSA PreCheck lanes at Checkpoint 1 (also PreCheck Touchless ID and CLEAR with PreCheck) and Checkpoint 2 (PreCheck only). Checkpoints 3 and 4 are general screening. All four checkpoints lead to all gates."
     },
     "clear": {
       "terminals": ["Barbara Jordan Terminal"],
-      "note": "CLEAR enrollment center located in the terminal. CLEAR expedited screening available at select checkpoints."
+      "note": "CLEAR lanes at Checkpoint 1 (with TSA PreCheck) and Checkpoint 3 (general screening). CLEAR lists hours of 4:00 AM to 7:00 PM."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in the international arrivals area for returning CBP-eligible travelers. Mobile Passport Control (MPC) also available."
     },
     "standardWaitTimes": {
-      "average": "10-25 minutes",
-      "peakHours": "4:00-8:00 AM (early morning departures), 12:00-2:00 PM, 4:00-6:00 PM",
-      "tips": "Checkpoint 4 (new, opened 2026) typically has shorter lines. During SXSW, ACL, and F1 weekends, security waits can exceed 45 minutes — arrive early."
+      "tips": "All four checkpoints lead to all gates, and the first ones open around 3:00 AM. On the busiest event days AUS sees over 40,000 departing travelers, so arrive at least 2.5 hours before domestic flights."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure (2.5 hours during events)",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during Thanksgiving, Christmas, spring break, SXSW, ACL, F1 Grand Prix"
+      "holidays": "At least 2.5 hours before domestic flights on busy days such as major events and three-day holiday weekends; 3 hours before international flights (airport guidance)"
     }
   },
   "lounges": {
@@ -350,21 +364,14 @@
         "location": "Mezzanine level, across from Gate 22",
         "hours": "4:15 AM - 8:15 PM daily",
         "access": "Admirals Club membership, Oneworld Emerald/Sapphire, AAdvantage Executive Platinum/Platinum Pro, Citi/AAdvantage Executive card",
-        "amenities": "Complimentary food, drinks, bar, WiFi, workspaces. Planned relocation to new west gate expansion area in 2027."
+        "amenities": "Complimentary food, drinks, bar, WiFi, workspaces."
       },
       {
         "name": "Delta Sky Club",
         "location": "Mezzanine level, near Gate 4",
         "hours": "4:15 AM - 10:00 PM (Sun-Fri), 4:15 AM - 6:15 PM (Saturday)",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
-        "amenities": "Full-service bar, complimentary food, WiFi, workspaces. One of the most popular lounges at AUS."
-      },
-      {
-        "name": "The Club AUS (Priority Pass)",
-        "location": "Barbara Jordan Terminal, post-security",
-        "hours": "Varies",
-        "access": "Priority Pass, LoungeKey, eligible credit cards (Chase Sapphire Reserve, Amex Platinum via Priority Pass)",
-        "amenities": "Food, beverages, WiFi, workspaces. Open to Priority Pass members regardless of airline."
+        "amenities": "Full-service bar, complimentary food, WiFi, workspaces."
       }
     ]
   },
@@ -375,36 +382,23 @@
   },
   "evCharging": {
     "blueGarage": {
-      "chargers": 10,
-      "location": "Ground floor, Rows A and B",
-      "type": "Level 2",
-      "cost": "FREE with paid parking"
+      
     },
     "cellPhoneLot": {
-      "chargers": 4,
-      "location": "Cell Phone Waiting Lot, 2901 Spirit of Texas Drive",
-      "type": "DC Fast Chargers",
-      "cost": "Powered by Austin Energy Green Choice — pricing varies"
+      
     },
-    "totalPorts": "20+ EV charging ports across airport facilities",
-    "note": "Blue Garage EV charging is FREE with paid parking — one of the few major U.S. airports offering complimentary EV charging. Cell Phone Lot has DC fast chargers for quick top-ups. Austin is a strong EV market with Tesla's Gigafactory just 15 miles away in southeast Travis County."
+    "note": "AUS has a partnership with Tesla to install 20 Superchargers in the Cell Phone Lot, with installation expected to begin in 2026."
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at Austin-Bergstrom Airport.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Austin, South Congress, East Austin" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Austin locations (downtown, UT campus area)" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Downtown Austin, South Congress" }
-    ]
+    "onSite": "Luggage storage is NOT available on-site at Austin-Bergstrom Airport."
   },
   "petFacilities": {
-    "postSecurity": "Pet relief area located near Gate 11 (indoor, post-security)",
-    "preSecurity": "Outdoor pet relief areas on the lower level (baggage claim) — one in front of the Blue Garage and one near the Consolidated Rental Car Facility",
-    "total": 3,
+    "postSecurity": "Pet relief areas near Gate 9 and Gate 36 (post-security)",
+    "preSecurity": "Outdoor dog walk areas outside the lower level at both ends of the Red Garage (west and east sides of the terminal), with a pet drinking fountain, waste bags and trash cans",
+    "total": 4,
     "note": "Austin is one of the most pet-friendly cities in the U.S. The airport reflects this with multiple pet relief areas both pre- and post-security."
   },
   "peakTravelTimes": {
-    "busiestHours": ["4:00-8:00 AM (early morning departures)", "12:00-2:00 PM", "4:00-6:00 PM (evening departures)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "March (SXSW + spring break), October (ACL Festival + F1 Grand Prix — October 2025 was the busiest month in AUS history), November-December (Thanksgiving + Christmas), and summer (June-August). Major events can push daily TSA screenings above 45,000.",
@@ -418,18 +412,18 @@
     "arrivalRecommendation": {
       "domestic": "2 hours before departure (2.5 hours during events)",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during SXSW, ACL, F1, Thanksgiving, Christmas"
+      "holidays": "At least 2.5 hours before domestic flights on busy days such as major events and three-day holiday weekends; 3 hours before international flights (airport guidance)"
     }
   },
   "weatherPatterns": {
-    "climate": "Humid subtropical climate. Hot summers (100°F+ common June-September). Mild winters. Volatile spring weather with severe thunderstorm risk.",
-    "commonDisruptions": "Summer heat (June-September) rarely disrupts flights but extreme heat advisories are common. Spring severe weather (March-May) can produce thunderstorms, hail, and rare tornadoes. Winter ice storms are rare but catastrophic when they occur — the February 2021 winter storm (Uri) shut down the airport for 4 days.",
+    "climate": "Humid subtropical climate. Hot summers: normal highs reach the mid to upper 90s°F in July and August, and Austin averages about 24 days a year at 100°F or hotter (NOAA 1991-2020 normals). Mild winters. Volatile spring weather with severe thunderstorm risk.",
+    "commonDisruptions": "Summer heat rarely disrupts flights. Spring severe weather (March-May) can produce thunderstorms, hail, and rare tornadoes. Winter ice storms are rare but serious when they occur: during Winter Storm Uri in February 2021, 6.4 inches of snow fell at the airport and closed its runways.",
     "bestMonths": "October through November — comfortable temperatures (60s-80s°F), low humidity, beautiful fall weather. March is pleasant but SXSW makes the airport extremely busy.",
-    "worstMonths": "July-August (extreme heat, 100°F+ daily highs, oppressive humidity) and late February (rare ice storm risk)",
-    "iceStormNote": "Austin rarely gets ice storms, but when it does, the city effectively shuts down. The February 2021 Winter Storm Uri caused a 4-day airport closure, citywide power outages, and water system failures. Even minor ice events can close roads to the airport because Austin lacks the salt trucks and infrastructure of northern cities. Travel insurance strongly recommended for winter travel.",
+    "worstMonths": "July-August (peak heat, with normal highs of 96-97°F, oppressive humidity) and late February (rare ice storm risk)",
+    "iceStormNote": "Significant winter weather reaches Austin only about once every two years (NWS Austin), but when it does, the city can shut down. During Winter Storm Uri in February 2021, 6.4 inches of snow fell at the airport and closed its runways. The airport has since added snow equipment to keep at least one of its two runways open. Even minor ice events can close roads to the airport. Travel insurance strongly recommended for winter travel.",
     "springStorms": "March through May brings severe thunderstorm season. Hail, lightning, and high winds can cause temporary ground stops and delays. Afternoon storms are most common.",
-    "summerHeat": "June through September: daily highs of 95-105°F with heat index exceeding 110°F. Uncovered parking lots become extremely hot — covered parking is worth the premium. Morning flights are most reliable as afternoon convective storms can develop.",
-    "note": "Austin's weather is generally flight-friendly with over 300 days of sunshine. The two main risks are rare winter ice storms (devastating but infrequent) and summer afternoon thunderstorms (common but brief). Morning flights are the most reliable year-round."
+    "summerHeat": "June through September: normal daily highs run from about 91°F to 97°F, peaking in August, and the heat index tops 110°F on some days. Uncovered parking lots become extremely hot, so covered parking is worth the premium. Morning flights are most reliable as afternoon convective storms can develop.",
+    "note": "Austin's weather is generally flight-friendly. The two main risks are rare winter ice storms (serious but infrequent) and summer afternoon thunderstorms (common but brief). Morning flights are the most reliable year-round."
   },
   "parkSleepFly": {
     "description": "Hotel + parking + shuttle packages near AUS. Several hotels within 2 miles offer park-sleep-fly deals with 7-14 days of free parking included with a one-night stay.",
@@ -471,11 +465,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "book2park.com", "airportparkingreservations.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -490,7 +484,7 @@
       "parkingSpot": { "parkingCost": "$92.75 (7 x $13.25 pre-booked)", "savingsVsBlueGarage": "~$89 saved", "caveat": "24/7 shuttle, loyalty program, covered option available" }
     },
     "publicTransit": {
-      "busRoundTrip": { "costPerPersonRoundTrip": "$3.50", "travelTime": "35 min to downtown", "note": "$1.75 per ride via Capital Metro Route 20. Cheapest option — runs 24/7." },
+      "busRoundTrip": { "costPerPersonRoundTrip": "$2.50", "travelTime": "35 min to downtown", "note": "$1.25 per ride via Capital Metro Route 20. Cheapest option, runs 24/7." },
       "rideshareRoundTrip": { "costForCouple": "$30-$50 (UberX downtown round trip)", "note": "Cheaper than any parking option for trips of any length if coming from central Austin" }
     },
     "keyDifference": "AUS parking is relatively expensive: Red Garage at $35/day is among the highest on-airport rates in Texas. The Economy Lot at $14/day (since 12 May 2026) is the budget on-airport option. Off-site, the Comfort Suites Austin Airport (about $10/day) is the lot Triply sells near AUS. For downtown Austin travelers, a $15-25 rideshare each way beats parking costs for any trip over 2 days."
@@ -579,6 +573,56 @@
       "kxan": "https://www.kxan.com/",
       "kutRadio": "https://www.kut.org/",
       "kvue": "https://www.kvue.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.abiaparking.com/",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://www.capmetro.org/fare/general-fares-overview/fares",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.flyaustin.com/aus-airport-airlines-flights",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.flyaustin.com/expansion-development-program",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.flyaustin.com/aus-travel-tips-frequently-asked-questions",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.flyaustin.com/travel-security-austin-bergstrom-international-airport",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flyaustin.com/fly-aus-blog/aus-environmental-achievements-2025-recap",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flyaustin.com/aus-cell-phone-waiting-lot",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.flyaustin.com/aus-travel-tips-frequently-asked-questions",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.flyaustin.com/aus-travel-tips-frequently-asked-questions",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.weather.gov/media/ewx/climate/ClimateSummary-ewx-Austin.pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

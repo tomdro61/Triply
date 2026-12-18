@@ -1,7 +1,7 @@
 {
   "code": "FLL",
   "fullName": "Fort Lauderdale-Hollywood International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Dania Beach, Broward County, Florida — 3 miles southwest of downtown Fort Lauderdale, 21 miles north of downtown Miami",
     "iataCode": "FLL",
@@ -35,30 +35,62 @@
   },
   "terminals": [
     {
-      "name": "Terminal 1 (Yellow Terminal) — Concourses A, B, C",
-      "status": "Active — 24 gates across 3 concourses. Serves low-cost and domestic carriers.",
-      "airlines": ["Alaska Airlines", "Allegiant Air", "Bahamasair", "Caribbean Airlines", "Copa Airlines", "Frontier Airlines", "Southwest Airlines", "United Airlines", "Western Air"],
+      "name": "Terminal 1 (Yellow Terminal), Concourses A, B, C",
+      "status": "Active. Concourses A, B and C. Has a US Customs facility.",
+      "airlines": [
+        "Alaska Airlines",
+        "Allegiant Air",
+        "Bahamasair",
+        "Breeze Airways",
+        "Caribbean Airlines",
+        "Contour Airlines",
+        "Copa Airlines",
+        "Frontier Airlines",
+        "IBC Airways",
+        "Southwest Airlines",
+        "United Airlines",
+        "Western Air"
+      ],
       "gates": "A1-A7 (Concourse A), B1-B9 (Concourse B), C1-C9 (Concourse C)",
       "notes": "Largest terminal by gate count. United Club lounge in Concourse C. Concourse A on east side, B in center, C on west side. TSA PreCheck and CLEAR available."
     },
     {
-      "name": "Terminal 2 (Red Terminal) — Concourse D",
-      "status": "Active — 9 gates. Recently modernized by Delta Air Lines.",
-      "airlines": ["Air Canada", "Delta Air Lines"],
+      "name": "Terminal 2 (Red Terminal), Concourse D",
+      "status": "Active. 9 gates. Delta's terminal.",
+      "airlines": [
+        "Avelo Airlines",
+        "Delta Air Lines",
+        "WestJet"
+      ],
       "gates": "D1-D9",
       "notes": "Smallest terminal. Delta Sky Club lounge between Gates D2 and D3. Delta completed a terminal modernization project. Located at the northwest end of the airport."
     },
     {
-      "name": "Terminal 3 (Purple Terminal) — Concourses E, F",
-      "status": "Active — 20 gates. Mix of domestic and international carriers.",
-      "airlines": ["American Airlines", "Avelo Airlines", "Azul Linhas Aereas", "BermudAir", "El Al", "Flair Airlines", "JetBlue Airways", "Sun Country Airlines"],
+      "name": "Terminal 3 (Purple Terminal), Concourses E, F",
+      "status": "Active. Concourses E and F.",
+      "airlines": [
+        "American Airlines",
+        "Azul",
+        "JetBlue Airways",
+        "Porter Airlines",
+        "Sun Country Airlines"
+      ],
       "gates": "E1-E10 (north), F1-F10 (south)",
       "notes": "Escape Lounge - The Centurion Studio Partner located in this terminal. American Airlines and JetBlue are the primary carriers. Located at the far west end of the airport."
     },
     {
-      "name": "Terminal 4 (Green Terminal) — Concourse G",
-      "status": "Active — 14 gates. Spirit Airlines hub terminal.",
-      "airlines": ["Air Transat", "Flair Airlines", "Porter Airlines", "Spirit Airlines"],
+      "name": "Terminal 4 (Green Terminal), Concourse G",
+      "status": "Active. Concourse G. International airlines; has a US Customs facility.",
+      "airlines": [
+        "Air Canada",
+        "Air Transat",
+        "Avianca",
+        "BermudAir",
+        "Flair Airlines",
+        "JetBlue Airways (Puerto Rico, Dominican Republic and Jamaica flights)",
+        "Sunrise Airways",
+        "World Atlantic"
+      ],
       "gates": "G1-G14",
       "notes": "Spirit Airlines' largest hub operation. Terminal 5 (under construction, mid-2026 completion) will connect to Terminal 4 via multi-level pedestrian bridge. Primarily serves JetBlue overflow and Spirit."
     }
@@ -143,7 +175,6 @@
       "longTermDailyMax": 20,
       "longTermFloors": "Levels 3-7",
       "serves": "Terminal 1 (Concourses A, B, C) and Terminal 2 (Concourse D)",
-      "evCharging": "EV charging stations available",
       "features": "Connected to terminals via covered walkway. Short-term on Level 2, long-term on Levels 3-7. Accessible parking available. Automated payment systems.",
       "totalLevels": 7,
       "note": "Closest garage to Terminals 1 and 2. Short-term Level 2 is ideal for pickups/drop-offs."
@@ -157,7 +188,6 @@
       "longTermDailyMax": 20,
       "longTermFloors": "Levels 2-4",
       "serves": "Terminal 3 (Concourses E, F) and Terminal 4 (Concourse G)",
-      "evCharging": "EV charging stations and tire inflation stations available",
       "features": "Parksmart-certified green garage. EV charging, tire inflation. Connected to terminals via covered walkway. Rideshare pickup area on Level 1 (Zones A-D) for Terminals 3-4. Free inter-terminal shuttle stops here.",
       "totalLevels": 4,
       "note": "Serves Terminals 3 and 4. Rideshare (Uber/Lyft) pickup zone for Terminals 3-4 is on Level 1."
@@ -166,9 +196,8 @@
       "name": "Cypress Garage",
       "longTermRate": "$2.00 per 20 minutes",
       "longTermDailyMax": 20,
-      "longTermFloors": "Levels 7-9",
+      "longTermFloors": "Levels 6-9",
       "serves": "All terminals via free shuttle/walkway connection",
-      "evCharging": "EV charging stations available",
       "features": "Parksmart-certified green garage. Electric vehicle charging, tire inflation, electric utility vehicle fleet. Free shuttle to terminals and downtown Fort Lauderdale. Sustainability-focused design. Will connect to Terminal 5 via pedestrian bridge upon T5 completion.",
       "totalLevels": 9,
       "note": "Furthest garage from terminals but connected via free shuttle. Long-term only on upper levels. Best budget on-airport option at $20/day."
@@ -187,19 +216,16 @@
       "note": "Cheapest on-airport option but only available during busy periods (holidays, spring break, cruise embarkation days). Cannot be relied upon for regular travel."
     },
     "cellPhoneLot": {
-      "name": "Cell Phone Waiting Lot",
-      "location": "Perimeter Road, south of the airport",
+      "name": "Cell Phone Waiting Area",
+      "location": "600 Terminal Drive, Fort Lauderdale, FL 33315. From the Arrivals road, follow the All Parking signs, then the Cell Phone Waiting Area signs; the road loops around the Cypress Garage and Rental Car Center.",
       "cost": "FREE",
-      "rules": "For passenger pickup only. Driver must remain with vehicle. Monitor flight status and proceed to terminal when passenger is ready."
+      "rules": "For passenger pickup only. Driver must remain with vehicle. Monitor flight status and proceed to terminal when passenger is ready.",
+      "source": "https://www.broward.org/airport/Passengers/Parking"
     },
     "evCharging": {
       "locations": [
-        "Hibiscus Garage (select levels)",
-        "Palm Garage (select levels)",
-        "Cypress Garage (select levels)"
-      ],
-      "totalPorts": "30+ EV charging ports across all garages",
-      "note": "All three garages have EV charging capability. Palm and Cypress garages are Parksmart-certified green garages with additional sustainability features."
+        
+      ]
     },
     "accessibleParking": "ADA-compliant accessible parking spaces available on all garage levels closest to terminal connections. Van-accessible spaces available.",
     "totalCapacity": "~11,000 vehicles across all garages and lots",
@@ -210,8 +236,8 @@
     {
       "name": "Park By The Ports AIRPORT Parking",
       "slug": "park-by-the-ports-fll",
-      "dailyRate": 17.2,
-      "reservationRate": 17.2,
+      "dailyRate": 11.2,
+      "reservationRate": 11.2,
       "parkingType": "Uncovered, self-park",
       "amenities": ["Free 24/7 Shuttle", "Security Cameras", "Gated Lot", "Well-Lit"],
       "shuttleInfo": "Free 24/7 shuttle to FLL terminals, approximately every 10-15 minutes",
@@ -221,10 +247,10 @@
       "freeCancellation": true,
       "notes": "Dual-purpose lot serving both airport and cruise port travelers. 24/7 shuttle is reliable. Good value at $7.99/day compared to $20-36 on-airport.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
-      "rateSpreadPct": 53.55,
+      "rateVerified": "2026-12-14",
+      
       "reslabLocationId": 244
     },
     {
@@ -242,10 +268,11 @@
       "freeCancellation": true,
       "notes": "Closest off-site lot to FLL. Hotel lot, well lit. Hourly shuttle only (none 1-4 AM) — say so when recommending it for early flights. Rate is the live Triply rate.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
-      "reslabLocationId": 115
+      "rateVerified": "2026-12-14",
+      "reslabLocationId": 115,
+      "rateSpreadPct": 15.73
     },
     {
       "name": "Self Park FLL",
@@ -261,7 +288,7 @@
       "freeCancellation": true,
       "notes": "Well-known local provider. Note: lot may undergo construction/relocation — check website for current status before booking.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "FastTrack Fort Lauderdale Airport Parking",
@@ -277,7 +304,7 @@
       "freeCancellation": true,
       "notes": "Valet option is convenient for travelers in a rush. Pre-book online for best rate ($6.99 vs $9.95 walk-up).",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Gold Coast FLL Airport Parking",
@@ -293,7 +320,7 @@
       "freeCancellation": true,
       "notes": "On-demand shuttle means less waiting. Fenced and monitored lot. Pre-book for $7.49 vs $9.95 walk-up.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Best Western Plus Fort Lauderdale Airport & Cruise Port (FLL)",
@@ -309,7 +336,7 @@
       "freeCancellation": true,
       "notes": "Also serves Port Everglades cruise passengers. Hourly shuttle — plan accordingly for early/late flights. Gated lot adds security.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Rodeway Inn & Suites FLL Airport Parking",
@@ -325,7 +352,7 @@
       "freeCancellation": true,
       "notes": "Best budget off-site option at $5.95/day pre-booked. Basic lot but gets the job done. Verify shuttle hours before booking for early/late flights.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Springhill Suites",
@@ -338,12 +365,11 @@
       "amenities": ["Security", "24/7 Front Desk", "Restaurant", "Wheelchair Access", "Free Internet/Wifi"],
       "minimumBookingDays": 3,
       "paymentMethod": "Pay Online",
-      "dailyRate": 8.17,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 7.09,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
-      "rateSpreadPct": 35.41
+      "sellableCheckedOn": "2026-12-14",
+      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
       "name": "Fairfield Inn & Suites",
@@ -356,9 +382,9 @@
       "amenities": ["Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 9.4,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -372,9 +398,9 @@
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 9.4,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -387,12 +413,11 @@
       "shuttleInfo": "5:30 AM - 9:30 PM: Shuttle runs on demand. 9:30 PM - 5:30 AM: No shuttle.",
       "amenities": ["Covered/Garage", "24/7 Front Desk", "Restaurant", "Fitness Center", "Free Internet/Wifi", "Room Service"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 10.5,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 15.75,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
-      "rateSpreadPct": 21.43
+      "sellableCheckedOn": "2026-12-14",
+      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
       "name": "Aloft by Marriott Fort Lauderdale Airport",
@@ -404,10 +429,10 @@
       "shuttleInfo": "24/7 every hour on the hour",
       "amenities": ["Valet", "Covered/Garage", "24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 10.99,
-      "rateVerified": "2026-11-06",
-      "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "dailyRate": 10.95,
+      "rateVerified": "2026-11-30",
+      "sellable": false,
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -421,9 +446,9 @@
       "amenities": ["Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 11.02,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -436,10 +461,10 @@
       "shuttleInfo": "5:00 AM - midnight every 30 minutes pick ups are on demand within shuttle hours",
       "amenities": ["Security", "24/7 Front Desk", "Restaurant", "Wheelchair Access", "Free Internet/Wifi"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 12.25,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 10.2,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -453,9 +478,9 @@
       "amenities": ["Valet", "Covered/Garage", "Security", "24/7 Front Desk", "Restaurant", "Wheelchair Access"],
       "paymentMethod": "Pay Online",
       "dailyRate": 12.55,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -468,13 +493,12 @@
       "shuttleInfo": "7 AM to 2 PM",
       "amenities": ["Security"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 21.7,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 11.2,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
-      "notes": "Added by lot-sync: looks like a cruise-port/downtown lot, not an airport-shuttle lot — do not use in CTAs until a human confirms it serves the airport.",
-      "rateSpreadPct": 19.88
+      "notes": "Added by lot-sync: looks like a cruise-port/downtown lot, not an airport-shuttle lot — do not use in CTAs until a human confirms it serves the airport."
     }
   ],
   "shuttleInfo": "On-airport: Free Breeze shuttle connects all four terminals. Free shuttle from Cypress Garage to terminals. Rental Car Center shuttle from arrivals level. Off-site: Most lots include free shuttle — frequency ranges from every 10 minutes (Park By The Ports, FastTrack) to hourly (Best Western). Brightline Airport Connector shuttle available from arrivals level ($12 with same-day Brightline ticket). CRITICAL: Verify shuttle hours for early morning and late night flights — some off-site lots have limited shuttle schedules.",
@@ -524,28 +548,25 @@
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["Terminal 1", "Terminal 2", "Terminal 3", "Terminal 4"],
-      "note": "TSA PreCheck dedicated lanes available at all four terminal security checkpoints. Average PreCheck wait: ~16 minutes vs ~31 minutes standard."
+      "note": "TSA PreCheck lanes are offered at the security checkpoints in all four terminals; the airport refers travelers to tsa.gov for PreCheck lane hours."
     },
     "clear": {
       "terminals": ["Terminal 1", "Terminal 2", "Terminal 3", "Terminal 4"],
-      "hours": "Generally 4:30 AM - 7:30-9:00 PM (varies by terminal)",
+      "hours": "Opens 4:30 AM in every terminal; closes 7:30 PM Sun, Mon, Thu and Fri and 7:00 PM Tue, Wed and Sat at Terminals 1, 2 and 4, 8:00 PM at Terminal 3 Concourse E and 8:30 PM at Terminal 3 Concourse F",
       "note": "CLEAR lanes available at all terminals. CLEAR members verify identity at kiosks, then escorted to front of security line. Combined with PreCheck for fastest experience."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in international arrivals areas. Mobile Passport Control (MPC) also available."
     },
     "standardWaitTimes": {
-      "average": "25-35 minutes",
-      "peakHours": "5:00-8:00 AM (morning departures), 11:00 AM-2:00 PM, 4:00-7:00 PM",
-      "preCheckAverage": "~16 minutes",
-      "tips": "FLL can have significant security waits during winter tourist season and spring break. Best times: early morning (before 6 AM) and mid-afternoon (2-4 PM)."
+      "tips": "Security processing can take longer during busy holiday periods. TSA PreCheck and CLEAR are available in all four terminals."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours during spring break, Thanksgiving, Christmas, and cruise embarkation days"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights, plus extra time at peak periods (TSA guidance)"
     },
-    "checkpointHours": "Checkpoint hours vary by terminal — check fly-fll.com or the Broward County Aviation Department website for current hours."
+    "checkpointHours": "Checkpoint hours vary by terminal; the airport lists them on its security page at broward.org/airport."
   },
   "lounges": {
     "terminal1": [
@@ -590,21 +611,14 @@
   },
   "evCharging": {
     "hibiscusGarage": {
-      "chargers": "Available on select levels",
-      "type": "Level 2"
+      
     },
     "palmGarage": {
-      "chargers": "Available on select levels",
-      "type": "Level 2",
-      "additionalFeatures": "Tire inflation stations also available"
+      
     },
     "cypressGarage": {
-      "chargers": "Available on select levels",
-      "type": "Level 2",
-      "additionalFeatures": "Parksmart-certified, electric utility vehicle fleet"
-    },
-    "totalPorts": "30+ EV charging ports across all garages",
-    "note": "All three garages (Hibiscus, Palm, Cypress) have EV charging stations. Palm and Cypress garages are Parksmart-certified green garages."
+      
+    }
   },
   "luggageStorage": {
     "onSite": "Bags to Go luggage storage service available in all four terminals.",
@@ -613,11 +627,7 @@
       "locations": "All four terminals (Terminal 1: 2nd Floor near Concourse B exit)",
       "hours": "8:00 AM - 5:30 PM (Fri-Mon), 8:30 AM - 6:30 PM (Sat-Sun)",
       "limitation": "Limited hours — closes by 5:30-6:30 PM. Not available for late-night flights."
-    },
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Fort Lauderdale, Las Olas" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Fort Lauderdale locations" }
-    ]
+    }
   },
   "petFacilities": {
     "total": "10 pet relief areas — 6 indoor Service Animal Relief Areas (SARAs) and 4 outdoor pet relief areas",
@@ -627,7 +637,6 @@
     "note": "FLL has extensive pet relief options with both indoor (post-security) and outdoor (pre-security) facilities at every terminal."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (morning departures)", "11:00 AM-2:00 PM", "4:00-7:00 PM (evening departures)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday"],
     "seasonalPeak": "November-April is peak season (snowbird season — massive influx of northeastern travelers). Spring break (March-April), Thanksgiving, Christmas/New Year, and cruise embarkation days at Port Everglades create major spikes. Fort Lauderdale International Boat Show (October) also drives significant traffic.",
@@ -635,7 +644,7 @@
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours during peak season (November-April), spring break, and cruise days"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights, plus extra time at peak periods (TSA guidance)"
     }
   },
   "weatherPatterns": {
@@ -645,7 +654,7 @@
     "worstMonths": "August-October (peak hurricane risk + extreme humidity + daily afternoon thunderstorms)",
     "hurricaneNote": "FLL is in a major hurricane zone. The airport has been shut down multiple times during hurricanes (notably Hurricane Irma in 2017). Travel insurance strongly recommended for June-November travel. Airport has robust recovery procedures but cancellations are inevitable during named storms.",
     "floodingNote": "FLL experienced significant flooding in April 2023 that temporarily closed the airport. The Fort Lauderdale area is susceptible to urban flooding during extreme rainfall events.",
-    "summerThunderstorms": "June-September: daily afternoon thunderstorms are nearly guaranteed. Typically 2-5 PM. Usually clear by evening. Can cause 1-2 hour delays but rarely last all day.",
+    "summerThunderstorms": "June-September: afternoon thunderstorms are very common in the rainy season and usually clear by evening. They can cause delays but rarely last all day. Averaged over 2023-2025, July had FLL's highest share of delayed departures (U.S. DOT).",
     "note": "Morning flights are most reliable year-round. FLL's tropical location means weather disruptions are common but usually brief (except hurricanes and extreme flooding events)."
   },
   "parkSleepFly": {
@@ -691,11 +700,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "trinityreservations.com", "airportparkingreservations.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -807,6 +816,44 @@
       "sunSentinel": "https://www.sun-sentinel.com/",
       "local10": "https://www.local10.com/",
       "nbcMiami": "https://www.nbcmiami.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.broward.org/airport/Passengers/Parking",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://www.broward.org/bct/fares/Pages/default.aspx",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.broward.org/airport/Passengers/WhereIsMyAirline",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.broward.org/airport/Passengers/Parking",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.broward.org/airport/Passengers/Parking",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.clearme.com/all-locations/fort-lauderdale-hollywood-international-airport",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.tsa.gov/travel/passenger-volumes",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.transtats.bts.gov/airports.asp?20=E&Nv42146=SYY&Nv42146_anzr=S146%20Yn7qr4qnyr,%20SY:%20S146%20Yn7qr4qnyr-U1yyB911q%20V06r40n6v10ny&pn44vr4=SNPgf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }
