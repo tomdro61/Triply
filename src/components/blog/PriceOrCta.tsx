@@ -17,7 +17,7 @@ export function PriceOrCta({
   placement: 'mid-article' | 'end-of-article'
 }) {
   return prices ? (
-    <BlogPriceCard snapshot={prices} />
+    <BlogPriceCard snapshot={prices} slot={placement} />
   ) : (
     <ArticleCta airportCode={airportCode} placement={placement} />
   )

@@ -12,12 +12,26 @@ import type { BlogPriceSnapshot } from '@/lib/blog/price-snapshot'
  * plus a link to every lot on /search. Replaces the "Ready to Book…" block on
  * the price arm; the control arm keeps that block.
  *
- * Prices are "from" figures at the airport page's default window (tomorrow +
- * 7 days) and never reach a booking: the lot page and /search re-price for
- * the reader's own dates. The note under the heading says so.
+ * Prices are "from" figures at the airport page's default window (a 7-day
+ * trip from tomorrow, UTC) and never reach a booking: the lot page and
+ * /search re-price for the reader's own dates. The note under the heading
+ * says so, in the airport page's own words (rates-table.tsx).
  */
-export function BlogPriceCard({ snapshot }: { snapshot: BlogPriceSnapshot }) {
+export function BlogPriceCard({
+  snapshot,
+  slot,
+}: {
+  snapshot: BlogPriceSnapshot
+  /** Which CTA slot the card fills; sent with its clicks. */
+  slot: 'mid-article' | 'end-of-article'
+}) {
   const { airportCode, airportSlug, lots, totalLots } = snapshot
+  const compareLabel =
+    totalLots > lots.length
+      ? `Compare all ${totalLots} ${airportCode} lots for your dates`
+      : totalLots > 1
+        ? `Compare ${airportCode} lots for your dates`
+        : `Check ${airportCode} parking for your dates`
 
   return (
     <aside className="my-10 rounded-2xl border border-coral/20 bg-coral/5 px-5 py-6">
@@ -27,7 +41,7 @@ export function BlogPriceCard({ snapshot }: { snapshot: BlogPriceSnapshot }) {
       </p>
       <p className="text-xs text-gray-500 mt-1 mb-4">
         {/* minPrice is the daily rate before taxes and the service fee (reslab/search.ts), so no "fees included" claim. */}
-        Daily rates for a 7-day stay starting tomorrow. Taxes and fees show at checkout, and prices change by date.
+        Daily rates for a sample 7-day trip. Taxes and fees show at checkout, and actual rates vary by dates.
       </p>
 
       <ul className="divide-y divide-coral/10 rounded-xl bg-white border border-gray-200">
@@ -35,7 +49,7 @@ export function BlogPriceCard({ snapshot }: { snapshot: BlogPriceSnapshot }) {
           <li key={`${lot.slug}-${i}`}>
             <Link
               href={`/${airportSlug}/airport-parking/${lot.slug}`}
-              onClick={() => trackBlogCtaClick({ airportCode, placement: 'price-card-lot' })}
+              onClick={() => trackBlogCtaClick({ airportCode, placement: 'price-card-lot', slot })}
               className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-gray-50 transition-colors"
             >
               <span className="min-w-0">
@@ -67,10 +81,10 @@ export function BlogPriceCard({ snapshot }: { snapshot: BlogPriceSnapshot }) {
 
       <Link
         href={`/search?airport=${airportCode}`}
-        onClick={() => trackBlogCtaClick({ airportCode, placement: 'price-card-all' })}
+        onClick={() => trackBlogCtaClick({ airportCode, placement: 'price-card-all', slot })}
         className="mt-4 inline-flex items-center gap-1 bg-coral text-white px-6 py-3 rounded-lg font-semibold hover:bg-coral/90 transition-colors"
       >
-        Compare {totalLots > lots.length ? `all ${totalLots} ` : ''}{airportCode} lots for your dates
+        {compareLabel}
         <ArrowRight className="w-4 h-4" />
       </Link>
     </aside>

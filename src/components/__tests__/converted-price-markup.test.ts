@@ -334,7 +334,7 @@ describe("a converted lot before paying — every amount reads US$", () => {
 /**
  * A new price surface must not forget the label. Any component or page-text
  * file under src/components, src/app/(main), src/app/api/chat or
- * src/lib/{airport-page,seo,promo,checkout-recovery} that formats a lot's
+ * src/lib/{airport-page,seo,promo,checkout-recovery,blog} that formats a lot's
  * price must be one this file renders with a converted
  * lot (COVERED) or be listed in NOT_REACHABLE with the reason a converted lot
  * cannot show a price there.
@@ -362,6 +362,8 @@ describe("no price surface is left out", () => {
     "lib/promo/discount.ts", // the refusal's minimum: discount.test.ts and the checkout POST test
     "lib/checkout-recovery/email.ts", // the abandoned-checkout email: asserted below
     "app/api/chat/route.ts", // the assistant's price strings: asserted below
+    "components/blog/BlogPriceCard.tsx", // the blog price card: blog-price-card.test.ts
+    "components/blog/BlogPriceBar.tsx", // the blog's sticky bar: blog-price-card.test.ts
   ]);
   const NOT_REACHABLE: Record<string, string> = {
     "components/shared/featured-parking.tsx": "home page; fixed to JFK, LAX, ORD and MIA",
@@ -380,13 +382,14 @@ describe("no price surface is left out", () => {
     "app/(main)/search/page.tsx": "an analytics value, not text on the page",
     "lib/airport-page/data.ts": "builds the page's figures; the components and text builders print them",
     "lib/airport-page/schemas.ts": "structured data: bare numbers beside priceCurrency USD, which is right for a converted price",
+    "lib/blog/price-snapshot.ts": "builds the blog's figures and their labels (asserted below); the card and the bar print them",
   };
   /** After paying: covered by converted-record-markup.test.ts (a fixed list, not this scan). Staff-only surfaces carry no label. */
   const AFTER_PAYING = /^(components\/(confirmation|reservations|admin|partner|park-stay|support)\/|app\/\(main\)\/(admin|partner|confirmation|reservations|checkout\/complete|park-stay)\b)/;
 
   // A lot's money fields and helpers, or a literal "$" written before a value
   // ("$${" in a template string; "${" opening a line or following a tag in JSX).
-  const PRICE_CODE = /customer(Total|PerDay)FromPricing|priceViewFromPricing|pricing[?!]?\.(minPrice|grandTotal)|cheapestPrice|priceRange\.|priceBreakdown\.\w+\.toFixed|\$\$\{|^\s*\$\{[^}\n]*toFixed|>\$\{[^}\n]*toFixed|formatMoney\(|formatPrice\(/m;
+  const PRICE_CODE = /customer(Total|PerDay)FromPricing|priceViewFromPricing|pricing[?!]?\.(minPrice|grandTotal)|cheapestPrice|priceRange\.|priceBreakdown\.\w+\.toFixed|\$\$\{|^\s*\$\{[^}\n]*toFixed|>\$\{[^}\n]*toFixed|formatMoney\(|formatPrice\(|\bmoney\(/m;
 
   function walk(dir: string, out: string[] = []): string[] {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -408,10 +411,11 @@ describe("no price surface is left out", () => {
       ...walk(path.join(ROOT, "lib/promo")),
       ...walk(path.join(ROOT, "lib/checkout-recovery")),
       ...walk(path.join(ROOT, "app/api/chat")),
+      ...walk(path.join(ROOT, "lib/blog")),
     ];
     const priced = files.filter((f) => PRICE_CODE.test(fs.readFileSync(f, "utf8"))).map(rel);
     // The scan itself must see the surfaces we know about, or it proves nothing.
-    for (const known of ["components/search/lot-card.tsx", "components/airport/rates-table.tsx", "components/checkout/order-summary.tsx", "lib/airport-page/content.ts"]) {
+    for (const known of ["components/search/lot-card.tsx", "components/airport/rates-table.tsx", "components/checkout/order-summary.tsx", "lib/airport-page/content.ts", "components/blog/BlogPriceCard.tsx", "lib/blog/price-snapshot.ts"]) {
       expect(priced).toContain(known);
     }
     const unaccounted = priced.filter((f) => !COVERED.has(f) && !(f in NOT_REACHABLE) && !(f in NO_AMOUNT) && !AFTER_PAYING.test(f));
@@ -437,5 +441,9 @@ describe("no price surface is left out", () => {
     expect(read("app/api/chat/route.ts")).not.toMatch(/`\$\$\{/);
     expect(read("lib/checkout-recovery/email.ts")).toMatch(/money\(c\.amountCents \/ 100, c\.usdLabel\)/);
     expect(read("lib/checkout-recovery/select.ts")).toMatch(/usdLabel: isUsdLabelledPayment\(pi\.metadata\),/);
+    // The blog: each lot from itself, the page-level "from" figure from every lot (as the airport page's hero).
+    const snapshot = read("lib/blog/price-snapshot.ts");
+    expect(snapshot).toMatch(/usdLabel: isUsdLabelled\(lot\),/);
+    expect(snapshot).toMatch(/fromUsdLabel: anyUsdLabelled\(data\.lots\),/);
   });
 });

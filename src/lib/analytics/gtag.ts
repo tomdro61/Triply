@@ -401,11 +401,38 @@ export function trackBlogCtaClick(params: {
     | "price-bar"
     | "price-card-lot"
     | "price-card-all";
+  /** For the price card's placements: which slot the card filled (mid-article, or the end of a post too short to split). */
+  slot?: "mid-article" | "end-of-article";
 }) {
   if (typeof window !== "undefined" && window.gtag) {
     window.gtag("event", "blog_cta_click", {
       airport_code: params.airportCode || undefined,
       placement: params.placement,
+      cta_slot: params.slot,
+    });
+  }
+}
+
+/**
+ * Exposure for the blog price test (price-bar-arm.ts): once per blog post
+ * view, on both arms. `prices_shown` is false on the control arm and on a
+ * price-arm post that rendered without prices (an airport we don't sell, a
+ * failed or slow search). The readout is begin_checkout per blog landing
+ * session, split by `arm`. No personal data: a post id and an airport code.
+ */
+export function trackBlogPriceShown(params: {
+  arm: "price" | "control";
+  /** Empty string when the post has no airport we sell. */
+  airportCode: string;
+  pricesShown: boolean;
+  postId: string | undefined;
+}) {
+  if (typeof window !== "undefined" && window.gtag) {
+    window.gtag("event", "blog_price_shown", {
+      arm: params.arm,
+      airport_code: params.airportCode || undefined,
+      prices_shown: params.pricesShown,
+      post_id: params.postId,
     });
   }
 }

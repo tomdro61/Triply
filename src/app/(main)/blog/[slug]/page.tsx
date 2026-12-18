@@ -20,7 +20,10 @@ import { getMidArticleInsertIndex } from '@/lib/blog/article-split'
 import { isPromoPost } from '@/lib/blog/promo-post'
 import { BlogPriceBar } from '@/components/blog/BlogPriceBar'
 import { PriceOrCta } from '@/components/blog/PriceOrCta'
+import { BlogPriceShown } from '@/components/blog/BlogPriceShown'
 import { loadBlogPrices, type BlogPriceSnapshot } from '@/lib/blog/price-snapshot'
+import { priceBarArm } from '@/lib/blog/price-bar-arm'
+import { getSellableAirportCode } from '@/config/airports'
 import { blogRedirectTarget, queryString, rewriteBlogLinks } from '@/lib/blog/blog-redirects.mjs'
 import blogRedirectMap from '@/config/blog-redirects.json'
 import { captureAPIError } from '@/lib/sentry'
@@ -51,6 +54,15 @@ async function redirectIfMerged(slug: string, searchParams: Props['searchParams'
 // `await searchParams` throws "Page changed from static to dynamic at runtime" and every merged URL
 // (2,500+) becomes a 500; with force-static the 308 silently drops the query.
 export const revalidate = 3600
+
+// The price-arm load (loadBlogPrices) can reach the same ~54-page ResLab
+// location sweep as the airport page (fetchAirportPageData → searchParking →
+// getChannelLocationsCached, budgeted at 40s), kept running past the response
+// by after(). The invocation ceiling must sit above that budget so the sweep
+// settles and arms its circuit breaker; killed mid-sweep it leaves the breaker
+// un-armed (the 2026-08-10 outage). Same reason and value as the airport page:
+// do not lower.
+export const maxDuration = 60
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -361,6 +373,13 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
       </article>
     </main>
     <Footer />
+    {/* Exposure for the 50/50 test, once per page view on both arms (price-bar-arm.ts). */}
+    <BlogPriceShown
+      arm={priceBarArm(post.id)}
+      airportCode={getSellableAirportCode(post.airportCode)}
+      pricesShown={prices !== null}
+      postId={post.id}
+    />
     {/* After the footer: its spacer (shown with the bar) keeps the footer's last row clear. */}
     {prices && (
       <BlogPriceBar

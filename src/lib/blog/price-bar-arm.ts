@@ -3,15 +3,21 @@
  *
  * A 50/50 test split by CMS post id: even ids get prices, odd ids keep today's
  * layout. Deterministic and server-side, so a post never flips between
- * visits, nothing is stored on the reader, and the readout needs no new
- * Analytics dimension: Analytics records the landing slug, a slug-to-id
- * lookup from the CMS gives the post id, and the id's parity is its arm.
- * Even-id posts that showed no prices (an airport we don't sell, a failed
- * search) still count as the price arm: an intent-to-treat readout, which
- * understates the lift rather than overstating it. Readout rule (marketing plan move 5): lot opens up 2
- * points on the price arm against the control arm, after 2,000 visits a side.
+ * visits and nothing is stored on the reader. Every post view sends
+ * `blog_price_shown` with its arm (BlogPriceShown), so the readout needs no
+ * slug-to-id lookup. Even-id posts that showed no prices (an airport we don't
+ * sell, a failed or slow search) still count as the price arm: an
+ * intent-to-treat readout, which understates the lift rather than overstating it.
  *
- * To end the test, return "price" for every post (or delete the gate).
+ * Readout: begin_checkout per blog landing session, price arm against
+ * control, read once at the end of a fixed run (not peeked at to stop on a
+ * good day). Stop early only for gross harm (a clear drop in bookings from
+ * blog sessions on the price arm). Before reading, re-run the A/A check on
+ * the current posts: #237 merged 2,485 posts into 685, so their arms changed.
+ *
+ * To end the test, return the winning arm for every post: "price" to keep
+ * the card and bar everywhere, "control" to remove them (or delete the gate
+ * and the losing layout).
  */
 export type PriceBarArm = "price" | "control";
 

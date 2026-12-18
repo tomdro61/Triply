@@ -4,7 +4,7 @@ import { getAirportByCode, getSellableAirportCode } from "@/config/airports";
 import { fetchAirportPageData, isSelfReportingAirportPageError, type AirportPageData } from "@/lib/airport-page/data";
 import { priceBarArm } from "@/lib/blog/price-bar-arm";
 import { lotRunsShuttle } from "@/lib/airport-page/shuttle";
-import { isUsdLabelled } from "@/lib/fx/usd-label";
+import { anyUsdLabelled, isUsdLabelled } from "@/lib/fx/usd-label";
 import { captureAPIError } from "@/lib/sentry";
 import type { UnifiedLot } from "@/types/lot";
 
@@ -15,9 +15,13 @@ import type { UnifiedLot } from "@/types/lot";
  * default window and never reach a booking. The reader picks real dates on
  * /search or the lot page, which re-prices from scratch.
  *
- * Cached per airport, not per post: roughly one ResLab search per airport per
- * hour from the blog (more only when several server instances miss the same
- * window at once). The post page renders on every request (production answers
+ * Cached per airport, not per post: roughly one search per airport per hour
+ * from the blog, plus one per airport after each deploy (the deploy is in the
+ * key), and more only when several server instances miss the same window at
+ * once. A search is the airport page's own sweep (up to ~15 ResLab price calls
+ * at a big airport), so across ~85 airports the blog adds at most about 400
+ * ResLab calls an hour, roughly doubling what the airport pages make alone.
+ * The post page renders on every request (production answers
  * `private, no-store`; see the note above `revalidate` in blog/[slug]/page.tsx),
  * so a shown "from" price is at most about an hour old, or up to 2 hours when
  * a timed-out load falls back to this instance's last good snapshot.
@@ -42,7 +46,11 @@ export interface BlogPriceSnapshot {
   airportSlug: string;
   /** The cheapest lot's daily rate (lots[0].price). */
   fromPrice: number;
-  /** US$ label for fromPrice: whether the cheapest lot is a converted (Canadian) one. */
+  /**
+   * US$ label for fromPrice and the bar: set when the airport lists ANY converted
+   * (Canadian) lot, the rule for a page-level "from" figure (anyUsdLabelled,
+   * usd-label.ts), so the blog says what the airport page's hero says.
+   */
   fromUsdLabel: boolean;
   totalLots: number;
   /** 1 to 3 cheapest priced lots, cheapest first. Never empty (no snapshot then). */
@@ -53,15 +61,17 @@ export interface BlogPriceSnapshot {
 
 const CACHE_S = 3600;
 /**
- * A reader must not wait on a slow ResLab sweep (up to ~40s); past this the
- * post renders without prices. Tight on purpose: the post page renders on
- * every request (it was never ISR, despite `revalidate`), so this wait sits in front of every
- * reader on the price arm whose airport has no cached snapshot this hour, and
- * crawlers see it as server response time. A timeout bakes nothing: the load
- * keeps running (after()); requests while it is in flight share it, and later
- * ones that time out get this instance's last good snapshot. Timeouts go to Sentry.
+ * How long a reader waits for prices. A cache hit is one read of the shared
+ * cache (tens of ms); a miss runs the airport sweep, which on the preview took
+ * longer than 3 s cold. So a longer wait mostly delays the page without
+ * showing prices: the post page renders on every request (it was never ISR,
+ * despite `revalidate`), this wait sits in front of the first price-arm reader
+ * per airport per hour per instance, and crawlers see it as server response
+ * time. Past this the post renders without prices, or with this instance's
+ * last good ones. A timeout bakes nothing: the load keeps running (after())
+ * and fills the cache for the next reader. Timeouts go to Sentry, throttled.
  */
-export const SNAPSHOT_TIMEOUT_MS = 3_000;
+export const SNAPSHOT_TIMEOUT_MS = 1_000;
 
 /**
  * Cache key part: the hour window, offset per airport so ~85 entries don't all
@@ -111,7 +121,7 @@ export function buildSnapshot(
     airportCode,
     airportSlug,
     fromPrice: first.price,
-    fromUsdLabel: first.usdLabel,
+    fromUsdLabel: anyUsdLabelled(data.lots),
     totalLots: data.totalLots,
     lots: [first, ...rest],
     fetchedAt,
@@ -126,28 +136,93 @@ export function buildSnapshot(
 const inFlight = new Map<string, Promise<BlogPriceSnapshot | null>>();
 
 /**
- * This instance's last good snapshot per airport, used when a load times out.
- * unstable_cache saves a value only after the render that asked for it, so a
- * load that finishes late may never reach the shared cache; this keeps a warm
- * instance from showing a slow airport without prices hour after hour. At most
- * 2 hours old: one cache hour plus one window of slow loads.
+ * Keys whose in-flight load has already kept a reader waiting the full
+ * SNAPSHOT_TIMEOUT_MS: later readers of the same load take the fallback at
+ * once instead of waiting again. Bounded: cleared when the load settles.
  */
-const lastGood = new Map<string, BlogPriceSnapshot>();
+const slowLoads = new Set<string>();
+
+/**
+ * This instance's latest answer per airport: a snapshot, or null for "nothing
+ * priced". Read FIRST: an answer from the current window is returned with no
+ * cache read and no search. That also covers a late result whose shared-cache
+ * write did not land (it normally does, see finishAfterResponse), so a slow
+ * airport is searched once per window per instance, not once per reader. On a
+ * timeout a snapshot here is the fallback, at most 2 hours old: one cache hour
+ * plus one window of slow loads. Newer wins both ways (remember), so a late
+ * load from an earlier window can never bring back a price that a newer
+ * "nothing priced" answer withdrew.
+ */
+interface LatestAnswer {
+  /** When ResLab was asked. For "nothing priced" (which carries no time): when this instance started asking. */
+  fetchedAt: number;
+  snapshot: BlogPriceSnapshot | null;
+}
+const latest = new Map<string, LatestAnswer>();
 const LAST_GOOD_MAX_MS = 2 * CACHE_S * 1000;
 
-/** Timeout reports sent, one per in-flight load, so a slow search is one Sentry event, not one per post waiting on it. */
-const timeoutReported = new Set<string>();
+function remember(code: string, fetchedAt: number, snapshot: BlogPriceSnapshot | null): void {
+  const prev = latest.get(code);
+  if (prev && prev.fetchedAt >= fetchedAt) return;
+  latest.set(code, { fetchedAt, snapshot });
+}
 
-export function __resetBlogPriceInFlightForTests(): void {
-  inFlight.clear();
-  lastGood.clear();
-  timeoutReported.clear();
+function fallback(code: string): BlogPriceSnapshot | null {
+  const prev = latest.get(code);
+  return prev?.snapshot && Date.now() - prev.fetchedAt <= LAST_GOOD_MAX_MS ? prev.snapshot : null;
 }
 
 /**
- * Keeps a slow load running past the response (Vercel may otherwise freeze it)
- * so it can fill this instance's lastGood. Whether it also reaches the shared
- * unstable_cache is not guaranteed (that save is collected at render end).
+ * Timeout warnings: at most one Sentry event per instance per 10 minutes (the
+ * same throttle as data.ts), carrying how many slow loads were held back since
+ * the last one. A slow-ResLab day is expected and would otherwise send one
+ * event per airport per window per instance.
+ */
+const TIMEOUT_REPORT_INTERVAL_MS = 10 * 60 * 1000;
+let lastTimeoutReportAt: number | null = null;
+let timeoutsSinceReport = 0;
+
+function reportSlowLoad(code: string): void {
+  const now = Date.now();
+  if (lastTimeoutReportAt !== null && now - lastTimeoutReportAt < TIMEOUT_REPORT_INTERVAL_MS) {
+    timeoutsSinceReport++;
+    return;
+  }
+  captureAPIError(new Error(`Blog price snapshot timed out after ${SNAPSHOT_TIMEOUT_MS}ms`), {
+    endpoint: "/blog/[slug]",
+    method: "GET",
+    stage: "blog-price-snapshot-timeout",
+    level: "warning",
+    fingerprint: ["blog-price-snapshot-timeout"],
+    extra: { airport: code, suppressedSinceLast: timeoutsSinceReport },
+  });
+  lastTimeoutReportAt = now;
+  timeoutsSinceReport = 0;
+}
+
+export function __resetBlogPriceInFlightForTests(): void {
+  inFlight.clear();
+  slowLoads.clear();
+  latest.clear();
+  lastTimeoutReportAt = null;
+  timeoutsSinceReport = 0;
+}
+
+/**
+ * Part of the cache key. unstable_cache entries outlive a deploy on Vercel, so
+ * without it a deploy that hides a lot or fixes a rule would reach blog cards
+ * only when each airport's hour window turns. Costs one cold search per
+ * airport per deploy.
+ */
+function deployKey(): string {
+  return process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? "local";
+}
+
+/**
+ * Keeps a slow load running past the response (Vercel may otherwise freeze
+ * it). Its shared-cache write normally lands too: Next runs after() callbacks
+ * inside withExecuteRevalidates, which waits for cache writes started in the
+ * meantime. `latest` is the insurance for when it does not.
  */
 function finishAfterResponse(load: Promise<unknown>): void {
   try {
@@ -174,7 +249,11 @@ export async function getBlogPriceSnapshot(code?: string | null): Promise<BlogPr
   // `next build` has no live inventory; never bake an empty or partial price.
   if (process.env.NEXT_PHASE === "phase-production-build") return null;
 
-  const window = priceCacheWindow(Date.now(), airport.code);
+  const now = Date.now();
+  const window = priceCacheWindow(now, airport.code);
+  const known = latest.get(airport.code);
+  if (known && priceCacheWindow(known.fetchedAt, airport.code) === window) return known.snapshot;
+
   const key = `${airport.code}:${window}`;
   let load = inFlight.get(key);
   if (!load) {
@@ -183,25 +262,22 @@ export async function getBlogPriceSnapshot(code?: string | null): Promise<BlogPr
         const fetchedAt = Date.now();
         return buildSnapshot(airport.code, airport.slug, await fetchAirportPageData(airport), fetchedAt);
       },
-      ["blog-price-snapshot", airport.code, window],
+      ["blog-price-snapshot", deployKey(), airport.code, window],
       { revalidate: 2 * CACHE_S }
     )()
       .then((snapshot) => {
-        if (!snapshot) {
-          // The latest answer is "nothing priced": never fall back to an older price.
-          lastGood.delete(airport.code);
-        } else if ((lastGood.get(airport.code)?.fetchedAt ?? 0) < snapshot.fetchedAt) {
-          // Only newer data replaces older (a late load from an earlier window must not).
-          lastGood.set(airport.code, snapshot);
-        }
+        remember(airport.code, snapshot ? snapshot.fetchedAt : now, snapshot);
         return snapshot;
       })
       .catch((err: unknown) => {
-        // Prices are optional on a blog post: log and render without them.
-        // fetchAirportPageData throttles its circuit-breaker errors to one per
-        // window and leaves the rest to Next's onRequestError, which never sees
-        // this swallowed rethrow; skip those here or the blog undoes the throttle.
-        // Anything else is captured (Sentry drops an object it has already seen).
+        // Prices are optional on a blog post: render without them. Who reports:
+        // fetchAirportPageData reports its own failures once, under the airport
+        // page's endpoint (/[slug]/airport-parking), so a ResLab failure the
+        // blog triggered shows up there, not under this stage (Sentry drops
+        // this second capture of the same error object). Its throttled
+        // circuit-breaker errors are skipped here too, or the blog would undo
+        // the throttle. This capture only reaches Sentry for an error from
+        // outside the loader (unstable_cache itself, buildSnapshot).
         if (isSelfReportingAirportPageError(err)) return null;
         captureAPIError(err instanceof Error ? err : new Error(String(err)), {
           endpoint: "/blog/[slug]",
@@ -213,9 +289,12 @@ export async function getBlogPriceSnapshot(code?: string | null): Promise<BlogPr
       })
       .finally(() => {
         inFlight.delete(key);
-        timeoutReported.delete(key); // bounded: an entry lives only while its load is in flight
+        slowLoads.delete(key);
       });
     inFlight.set(key, load);
+  } else if (slowLoads.has(key)) {
+    // This load already kept a reader waiting the full timeout: don't make another wait.
+    return fallback(airport.code);
   }
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timedOut = new Promise<"timeout">((resolve) => {
@@ -225,18 +304,11 @@ export async function getBlogPriceSnapshot(code?: string | null): Promise<BlogPr
   if (result !== "timeout") return result;
 
   finishAfterResponse(load);
-  if (!timeoutReported.has(key)) {
-    timeoutReported.add(key);
-    captureAPIError(new Error(`Blog price snapshot timed out after ${SNAPSHOT_TIMEOUT_MS}ms`), {
-      endpoint: "/blog/[slug]",
-      method: "GET",
-      stage: "blog-price-snapshot-timeout",
-      level: "warning",
-      extra: { airport: airport.code },
-    });
+  if (!slowLoads.has(key)) {
+    slowLoads.add(key);
+    reportSlowLoad(airport.code);
   }
-  const prev = lastGood.get(airport.code);
-  return prev && Date.now() - prev.fetchedAt <= LAST_GOOD_MAX_MS ? prev : null;
+  return fallback(airport.code);
 }
 
 /**
