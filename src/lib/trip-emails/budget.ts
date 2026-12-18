@@ -7,6 +7,9 @@ import { dbSignal, type Supabase } from "./shared";
  * emails (review request, unfinished-booking reminder, pre-trip reminder,
  * next-trip email) stop at AUTOMATED_EMAIL_DAILY_BUDGET, counted from their
  * own ledgers, and the rest is left for confirmations and other booking mail.
+ * That rest is shared with every sender this does not count (the admin
+ * booking alert, waitlist notices, lot manifests, payouts, digests), so size
+ * the budget from a measured day of those, not from bookings alone.
  *
  * Counted: rows whose send_started_at (set right before the Resend call) falls
  * in the last 24 hours, in review_emails, checkout_recovery_emails and
@@ -17,7 +20,9 @@ import { dbSignal, type Supabase } from "./shared";
  * Both numbers come from env so a paid plan needs no code change:
  *   RESEND_DAILY_QUOTA            default 100 (the free plan)
  *   AUTOMATED_EMAIL_DAILY_BUDGET  default 70  (30 left for booking mail)
- * A budget above the quota, or anything unreadable, falls back to the defaults.
+ * A budget equal to or above the quota, or anything that is not a whole number
+ * above 0, falls back to min(70, quota - 1). To stop one automated email, use
+ * that email's own switch: 0 here is not "off".
  */
 
 export const DEFAULT_RESEND_DAILY_QUOTA = 100;
@@ -40,7 +45,9 @@ export function dailyBudget(env: Readonly<Record<string, string | undefined>> = 
 
 /**
  * How many automated emails may still go out now. Throws on any read error
- * (the caller sends nothing: fail closed).
+ * (the caller sends nothing: fail closed). The three counts run in parallel,
+ * so one call costs at most one DB_TIMEOUT_MS, which the send loops' candidate
+ * reserve includes.
  */
 export async function remainingDailyBudget(
   supabase: Supabase,
@@ -48,17 +55,19 @@ export async function remainingDailyBudget(
   env: Readonly<Record<string, string | undefined>> = process.env
 ): Promise<{ remaining: number; used: number; budget: number }> {
   const since = new Date(nowMs - 24 * 3_600_000).toISOString();
-  let used = 0;
-  for (const table of BUDGET_LEDGERS) {
-    const { count, error } = await supabase
-      .from(table)
-      .select("id", { count: "exact", head: true })
-      .gte("send_started_at", since)
-      .abortSignal(dbSignal());
-    if (error) throw new Error(`${table} (daily budget) read failed: ${error.message}`);
-    if (typeof count !== "number") throw new Error(`${table} (daily budget) read returned no count`);
-    used += count;
-  }
+  const counts = await Promise.all(
+    BUDGET_LEDGERS.map(async (table) => {
+      const { count, error } = await supabase
+        .from(table)
+        .select("id", { count: "exact", head: true })
+        .gte("send_started_at", since)
+        .abortSignal(dbSignal());
+      if (error) throw new Error(`${table} (daily budget) read failed: ${error.message}`);
+      if (typeof count !== "number") throw new Error(`${table} (daily budget) read returned no count`);
+      return count;
+    })
+  );
+  const used = counts.reduce((a, b) => a + b, 0);
   const budget = dailyBudget(env);
   return { remaining: Math.max(0, budget - used), used, budget };
 }

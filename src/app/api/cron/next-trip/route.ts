@@ -41,7 +41,8 @@ import {
 /**
  * GET /api/cron/next-trip
  *
- * Daily at 15:00 UTC (vercel.json; mid-morning across US zones). Sends the
+ * Daily at 15:07 UTC (vercel.json; mid-morning across US zones, and off the
+ * recovery cron's quarter-hours so their Resend calls don't meet). Sends the
  * commercial "Flying from {airport} again?" email 30 days after check-out
  * (rules in src/lib/trip-emails/next-trip-select.ts, content in
  * next-trip-email.ts): skips every opt-out we hold, anyone with another trip
@@ -55,8 +56,9 @@ import {
  * cron's loop (src/lib/trip-emails/ledger.ts). The 90-day cap reads the
  * ledger by address.
  *
- * MODE / RECIPIENT: as the review cron (Stripe key decides live vs test rows;
- * the booked guest from the staged checkout payload).
+ * MODE / RECIPIENT: the Stripe key decides live vs test rows, as in the review
+ * cron; the recipient is the pre-trip cron's (resolveRecipient in shared.ts:
+ * a guest checkout's support-corrected address wins).
  *
  * Gated by NEXT_TRIP_EMAILS_ENABLED=true (merges dark). Needs
  * TRIPLY_POSTAL_ADDRESS (CAN-SPAM footer) and WAITLIST_SIGNING_SECRET (the
@@ -314,7 +316,8 @@ async function run(footer: NextTripFooter, live: boolean) {
       // unencoded): we can't tell whether it unsubscribed there, so it is not
       // sent — skipped, so a rare address can't stop the whole run.
       if (!isPathSafeEmail(c.email)) return "skip";
-      // Paced with every other Resend call (contact-sync.ts resendPacer).
+      // Paced with the other trip-email Resend calls in this instance
+      // (contact-sync.ts RESEND_GAP_MS; it does not pace other senders).
       const { state, detail } = await readResendSubscription(c.email);
       if (state === "unknown") {
         // Each unreadable answer goes to Sentry with Resend's status and

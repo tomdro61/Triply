@@ -4,9 +4,11 @@
 --
 -- APPLY IN THE SUPABASE SQL EDITOR against Triply-prod (shared by staging +
 -- prod) BEFORE THE PR IS MERGED. Not only before the switches: the two live
--- crons (post-trip-review, checkout-recovery) read the view email_optouts from
--- this migration, and a missing view stops them (they fail closed rather than
--- send to an address whose opt-out they could not read).
+-- crons (post-trip-review, checkout-recovery) read the view email_optouts AND
+-- the table trip_emails (the shared daily budget, src/lib/trip-emails/
+-- budget.ts, counts it) from this migration. Either one missing stops both
+-- crons (they fail closed rather than send to an address whose opt-out they
+-- could not read, or past a budget they could not count).
 --
 -- Additive: three new tables and two new views; no column of an existing table
 -- changes. The foreign keys to bookings take a brief lock on bookings, bounded
@@ -82,9 +84,11 @@
 -- are security_invoker (the caller's rights, not the owner's) and granted to
 -- the service role only.
 --
--- ROLLBACK (keeps trip_email_optouts and email_optouts: they hold opt-outs
--- people asked for, and the live review and recovery crons read the view —
--- dropping them would lose those opt-outs and stop both crons):
+-- ROLLBACK. Only AFTER the app is rolled back to before this PR: while its
+-- code is live, the review and recovery crons read trip_emails (the daily
+-- budget) and email_optouts, and dropping either stops both. Never drop
+-- trip_email_optouts or email_optouts: they hold opt-outs people asked for.
+-- With the app rolled back, and only if the two tables are no longer needed:
 --   DROP VIEW IF EXISTS resend_contact_sync_optout_pending;
 --   DROP TABLE IF EXISTS resend_contact_syncs;
 --   DROP TABLE IF EXISTS trip_emails;
@@ -199,10 +203,14 @@ JOIN pending_bookings pb ON pb.stripe_payment_intent_id = COALESCE(d.payment_int
 WHERE pb.customer->>'email' IS NOT NULL
 UNION ALL
 -- The customers row of a disputed booking (the account holder, or a guest
--- address corrected by support).
+-- address corrected by support). A dispute row without booking_id is matched
+-- by its PaymentIntent, as in the branch above.
 SELECT lower(btrim(c.email, E' \t\r\n')), 'dispute'
 FROM disputes d
-JOIN bookings b ON b.id = d.booking_id
+JOIN bookings b ON b.id = COALESCE(
+  d.booking_id,
+  (SELECT b2.id FROM bookings b2 WHERE b2.stripe_payment_intent_id = d.payment_intent_id LIMIT 1)
+)
 JOIN customers c ON c.id = b.customer_id
 WHERE c.email IS NOT NULL;
 
@@ -225,3 +233,6 @@ REVOKE ALL ON TABLE resend_contact_sync_optout_pending FROM PUBLIC, anon, authen
 GRANT SELECT ON TABLE resend_contact_sync_optout_pending TO service_role;
 
 RESET lock_timeout;
+
+-- Make the new tables and views visible to the API (PostgREST) at once.
+NOTIFY pgrst, 'reload schema';

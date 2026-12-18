@@ -367,3 +367,19 @@ describe("GET /api/cron/pre-trip-reminder", () => {
     expect(resendSend.mock.calls[0][1]).toEqual({ idempotencyKey: `pre-trip/${due.id}` });
   });
 });
+
+describe("pre-trip via ledger.ts: budget re-check, segments and earlier trips", () => {
+  it("a budget re-check that fails mid-run stops sending, 500", async () => {
+    for (const k of ["a", "b", "c"]) {
+      booking({ stripe_payment_intent_id: `pi_${k}` });
+      db.tables.pending_bookings.push({ stripe_payment_intent_id: `pi_${k}`, customer: { email: `${k}@example.com`, firstName: k } });
+    }
+    resendSend.mockImplementationOnce(async () => {
+      db.failOnce("checkout_recovery_emails", "select", "boom");
+      return { data: { id: "email_1" }, error: null };
+    });
+    const res = await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(500);
+  });
+});

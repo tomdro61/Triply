@@ -248,7 +248,8 @@ describe("GET /api/cron/resend-contact-sync", () => {
     const b = booking();
     contacts.update.mockResolvedValueOnce({ data: null, error: { message: "down", statusCode: 503, name: "application_error" } });
     await GET(req());
-    expect(db.tables.resend_contact_syncs).toMatchObject([{ booking_id: b.id, status: "retry", attempts: 1 }]);
+    // A retried attempt records no segment: its membership is unknown.
+    expect(db.tables.resend_contact_syncs).toMatchObject([{ booking_id: b.id, status: "retry", attempts: 1, segment_id: null }]);
     await GET(req());
     expect(db.tables.resend_contact_syncs).toMatchObject([{ booking_id: b.id, status: "synced", attempts: 2 }]);
   });
@@ -598,5 +599,43 @@ describe("GET /api/cron/resend-contact-sync", () => {
       expect(contacts.update).not.toHaveBeenCalled();
       expect(db.tables.resend_contact_syncs[0].unsubscribe_pushed_at).toBeNull();
     });
+  });
+});
+
+describe("resend-contact-sync: budget re-check, segments and earlier trips", () => {
+  it("a failed / retry row whose booking is now cancelled / refunded still leaves its segment", async () => {
+    const a = oldBooking({ status: "cancelled" }, "f@example.com");
+    syncedRow(a.id, "f@example.com", { status: "failed" });
+    const b = oldBooking({ status: "refunded" }, "r@example.com");
+    syncedRow(b.id, "r@example.com", { status: "retry", segment_id: "seg-lax" });
+    await GET(req());
+    const removed = contacts.segments.remove.mock.calls.map((c) => `${c[0].email}|${c[0].segmentId}`).sort();
+    expect(removed).toEqual(["f@example.com|seg-ewr", "r@example.com|seg-lax"]);
+  });
+
+  it("an earlier synced trip that is later than this run's booking speaks for the contact (PriorTrip)", async () => {
+    const prior = oldBooking(
+      { airport_code: "LAX", location_timezone: "America/Los_Angeles", check_in: "2027-01-05T10:00:00", check_out: "2027-01-09T10:00:00" },
+      "pt@example.com"
+    );
+    syncedRow(prior.id, "pt@example.com", { segment_id: "seg-lax" });
+    booking({}, "pt@example.com"); // new this run: EWR, check-in 2026-12-20 (earlier)
+    await GET(req());
+    expect(contacts.update).toHaveBeenCalledWith(
+      expect.objectContaining({ email: "pt@example.com", properties: { airport_code: "LAX", last_checkin: "2027-01-05", last_checkout: "2027-01-09" } })
+    );
+  });
+
+  it("a cancelled earlier trip never speaks for the contact", async () => {
+    const prior = oldBooking(
+      { status: "cancelled", airport_code: "LAX", location_timezone: "America/Los_Angeles", check_in: "2027-01-05T10:00:00", check_out: "2027-01-09T10:00:00" },
+      "pc@example.com"
+    );
+    syncedRow(prior.id, "pc@example.com", { segment_id: "seg-lax" });
+    booking({}, "pc@example.com");
+    await GET(req());
+    expect(contacts.update).toHaveBeenCalledWith(
+      expect.objectContaining({ email: "pc@example.com", properties: { airport_code: "EWR", last_checkin: "2026-12-20", last_checkout: "2026-12-24" } })
+    );
   });
 });

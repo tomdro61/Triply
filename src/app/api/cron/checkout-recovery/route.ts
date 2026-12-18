@@ -79,6 +79,13 @@ import {
  * means an email under this key may be out and is recorded as sent.
  * Failure modes all err toward NOT emailing.
  *
+ * BUDGET (since migration 053): before any send, and again before each send
+ * after the first, the shared daily budget is read (src/lib/trip-emails/
+ * budget.ts, which counts trip_emails from 053 too); the run sends at most
+ * what is left. An unreadable budget sends nothing and returns 500, and the
+ * opt-out list is the view email_optouts (053): with 053 missing, this cron
+ * sends nothing.
+ *
  * TIME: maxDuration 60. Every external call is bounded (Stripe 15 s per page
  * with retries off and a 10 s list budget, Supabase 3 s each and the
  * exclusion reads in parallel, the snapshot read 5 s, a live ResLab lookup
@@ -110,7 +117,7 @@ const RESLAB_LOOKUP_MS = 8_000;
 /** Worst case for one candidate: lot lookup + claim INSERT + re-claim UPDATE
  *  + send-start stamp + Resend + mark. A candidate is started only when
  *  this still fits before the deadline. */
-const CANDIDATE_RESERVE_MS = RESLAB_LOOKUP_MS + DB_TIMEOUT_MS * 4 + RESEND_SEND_TIMEOUT_MS;
+const CANDIDATE_RESERVE_MS = RESLAB_LOOKUP_MS + DB_TIMEOUT_MS * 5 + RESEND_SEND_TIMEOUT_MS; // 5 = 4 writes + the budget re-check
 /** At most one recovery email per address in this window. */
 export const PER_EMAIL_CAP_MS = 7 * 24 * 60 * 60_000;
 /** A booking or a Pay-Now attempt for the same trip in this window means it
@@ -787,25 +794,31 @@ async function run(postalAddress: string) {
   }
 
   let attempted = 0;
-  let budgetClosed = false;
   let budgetReadFailed = false;
-  for (const c of toSend) {
+  for (const [i, c] of toSend.entries()) {
+    // Start a candidate only when its worst case still fits before the
+    // deadline: nothing here may be cut off by the function timeout. Tested
+    // FIRST, so a run past its deadline stops here and makes no more reads.
+    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
+      result.deferredToNextRun += toSend.length - i;
+      break;
+    }
     // Another cron may have spent the budget since the start (see budget.ts).
-    // Checked BEFORE the deadline test, so its reads count against the time.
-    if (!budgetClosed && attempted > 0 && attempted < maxSends) {
+    // One parallel round of counts, bounded by DB_TIMEOUT_MS, which
+    // CANDIDATE_RESERVE_MS includes.
+    if (attempted > 0) {
+      let open: boolean;
       try {
-        budgetClosed = !(await budgetStillOpen(supabase));
+        open = await budgetStillOpen(supabase);
       } catch (error) {
         captureAPIError(new Error(`checkout-recovery: daily budget re-check failed: ${redact(errorMessage(error))}`), { ...CTX, stage: "budget" });
-        budgetClosed = true;
         budgetReadFailed = true;
+        open = false;
       }
-    }
-    // Start a candidate only when its worst case still fits before the
-    // deadline: nothing here may be cut off by the function timeout.
-    if (budgetClosed || attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
-      result.deferredToNextRun++;
-      continue;
+      if (!open) {
+        result.deferredToNextRun += toSend.length - i;
+        break;
+      }
     }
 
     // 3) Resolve the lot BEFORE claiming: a lot that is gone, or a check-in

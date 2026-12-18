@@ -27,8 +27,9 @@ import { budgetStillOpen, isQuotaError, remainingDailyBudget } from "./budget";
  * rate limits in a row, a 401/403, a build fault or two claim errors in a row
  * all stop the run. Before any send the shared daily budget is read
  * (src/lib/trip-emails/budget.ts): the run sends at most what is left of it,
- * so booking confirmations always keep their share of Resend's daily quota;
- * an unreadable budget sends nothing. Every failure mode errs toward NOT
+ * leaving the rest of Resend's daily quota to booking confirmations and the
+ * senders it does not count (see budget.ts); an unreadable budget sends
+ * nothing. Every failure mode errs toward NOT
  * emailing.
  */
 
@@ -61,7 +62,7 @@ export interface BuiltTripEmail {
 export const RUN_DEADLINE_MS = 52_000;
 /** Worst case for one candidate: claim (+ re-claim) + send-start stamp + the
  *  pacing gap + Resend + mark. */
-const CANDIDATE_RESERVE_MS = DB_TIMEOUT_MS * 4 + RESEND_GAP_MS + RESEND_SEND_TIMEOUT_MS;
+const CANDIDATE_RESERVE_MS = DB_TIMEOUT_MS * 5 + RESEND_GAP_MS + RESEND_SEND_TIMEOUT_MS; // 5 = 4 writes + the budget re-check
 /** Claims per row (the INSERT plus re-claims of a `retry` row); then `failed`. */
 export const MAX_SEND_ATTEMPTS = 3;
 /** A `claimed` row older than this will never be finished by its run. */
@@ -423,9 +424,15 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
   }
 
   for (const [i, c] of candidates.entries()) {
+    // Tested FIRST: a run past its deadline stops here and makes no more reads.
+    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
+      result.deferredToNextRun = candidates.length - i;
+      break;
+    }
     // Another cron may have spent the budget since the start (budget.ts).
-    // Checked BEFORE the deadline test, so its reads count against the time.
-    if (attempted > 0 && attempted < maxSends) {
+    // One parallel round of counts, bounded by DB_TIMEOUT_MS, which
+    // CANDIDATE_RESERVE_MS includes.
+    if (attempted > 0) {
       let open: boolean;
       try {
         open = await budgetStillOpen(supabase);
@@ -438,10 +445,6 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
         result.deferredToNextRun = candidates.length - i;
         break;
       }
-    }
-    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
-      result.deferredToNextRun = candidates.length - i;
-      break;
     }
     // Build BEFORE claiming: a fault here is ours and would fail every row.
     let built: BuiltTripEmail;

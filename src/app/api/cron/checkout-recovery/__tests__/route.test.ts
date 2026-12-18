@@ -1051,3 +1051,36 @@ describe("GET /api/cron/checkout-recovery — the email", () => {
     expect(msg.html).not.toMatch(/% off|discount|hurry|only \d+ left|expires/i);
   });
 });
+
+describe("checkout-recovery: budget re-check, segments and earlier trips", () => {
+  it("re-checks the budget before each send", async () => {
+    stripePis = [
+      pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "r1@example.com" } }),
+      pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "r2@example.com" } }),
+      pi({ id: "pi_3", metadata: { ...tripN(3), customerEmail: "r3@example.com" } }),
+    ];
+    const recent = new Date(Date.now() - 3_600_000).toISOString();
+    db.tables.trip_emails = Array.from({ length: 60 }, (_, i) => ({ id: `t${i}`, send_started_at: recent }));
+    resendSend.mockImplementationOnce(async () => {
+      db.tables.review_emails = Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, send_started_at: recent }));
+      return { data: { id: "email_1" }, error: null };
+    });
+    const body = await (await GET(req())).json();
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(body).toMatchObject({ sent: 1, deferredToNextRun: 2 });
+  });
+  it("a budget re-check that fails mid-run stops sending, 500", async () => {
+    stripePis = [
+      pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "r1@example.com" } }),
+      pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "r2@example.com" } }),
+      pi({ id: "pi_3", metadata: { ...tripN(3), customerEmail: "r3@example.com" } }),
+    ];
+    resendSend.mockImplementationOnce(async () => {
+      db.failOnce("review_emails", "select", "boom");
+      return { data: { id: "email_1" }, error: null };
+    });
+    const res = await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(500);
+  });
+});

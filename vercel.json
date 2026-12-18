@@ -46,7 +46,7 @@
     },
     {
       "path": "/api/cron/next-trip",
-      "schedule": "0 15 * * *"
+      "schedule": "7 15 * * *"
     },
     {
       "path": "/api/cron/resend-contact-sync",

@@ -55,10 +55,6 @@ import {
  *
  * Hourly (vercel.json). Three jobs, in this order:
  *
- * 0. RESEND → US — every address Resend holds as unsubscribed (an unsubscribe
- *    from a broadcast lives only there) is copied into trip_email_optouts
- *    (source 'resend'), so the review, recovery and next-trip emails, which
- *    read our lists, honour it too.
  * 1. CLEAN-UP — what Resend must stop doing (src/lib/trip-emails/contact-sync.ts
  *    planCleanup). For every synced address: an opt-out in ANY of our lists
  *    (next-trip, review, recovery, newsletter, waitlist) or a Stripe dispute on
@@ -79,17 +75,27 @@ import {
  *    (first/last name; properties airport_code, last_checkin, last_checkout)
  *    in ONE of our segments: EWR → RESEND_SEGMENT_EWR, LAX →
  *    RESEND_SEGMENT_LAX, everything else → RESEND_SEGMENT_GENERAL.
+ * 3. RESEND → US, last, with the time left (live deployments only) — every
+ *    address Resend holds as unsubscribed (an unsubscribe from a broadcast
+ *    lives only there) is copied into trip_email_optouts (source 'resend'),
+ *    so the review, recovery and next-trip emails, which read our lists,
+ *    honour it too. It keeps no cursor: each run starts again at page 1 (up
+ *    to UNSUBSCRIBE_COPY_MAX_PAGES), and only a run with enough time left
+ *    reads them all. The clean-up's and the sync's reads come before their
+ *    Resend calls; the copy reads and writes our tables after them.
  *
- * READ FAILURES. Every read happens before any Resend call. A failed read of
- * the sync's own inputs (bookings, opt-outs, disputes, the ledger) fails the
- * run with nothing pushed (500 + Sentry). A failed CLEAN-UP read skips only
- * the clean-up (nothing half-read is pushed); the sync, whose reads succeeded,
- * still runs, and the run answers 500. A failed copy of Resend's unsubscribes
- * is alarmed and the rest still runs (it changes nothing in Resend).
+ * READ FAILURES. A failed read of the sync's own inputs (bookings, opt-outs,
+ * disputes, the ledger) fails the run with nothing pushed (500 + Sentry), and
+ * the copy (job 3) does not run that hour. A failed CLEAN-UP read skips only
+ * the clean-up (nothing half-read is pushed, including its unsubscribes, which
+ * wait an hour); the sync, whose reads succeeded, still runs, and the run
+ * answers 500. A failed copy is alarmed and makes the run answer 500 (it is
+ * the last job, and changes nothing in Resend).
  *
- * PACING. Every Resend call goes through one pacer (2 a second, Resend's
- * limit) and a 429 is repeated once after a back-off without using a sync
- * attempt (src/lib/trip-emails/contact-sync.ts callResend).
+ * PACING. Every Resend call of this cron goes through one pacer per instance
+ * (RESEND_GAP_MS, about 1.8 a second; it does not pace other senders) and a
+ * 429 is repeated once after a back-off without using a sync attempt
+ * (src/lib/trip-emails/contact-sync.ts callResend).
  *
  * WHY A CRON, not a call in the booking flow: it can never block, slow or fail
  * a booking (a Resend outage just leaves rows for the next run), it is
@@ -482,7 +488,12 @@ async function record(
           booking_id: bookingId,
           email: group.email,
           status,
-          segment_id: segmentId,
+          // Only a synced row knows its segment. A failed or retried attempt
+          // may have left the contact in the old segment, the new one or both,
+          // so its membership is unknown (NULL): the next upsert or clean-up
+          // for the address then leaves every segment of ours but the target
+          // (an earlier segment recorded here is never forgotten by a retry).
+          segment_id: status === "synced" ? segmentId : null,
           attempts: group.attempts + (countAttempt ? 1 : 0),
           last_error: lastError,
           updated_at: nowIso,
@@ -606,7 +617,7 @@ async function copyResendUnsubscribes(
     if (stoppedFor === "time") {
       alarm(
         "resend_contact_sync_unsubscribe_copy_out_of_time",
-        "resend-contact-sync: ran out of time copying Resend's unsubscribes; the rest are read next run",
+        "resend-contact-sync: ran out of time copying Resend's unsubscribes; the next run starts again at page 1 and finishes only with enough time left",
         "warning"
       );
     } else if (!complete) {
@@ -750,14 +761,20 @@ async function run(segments: SegmentIds, live: boolean) {
     priorTrips,
   });
   // The segments each address's rows were recorded in: an upsert takes the
-  // contact out of those only.
+  // contact out of those only. A row with no segment (an attempt that did not
+  // finish) makes the address's membership unknown: [] → all of ours.
   const recordedSegments = new Map<string, string[]>();
+  const unknownSegments = new Set<string>();
   for (const r of addressRows) {
-    if (!r.segmentId) continue;
+    if (!r.segmentId) {
+      unknownSegments.add(r.email);
+      continue;
+    }
     const list = recordedSegments.get(r.email) ?? [];
     if (!list.includes(r.segmentId)) list.push(r.segmentId);
     recordedSegments.set(r.email, list);
   }
+  for (const email of unknownSegments) recordedSegments.set(email, []);
   if (selection.skipped.unsafeAddress > 0) {
     alarm(
       "resend_contact_sync_unsafe_address",
@@ -882,8 +899,11 @@ async function run(segments: SegmentIds, live: boolean) {
   // and must never crowd out the clean-up and sync, nor overrun the
   // function). Live only: staging shares the Resend account; one copier is
   // enough.
-  // One page's worst case (a call, a 429, its repeat) plus the reads and
-  // writes after the last page.
+  // One page's worst case (a call, a 429, its repeat) plus three DB calls for
+  // the reads and writes after the last page. Those are chunked by IN_CHUNK,
+  // so past that many unsubscribed addresses there are more calls; each is
+  // bounded by DB_TIMEOUT_MS, inside the 8 s between the deadline and
+  // maxDuration in practice (they take milliseconds).
   const copyHasTime = () =>
     Date.now() - nowMs + 2 * PACED_CALL_MAX_MS + RATE_LIMIT_REPEAT_MS + 3 * DB_TIMEOUT_MS < RUN_DEADLINE_MS;
   const unsubscribeCopy = live

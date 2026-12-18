@@ -138,6 +138,31 @@ describe("selectContactSyncs", () => {
     });
     expect(s.groups[0].bookingIds.sort()).toEqual([early.id, late.id].sort());
   });
+  it("a later trip synced inside this run's window still speaks for the address (not moved back by an earlier new booking)", () => {
+    const syncedLater = row({ email: "e@example.com", airportCode: "EWR", checkIn: "2027-03-01T09:00:00", checkOut: "2027-03-05T09:00:00" });
+    const newEarlier = row({ email: "e@example.com", airportCode: "LAX", checkIn: "2027-01-10T09:00:00", checkOut: "2027-01-12T09:00:00" });
+    const s = selectContactSyncs([syncedLater, newEarlier], [{ bookingId: syncedLater.id, status: "synced", attempts: 1 }], {});
+    expect(s.skipped.alreadySynced).toBe(1);
+    expect(s.groups).toHaveLength(1);
+    expect(s.groups[0]).toMatchObject({
+      segment: "ewr",
+      properties: { airport_code: "EWR", last_checkin: "2027-03-01", last_checkout: "2027-03-05" },
+      bookingIds: [newEarlier.id],
+    });
+  });
+  it("held bookings that are not eligible (cancelled) never speak for the address", () => {
+    const cancelledLater = row({ email: "f@example.com", status: "cancelled", airportCode: "EWR", checkIn: "2027-03-01T09:00:00" });
+    const newEarlier = row({ email: "f@example.com", airportCode: "LAX", checkIn: "2027-01-10T09:00:00", checkOut: "2027-01-12T09:00:00" });
+    const s = selectContactSyncs([cancelledLater, newEarlier], [{ bookingId: cancelledLater.id, status: "synced", attempts: 1 }], {});
+    expect(s.groups[0]).toMatchObject({ segment: "lax", properties: { last_checkin: "2027-01-10" } });
+  });
+  it("earlier trips from priorTrips count; a cancelled one is left out by the route, not here", () => {
+    const newEarlier = row({ email: "g@example.com", airportCode: "EWR", checkIn: "2026-12-20T10:00:00" });
+    const s = selectContactSyncs([newEarlier], [], {
+      priorTrips: [{ email: "g@example.com", checkIn: "2027-01-05T08:00:00", checkOut: "2027-01-09T08:00:00", airportCode: "LAX" }],
+    });
+    expect(s.groups[0]).toMatchObject({ segment: "lax", properties: { airport_code: "LAX", last_checkin: "2027-01-05" } });
+  });
 });
 
 describe("classifySyncFailure", () => {
@@ -469,6 +494,18 @@ describe("planCleanup", () => {
     );
     expect(p.unsubscribe).toEqual([]);
     expect(p.removeFromSegments).toEqual([{ email: "a@example.com", bookingIds: ["b1"], segmentIds: [] }]);
+  });
+
+  it("a row whose attempt did not finish (no segment) makes the membership unknown: all of ours", () => {
+    const p = planCleanup(
+      [row("b1", "a@example.com", { segmentId: "seg-ewr" }), row("b2", "a@example.com", { segmentId: null })],
+      new Map([["b1", "cancelled"], ["b2", "refunded"]]),
+      new Set(),
+      new Set()
+    );
+    expect(p.removeFromSegments).toEqual([{ email: "a@example.com", bookingIds: ["b1", "b2"], segmentIds: [] }]);
+    const known = planCleanup([row("b1", "a@example.com", { segmentId: "seg-ewr" })], new Map([["b1", "cancelled"]]), new Set(), new Set());
+    expect(known.removeFromSegments[0].segmentIds).toEqual(["seg-ewr"]);
   });
 
   it("a cancelled booking of an address with another valid one: the contact stays; the row is only marked", () => {

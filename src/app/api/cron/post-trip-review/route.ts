@@ -49,6 +49,13 @@ import {
  * ours would otherwise burn every row as `failed`). Every failure mode errs
  * toward NOT emailing.
  *
+ * BUDGET (since migration 053): before any send, and again before each send
+ * after the first, the shared daily budget is read (src/lib/trip-emails/
+ * budget.ts, which counts trip_emails from 053 too); the run sends at most
+ * what is left. An unreadable budget sends nothing and returns 500, and the
+ * opt-out list is the view email_optouts (053): with 053 missing, this cron
+ * sends nothing.
+ *
  * MODE: staging and production share one database. The run's mode is its
  * Stripe key (stripeKeyIsLive): a live deployment reads live/NULL bookings, a
  * test deployment only livemode = false ones, so a staging or local run can
@@ -86,7 +93,7 @@ const RUN_DEADLINE_MS = 52_000;
 const DB_TIMEOUT_MS = 3_000;
 /** Worst case for one candidate: claim (+ re-claim) + send-start stamp +
  *  Resend + mark. Started only when it still fits before the deadline. */
-const CANDIDATE_RESERVE_MS = DB_TIMEOUT_MS * 4 + RESEND_SEND_TIMEOUT_MS;
+const CANDIDATE_RESERVE_MS = DB_TIMEOUT_MS * 5 + RESEND_SEND_TIMEOUT_MS; // 5 = 4 writes + the budget re-check
 /** Check-outs this far back are read; the selector applies the real windows. */
 const LOOKBACK_DAYS = 8;
 /** A `claimed` row older than this will never be finished by its run. */
@@ -833,9 +840,15 @@ async function sendAll(
     }
   }
   for (const [i, c] of toSend.entries()) {
+    // Tested FIRST: a run past its deadline stops here and makes no more reads.
+    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
+      result.deferredToNextRun = toSend.length - i;
+      break;
+    }
     // Another cron may have spent the budget since the start (see budget.ts).
-    // Checked BEFORE the deadline test, so its reads count against the time.
-    if (attempted > 0 && attempted < maxSends) {
+    // One parallel round of counts, bounded by DB_TIMEOUT_MS, which
+    // CANDIDATE_RESERVE_MS includes.
+    if (attempted > 0) {
       let open: boolean;
       try {
         open = await budgetStillOpen(supabase);
@@ -848,10 +861,6 @@ async function sendAll(
         result.deferredToNextRun = toSend.length - i;
         break;
       }
-    }
-    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
-      result.deferredToNextRun = toSend.length - i;
-      break;
     }
 
     // Build BEFORE claiming: a fault here (bad NEXT_PUBLIC_APP_URL, a secret)

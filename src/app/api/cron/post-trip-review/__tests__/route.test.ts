@@ -605,3 +605,29 @@ describe("GET /api/cron/post-trip-review?backfill=…", () => {
     expect(await res.json()).toMatchObject({ ok: true, sent: 1 });
   });
 });
+
+describe("post-trip-review: budget re-check, segments and earlier trips", () => {
+  it("re-checks the budget before each send", async () => {
+    booking(); booking(); booking();
+    const recent = new Date(Date.now() - 3_600_000).toISOString();
+    db.tables.checkout_recovery_emails = Array.from({ length: 60 }, (_, i) => ({ id: `c${i}`, send_started_at: recent }));
+    resendSend.mockImplementationOnce(async () => {
+      db.tables.trip_emails = Array.from({ length: 10 }, (_, i) => ({ id: `t${i}`, send_started_at: recent }));
+      return { data: { id: "email_1" }, error: null };
+    });
+    const body = await (await GET(req())).json();
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(body).toMatchObject({ sent: 1, deferredToNextRun: 2 });
+  });
+  it("a budget re-check that fails mid-run stops sending, 500", async () => {
+    booking(); booking(); booking();
+    resendSend.mockImplementationOnce(async () => {
+      db.failOnce("checkout_recovery_emails", "select", "boom");
+      return { data: { id: "email_1" }, error: null };
+    });
+    const res = await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({ stoppedEarly: "budget_read" });
+  });
+});

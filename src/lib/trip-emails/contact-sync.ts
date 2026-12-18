@@ -5,8 +5,10 @@ import { sleep } from "./sleep";
 /**
  * Resend Contacts sync: each paid booking's guest becomes (or updates) a
  * Resend contact with first/last name and three properties, and is added to
- * ONE segment by airport (EWR, LAX, everything else). The selector is PURE;
- * the upsert is the only Resend I/O.
+ * ONE segment by airport (EWR, LAX, everything else). The selector and the
+ * clean-up planner are PURE; the Resend I/O is the upsert, the clean-up
+ * (unsubscribe, segment removal) and the reads of a contact and the contact
+ * list.
  *
  * Never on the booking path: the cron (src/app/api/cron/resend-contact-sync)
  * sweeps bookings created in the last LOOKBACK_HOURS, so a Resend outage can
@@ -139,7 +141,15 @@ export function selectContactSyncs(
   const byBooking = new Map(ledger.map((r) => [r.bookingId, r]));
 
   type Item = { b: SyncBookingRow; email: string; checkIn: string; checkOut: string; attempts: number };
+  type Trip = { checkIn: string; checkOut: string; airportCode: string | null };
   const byEmail = new Map<string, Item[]>();
+  // This run's eligible bookings that are NOT pushed now (already synced,
+  // failed, out of attempts) are still the address's trips. The route's
+  // priorTrips leave every booking of this run out, so without these an
+  // earlier-dated new booking would move the contact back from a later trip
+  // synced inside the same look-back window.
+  const heldByEmail = new Map<string, Trip[]>();
+  const hold = (email: string, trip: Trip) => heldByEmail.set(email, [...(heldByEmail.get(email) ?? []), trip]);
   for (const b of bookings) {
     if (b.status === null || !SYNC_STATUSES.includes(b.status)) {
       skipped.notEligible++;
@@ -182,16 +192,11 @@ export function selectContactSyncs(
       continue;
     }
     const prior = byBooking.get(b.id);
-    if (prior?.status === "synced") {
-      skipped.alreadySynced++;
-      continue;
-    }
-    if (prior?.status === "failed") {
-      skipped.failed++;
-      continue;
-    }
-    if (prior && prior.attempts >= MAX_ATTEMPTS) {
-      skipped.outOfAttempts++;
+    if (prior?.status === "synced" || prior?.status === "failed" || (prior && prior.attempts >= MAX_ATTEMPTS)) {
+      if (prior.status === "synced") skipped.alreadySynced++;
+      else if (prior.status === "failed") skipped.failed++;
+      else skipped.outOfAttempts++;
+      hold(email, { checkIn, checkOut, airportCode: b.airportCode });
       continue;
     }
     const list = byEmail.get(email) ?? [];
@@ -199,7 +204,7 @@ export function selectContactSyncs(
     byEmail.set(email, list);
   }
 
-  const priorByEmail = new Map<string, Array<{ checkIn: string; checkOut: string; airportCode: string | null }>>();
+  const priorByEmail = new Map<string, Trip[]>();
   for (const t of options.priorTrips ?? []) {
     const checkIn = literalWallClock(t.checkIn);
     const checkOut = literalWallClock(t.checkOut);
@@ -213,10 +218,11 @@ export function selectContactSyncs(
   for (const [email, items] of byEmail) {
     // Names come from this run's latest booking (the ledger keeps none).
     const newest = items.reduce((a, b) => (b.checkIn > a.checkIn ? b : a));
-    // The latest TRIP — among this run's bookings AND the address's earlier
-    // synced ones still valid — speaks for its airport and dates.
+    // The latest TRIP — among this run's bookings (pushed or held) AND the
+    // address's earlier ones still valid — speaks for its airport and dates.
     const trips = [
       ...items.map((i) => ({ checkIn: i.checkIn, checkOut: i.checkOut, airportCode: i.b.airportCode })),
+      ...(heldByEmail.get(email) ?? []),
       ...(priorByEmail.get(email) ?? []),
     ];
     const latest = trips.reduce((a, b) => (b.checkIn > a.checkIn ? b : a));
@@ -328,9 +334,12 @@ export function planCleanup(
     const stillValid = list.some((r) => !r.withdrawn && status(r) !== undefined && !ends(r));
     if (stillValid) plan.withdrawOnly.push(...ids);
     else {
-      // Only the segments our rows recorded (one per contact); none recorded
-      // → all three (the caller).
-      const segmentIds = [...new Set(list.map((r) => r.segmentId).filter((v): v is string => !!v))];
+      // Only the segments our rows recorded (one per contact); none recorded,
+      // or any row whose attempt did not finish (no segment: membership
+      // unknown) → all three (the caller).
+      const segmentIds = list.some((r) => !r.segmentId)
+        ? []
+        : [...new Set(list.map((r) => r.segmentId).filter((v): v is string => !!v))];
       plan.removeFromSegments.push({ email, bookingIds: ids, segmentIds });
     }
   }
@@ -385,9 +394,14 @@ function assertPathSafe(email: string, label: string): void {
 
 type ResendResult = { error: { message: string; statusCode?: unknown; name?: unknown } | null };
 
-/** Resend's default limit is 2 requests a second per team: one call per
- *  RESEND_GAP_MS keeps every trip-email call (contact sync, the next-trip
- *  pre-check and send) under it, with a margin. */
+/** Spacing for the trip-email Resend calls (contact sync, the next-trip
+ *  pre-check and send): one call per RESEND_GAP_MS, about 1.8 a second.
+ *  What it does NOT cover: it is per server instance, and the senders outside
+ *  it (booking confirmations, the review and recovery emails, alerts) are not
+ *  paced against it. Against a 2-a-second team limit that leaves little room
+ *  for them while a paced run is busy; the crons are scheduled off each
+ *  other's minutes for that reason. Check the team's limit in the Resend
+ *  dashboard before switching the sync on, and raise this if it is 2. */
 export const RESEND_GAP_MS = 550;
 /** Wait before the one repeat of a call Resend answered 429. */
 export const RATE_LIMIT_BACKOFF_MS = 1_000;

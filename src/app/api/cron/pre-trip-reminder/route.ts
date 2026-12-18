@@ -37,7 +37,10 @@ import {
  * staging run never emails a real customer.
  *
  * RECIPIENT: the booked guest from pending_bookings.customer, the customers
- * row only for bookings without a PaymentIntent — as the review cron.
+ * row only for bookings without a PaymentIntent. One difference from the
+ * review cron, on purpose: for a GUEST checkout whose customers row support
+ * corrected, the corrected address wins (resolveRecipient in shared.ts) —
+ * this email carries the working booking link. Do not "align" the two.
  *
  * Gated by PRE_TRIP_REMINDER_EMAILS_ENABLED=true (merges dark). Needs
  * BOOKING_LINK_SIGNING_SECRET for the "View your booking" link; 503 without

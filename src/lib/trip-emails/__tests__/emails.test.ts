@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { buildPreTripEmail, cancelSentence, displayCheckIn } from "../pre-trip-email";
 import { buildNextTripEmail, verifyNextTripUnsubscribe } from "../next-trip-email";
 import type { PreTripCandidate } from "../pre-trip-select";
@@ -6,7 +6,12 @@ import type { NextTripCandidate } from "../next-trip-select";
 
 const SAVED_BOOKING_SECRET = process.env.BOOKING_LINK_SIGNING_SECRET;
 const SAVED_WAITLIST_SECRET = process.env.WAITLIST_SIGNING_SECRET;
+// Self-cancel is ON in production; one test below turns it off.
+beforeEach(() => {
+  vi.stubEnv("ENABLE_SELF_SERVE_CANCEL", "true");
+});
 afterEach(() => {
+  vi.unstubAllEnvs();
   process.env.BOOKING_LINK_SIGNING_SECRET = SAVED_BOOKING_SECRET;
   process.env.WAITLIST_SIGNING_SECRET = SAVED_WAITLIST_SECRET;
 });
@@ -71,6 +76,14 @@ describe("pre-trip reminder email", () => {
     expect(cancelSentence({ checkIn: "2026-12-16 18:00", cancelZone: "America/New_York" }).kind).toBe("closes_tonight");
     // No zone on the booking: self-cancel is unavailable.
     expect(cancelSentence({ checkIn: "2026-12-16 21:30", cancelZone: null }).kind).toBe("support_only");
+  });
+
+  it("self-cancel switched off: never points at online cancellation or My Reservations", () => {
+    vi.stubEnv("ENABLE_SELF_SERVE_CANCEL", "false");
+    expect(cancelSentence({ checkIn: "2026-12-16 21:30", cancelZone: "America/New_York" }).kind).toBe("support_only");
+    const e = buildPreTripEmail({ ...pre, checkIn: "2026-12-16 21:30", cancelZone: "America/New_York" });
+    expect(e.text).not.toMatch(/Online cancellation|My Reservations/);
+    expect(e.html).not.toMatch(/Online cancellation|My Reservations/);
   });
 
   it("DST: the cutoff is 24 real hours before check-in, so its lot-local clock time shifts by the hour", () => {

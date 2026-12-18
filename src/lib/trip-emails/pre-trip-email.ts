@@ -52,16 +52,20 @@ function displayTime(wallClock: string): string {
  * The cancellation sentence for the case the customer is in when the email
  * goes out (18:00 to midnight the evening before). Decided from the booking
  * alone, never from "now", so a retried send is byte-identical:
- * - no lot zone on the booking: self-cancel is unavailable → support;
+ * - self-cancel switched off (ENABLE_SELF_SERVE_CANCEL, the rollback lever),
+ *   or no lot zone on the booking: self-cancel is unavailable → support;
  * - the online cutoff (CANCEL_CUTOFF_HOURS before check-in, at the lot) falls
  *   before the send window opens: it has closed for the whole evening;
  * - otherwise it closes during the evening: say at what time.
  */
-export function cancelSentence(c: Pick<PreTripCandidate, "checkIn" | "cancelZone">): {
+export function cancelSentence(
+  c: Pick<PreTripCandidate, "checkIn" | "cancelZone">,
+  selfCancelEnabled: boolean = process.env.ENABLE_SELF_SERVE_CANCEL === "true"
+): {
   kind: "support_only" | "closed" | "closes_tonight";
   text: string;
 } {
-  const zone = c.cancelZone;
+  const zone = selfCancelEnabled ? c.cancelZone : null;
   const checkInMs = zone ? checkInInstantMs(c.checkIn, zone) : null;
   const windowStartMs = zone ? checkInInstantMs(`${addDays(c.checkIn.slice(0, 10), -1)} ${SEND_FROM_LOCAL_TIME}`, zone) : null;
   if (!zone || checkInMs === null || windowStartMs === null) {
