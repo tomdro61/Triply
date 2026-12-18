@@ -105,3 +105,54 @@ describe("ResLab sign-in failures", () => {
     expect(isReslabSignInFailure(err2)).toBe(false);
   });
 });
+
+describe("a minimum-stay refusal through the real client (src/lib/reslab/refusal.ts)", () => {
+  /** What ResLab answered for YUL lot 434 on a short stay (Nov 30, 2026). */
+  const MIN_STAY = { errors: [], message: "Minimum Booking Days is 7", status_code: 400, error_code: null, extra_params: [] };
+
+  // refusal.ts must come from the same fresh module graph as the client, so
+  // both see one ReslabError class.
+  async function freshClientAndRefusal() {
+    const client = await freshClient();
+    const refusal = await import("../refusal");
+    return { ...client, ...refusal };
+  }
+
+  it("is read on the first call", async () => {
+    const { reslab, minimumStayDays } = await freshClientAndRefusal();
+    fetchMock.mockImplementation(async (url: string) =>
+      url.endsWith("/authenticate") ? json(200, { token: "t" }) : json(400, MIN_STAY)
+    );
+    const err = await reslab.getMinPrice(434, item).catch((e: unknown) => e);
+    expect(minimumStayDays(err)).toBe(7);
+  });
+
+  it("is read the same way on the retry after a 401 and a good re-sign-in", async () => {
+    const { reslab, minimumStayDays, isReslabSignInFailure } = await freshClientAndRefusal();
+    let calls = 0;
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.endsWith("/authenticate")) return json(200, { token: "t" });
+      calls++;
+      return calls === 1 ? json(401, { message: "Unauthenticated" }) : json(400, MIN_STAY);
+    });
+    const err = await reslab.getMinPrice(434, item).catch((e: unknown) => e);
+    expect(calls).toBe(2);
+    expect(isReslabSignInFailure(err)).toBe(false);
+    expect(minimumStayDays(err)).toBe(7);
+  });
+
+  it("a failed re-sign-in that answers 400 with the same body is never read as a refusal", async () => {
+    const { reslab, minimumStayDays, isReslabSignInFailure } = await freshClientAndRefusal();
+    let signIns = 0;
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.endsWith("/authenticate")) {
+        signIns++;
+        return signIns === 1 ? json(200, { token: "old" }) : json(400, MIN_STAY);
+      }
+      return json(401, { message: "Unauthenticated" });
+    });
+    const err = await reslab.getMinPrice(434, item).catch((e: unknown) => e);
+    expect(isReslabSignInFailure(err)).toBe(true);
+    expect(minimumStayDays(err)).toBeNull();
+  });
+});

@@ -60,7 +60,6 @@ function pageData(lots: UnifiedLot[]): AirportPageData {
     priceRange: prices.length
       ? { min: Math.min(...prices), max: Math.max(...prices) }
       : null,
-    hasShuttle: true,
     commonAmenities: [],
     distanceRange: null,
     locationsConsidered: lots.length,

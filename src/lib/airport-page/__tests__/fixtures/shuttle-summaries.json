@@ -1,0 +1,2059 @@
+{
+  "_about": "Every distinct shuttle_info summary on the live triplypro.com lot pages, read 8 Dec 2026 (388 lot pages, 281 distinct wordings), each labelled by hand: runs = the lot runs a shuttle to the terminal (all day or in set hours); none = it says it has no shuttle, or its shuttle has stopped; unknown = no summary, or another way to the terminal (valet, a free Lyft, a paid private shuttle, AirTrain). ids = ResLab location ids with that wording. Add new wordings here when a lot changes its summary.",
+  "cases": [
+    {
+      "ids": [
+        51
+      ],
+      "summary": "5 a.m. to 10 p.m, from and to airport on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        282
+      ],
+      "summary": "4AM - 10:30PM, every hourPick-ups are on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        273,
+        295
+      ],
+      "summary": "4:00 AM - 11:00 PM: Shuttle runs on demand.  11:00 PM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        40,
+        260,
+        267,
+        322,
+        411,
+        433,
+        559
+      ],
+      "summary": "24/7 every 15 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        121,
+        130,
+        139
+      ],
+      "summary": "5:00 AM - 12:00 AM: Shuttle runs every 30 minutes.  12:00 AM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        168
+      ],
+      "summary": "From Hotel: -shuttle runs 24/7 on demandFrom Airport: -5am to midnight shuttle runs every 20 min-Midnight to 5am pickups are on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        175
+      ],
+      "summary": "6 AM - 11 PM every hour on the hourpick ups on demand during shuttle hours",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        50
+      ],
+      "summary": "24/7 Shuttle to and from Terminal.COVID update: Peachy asks customers to wear masks in the shuttles and on property.Shuttles only on demand to international terminal. Any returning customers are asked to please text us at 678-400-2544 upon arrival and a shuttle will be dispatched for your pickup.Domestic terminal shuttles still run on schedule.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        216
+      ],
+      "summary": "To/from Sky Train 6 AM - 10 PM on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        63,
+        89,
+        90,
+        94,
+        181,
+        182,
+        186,
+        210,
+        246,
+        252,
+        307,
+        374,
+        403,
+        475,
+        558,
+        565
+      ],
+      "summary": "24/7 on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        283
+      ],
+      "summary": "No Shuttle Service. You must arrange for your own transportation to/from the terminal",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        103
+      ],
+      "summary": "Shuttle service has been temporarily suspended. Customers may park here but will have to arrange their own transportation to/from the airport",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        248,
+        262
+      ],
+      "summary": "6:00 AM - 11:30 PM: Shuttle runs on demand.  11:30 PM - 6:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        366,
+        380,
+        454,
+        560
+      ],
+      "summary": "24/7, every 15 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        484
+      ],
+      "summary": "Domestic Terminal: 24/7, every 5-10 minutesInternational Terminal: 24/7, every 30 minutes (on the hour and half-hour).",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        280,
+        288,
+        341
+      ],
+      "summary": "24/7 complimentary Lyft",
+      "expected": "unknown"
+    },
+    {
+      "ids": [
+        44,
+        55,
+        78,
+        143,
+        325,
+        406,
+        425
+      ],
+      "summary": "No shuttle",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        140
+      ],
+      "summary": "8:15 AM - 3:15 AM every 30 minutes3:15 AM - 8:15 AM on demand (must call the hotel at least 24 hours in advance to reserve a seat)",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        263
+      ],
+      "summary": "3:25 AM - 9:25 AM: Shuttle runs every 30 minutes.  9:25 AM - 3:25 AM: Shuttle runs on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        54,
+        74,
+        174,
+        189,
+        258,
+        302,
+        336,
+        337,
+        381
+      ],
+      "summary": "24/7, on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        486
+      ],
+      "summary": "24/7 every 30-45 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        483
+      ],
+      "summary": "4:30 AM - 11:00 PM: Shuttle runs on demand.  11:00 PM - 4:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        169
+      ],
+      "summary": "4:00 AM - 11:00 PM: Shuttle runs every 1 hour.  11:00 PM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        116
+      ],
+      "summary": "24 hours every 30 Minutes to the airport and pick ups are on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        172
+      ],
+      "summary": "4:20 AM - 12:00 AM: Shuttle runs every 20 minutes.  12:00 AM - 4:20 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        173
+      ],
+      "summary": "6:00 AM - 10:00 PM: Shuttle runs every 1 hour.  10:00 PM - 6:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        264
+      ],
+      "summary": "4:10 AM - 12:10 AM: Shuttle runs every 1 hour.  12:10 AM - 4:10 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        217,
+        232
+      ],
+      "summary": "4 AM - Midnight On Demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        334
+      ],
+      "summary": "24/7 Shuttle, every 10 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        468
+      ],
+      "summary": "4:00 AM - 12:00 AM: Shuttle runs every 15 minutes.  12:00 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        578
+      ],
+      "summary": "4AM to 11PM, every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        471
+      ],
+      "summary": "No Shuttle. Uber and Lyft are a convenient option for affordable transportation to and from the airport.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        244,
+        331,
+        566
+      ],
+      "summary": "24/7 on Demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        466
+      ],
+      "summary": "6:00 AM - 10:00 PM: Shuttle runs on demand.  10:00 PM - 6:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        137,
+        386,
+        422
+      ],
+      "summary": "No shuttle, guests must arrange their own airport transportation",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        250,
+        312,
+        314,
+        352,
+        407,
+        437,
+        445,
+        449
+      ],
+      "summary": "24/7, every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        338
+      ],
+      "summary": "24/7, every 20 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        427
+      ],
+      "summary": "7:00 AM - 10:00 PM: Shuttle runs on demand.  10:00 PM - 7:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        481
+      ],
+      "summary": "24/7, every 10 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        35
+      ],
+      "summary": "4AM - 12PM, every 30 minutes, except at 7AM, 3PM, and 11PM",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        227
+      ],
+      "summary": "24/7 Shuttle on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        214
+      ],
+      "summary": "NO shuttle, but it's an easy walk to the airport",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        108
+      ],
+      "summary": "24/7, every 30 minutesPick-ups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        187
+      ],
+      "summary": "24/7, every 30 minutesPick-ups are on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        255
+      ],
+      "summary": "5:00 AM - 12:00 AM: Shuttle runs every 15 minutes.  12:00 AM - 5:00 AM: Shuttle runs every 30 minutes.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        299
+      ],
+      "summary": "Shuttle operates from 4am to 12 midnight 7 days per week every 10 to 20 minutes.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        316
+      ],
+      "summary": "24/7 Shuttle on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        367,
+        370
+      ],
+      "summary": "10:00 AM - 2:00 PM: Shuttle runs on demand.  2:00 PM - 10:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        453
+      ],
+      "summary": "4:30 AM - 12:00 PM: Shuttle runs every 30 minutes.  12:00 PM - 4:00 PM: No shuttle.  4:00 PM - 12:00 AM: Shuttle runs every 30 minutes.  12:00 AM - 4:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        311
+      ],
+      "summary": "5:30 AM - 10:00 PM: Shuttle runs every 30 minutes.  10:00 PM - 5:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        134
+      ],
+      "summary": "4AM - 1AM, every 30 minutes; Pick-ups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        241
+      ],
+      "summary": "Due to mechanical issues the shuttle is down until further Notice",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        92,
+        396,
+        457
+      ],
+      "summary": "4:00 AM - 12:00 AM: Shuttle runs every 30 minutes.  12:00 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        410
+      ],
+      "summary": "24/7, every hour; Pick-up on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        84
+      ],
+      "summary": "24/7, every 30 minutes; Pick-ups on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        88
+      ],
+      "summary": "6:30 AM - 11:00 PM: Shuttle runs every 30 minutes.  11:00 PM - 6:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        333
+      ],
+      "summary": "PLEASE NOTE EFFECTIVE JUNE 2ND 2025, THIS LOCATION WILL NOT HAVE A SHUTTLE TO AND FROM THE AIRPORT. CUSTOMERS WILL HAVE TO UBER OR FIND THEIR OWN MODE OF TRANSPORTATION TO/FROM THE AIRPORT",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        128
+      ],
+      "summary": "24 hours every 10-15 minutes to airport and every 15-20 minutes from airport. Pickups on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        49
+      ],
+      "summary": "4:30 AM - 10:30 PM: Shuttle runs every 30 minutes.  10:30 PM - 4:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        167
+      ],
+      "summary": "7AM - 10:30PM, every hour on top of the hourPick ups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        215
+      ],
+      "summary": "24/7 From the Parking Lot to the Airport:* Shuttle runs Every 10 - 15 minutes 24/7/365 days. From the Airport to the Parking Lot:* (4:00 AM - 12:00 AM) Shuttle runs Every 10 - 15 minutes. * (12:00 AM - 4 AM) Please call to get picked up.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        106,
+        290,
+        313,
+        375
+      ],
+      "summary": "4:00 AM - 12:00 AM: Shuttle runs on demand.  12:00 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        389,
+        394
+      ],
+      "summary": "3:30 AM - 1:30 AM: Shuttle runs every 30 minutes.  1:30 AM - 3:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        392
+      ],
+      "summary": "3:30 AM - 12:00 PM: Shuttle runs every 30 minutes.  12:00 PM - 5:00 PM: Shuttle runs every 1 hour.  5:00 PM - 1:30 AM: Shuttle runs every 30 minutes.  1:30 AM - 3:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        391
+      ],
+      "summary": "3:30 AM - 1:30 AM: Shuttle runs every 20 minutes.  1:30 AM - 3:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        393
+      ],
+      "summary": "3:45 AM - 12:00 AM: Shuttle runs every 30 minutes.  12:00 AM - 3:45 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        395
+      ],
+      "summary": "4:00 AM - 12:00 PM: Shuttle runs every 30 minutes.  12:00 PM - 5:00 PM: Shuttle runs every 1 hour.  5:00 PM - 12:00 AM: Shuttle runs every 30 minutes.  12:00 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        70
+      ],
+      "summary": "24/7, every hour; Pick-ups on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        155
+      ],
+      "summary": "24/7, every 40 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        160
+      ],
+      "summary": "3:30AM - 1:00AM, every 40 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        161,
+        162
+      ],
+      "summary": "9 AM - 11 PM",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        82
+      ],
+      "summary": "Shuttle runs 24/7 every 15 minutes; airport pick ups are on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        224
+      ],
+      "summary": "4 AM to 1 AM every hour on the hour",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        458
+      ],
+      "summary": null,
+      "expected": "unknown"
+    },
+    {
+      "ids": [
+        310
+      ],
+      "summary": "4:30 AM - 11:00 PM: Shuttle runs every 30 minutes.  11:00 PM - 4:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        149
+      ],
+      "summary": "24 hours on the hour pick ups on call",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        67
+      ],
+      "summary": "24 hours to the airport every 10-15 minutes and pick ups are on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        335
+      ],
+      "summary": "Shuttle runs 24/7, every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        491
+      ],
+      "summary": "24/7, every hour",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        492
+      ],
+      "summary": "24/7 on demand, every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        321
+      ],
+      "summary": "Mon-Thu5:30 AM - 11:00 PM: Shuttle runs on demand.  11:00 PM - 5:30 AM: No shuttle.  Fri-Sun7:00 AM - 11:00 PM: Shuttle runs on demand.  11:00 PM - 7:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        378
+      ],
+      "summary": "Shuttle runs 24/7 every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        76
+      ],
+      "summary": "Shuttle runs 24 hours on demand to and from the airport",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        62
+      ],
+      "summary": "24 hours every 15 minutes. Pick ups are on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        184
+      ],
+      "summary": "No Shuttle. Uber and Lyft are readily available, affordable, and will bring you directly to and from airport without the wait.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        211
+      ],
+      "summary": "Shuttle starts at 4 AM on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        239,
+        293,
+        303,
+        356
+      ],
+      "summary": "Shuttle runs 24/7 on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        259
+      ],
+      "summary": "4:00 AM - 12:00 AM: Shuttle runs every 15 minutes.  12:00 AM - 4:00 AM: Shuttle runs every 30 minutes.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        265
+      ],
+      "summary": "24/7 every 15-20 minutescall for airport pick up",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        266
+      ],
+      "summary": "24/7 Every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        270
+      ],
+      "summary": "24/7 shuttle",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        289
+      ],
+      "summary": "24/7 every 15-20 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        271,
+        281,
+        286
+      ],
+      "summary": "NO SHUTTLE",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        277
+      ],
+      "summary": "Every 30 minutes to and from the airport",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        297
+      ],
+      "summary": "Free shuttle runs every 10-15 minutes 24/7.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        298
+      ],
+      "summary": "Shuttle 24/7 every 15-20 minutespick ups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        138,
+        193,
+        317,
+        561
+      ],
+      "summary": "24/7 every 10 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        318,
+        365,
+        431
+      ],
+      "summary": "24/7 Shuttle, every 15 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        357
+      ],
+      "summary": "7:00 AM - 2:30 PM: Shuttle runs every 15 minutes.  2:30 PM - 7:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        323
+      ],
+      "summary": "24/7 every 30 min",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        320
+      ],
+      "summary": "24/7 Shuttle, every 20 minutes on the hour",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        107
+      ],
+      "summary": "No shuttle, very easy walk to the airport from the parking area.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        95
+      ],
+      "summary": "24 hours every 30 minutes.pick-ups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        115
+      ],
+      "summary": "4:00 AM - 1:00 AM: Shuttle runs every 1 hour. pickups on demand 1:00 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        117
+      ],
+      "summary": "Sun-Thu4:30 AM - 11:30 PM: Shuttle runs every 1 hour.  11:30 PM - 4:30 AM: No shuttle.  Fri-Sat4:30 AM - 12:45 AM: Shuttle runs every 1 hour.  12:45 AM - 4:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        100
+      ],
+      "summary": "Shuttle NOT included in reservationA private shuttle company services the hotel at $15 per person for single riders, $8 per person for groups of 2 or more. You may also use taxi/rideshare services",
+      "expected": "unknown"
+    },
+    {
+      "ids": [
+        97
+      ],
+      "summary": "24 hours every hour on the hour; Pickups are on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        102
+      ],
+      "summary": "24 hours every hour on the hour to and from the airport.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        177
+      ],
+      "summary": "Suspended shuttle",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        213
+      ],
+      "summary": "Cruise Port to Parking 6 AM-11 AMParking to Cruise Port: 10 AM - 3 PM",
+      "expected": "unknown"
+    },
+    {
+      "ids": [
+        180
+      ],
+      "summary": "5:00 AM - midnight every 30 minutes pick ups are on demand within shuttle hours",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        257
+      ],
+      "summary": "Shuttle Suspended",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        245
+      ],
+      "summary": "7 AM to 2 PM",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        301
+      ],
+      "summary": "5:30 AM - 11:30 PM: Shuttle runs every 1 hour. Botom of the hour. Shuttle is to airport only. Cruise shuttle on demand for a fee. 11:30 PM - 5:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        360
+      ],
+      "summary": "24/7 Shuttle every hour - Top of the hourPick-ups from airport On-Demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        382
+      ],
+      "summary": "5:00 AM - 11:00 PM: Shuttle runs every 1 hour. Top of the hour 11:00 PM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        377
+      ],
+      "summary": "5:30 AM - 9:30 PM: Shuttle runs on demand.  9:30 PM - 5:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        479
+      ],
+      "summary": "5:00 AM - 10:30 PM: Shuttle runs every 1 hour. Pickups from Airport on demand 10:30 PM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        493
+      ],
+      "summary": "24/7 every hour on the hour",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        98
+      ],
+      "summary": "Super 8 shuttles runs from 4:30 AM - 11 PM every 30 minutes to the airport and pick ups are on demand within shuttle hours. NO SHUTTLE after 11PM through 4:30AM.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        42
+      ],
+      "summary": "24/7 every 30 minutes at the top of the hour",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        200
+      ],
+      "summary": "5AM - 12AM, on demand to and from the airport",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        254
+      ],
+      "summary": "6:00 AM - 11:00 PM: Shuttle runs every 30 minutes.  11:00 PM - 6:00 AM: Shuttle runs on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        129
+      ],
+      "summary": "4:00 AM - 12:00 AM: Shuttle runs every 30 minutes. Terminal pick-ups on demand 12:00 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        118
+      ],
+      "summary": "Shuttle runs from 4:30 AM to 10 PM every 30 minutes within shuttle hours.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        296
+      ],
+      "summary": "5:00 AM - 11:30 AM: Shuttle runs every 30 minutes.  11:30 AM - 3:00 PM: No shuttle.  3:00 PM - 11:30 PM: Shuttle runs on demand.  11:30 PM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        141
+      ],
+      "summary": "Mon - Fri: 7 AM - 5 PM",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        48,
+        65,
+        83
+      ],
+      "summary": "24/7 on demand to and from the airport",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        368
+      ],
+      "summary": "Shuttle to cruise terminal 9:30 AM - 2:00 PMShuttle for returning passengers 8:00 AM - 2:00 PM",
+      "expected": "unknown"
+    },
+    {
+      "ids": [
+        385
+      ],
+      "summary": "4:00 AM - 2:00 AM: Shuttle runs every 15 minutes. Pick-ups on demand 2:00 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        531
+      ],
+      "summary": "6 AM - 10 PM, On DemandOutside shuttle hours available if notified in advance",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        127
+      ],
+      "summary": "24 hours every 30 minutes. Pick ups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        428
+      ],
+      "summary": "24/7, every 45 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        57,
+        132,
+        304,
+        328,
+        448
+      ],
+      "summary": "24/7 every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        199,
+        436
+      ],
+      "summary": "24/7, On Demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        237
+      ],
+      "summary": "24/7 every 15 minutesPick-ups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        275
+      ],
+      "summary": "24/7 Shuttle every 10 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        344
+      ],
+      "summary": "24/7 Valet Service",
+      "expected": "unknown"
+    },
+    {
+      "ids": [
+        415
+      ],
+      "summary": "24/7 every 30 minutes.",
+      "expected": "runs"
+    },
+    {
+      "ids": [],
+      "summary": "Shuttle to the terminal (about 10 min)",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        573
+      ],
+      "summary": "Airtrain directly to airport",
+      "expected": "unknown"
+    },
+    {
+      "ids": [
+        91
+      ],
+      "summary": "6:15 AM - 1:00 PM: Shuttle runs every 30 minutes.  1:00 PM - 4:30 PM: No shuttle.  4:30 PM - 10:30 PM: Shuttle runs every 30 minutes.  10:30 PM - 6:15 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        417
+      ],
+      "summary": "24/7, Every 20-30 Minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        421
+      ],
+      "summary": "24/7 every 30 minutes; Pickups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        418
+      ],
+      "summary": "24/7, Every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        342
+      ],
+      "summary": "No Shuttle, you may park and arrange for your own transportation",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        124
+      ],
+      "summary": "Shuttle Service has been temporarily suspended. Customers may still park here and ramada will arrange for uber transportation from airport . Customer will need to pay for uber/lyft to airport.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        53
+      ],
+      "summary": "24 hour every 10 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        46
+      ],
+      "summary": "No shuttle. Guests will need to arrange their own transportation.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        64
+      ],
+      "summary": "Airport Shuttle is temporarily suspended due to COVID. Airport to/from the parking lot is at your own expense.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        192
+      ],
+      "summary": "24/7 every 25-30 minutes to and from the airport",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        201
+      ],
+      "summary": "12:00 AM - 12:00 AM: Shuttle runs every 20 minutes.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        238
+      ],
+      "summary": "5:00 AM - 12:30 AM: Shuttle runs every 30 minutes.  12:30 AM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        372
+      ],
+      "summary": "24/7 every 25 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        476
+      ],
+      "summary": "Shuttle runs, 24/7 on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        159
+      ],
+      "summary": "7 AM - 10 PM on top of hour to and from the airport",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        112
+      ],
+      "summary": "6:30 AM - 10:30 PM: Shuttle runs every 1 hour.  10:30 PM - 6:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        79,
+        343
+      ],
+      "summary": "24/7 Valet Service - Will drop you off at your Terminal in your own vehicle",
+      "expected": "unknown"
+    },
+    {
+      "ids": [
+        249
+      ],
+      "summary": "24/7 On Demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        387,
+        398
+      ],
+      "summary": "24/7 every 15 min",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        413
+      ],
+      "summary": "4:00 AM - 8:00 PM: Shuttle runs on demand.  8:00 PM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        388
+      ],
+      "summary": "24/7 every 15min",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        440
+      ],
+      "summary": "No Shuttle. Please arrange alternative transportation (Uber/Lyft)",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        158
+      ],
+      "summary": "Shuttle suspended",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        424
+      ],
+      "summary": "4:30 AM - 12:00 AM: Shuttle runs every 1 hour. Pick-ups on demand 12:00 AM - 4:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        58
+      ],
+      "summary": "4:20 AM - Midnight",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        404
+      ],
+      "summary": "24/7 every hour, On the hour",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        419
+      ],
+      "summary": "4:00 AM - 7:30 AM: Shuttle runs every 30 minutes.  7:30 AM - 11:00 PM: Shuttle runs on demand.  11:00 PM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        66
+      ],
+      "summary": "24/7 every 20 minutes and on demand to and from the airport",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        146
+      ],
+      "summary": "Shuttle runs 24/7:3:30 AM to Midnight: Every 15 MinutesMidnight to 3:30 AM: Every 30 Minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        68
+      ],
+      "summary": "24/7 every 20 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        306
+      ],
+      "summary": "6:00 AM - 11:00 PM: Shuttle runs on demand.  11:00 PM - 6:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        203
+      ],
+      "summary": "4:00 AM - 10:00 PM: Shuttle runs every 30 minutes.  10:00 PM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        142
+      ],
+      "summary": "24/7, must call 24hrs in advance to schedule",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        75
+      ],
+      "summary": "Shuttle is on demand; 8 AM - 8 PM; 7 days a week to and from the airport. NO SHUTTLE OUTSIDE OF THESE HOURS.  For shuttle pick-up, please call 786-906-2572.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        188
+      ],
+      "summary": "Mon-Fri: 7:30 AM - 7 PM on demandSat-Sun: 9 AM - 5:30 PM on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        218
+      ],
+      "summary": "Disembarkation: 7:30 AM to 10:45 AM, every 30 minutesEmbarkation: 11 AM to 3:15 PM, every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        256
+      ],
+      "summary": "To Cruise Terminal: 11 AM - 2:30 PM, every 30 minutesFrom Cruise Terminal: 7 AM - 2:30 PM, every 30 minutes",
+      "expected": "unknown"
+    },
+    {
+      "ids": [
+        300
+      ],
+      "summary": "5:00 AM - 11:00 PM: Shuttle runs every 1 hour. first shuttle to the airport departs at 4:30 AM, followed by hourly departures on the hour starting at 5:00 AM 11:00 PM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        358
+      ],
+      "summary": "8:30 AM - 2:00 PM: Shuttle runs every 30 minutes.  2:00 PM - 8:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        364
+      ],
+      "summary": "TO Cruise Terminal: 11 AM - 2:30 PM every 30 minutesFROM Cruise Terminal: 7 AM - 2:30 PM every 30 minutes",
+      "expected": "unknown"
+    },
+    {
+      "ids": [
+        369
+      ],
+      "summary": "24/7 On-Demand Shuttle",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        384,
+        474
+      ],
+      "summary": "24/7 On demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        409
+      ],
+      "summary": "5:00 AM - 10:00 PM: Shuttle runs every 1 hour.  10:00 PM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        567
+      ],
+      "summary": "5:00 AM - 11:00 PM: Shuttle runs every 1 hour.  11:00 PM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        152
+      ],
+      "summary": "No shuttle, Airport is just a 5-minute drive away, so a rideshare or taxi is a quick and affordable ride.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        228
+      ],
+      "summary": "4:00 AM - 8:00 AM: Shuttle runs every 30 minutes.  8:00 AM - 1:00 AM: Shuttle runs on demand.  1:00 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        151,
+        574
+      ],
+      "summary": "4:00 AM - 1:00 AM: Shuttle runs every 30 minutes.  1:00 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        229
+      ],
+      "summary": "4 AM till 12 AM, on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        399
+      ],
+      "summary": "24/7 on demand pick up from airport.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        204
+      ],
+      "summary": "6 AM - 10 PM on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        225
+      ],
+      "summary": "3:30 AM - 1:30 AM: Shuttle runs every 30 minutes. Pick ups on demand 1:30 AM - 3:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        429
+      ],
+      "summary": "No shuttle. You must arrange their own rideshare transportation (such as Uber or Lyft) to the airport.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        451
+      ],
+      "summary": "6:00 AM - 11:00 AM: Shuttle runs on demand.  11:00 AM - 5:00 PM: No shuttle.  5:00 PM - 11:00 PM: Shuttle runs on demand.  11:00 PM - 6:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        292
+      ],
+      "summary": "24/7 Shuttle Service, every 15 mins",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        171
+      ],
+      "summary": "24/7 shuttle is on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        452
+      ],
+      "summary": "24/7, On demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        125
+      ],
+      "summary": "Shuttle service is currently suspended; however, the airport is just a short and convenient Uber or Lyft ride away, making transfers quick and easy.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        144,
+        145,
+        148
+      ],
+      "summary": "24 hours on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        96
+      ],
+      "summary": "6AM - 10PM hourly to the airport call to arrange for a pick-up",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        119
+      ],
+      "summary": "5 AM - 10 PM, every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        164
+      ],
+      "summary": "4:00 AM-12:00 AM every hour on the hour Pick ups on demand within shuttle times",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        183
+      ],
+      "summary": "5AM - 9:30PM, every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        233
+      ],
+      "summary": "5 AM to 10 PM every hour",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        580
+      ],
+      "summary": "5:30 AM - 11:00 PM: Shuttle runs every 30 minutes.  11:00 PM - 5:30 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        236
+      ],
+      "summary": "5:00 AM - 10:30 PM: Shuttle runs every 40 minutes.  10:30 PM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        104
+      ],
+      "summary": "Shuttle temporarily suspended. You may arrange for your own Uber/Lyft",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        268
+      ],
+      "summary": "9:00 AM - 10:00 PM: Shuttle runs on demand.  10:00 PM - 9:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        405
+      ],
+      "summary": "6:00 AM - 12:00 AM, every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        105
+      ],
+      "summary": "24 hours on demand to and from airport",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        478
+      ],
+      "summary": "24/7 every 30 minutes; Airport pick-ups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        72
+      ],
+      "summary": "Shuttle runs 24/7 on demand to and from airport.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        113
+      ],
+      "summary": "No shuttle, but airport is a few minutes away by Uber/Lyft?Taxi",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        114
+      ],
+      "summary": "No shuttle; minutes from the airport via quick rideshare/taxi.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        219
+      ],
+      "summary": "24/7 Shuttle every 30 minutespick ups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        240
+      ],
+      "summary": "24/7 every 10-15 mins to and from your terminal",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        294
+      ],
+      "summary": "Shuttle runs 24/7 every 10-15 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        340,
+        447
+      ],
+      "summary": "24/7 Every 30 Minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        120
+      ],
+      "summary": "24/7, every 30 minutes on top of hour; Pick-ups are on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        69
+      ],
+      "summary": "24 hours every 15 minutes to and from the airport.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        99
+      ],
+      "summary": "Shuttle runs from 4AM to 12AM every 30 minutes and pick ups on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        179
+      ],
+      "summary": "no shuttle",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        287
+      ],
+      "summary": "No shuttle. You must arrange your own transportation to and from the airport.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        397
+      ],
+      "summary": "4:00 AM - 11:00 PM: Shuttle runs every 30 minutes. pick ups on demand, please call (602) 225-0500  11:00 PM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        47
+      ],
+      "summary": "24/7, Globe operates 3 Shuttlespickups are on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        412
+      ],
+      "summary": "24/7 every hour; Pickups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        157
+      ],
+      "summary": "4:15 AM - 11:45PM every 30 minutesPick ups from the airport are on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        101
+      ],
+      "summary": "Shuttle runs 4:15 AM to Midnight.pickups on demand.No shuttle to/from airport between midnight - 4:15 AM.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        165
+      ],
+      "summary": "6 AM - 12:30 AM, every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        166
+      ],
+      "summary": "4 AM - MIDNIGHT; no shuttle outside of these hours. Shuttle runs every 30 minutes to and from the airport.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        351
+      ],
+      "summary": "No shuttle. Please arrange for your own transportation",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        163
+      ],
+      "summary": "No Shuttle",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        190
+      ],
+      "summary": "5:00 AM - 12:00 AM every 30 minutes to airportOn demand from airport within shuttle hours",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        86
+      ],
+      "summary": "Shuttle runs 24/7 on demand to and from the airport",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        38,
+        93
+      ],
+      "summary": "24 hours on demand to and from the airport.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        362
+      ],
+      "summary": "4:00 AM - 12:30 AM: Shuttle runs on demand.  12:30 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        39
+      ],
+      "summary": "24 hours every 10-15 minutes and on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        564
+      ],
+      "summary": "24 hours every 15-25 minutes; on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        122
+      ],
+      "summary": "Shuttle has been suspended",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        568
+      ],
+      "summary": "6 AM - 10:30 AM, every 30 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        123
+      ],
+      "summary": "No Shuttle. Uber/Lyft is an affordable option for transportation.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        235
+      ],
+      "summary": "7:00 AM - 7:00 PM: Shuttle runs on demand.  7:00 PM - 7:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        59
+      ],
+      "summary": "24 Hours every 30 minutes on the hour; pickups are on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        208
+      ],
+      "summary": "24/7 every 10-15 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        176
+      ],
+      "summary": "7am to 10pm once an hour top of the hour",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        462
+      ],
+      "summary": "24/7 Shuttle every 15 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        470
+      ],
+      "summary": "24/7 every 30 minutes, on the hour and half hour.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        563
+      ],
+      "summary": "24/7, with pickups every 15–20 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        432
+      ],
+      "summary": "No Shuttle. Guests must arrange their own transportation (Uber/Lyft) to and from the airport.",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        305
+      ],
+      "summary": "5:00 AM - 12:00 AM: Shuttle runs every 45 minutes.  12:00 AM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        71
+      ],
+      "summary": "Shuttles run 24 hours a day, departing every 10 to 15 minutes. Return pickups are available on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        308
+      ],
+      "summary": "Every 10-15 minutes, 24/7",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        400
+      ],
+      "summary": "No shuttle. Please arrange for your own Uber/Lyft when you park",
+      "expected": "none"
+    },
+    {
+      "ids": [
+        111
+      ],
+      "summary": "5:00 AM - 10:15 AM: Shuttle runs every 45 minutes.  10:15 AM - 5:00 PM: No shuttle.  5:00 PM - 10:25 PM: Shuttle runs every 45 minutes.  10:25 PM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        154
+      ],
+      "summary": "4:30 AM - 11 PM every 30 minuteson demand from the airport.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        291
+      ],
+      "summary": "4:00 AM - 12:00 AM: Shuttle runs every 30 minutes.  12:00 AM - 4:00 AM: Shuttle runs on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        446
+      ],
+      "summary": "24/7 Every 20 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        514
+      ],
+      "summary": "24/7, runs continuously",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        230
+      ],
+      "summary": "7:00 AM - 3:00 PM on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        455
+      ],
+      "summary": "5:00 AM - 11:00 PM: Shuttle runs on demand.  11:00 PM - 5:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        41
+      ],
+      "summary": "Shuttle runs 4 AM to 11 PM",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        253
+      ],
+      "summary": "Mon-Fri8:00 AM - 6:30 PM: Shuttle runs on demand.  6:30 PM - 8:00 AM: No shuttle.  Sat-Sun8:00 AM - 5:30 PM: Shuttle runs on demand.  5:30 PM - 8:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        247
+      ],
+      "summary": "6:15 AM - 11:30 PM: Shuttle runs on demand. Average wait ~30 min, depending on traffic 11:30 PM - 6:15 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        178
+      ],
+      "summary": "4:00 AM - 8:30 AM: Shuttle runs every 30 minutes.  8:30 AM - 9:15 AM: No shuttle.  9:15 AM - 3:15 AM: Shuttle runs every 1 hour.  3:15 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        330
+      ],
+      "summary": "6:15 AM - 11:30 PM: Shuttle runs on demand.  11:30 PM - 6:15 AM: No shuttle. Lot is locked",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        434
+      ],
+      "summary": "6:15 AM - 11:30 PM: Shuttle runs on demand.  11:30 PM - 6:15 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        473
+      ],
+      "summary": "Shuttle runs 24/7 every 15 minutesFast Turn-around: From Eyepark arrival to YUL Terminal in under 15 minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        324
+      ],
+      "summary": "5:00 AM - 11:00 PM: Shuttle runs every 30 minutes.  11:00 PM - 5:00 AM: Shuttle runs on demand.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        490
+      ],
+      "summary": "24/7, every :15 and :45 of the hour.But between 10:00AM to 2:00PM and 10:00PM to 2:00AM it runs on the :15 mark of the hour only.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        494
+      ],
+      "summary": "24/7, every 30 Minutes",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        206
+      ],
+      "summary": "24/7, every hour on top of the hour",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        319
+      ],
+      "summary": "7:00 AM - 10:30 PM: Shuttle runs every 1 hour.  10:30 PM - 7:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        373
+      ],
+      "summary": "6:00 AM - 1:00 PM: Shuttle runs every 1 hour. on the hour 1:00 PM - 11:00 PM: Shuttle runs on demand.  11:00 PM - 6:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        77
+      ],
+      "summary": "24 Hours every 30 minutes to and from the airport.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        73
+      ],
+      "summary": "24/7 every 30 minutes to and from the airport",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        191
+      ],
+      "summary": "24/7 every 30 minutes; pickups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        80
+      ],
+      "summary": "24/7 On demand Shuttle",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        279
+      ],
+      "summary": "7:00 AM - 11:00 PM: Shuttle runs every 15 minutes.  11:00 PM - 7:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        278
+      ],
+      "summary": "4:00 AM - 12:00 PM: Shuttle runs every 30 minutes.  12:00 PM - 6:00 PM: Shuttle runs every 1 hour.  6:00 PM - 1:30 AM: Shuttle runs every 30 minutes.  1:30 AM - 4:00 AM: No shuttle.",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        339
+      ],
+      "summary": "24/7 every 30min. Pickups on demand",
+      "expected": "runs"
+    },
+    {
+      "ids": [
+        435
+      ],
+      "summary": "24/7 VALET to your terminal.",
+      "expected": "unknown"
+    }
+  ]
+}

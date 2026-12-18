@@ -21,6 +21,7 @@
  */
 
 import { reslab, ReslabError, stripHtml, warmReslabToken, type ReslabLocation } from "@/lib/reslab/client";
+import { reslabMessage } from "@/lib/reslab/refusal";
 import { getChannelLocationsNoSweep, isHiddenReslabLocation } from "@/lib/reslab/search";
 import { keyFingerprint } from "@/lib/reslab/location-snapshot";
 import { captureAPIError } from "@/lib/sentry";
@@ -439,8 +440,9 @@ export type ParkingQuoteOutcome =
  * ResLab's min-price refusals we recognise. Patterns from messages already
  * seen in production ("Minimum number of hours before parking reservation is
  * N", "Please choose a date in the future", "Bookings only accepted within N
- * days"); the minimum-stay wording is a best guess until V3 reads it live on
- * lots 304 and 323. An unrecognised 4xx is hidden and reported once per
+ * days"). The minimum-stay wording seen live (Nov 30, 2026) is "Minimum
+ * Booking Days is N" (src/lib/reslab/refusal.ts), which the min_stay pattern
+ * below matches. An unrecognised 4xx is hidden and reported once per
  * message — never treated as success.
  */
 export function classifyParkingRefusal(message: string): KnownParkingRefusal | null {
@@ -448,20 +450,6 @@ export function classifyParkingRefusal(message: string): KnownParkingRefusal | n
   if (/only accepted within/i.test(message)) return "booking_window";
   if (/minimum (number of )?(booking )?days|minimum (stay|booking)|at least \d+ days?/i.test(message)) return "min_stay";
   return null;
-}
-
-/** Strip ResLab's "API request failed: " prefix and any JSON wrapper down to the human message. */
-function reslabMessage(err: ReslabError): string {
-  const raw = err.message.replace(/^API request failed:\s*/, "");
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (parsed && typeof parsed === "object" && "message" in parsed && typeof parsed.message === "string") {
-      return parsed.message.slice(0, 300);
-    }
-  } catch {
-    // not JSON — use the text as is
-  }
-  return raw.slice(0, 300);
 }
 
 interface CachedQuote {

@@ -51,11 +51,10 @@ export async function GET(request: NextRequest) {
       if (/^\d{1,12}$/.test(search)) or.push(`ticket_number.eq.${search}`);
       query = query.or(or.join(","));
     }
-    // Open queues: urgent first, then who has waited longest. Closed/all: newest first.
-    query =
-      view === "open" || view === "urgent"
-        ? query.order("priority_rank", { ascending: true }).order("created_at", { ascending: true })
-        : query.order("created_at", { ascending: false });
+    // Newest first in every view (Tom, Nov 30, 2026: the open queue's "urgent
+    // first, then oldest" order read as random). Urgent tickets have their own
+    // tab and count.
+    query = query.order("created_at", { ascending: false });
     const from = (page - 1) * PAGE_SIZE;
 
     const [list, openCount, urgentCount] = await Promise.all([

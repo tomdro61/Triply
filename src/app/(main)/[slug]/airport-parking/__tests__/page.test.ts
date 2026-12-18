@@ -43,7 +43,6 @@ function pageData(totalLots: number, locationsConsidered: number | null): Airpor
     closestLot: null,
     totalLots,
     priceRange: totalLots > 0 ? { min: 9, max: 20 } : null,
-    hasShuttle: false,
     commonAmenities: [],
     distanceRange: null,
     locationsConsidered,

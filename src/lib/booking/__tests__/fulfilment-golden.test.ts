@@ -84,6 +84,7 @@ vi.mock("@/lib/sentry", () => ({
   captureBookingError: vi.fn(),
   captureParkGuardError: vi.fn(),
   captureAPIError: vi.fn(),
+  capturePaymentCompare: vi.fn(),
 }));
 
 const { createBooking } = await import("../create-booking");
@@ -456,7 +457,7 @@ describe("golden — reservation shapes", () => {
     expect(await run({ pi: { amount: 7425 } })).toMatchSnapshot();
   });
 
-  it("wallet auto-capture (PI already succeeded)", async () => {
+  it("already captured (PI already succeeded: an old Link payment, or the break-glass)", async () => {
     expect(await run({ pi: { status: "succeeded", latest_charge: { amount_refunded: 0 } } })).toMatchSnapshot();
   });
 });

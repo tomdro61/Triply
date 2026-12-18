@@ -3,8 +3,6 @@
 import React from 'react'
 import * as Sentry from '@sentry/nextjs'
 import { ComparisonTable } from './ComparisonTable'
-import { resolveBlogHref } from '@/lib/blog/blog-redirects.mjs'
-import blogRedirectMap from '@/config/blog-redirects.json'
 
 // Lexical node types that Payload uses
 type LexicalNode = {
@@ -221,8 +219,9 @@ function renderNode(node: LexicalNode, index: number): React.ReactNode {
 
     case 'link':
     case 'autolink': {
-      // A link to a merged post renders as its destination (W2): no redirect hop for readers or crawlers.
-      const linkUrl = resolveBlogHref(node.fields?.url || node.url, blogRedirectMap as Record<string, string>)
+      // Links to merged posts were already swapped to their destination on the server
+      // (rewriteBlogLinks in the post page), so readers and crawlers never hit a redirect hop.
+      const linkUrl = node.fields?.url || node.url
       const openNewTab = node.fields?.newTab ?? node.newTab
       const fieldRel = node.fields?.rel
       const relParts = new Set<string>()
