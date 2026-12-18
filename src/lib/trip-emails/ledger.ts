@@ -5,7 +5,7 @@ import { resend, FROM_EMAIL } from "@/lib/resend/client";
 import { classifySendFailure, RESEND_SEND_TIMEOUT_MS, ReviewSendError } from "@/lib/reviews/email";
 import { DB_TIMEOUT_MS, dbSignal, errorMessage, redact, type Supabase } from "./shared";
 import { RESEND_GAP_MS, resendPacer } from "./contact-sync";
-import { isQuotaError, remainingDailyBudget } from "./budget";
+import { budgetStillOpen, isQuotaError, remainingDailyBudget } from "./budget";
 
 /**
  * The claim → send → mark loop for the trip_emails ledger (migration 053),
@@ -423,6 +423,22 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
   }
 
   for (const [i, c] of candidates.entries()) {
+    // Another cron may have spent the budget since the start (budget.ts).
+    // Checked BEFORE the deadline test, so its reads count against the time.
+    if (attempted > 0 && attempted < maxSends) {
+      let open: boolean;
+      try {
+        open = await budgetStillOpen(supabase);
+      } catch (error) {
+        captureStage(ctx, `daily budget re-check failed: ${errorMessage(error)}`, "budget");
+        stoppedEarly = "budget_read";
+        open = false;
+      }
+      if (!open) {
+        result.deferredToNextRun = candidates.length - i;
+        break;
+      }
+    }
     if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
       result.deferredToNextRun = candidates.length - i;
       break;
@@ -599,6 +615,8 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
   const allFailed =
     (attempted + result.claimFailed + result.precheckUnknown > 0 && result.sent === 0 && result.unconfirmed === 0) ||
     (stoppedEarly !== null && result.sent === 0) ||
+    // An unreadable budget mid-run is a failure even after some sends.
+    stoppedEarly === "budget_read" ||
     o.guestDrift;
   if (result.sendFailed + result.claimFailed + result.markFailed + result.precheckUnknown > 0) {
     alarm(

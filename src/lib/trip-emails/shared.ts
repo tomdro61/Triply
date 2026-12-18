@@ -77,11 +77,20 @@ export function errorMessage(error: unknown): string {
 
 // --- The booked guest ---------------------------------------------------------
 
-export type Guest = { email: string; firstName: string | null; lastName: string | null };
+export type Guest = {
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  /** pending_bookings.user_id was null: nobody was signed in at checkout.
+   *  That column has no foreign key, so it survives account deletion (unlike
+   *  customers.user_id, ON DELETE SET NULL). Absent = not known. */
+  guestCheckout?: boolean;
+};
 
 /** pending_bookings.customer — the guest the booking was made for. */
 const guestSchema = z.object({
   stripe_payment_intent_id: z.string(),
+  user_id: z.string().nullish(),
   customer: z
     .object({
       email: z.string(),
@@ -98,7 +107,7 @@ export async function readGuests(supabase: Supabase, paymentIntentIds: string[])
   for (const ids of chunks(paymentIntentIds, IN_CHUNK)) {
     const { data, error } = await supabase
       .from("pending_bookings")
-      .select("stripe_payment_intent_id, customer")
+      .select("stripe_payment_intent_id, customer, user_id")
       .in("stripe_payment_intent_id", ids)
       .abortSignal(dbSignal());
     if (error) throw new Error(`pending_bookings read failed: ${error.message}`);
@@ -110,6 +119,7 @@ export async function readGuests(supabase: Supabase, paymentIntentIds: string[])
         email: p.data.customer.email,
         firstName: p.data.customer.firstName?.trim() || null,
         lastName: p.data.customer.lastName?.trim() || null,
+        guestCheckout: p.data.user_id == null,
       });
     }
   }
@@ -140,8 +150,10 @@ export function oneCustomer(c: CustomerEmbed | CustomerEmbed[] | null): Customer
  * Who a booking's email goes to:
  * - a checkout booking: the booked guest from the staged checkout payload (a
  *   signed-in account can book for someone else, and its customers row keeps
- *   the account holder's address). EXCEPT a GUEST checkout (customers.user_id
- *   NULL): its customers row was found or created by the address typed at
+ *   the account holder's address). EXCEPT a GUEST checkout (nobody signed in
+ *   at checkout, pending_bookings.user_id NULL, AND customers.user_id NULL: a
+ *   deleted account also leaves customers.user_id NULL, so that alone is not
+ *   enough): its customers row was found or created by the address typed at
  *   checkout, so it IS the guest, and when support corrects a mistyped
  *   address only that row changes. A valid customers address that differs
  *   from the snapshot therefore wins (`corrected: true`); the names stay the
@@ -157,7 +169,7 @@ export function resolveRecipient(
   if (paymentIntentId) {
     const guest = guests.get(paymentIntentId);
     if (!guest) return "no_guest";
-    if (customer && customer.user_id === null) {
+    if (guest.guestCheckout === true && customer && customer.user_id === null) {
       const corrected = normalizeEmail(customer.email);
       if (corrected && corrected !== normalizeEmail(guest.email)) return { ...guest, email: corrected, corrected: true };
     }

@@ -14,7 +14,7 @@ import {
   type ReviewLedgerRow,
 } from "@/lib/reviews/select";
 import { readSuppressed } from "@/lib/trip-emails/shared";
-import { isQuotaError, remainingDailyBudget } from "@/lib/trip-emails/budget";
+import { budgetStillOpen, isQuotaError, remainingDailyBudget } from "@/lib/trip-emails/budget";
 import { BACKFILL_MAX_DAYS_AFTER, selectBackfillSends, summarizeBackfill } from "@/lib/reviews/backfill";
 import {
   buildReviewEmail,
@@ -813,7 +813,7 @@ async function sendAll(
   // Candidates whose claim failed (no row, or a re-claim that matched nothing): still owed.
   let unclaimedThisRun = 0;
   // Why the run stopped before its candidates ran out (a cap is not a stop).
-  let stoppedEarly: "build" | "resend_unreachable" | "config" | "systematic_rejection" | "quota" | "claim" | null = null;
+  let stoppedEarly: "build" | "resend_unreachable" | "config" | "systematic_rejection" | "quota" | "claim" | "budget_read" | null = null;
 
   // The shared daily budget (src/lib/trip-emails/budget.ts): this run sends at
   // most what is left, so booking confirmations keep their share of Resend's
@@ -833,6 +833,22 @@ async function sendAll(
     }
   }
   for (const [i, c] of toSend.entries()) {
+    // Another cron may have spent the budget since the start (see budget.ts).
+    // Checked BEFORE the deadline test, so its reads count against the time.
+    if (attempted > 0 && attempted < maxSends) {
+      let open: boolean;
+      try {
+        open = await budgetStillOpen(supabase);
+      } catch (error) {
+        captureAPIError(new Error(`post-trip-review: daily budget re-check failed: ${redact(errorMessage(error))}`), { ...CTX, stage: "budget" });
+        stoppedEarly = "budget_read";
+        open = false;
+      }
+      if (!open) {
+        result.deferredToNextRun = toSend.length - i;
+        break;
+      }
+    }
     if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
       result.deferredToNextRun = toSend.length - i;
       break;
@@ -1006,6 +1022,8 @@ async function sendAll(
   const allFailed =
     (attempted + result.claimFailed > 0 && result.sent === 0 && result.unconfirmed === 0) ||
     (stoppedEarly !== null && result.sent === 0) ||
+    // An unreadable budget mid-run is a failure even after some sends.
+    stoppedEarly === "budget_read" ||
     guestDrift;
   if (result.sendFailed + result.claimFailed + result.markFailed > 0) {
     alarm(

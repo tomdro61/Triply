@@ -177,21 +177,22 @@ REVOKE ALL ON TABLE resend_contact_syncs FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE resend_contact_syncs TO service_role;
 
 -- Every address that opted out of any of our emails, or disputed a charge.
--- One normalization rule for all: lower(btrim(email)).
+-- One normalization rule for all: lower(btrim(email)), trimming tabs and line
+-- breaks as well as spaces (what JS trim() removes from an address).
 CREATE OR REPLACE VIEW email_optouts
   WITH (security_invoker = true) AS
-SELECT lower(btrim(o.email)) AS email, 'trip'::text AS source FROM trip_email_optouts o
+SELECT lower(btrim(o.email, E' \t\r\n')) AS email, 'trip'::text AS source FROM trip_email_optouts o
 UNION ALL
-SELECT lower(btrim(o.email)), 'review' FROM review_email_optouts o
+SELECT lower(btrim(o.email, E' \t\r\n')), 'review' FROM review_email_optouts o
 UNION ALL
-SELECT lower(btrim(o.email)), 'recovery' FROM checkout_recovery_optouts o
+SELECT lower(btrim(o.email, E' \t\r\n')), 'recovery' FROM checkout_recovery_optouts o
 UNION ALL
-SELECT lower(btrim(n.email)), 'newsletter' FROM newsletter_subscribers n WHERE n.unsubscribed_at IS NOT NULL
+SELECT lower(btrim(n.email, E' \t\r\n')), 'newsletter' FROM newsletter_subscribers n WHERE n.unsubscribed_at IS NOT NULL
 UNION ALL
-SELECT lower(btrim(w.email)), 'waitlist' FROM booking_waitlist w WHERE w.unsubscribed_at IS NOT NULL
+SELECT lower(btrim(w.email, E' \t\r\n')), 'waitlist' FROM booking_waitlist w WHERE w.unsubscribed_at IS NOT NULL
 UNION ALL
 -- The booked guest of a disputed booking (the checkout snapshot).
-SELECT lower(btrim(pb.customer->>'email')), 'dispute'
+SELECT lower(btrim(pb.customer->>'email', E' \t\r\n')), 'dispute'
 FROM disputes d
 LEFT JOIN bookings b ON b.id = d.booking_id
 JOIN pending_bookings pb ON pb.stripe_payment_intent_id = COALESCE(d.payment_intent_id, b.stripe_payment_intent_id)
@@ -199,7 +200,7 @@ WHERE pb.customer->>'email' IS NOT NULL
 UNION ALL
 -- The customers row of a disputed booking (the account holder, or a guest
 -- address corrected by support).
-SELECT lower(btrim(c.email)), 'dispute'
+SELECT lower(btrim(c.email, E' \t\r\n')), 'dispute'
 FROM disputes d
 JOIN bookings b ON b.id = d.booking_id
 JOIN customers c ON c.id = b.customer_id

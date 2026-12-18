@@ -63,6 +63,17 @@ export async function remainingDailyBudget(
   return { remaining: Math.max(0, budget - used), used, budget };
 }
 
+/**
+ * Re-checked before every send after the first: two crons that start in the
+ * same minute (recovery runs every 15 min) both read the same "left" at the
+ * start, so the start-of-run cap alone could let them overspend it together.
+ * Reading the count again before each send narrows that to one email per
+ * overlapping run. Throws on a read error (the caller stops: fail closed).
+ */
+export async function budgetStillOpen(supabase: Supabase, env: Readonly<Record<string, string | undefined>> = process.env): Promise<boolean> {
+  return (await remainingDailyBudget(supabase, Date.now(), env)).remaining > 0;
+}
+
 /** Resend error names that mean the account's quota is spent. */
 export const QUOTA_ERROR_NAMES: readonly string[] = ["daily_quota_exceeded", "monthly_quota_exceeded"];
 

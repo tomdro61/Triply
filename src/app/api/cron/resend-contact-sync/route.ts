@@ -597,16 +597,41 @@ async function runCleanup(
  * there keeps its row). Never throws: a failure is alarmed and the run goes
  * on (it changes nothing in Resend).
  */
-async function copyResendUnsubscribes(supabase: Supabase): Promise<{ copied: number; seen: number; complete: boolean; failed: boolean }> {
+async function copyResendUnsubscribes(
+  supabase: Supabase,
+  hasTime: () => boolean
+): Promise<{ copied: number; seen: number; ours: number; complete: boolean; failed: boolean }> {
   try {
-    const { emails, complete } = await listResendUnsubscribed(UNSUBSCRIBE_COPY_MAX_PAGES);
-    if (!complete) {
+    const { emails: listed, complete, stoppedFor } = await listResendUnsubscribed(UNSUBSCRIBE_COPY_MAX_PAGES, hasTime);
+    if (stoppedFor === "time") {
+      alarm(
+        "resend_contact_sync_unsubscribe_copy_out_of_time",
+        "resend-contact-sync: ran out of time copying Resend's unsubscribes; the rest are read next run",
+        "warning"
+      );
+    } else if (!complete) {
       alarm(
         "resend_contact_sync_unsubscribe_copy_incomplete",
         `resend-contact-sync: Resend holds more than ${UNSUBSCRIBE_COPY_MAX_PAGES * 100} contacts; only the first ${UNSUBSCRIBE_COPY_MAX_PAGES} pages were checked for unsubscribes — switch to Resend's contact.updated webhook`,
         "error"
       );
     }
+    // Contacts WE unsubscribed (the clean-up's push for an opt-out or a
+    // dispute) are not a Resend unsubscribe: copying them would turn a
+    // dispute or a newsletter unsubscribe into a permanent trip opt-out that
+    // the review email then honours. Leave them out.
+    const ours = new Set<string>();
+    for (const batch of chunks(listed, IN_CHUNK)) {
+      const { data, error } = await supabase
+        .from("resend_contact_syncs")
+        .select("email")
+        .in("email", batch)
+        .not("unsubscribe_pushed_at", "is", null)
+        .abortSignal(dbSignal());
+      if (error) throw new Error(`resend_contact_syncs read failed: ${error.message}`);
+      for (const r of z.array(z.object({ email: z.string() })).parse(data ?? [])) ours.add(r.email);
+    }
+    const emails = listed.filter((e) => !ours.has(e));
     let copied = 0;
     for (const batch of chunks(emails, IN_CHUNK)) {
       const { data, error } = await supabase
@@ -620,7 +645,7 @@ async function copyResendUnsubscribes(supabase: Supabase): Promise<{ copied: num
       if (error) throw new Error(`trip_email_optouts write failed: ${error.message}`);
       copied += Array.isArray(data) ? data.length : 0;
     }
-    return { copied, seen: emails.length, complete, failed: false };
+    return { copied, seen: listed.length, ours: ours.size, complete, failed: false };
   } catch (error) {
     capture("unsubscribe_copy", errorMessage(error));
     alarm(
@@ -628,7 +653,7 @@ async function copyResendUnsubscribes(supabase: Supabase): Promise<{ copied: num
       "resend-contact-sync: Resend's unsubscribes could not be copied to trip_email_optouts this run (retried next run)",
       "error"
     );
-    return { copied: 0, seen: 0, complete: false, failed: true };
+    return { copied: 0, seen: 0, ours: 0, complete: false, failed: true };
   }
 }
 
@@ -774,17 +799,10 @@ async function run(segments: SegmentIds, live: boolean) {
     return respond({ ok: !bad, dryRun: true, ...report }, bad ? 500 : 200);
   }
 
-  // ---- 0. Resend's unsubscribes → our opt-out list ----
-  // Live only: staging shares the Resend account but not the meaning of a
-  // run; one copier is enough.
-  const unsubscribeCopy = live
-    ? await copyResendUnsubscribes(supabase)
-    : { copied: 0, seen: 0, complete: true, failed: false, skipped: "not live" as const };
-
   // ---- 1. Clean-up (opt-outs first: they matter most) ----
   const cleanup = await runCleanup(supabase, plan, segments, outOfTime);
   if (cleanup.stopped === "config") {
-    return respond({ ok: false, stoppedEarly: "config", ...report, unsubscribeCopy, ...cleanup.counts, synced: 0 }, 500);
+    return respond({ ok: false, stoppedEarly: "config", ...report, ...cleanup.counts, synced: 0 }, 500);
   }
 
   // ---- 2. Sync ----
@@ -859,6 +877,19 @@ async function run(segments: SegmentIds, live: boolean) {
   if (result.deferredToNextRun > 0) {
     alarm("resend_contact_sync_deferred", `resend-contact-sync: ${result.deferredToNextRun} contact(s) deferred to the next run`, "warning");
   }
+  // ---- 3. Resend's unsubscribes → our opt-out list ----
+  // Last, with the time that is left (it reads up to 20 pages of contacts
+  // and must never crowd out the clean-up and sync, nor overrun the
+  // function). Live only: staging shares the Resend account; one copier is
+  // enough.
+  // One page's worst case (a call, a 429, its repeat) plus the reads and
+  // writes after the last page.
+  const copyHasTime = () =>
+    Date.now() - nowMs + 2 * PACED_CALL_MAX_MS + RATE_LIMIT_REPEAT_MS + 3 * DB_TIMEOUT_MS < RUN_DEADLINE_MS;
+  const unsubscribeCopy = live
+    ? await copyResendUnsubscribes(supabase, copyHasTime)
+    : { copied: 0, seen: 0, ours: 0, complete: true, failed: false, skipped: "not live" as const };
+
   const attempted = result.synced + result.retry + result.failed;
   const c = cleanup.counts;
   const cleanupAttempted = c.unsubscribed + c.removedFromSegments + c.cleanupFailed + c.cleanupRejected;

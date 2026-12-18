@@ -79,7 +79,10 @@ export function cancelSentence(c: Pick<PreTripCandidate, "checkIn" | "cancelZone
   }
   return {
     kind: "closes_tonight",
-    text: `Plans changed? You can cancel online from My Reservations until ${displayTime(wallClockAt(cutoffMs, zone))} tonight (${CANCEL_CUTOFF_HOURS} hours before check-in). After that, email ${SUPPORT_EMAIL} and we'll do what we can.`,
+    // Worded to be true whenever it is read: the send can land after the
+    // cutoff (a check-in at 18:00 has its cutoff at 18:00 tonight, the first
+    // send is 18:05), so never "you can cancel until".
+    text: `Plans changed? Online cancellation in My Reservations closes at ${displayTime(wallClockAt(cutoffMs, zone))} tonight, ${CANCEL_CUTOFF_HOURS} hours before check-in. After that, email ${SUPPORT_EMAIL} and we'll do what we can.`,
   };
 }
 

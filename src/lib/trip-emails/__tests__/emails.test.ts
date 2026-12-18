@@ -66,7 +66,7 @@ describe("pre-trip reminder email", () => {
     // 21:30 check-in: cutoff 21:30 tonight, lot time.
     const late = cancelSentence({ checkIn: "2026-12-16 21:30", cancelZone: "America/New_York" });
     expect(late.kind).toBe("closes_tonight");
-    expect(late.text).toContain("until 9:30 PM tonight");
+    expect(late.text).toContain("closes at 9:30 PM tonight");
     // Exactly 18:00: the cutoff is the window start — still open (not before it).
     expect(cancelSentence({ checkIn: "2026-12-16 18:00", cancelZone: "America/New_York" }).kind).toBe("closes_tonight");
     // No zone on the booking: self-cancel is unavailable.
@@ -78,10 +78,10 @@ describe("pre-trip reminder email", () => {
     // EDT = 23:30 UTC; 24 h earlier = Sat 23:30 UTC = 6:30 PM EST.
     const spring = cancelSentence({ checkIn: "2026-03-08 19:30", cancelZone: "America/New_York" });
     expect(spring.kind).toBe("closes_tonight");
-    expect(spring.text).toContain("until 6:30 PM tonight");
+    expect(spring.text).toContain("closes at 6:30 PM tonight");
     // Clocks went back Sun 1 Nov 2026. Check-in Sun 18:30 EST = 23:30 UTC;
     // 24 h earlier = Sat 23:30 UTC = 7:30 PM EDT.
-    expect(cancelSentence({ checkIn: "2026-11-01 18:30", cancelZone: "America/New_York" }).text).toContain("until 7:30 PM tonight");
+    expect(cancelSentence({ checkIn: "2026-11-01 18:30", cancelZone: "America/New_York" }).text).toContain("closes at 7:30 PM tonight");
     // Spring forward, check-in Sun 17:30 EDT: cutoff Sat 16:30 EST, before the 18:00 window.
     expect(cancelSentence({ checkIn: "2026-03-08 17:30", cancelZone: "America/New_York" }).kind).toBe("closed");
   });

@@ -401,12 +401,21 @@ export const RATE_LIMIT_REPEAT_MS = RATE_LIMIT_BACKOFF_MS + RESEND_GAP_MS;
 /** Spaces calls out: each `wait()` resolves no sooner than `gapMs` after the
  *  previous one did. */
 export function createPacer(gapMs: number): { wait: () => Promise<void> } {
-  let last = Number.NEGATIVE_INFINITY;
+  // Each caller BOOKS the next free slot before it sleeps, so two callers
+  // that arrive together (overlapping crons on one instance) get distinct
+  // slots instead of both reading the same `last` and firing at once.
+  // A booked slot is never more than MAX_QUEUE gaps ahead: deeper means the
+  // clock jumped backwards (or callers piled up), and waiting it out could
+  // run past the function's deadline, so the queue restarts from now.
+  const MAX_QUEUE = 8;
+  let next = Number.NEGATIVE_INFINITY;
   return {
     async wait() {
-      const due = last + gapMs - Date.now();
-      if (due > 0) await sleep(due);
-      last = Date.now();
+      const now = Date.now();
+      if (next - now > MAX_QUEUE * gapMs) next = now;
+      const slot = Math.max(now, next);
+      next = slot + gapMs;
+      if (slot > now) await sleep(slot - now);
     },
   };
 }
@@ -568,10 +577,14 @@ const LIST_PAGE = 100;
  * `complete` is false when there were more pages than that. Throws
  * ContactSyncError on a failed page (the caller copies nothing then).
  */
-export async function listResendUnsubscribed(maxPages: number): Promise<{ emails: string[]; complete: boolean }> {
+export async function listResendUnsubscribed(
+  maxPages: number,
+  hasTime: () => boolean = () => true
+): Promise<{ emails: string[]; complete: boolean; stoppedFor?: "pages" | "time" }> {
   const out = new Set<string>();
   let after: string | undefined;
   for (let page = 0; page < maxPages; page++) {
+    if (!hasTime()) return { emails: [...out], complete: false, stoppedFor: "time" };
     const r = await callResend("contact list", () =>
       resend.contacts.list(after ? { limit: LIST_PAGE, after } : { limit: LIST_PAGE })
     );
@@ -584,5 +597,5 @@ export async function listResendUnsubscribed(maxPages: number): Promise<{ emails
     if (!r.data?.has_more || data.length === 0) return { emails: [...out], complete: true };
     after = data[data.length - 1].id;
   }
-  return { emails: [...out], complete: false };
+  return { emails: [...out], complete: false, stoppedFor: "pages" };
 }

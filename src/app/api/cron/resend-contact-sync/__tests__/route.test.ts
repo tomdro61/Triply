@@ -218,6 +218,23 @@ describe("GET /api/cron/resend-contact-sync", () => {
     expect(db.tables.trip_email_optouts).toHaveLength(2);
   });
 
+  it("does not copy back contacts WE unsubscribed (a dispute or a newsletter unsubscribe pushed by the clean-up)", async () => {
+    db.tables.resend_contact_syncs.push({ booking_id: "b-pushed", email: "disputed@example.com", status: "synced", unsubscribe_pushed_at: new Date().toISOString() });
+    contacts.list.mockResolvedValueOnce({
+      data: {
+        has_more: false,
+        data: [
+          { id: "c1", email: "disputed@example.com", unsubscribed: true },
+          { id: "c2", email: "broadcast@example.com", unsubscribed: true },
+        ],
+      },
+      error: null,
+    });
+    const body = await (await GET(req())).json();
+    expect(body.unsubscribeCopy).toMatchObject({ seen: 2, ours: 1, copied: 1 });
+    expect(db.tables.trip_email_optouts.map((r) => r.email)).toEqual(["broadcast@example.com"]);
+  });
+
   it("a failed unsubscribe copy is alarmed and the run goes on (500 at the end)", async () => {
     booking();
     contacts.list.mockResolvedValueOnce({ data: null, error: { message: "down", statusCode: 503, name: "application_error" } });

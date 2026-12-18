@@ -174,6 +174,18 @@ describe("GET /api/cron/pre-trip-reminder", () => {
     expect(resendSend.mock.calls[0][0].text).toContain("Hi Sam,");
   });
 
+  it("a deleted account (customers.user_id now NULL) is NOT a guest checkout: the snapshot's traveller is emailed, not the account holder", async () => {
+    booking({ stripe_payment_intent_id: "pi_del", customer: { user_id: null, email: "holder@example.com" } });
+    db.tables.pending_bookings.push({
+      stripe_payment_intent_id: "pi_del",
+      user_id: "deleted-user",
+      customer: { email: "traveller@example.com", firstName: "Tia", lastName: "Ng" },
+    });
+    const body = await (await GET(req())).json();
+    expect(body).toMatchObject({ sent: 1, correctedAddress: 0 });
+    expect(resendSend.mock.calls[0][0].to).toEqual(["traveller@example.com"]);
+  });
+
   it("sends nothing once the daily budget for automated emails is spent (confirmations keep their share)", async () => {
     booking({ stripe_payment_intent_id: "pi_a" });
     db.tables.pending_bookings.push({ stripe_payment_intent_id: "pi_a", customer: { email: "a@example.com", firstName: "A" } });
@@ -194,6 +206,22 @@ describe("GET /api/cron/pre-trip-reminder", () => {
     db.tables.checkout_recovery_emails = Array.from({ length: 68 }, (_, i) => ({ id: `c${i}`, send_started_at: recent }));
     expect(await (await GET(req())).json()).toMatchObject({ sent: 2 });
     expect(resendSend).toHaveBeenCalledTimes(2);
+  });
+
+  it("re-checks the budget before each send: another cron spending it mid-run stops this one", async () => {
+    for (const k of ["a", "b", "c"]) {
+      booking({ stripe_payment_intent_id: `pi_${k}` });
+      db.tables.pending_bookings.push({ stripe_payment_intent_id: `pi_${k}`, customer: { email: `${k}@example.com`, firstName: k } });
+    }
+    const recent = new Date(NOW.getTime() - 3_600_000).toISOString();
+    db.tables.checkout_recovery_emails = Array.from({ length: 60 }, (_, i) => ({ id: `c${i}`, send_started_at: recent }));
+    // Left at the start: 10. The first send is out when the review cron spends the rest.
+    resendSend.mockImplementationOnce(async () => {
+      db.tables.review_emails = Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, send_started_at: recent }));
+      return { data: { id: "email_1" }, error: null };
+    });
+    expect(await (await GET(req())).json()).toMatchObject({ sent: 1, deferredToNextRun: 2 });
+    expect(resendSend).toHaveBeenCalledTimes(1);
   });
 
   it("fails closed (500, nothing sent or claimed) when the daily budget cannot be read", async () => {

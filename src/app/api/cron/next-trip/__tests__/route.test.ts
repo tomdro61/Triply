@@ -274,11 +274,12 @@ describe("GET /api/cron/next-trip", () => {
     booking();
     sleep.mockClear();
     expect(await (await GET(req())).json()).toMatchObject({ sent: 3 });
-    // Clock frozen in this suite: each of the 6 calls (3 pre-checks + 3 sends)
-    // waits the full 550 ms gap after the one before it (the first may not).
+    // Clock frozen in this suite, so each call's booked slot is 550 ms after
+    // the one before it: the waits grow by exactly the gap (6 calls: 3
+    // pre-checks + 3 sends; the first may not wait).
     const waits = sleep.mock.calls.map((c) => c[0]);
-    expect(waits.every((ms) => ms === 550)).toBe(true);
     expect(waits.length).toBeGreaterThanOrEqual(5);
+    for (let k = 1; k < waits.length; k++) expect(waits[k] - waits[k - 1]).toBe(550);
   });
 
   it("a slow Resend check that runs past the deadline defers the email: nothing claimed, nothing sent", async () => {

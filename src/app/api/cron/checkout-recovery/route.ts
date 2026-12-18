@@ -16,7 +16,7 @@ import {
 } from "@/lib/waitlist/unsubscribe-token";
 import { currentCadRate } from "@/lib/fx/cad-usd";
 import { readSuppressed } from "@/lib/trip-emails/shared";
-import { isQuotaError, remainingDailyBudget } from "@/lib/trip-emails/budget";
+import { budgetStillOpen, isQuotaError, remainingDailyBudget } from "@/lib/trip-emails/budget";
 import { recoveryUnsubscribeUrl } from "@/lib/checkout-recovery/unsubscribe-token";
 import {
   RECOVERY_MAX_AGE_MS,
@@ -787,10 +787,23 @@ async function run(postalAddress: string) {
   }
 
   let attempted = 0;
+  let budgetClosed = false;
+  let budgetReadFailed = false;
   for (const c of toSend) {
+    // Another cron may have spent the budget since the start (see budget.ts).
+    // Checked BEFORE the deadline test, so its reads count against the time.
+    if (!budgetClosed && attempted > 0 && attempted < maxSends) {
+      try {
+        budgetClosed = !(await budgetStillOpen(supabase));
+      } catch (error) {
+        captureAPIError(new Error(`checkout-recovery: daily budget re-check failed: ${redact(errorMessage(error))}`), { ...CTX, stage: "budget" });
+        budgetClosed = true;
+        budgetReadFailed = true;
+      }
+    }
     // Start a candidate only when its worst case still fits before the
     // deadline: nothing here may be cut off by the function timeout.
-    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
+    if (budgetClosed || attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
       result.deferredToNextRun++;
       continue;
     }
@@ -910,7 +923,8 @@ async function run(postalAddress: string) {
 
   // Nothing went out although we tried: an outage or a broken write path.
   // Loud, non-2xx, so Vercel's cron alerting sees it.
-  const allFailed = attempted + result.claimFailed > 0 && result.sent === 0;
+  // An unreadable budget mid-run is a failure even after some sends.
+  const allFailed = (attempted + result.claimFailed > 0 && result.sent === 0) || budgetReadFailed;
   if (result.sendFailed + result.claimFailed + result.markFailed > 0) {
     alarm(
       "checkout_recovery_failures",
@@ -919,5 +933,5 @@ async function run(postalAddress: string) {
     );
   }
 
-  return respond({ ok: !allFailed, ...result, budgetLeft, skipped }, allFailed ? 500 : 200);
+  return respond({ ok: !allFailed, ...result, budgetLeft, ...(budgetReadFailed && { stoppedEarly: "budget_read" }), skipped }, allFailed ? 500 : 200);
 }

@@ -292,7 +292,7 @@ describe("Resend opt-out helpers", () => {
     expect(await listResendUnsubscribed(5)).toEqual({ emails: ["a@x.com", "c@x.com"], complete: true });
     expect(contacts.list.mock.calls[1][0]).toEqual({ limit: 100, after: "c2" });
     contacts.list.mockReset().mockResolvedValue({ data: { has_more: true, data: [{ id: "c9", email: "d@x.com", unsubscribed: true }] }, error: null });
-    expect(await listResendUnsubscribed(2)).toEqual({ emails: ["d@x.com"], complete: false });
+    expect(await listResendUnsubscribed(2)).toEqual({ emails: ["d@x.com"], complete: false, stoppedFor: "pages" });
     contacts.list.mockReset().mockResolvedValue({ data: null, error: { message: "down", statusCode: 503, name: "application_error" } });
     await expect(listResendUnsubscribed(2)).rejects.toThrow(/contact list/);
   });
@@ -394,6 +394,41 @@ describe("createPacer", () => {
     await p.wait(); // long after: no wait
     expect(sleep).not.toHaveBeenCalled();
     now.mockRestore();
+  });
+});
+
+describe("createPacer — callers that arrive together", () => {
+  it("each gets its own slot (no two calls in the same instant)", async () => {
+    sleep.mockClear();
+    const now = vi.spyOn(Date, "now");
+    now.mockReturnValue(50_000);
+    const p = createPacer(550);
+    await Promise.all([p.wait(), p.wait(), p.wait()]);
+    expect(sleep.mock.calls.map((c) => c[0])).toEqual([550, 1100]);
+    now.mockRestore();
+  });
+
+  it("a clock that jumped backwards never makes a caller wait more than the queue cap", async () => {
+    sleep.mockClear();
+    const now = vi.spyOn(Date, "now");
+    const p = createPacer(550);
+    now.mockReturnValue(100_000);
+    await p.wait();
+    now.mockReturnValue(40_000); // 60 s back
+    await p.wait();
+    expect(sleep.mock.calls.every((c) => c[0] <= 8 * 550)).toBe(true);
+    now.mockRestore();
+  });
+});
+
+describe("listResendUnsubscribed — time limit", () => {
+  it("stops before a page it has no time for and says so", async () => {
+    contacts.list.mockReset();
+    contacts.list.mockResolvedValueOnce({ data: { has_more: true, data: [{ id: "c1", email: "a@x.com", unsubscribed: true }] }, error: null });
+    let pages = 0;
+    const r = await listResendUnsubscribed(5, () => pages++ < 1);
+    expect(r).toEqual({ emails: ["a@x.com"], complete: false, stoppedFor: "time" });
+    expect(contacts.list).toHaveBeenCalledTimes(1);
   });
 });
 
