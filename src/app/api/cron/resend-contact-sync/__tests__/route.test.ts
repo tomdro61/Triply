@@ -605,12 +605,16 @@ describe("GET /api/cron/resend-contact-sync", () => {
 describe("resend-contact-sync: budget re-check, segments and earlier trips", () => {
   it("a failed / retry row whose booking is now cancelled / refunded still leaves its segment", async () => {
     const a = oldBooking({ status: "cancelled" }, "f@example.com");
-    syncedRow(a.id, "f@example.com", { status: "failed" });
+    // failed / retry rows record no segment (their attempt did not finish):
+    // the contact leaves every segment of ours.
+    syncedRow(a.id, "f@example.com", { status: "failed", segment_id: null, synced_at: null });
     const b = oldBooking({ status: "refunded" }, "r@example.com");
-    syncedRow(b.id, "r@example.com", { status: "retry", segment_id: "seg-lax" });
+    syncedRow(b.id, "r@example.com", { status: "retry", segment_id: null, synced_at: null });
     await GET(req());
     const removed = contacts.segments.remove.mock.calls.map((c) => `${c[0].email}|${c[0].segmentId}`).sort();
-    expect(removed).toEqual(["f@example.com|seg-ewr", "r@example.com|seg-lax"]);
+    expect(removed).toEqual(
+      ["f@example.com", "r@example.com"].flatMap((e) => ["seg-ewr", "seg-general", "seg-lax"].map((g) => `${e}|${g}`))
+    );
   });
 
   it("an earlier synced trip that is later than this run's booking speaks for the contact (PriorTrip)", async () => {
@@ -636,6 +640,32 @@ describe("resend-contact-sync: budget re-check, segments and earlier trips", () 
     await GET(req());
     expect(contacts.update).toHaveBeenCalledWith(
       expect.objectContaining({ email: "pc@example.com", properties: { airport_code: "EWR", last_checkin: "2026-12-20", last_checkout: "2026-12-24" } })
+    );
+  });
+});
+
+describe("resend-contact-sync: unknown segments and earlier trips mid-cancellation", () => {
+  it("synced EWR row + an unfinished (NULL) row: a new general booking leaves EWR AND LAX", async () => {
+    const a = oldBooking({}, "u@example.com"); // EWR, synced
+    syncedRow(a.id, "u@example.com", { segment_id: "seg-ewr" });
+    const b = oldBooking({ airport_code: "LAX", location_timezone: "America/Los_Angeles" }, "u@example.com");
+    syncedRow(b.id, "u@example.com", { status: "failed", segment_id: null, synced_at: null });
+    booking({ airport_code: "JFK", check_in: "2027-02-01T10:00:00", check_out: "2027-02-03T10:00:00" }, "u@example.com");
+    await GET(req());
+    const removed = contacts.segments.remove.mock.calls.map((c) => c[0].segmentId).sort();
+    expect(removed).toEqual(["seg-ewr", "seg-lax"]);
+  });
+
+  it("an earlier trip mid-cancellation never speaks for the contact", async () => {
+    const prior = oldBooking(
+      { airport_code: "LAX", location_timezone: "America/Los_Angeles", check_in: "2027-01-05T10:00:00", check_out: "2027-01-09T10:00:00", cancel_state: "claimed" },
+      "mc@example.com"
+    );
+    syncedRow(prior.id, "mc@example.com", { segment_id: "seg-lax" });
+    booking({}, "mc@example.com"); // new this run: EWR, check-in 2026-12-20
+    await GET(req());
+    expect(contacts.update).toHaveBeenCalledWith(
+      expect.objectContaining({ email: "mc@example.com", properties: expect.objectContaining({ airport_code: "EWR", last_checkin: "2026-12-20" }) })
     );
   });
 });

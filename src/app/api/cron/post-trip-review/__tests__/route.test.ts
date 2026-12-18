@@ -630,4 +630,17 @@ describe("post-trip-review: budget re-check, segments and earlier trips", () => 
     expect(res.status).toBe(500);
     expect(await res.json()).toMatchObject({ stoppedEarly: "budget_read" });
   });
+
+  it("a run past its deadline makes no budget read (a failing read would 500)", async () => {
+    booking(); booking(); booking();
+    resendSend.mockImplementationOnce(async () => {
+      vi.setSystemTime(new Date(Date.now() + 40_000));
+      db.failOnce("checkout_recovery_emails", "select", "boom");
+      return { data: { id: "email_1" }, error: null };
+    });
+    const res = await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ sent: 1, deferredToNextRun: 2, stoppedEarly: null, budgetClosedMidRun: false });
+  });
 });

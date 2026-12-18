@@ -93,7 +93,9 @@ const RUN_DEADLINE_MS = 52_000;
 const DB_TIMEOUT_MS = 3_000;
 /** Worst case for one candidate: claim (+ re-claim) + send-start stamp +
  *  Resend + mark. Started only when it still fits before the deadline. */
-const CANDIDATE_RESERVE_MS = DB_TIMEOUT_MS * 5 + RESEND_SEND_TIMEOUT_MS; // 5 = 4 writes + the budget re-check
+const CANDIDATE_RESERVE_MS = DB_TIMEOUT_MS * 4 + RESEND_SEND_TIMEOUT_MS;
+/** The budget re-check before every send after the first (one parallel round of counts). */
+const RECHECK_RESERVE_MS = DB_TIMEOUT_MS;
 /** Check-outs this far back are read; the selector applies the real windows. */
 const LOOKBACK_DAYS = 8;
 /** A `claimed` row older than this will never be finished by its run. */
@@ -839,15 +841,15 @@ async function sendAll(
       return respond({ ok: false, stoppedEarly: "budget_read", guestDrift, ...report, ...result, deferredToNextRun: toSend.length }, 500);
     }
   }
+  let budgetClosedMidRun = false;
   for (const [i, c] of toSend.entries()) {
     // Tested FIRST: a run past its deadline stops here and makes no more reads.
-    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
+    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS + (attempted > 0 ? RECHECK_RESERVE_MS : 0) > RUN_DEADLINE_MS) {
       result.deferredToNextRun = toSend.length - i;
       break;
     }
     // Another cron may have spent the budget since the start (see budget.ts).
-    // One parallel round of counts, bounded by DB_TIMEOUT_MS, which
-    // CANDIDATE_RESERVE_MS includes.
+    // One parallel round of counts, bounded by DB_TIMEOUT_MS (RECHECK_RESERVE_MS).
     if (attempted > 0) {
       let open: boolean;
       try {
@@ -858,6 +860,7 @@ async function sendAll(
         open = false;
       }
       if (!open) {
+        if (stoppedEarly !== "budget_read") budgetClosedMidRun = true;
         result.deferredToNextRun = toSend.length - i;
         break;
       }
@@ -1019,10 +1022,12 @@ async function sendAll(
 
   // A backfill batch that simply reached its limit is the normal case: the
   // remainder is reported, not alarmed. Everything else that cut a run short is.
-  if (result.deferredToNextRun > 0 && !(backfill && stoppedEarly === null)) {
+  if (result.deferredToNextRun > 0 && !(backfill && stoppedEarly === null && !budgetClosedMidRun)) {
     alarm(
       fp("capped"),
-      `post-trip-review: ${result.deferredToNextRun} email(s) deferred to the next run (cap ${maxSends} / ${RUN_DEADLINE_MS} ms deadline, or the run stopped early)`,
+      `post-trip-review: ${result.deferredToNextRun} email(s) deferred to the next run (${
+        budgetClosedMidRun ? "the daily email budget closed mid-run" : `cap ${maxSends} / ${RUN_DEADLINE_MS} ms deadline, or the run stopped early`
+      })`,
       "warning"
     );
   }
@@ -1043,7 +1048,7 @@ async function sendAll(
   }
   return respond(
     // `remaining` = still owed after this batch: not reached + parked for a later run + unclaimed.
-    { ok: !allFailed, stoppedEarly, guestDrift, ...report, ...result, budgetLeft, ...(backfill && { remaining: result.deferredToNextRun + parkedThisRun + unclaimedThisRun }) },
+    { ok: !allFailed, stoppedEarly, guestDrift, ...report, ...result, budgetLeft, budgetClosedMidRun, ...(backfill && { remaining: result.deferredToNextRun + parkedThisRun + unclaimedThisRun }) },
     allFailed ? 500 : 200
   );
 }

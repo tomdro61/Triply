@@ -207,20 +207,22 @@ async function readRowsByEmail(supabase: Supabase, emails: string[]): Promise<Sy
 const priorBookingSchema = z.object({
   id: z.string(),
   status: z.string().nullable(),
+  cancel_state: z.string().nullish(),
   check_in: z.string(),
   check_out: z.string(),
   airport_code: z.string().nullable(),
 });
 
 /** The earlier synced bookings of these addresses still confirmed /
- *  completed, as trips (selectContactSyncs priorTrips). Throws (fail closed). */
+ *  completed and not mid-cancellation, as trips (selectContactSyncs
+ *  priorTrips). Throws (fail closed). */
 async function readPriorTrips(supabase: Supabase, rows: readonly SyncedRow[], runIds: ReadonlySet<string>): Promise<PriorTrip[]> {
   const emailOf = new Map(rows.filter((r) => !runIds.has(r.bookingId)).map((r) => [r.bookingId, r.email]));
   const out: PriorTrip[] = [];
   for (const batch of chunks([...emailOf.keys()], IN_CHUNK)) {
     const { data, error } = await supabase
       .from("bookings")
-      .select("id, status, check_in, check_out, airport_code")
+      .select("id, status, cancel_state, check_in, check_out, airport_code")
       .in("id", batch)
       .abortSignal(dbSignal());
     if (error) throw new Error(`bookings (earlier trips) read failed: ${error.message}`);
@@ -229,7 +231,7 @@ async function readPriorTrips(supabase: Supabase, rows: readonly SyncedRow[], ru
       if (!p.success) throw new Error(`bookings (earlier trips) row failed validation: ${p.error.message}`);
       const b = p.data;
       const email = emailOf.get(b.id);
-      if (!email || b.status === null || !SYNC_STATUSES.includes(b.status)) continue;
+      if (!email || b.status === null || !SYNC_STATUSES.includes(b.status) || b.cancel_state) continue;
       if (!literalWallClock(b.check_in) || !literalWallClock(b.check_out)) continue;
       out.push({ email, checkIn: b.check_in, checkOut: b.check_out, airportCode: b.airport_code });
     }

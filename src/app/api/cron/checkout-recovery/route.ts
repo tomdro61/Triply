@@ -117,7 +117,9 @@ const RESLAB_LOOKUP_MS = 8_000;
 /** Worst case for one candidate: lot lookup + claim INSERT + re-claim UPDATE
  *  + send-start stamp + Resend + mark. A candidate is started only when
  *  this still fits before the deadline. */
-const CANDIDATE_RESERVE_MS = RESLAB_LOOKUP_MS + DB_TIMEOUT_MS * 5 + RESEND_SEND_TIMEOUT_MS; // 5 = 4 writes + the budget re-check
+const CANDIDATE_RESERVE_MS = RESLAB_LOOKUP_MS + DB_TIMEOUT_MS * 4 + RESEND_SEND_TIMEOUT_MS;
+/** The budget re-check before every send after the first (one parallel round of counts). */
+const RECHECK_RESERVE_MS = DB_TIMEOUT_MS;
 /** At most one recovery email per address in this window. */
 export const PER_EMAIL_CAP_MS = 7 * 24 * 60 * 60_000;
 /** A booking or a Pay-Now attempt for the same trip in this window means it
@@ -795,17 +797,18 @@ async function run(postalAddress: string) {
 
   let attempted = 0;
   let budgetReadFailed = false;
+  let budgetClosedMidRun = false;
   for (const [i, c] of toSend.entries()) {
-    // Start a candidate only when its worst case still fits before the
-    // deadline: nothing here may be cut off by the function timeout. Tested
-    // FIRST, so a run past its deadline stops here and makes no more reads.
-    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
+    // Start a candidate only when its worst case (with the budget re-check
+    // from the second on) still fits before the deadline: nothing here may be
+    // cut off by the function timeout. Tested FIRST, so a run past its
+    // deadline stops here and makes no more reads.
+    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS + (attempted > 0 ? RECHECK_RESERVE_MS : 0) > RUN_DEADLINE_MS) {
       result.deferredToNextRun += toSend.length - i;
       break;
     }
     // Another cron may have spent the budget since the start (see budget.ts).
-    // One parallel round of counts, bounded by DB_TIMEOUT_MS, which
-    // CANDIDATE_RESERVE_MS includes.
+    // One parallel round of counts, bounded by DB_TIMEOUT_MS (RECHECK_RESERVE_MS).
     if (attempted > 0) {
       let open: boolean;
       try {
@@ -816,6 +819,7 @@ async function run(postalAddress: string) {
         open = false;
       }
       if (!open) {
+        if (!budgetReadFailed) budgetClosedMidRun = true;
         result.deferredToNextRun += toSend.length - i;
         break;
       }
@@ -929,7 +933,11 @@ async function run(postalAddress: string) {
   if (result.deferredToNextRun > 0) {
     alarm(
       "checkout_recovery_capped",
-      `checkout-recovery: ${result.deferredToNextRun} candidate(s) deferred to the next run (cap ${MAX_SENDS_PER_RUN} / ${RUN_DEADLINE_MS}ms deadline)`,
+      `checkout-recovery: ${result.deferredToNextRun} candidate(s) deferred to the next run (${
+        budgetClosedMidRun
+          ? "the daily email budget closed mid-run"
+          : `cap ${maxSends}${maxSends < MAX_SENDS_PER_RUN ? " set by the daily email budget" : ""} / ${RUN_DEADLINE_MS}ms deadline`
+      })`,
       "warning"
     );
   }
@@ -946,5 +954,8 @@ async function run(postalAddress: string) {
     );
   }
 
-  return respond({ ok: !allFailed, ...result, budgetLeft, ...(budgetReadFailed && { stoppedEarly: "budget_read" }), skipped }, allFailed ? 500 : 200);
+  return respond(
+    { ok: !allFailed, ...result, budgetLeft, budgetClosedMidRun, ...(budgetReadFailed && { stoppedEarly: "budget_read" }), skipped },
+    allFailed ? 500 : 200
+  );
 }

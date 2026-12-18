@@ -62,7 +62,9 @@ export interface BuiltTripEmail {
 export const RUN_DEADLINE_MS = 52_000;
 /** Worst case for one candidate: claim (+ re-claim) + send-start stamp + the
  *  pacing gap + Resend + mark. */
-const CANDIDATE_RESERVE_MS = DB_TIMEOUT_MS * 5 + RESEND_GAP_MS + RESEND_SEND_TIMEOUT_MS; // 5 = 4 writes + the budget re-check
+const CANDIDATE_RESERVE_MS = DB_TIMEOUT_MS * 4 + RESEND_GAP_MS + RESEND_SEND_TIMEOUT_MS;
+/** The budget re-check before every send after the first (one parallel round of counts). */
+const RECHECK_RESERVE_MS = DB_TIMEOUT_MS;
 /** Claims per row (the INSERT plus re-claims of a `retry` row); then `failed`. */
 export const MAX_SEND_ATTEMPTS = 3;
 /** A `claimed` row older than this will never be finished by its run. */
@@ -423,15 +425,15 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
     }
   }
 
+  let budgetClosedMidRun = false;
   for (const [i, c] of candidates.entries()) {
     // Tested FIRST: a run past its deadline stops here and makes no more reads.
-    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
+    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS + (attempted > 0 ? RECHECK_RESERVE_MS : 0) > RUN_DEADLINE_MS) {
       result.deferredToNextRun = candidates.length - i;
       break;
     }
     // Another cron may have spent the budget since the start (budget.ts).
-    // One parallel round of counts, bounded by DB_TIMEOUT_MS, which
-    // CANDIDATE_RESERVE_MS includes.
+    // One parallel round of counts, bounded by DB_TIMEOUT_MS (RECHECK_RESERVE_MS).
     if (attempted > 0) {
       let open: boolean;
       try {
@@ -442,6 +444,7 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
         open = false;
       }
       if (!open) {
+        if (stoppedEarly !== "budget_read") budgetClosedMidRun = true;
         result.deferredToNextRun = candidates.length - i;
         break;
       }
@@ -613,7 +616,11 @@ export async function sendAll<C extends TripCandidateBase>(o: SendAllOptions<C>)
   }
 
   if (result.deferredToNextRun > 0) {
-    alarm(fp(ctx, "capped"), `${ctx.label}: ${result.deferredToNextRun} email(s) deferred to the next run (cap, deadline or an early stop)`, "warning");
+    alarm(
+      fp(ctx, "capped"),
+      `${ctx.label}: ${result.deferredToNextRun} email(s) deferred to the next run (${budgetClosedMidRun ? "the daily email budget closed mid-run" : "cap, deadline or an early stop"})`,
+      "warning"
+    );
   }
   const allFailed =
     (attempted + result.claimFailed + result.precheckUnknown > 0 && result.sent === 0 && result.unconfirmed === 0) ||

@@ -1083,4 +1083,41 @@ describe("checkout-recovery: budget re-check, segments and earlier trips", () =>
     expect(resendSend).toHaveBeenCalledTimes(1);
     expect(res.status).toBe(500);
   });
+
+  it("a run past its deadline makes no budget read (a failing read would 500)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      stripePis = [
+        pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "r1@example.com" } }),
+        pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "r2@example.com" } }),
+        pi({ id: "pi_3", metadata: { ...tripN(3), customerEmail: "r3@example.com" } }),
+      ];
+      resendSend.mockImplementationOnce(async () => {
+        vi.setSystemTime(new Date(Date.now() + 40_000));
+        db.failOnce("review_emails", "select", "boom");
+        return { data: { id: "email_1" }, error: null };
+      });
+      const res = await GET(req());
+      expect(resendSend).toHaveBeenCalledTimes(1);
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ sent: 1, deferredToNextRun: 2, budgetClosedMidRun: false });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("the budget closing mid-run is named, not a 500", async () => {
+    stripePis = [
+      pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "r1@example.com" } }),
+      pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "r2@example.com" } }),
+    ];
+    const recent = new Date(Date.now() - 3_600_000).toISOString();
+    db.tables.trip_emails = Array.from({ length: 60 }, (_, i) => ({ id: `t${i}`, send_started_at: recent }));
+    resendSend.mockImplementationOnce(async () => {
+      db.tables.review_emails = Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, send_started_at: recent }));
+      return { data: { id: "email_1" }, error: null };
+    });
+    const res = await GET(req());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ sent: 1, deferredToNextRun: 1, budgetClosedMidRun: true });
+  });
 });

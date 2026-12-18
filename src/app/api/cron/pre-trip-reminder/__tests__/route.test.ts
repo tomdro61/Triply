@@ -382,4 +382,20 @@ describe("pre-trip via ledger.ts: budget re-check, segments and earlier trips", 
     expect(resendSend).toHaveBeenCalledTimes(1);
     expect(res.status).toBe(500);
   });
+
+  it("a run past its deadline makes no budget read (a failing read would 500)", async () => {
+    for (const k of ["a", "b", "c"]) {
+      booking({ stripe_payment_intent_id: `pi_${k}` });
+      db.tables.pending_bookings.push({ stripe_payment_intent_id: `pi_${k}`, customer: { email: `${k}@example.com`, firstName: k } });
+    }
+    resendSend.mockImplementationOnce(async () => {
+      vi.setSystemTime(new Date(Date.now() + 40_000));
+      db.failOnce("checkout_recovery_emails", "select", "boom");
+      return { data: { id: "email_1" }, error: null };
+    });
+    const res = await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ sent: 1, deferredToNextRun: 2 });
+  });
 });

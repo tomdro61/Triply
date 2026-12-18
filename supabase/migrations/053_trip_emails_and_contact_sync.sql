@@ -64,7 +64,10 @@
 -- claim/unconfirmed states: 'synced', 'retry' (transient Resend fault, tried
 -- again next run up to the cron's attempt cap) or 'failed' (Resend rejected
 -- this contact). segment_id records which of our segments the contact was put
--- in; the clean-up removes only that one. `email` is the Resend contact's
+-- in, on 'synced' rows only (NULL otherwise: an unfinished attempt may have
+-- left it in the old segment, the new one or both). The clean-up and the next
+-- upsert leave only the recorded segments, or every segment of ours when any
+-- row of the address has none. `email` is the Resend contact's
 -- address (lowercased), read by the cron's clean-up sweeps, which take rows in
 -- ANY status: a 'retry' or 'failed' row may still have reached Resend (a
 -- segment add that worked before a removal failed; a create that timed out
