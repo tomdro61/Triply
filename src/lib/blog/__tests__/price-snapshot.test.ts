@@ -1,6 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
-const dataMock = vi.hoisted(() => ({ fetchAirportPageData: vi.fn() }));
+const dataMock = vi.hoisted(() => ({
+  fetchAirportPageData: vi.fn(),
+  isSelfReportingAirportPageError: vi.fn((_err: unknown) => false),
+}));
 vi.mock("@/lib/airport-page/data", () => dataMock);
 
 const afterMock = vi.hoisted(() => ({ after: vi.fn() }));
@@ -9,8 +12,10 @@ vi.mock("next/server", () => afterMock);
 const sentryMock = vi.hoisted(() => ({ captureAPIError: vi.fn() }));
 vi.mock("@/lib/sentry", () => sentryMock);
 
-// unstable_cache as Next 16 behaves for this caller: a resolved value is kept
-// under its key; a throw is not stored, so the next call runs the function again.
+// unstable_cache, simplified: a resolved value is kept under its key; a throw is
+// not stored, so the next call runs the function again. (In Next 16 a value that
+// resolves after the response is not guaranteed to be saved; the code does not
+// rely on it, see lastGood.)
 const store = vi.hoisted(() => new Map<string, unknown>());
 vi.mock("next/cache", () => ({
   unstable_cache:
@@ -29,6 +34,7 @@ import type { UnifiedLot } from "@/types/lot";
 import {
   buildSnapshot,
   getBlogPriceSnapshot,
+  loadBlogPrices,
   priceCacheWindow,
   SNAPSHOT_TIMEOUT_MS,
   __resetBlogPriceInFlightForTests,
@@ -64,14 +70,13 @@ function pageData(lots: UnifiedLot[]): AirportPageData {
     closestLot: null,
     totalLots: lots.length,
     priceRange: null,
-    hasShuttle: false,
     commonAmenities: [],
     distanceRange: null,
     locationsConsidered: lots.length,
   };
 }
 
-const shuttle = { shuttleInfo: { summary: "every 10 min" } } as Partial<UnifiedLot>;
+const shuttle = { shuttleInfo: { summary: "Free shuttle runs 24/7, every 10 minutes." } } as Partial<UnifiedLot>;
 
 describe("buildSnapshot", () => {
   it("keeps the 3 cheapest priced lots, cheapest first, and skips unpriced, zero and NaN prices", () => {
@@ -93,9 +98,13 @@ describe("buildSnapshot", () => {
     expect(s!.totalLots).toBe(7);
   });
 
-  it("only says Shuttle when the lot has a shuttle summary (same as the airport page)", () => {
+  it("only says Shuttle when the summary reads as a running shuttle (same rule as the lot grid, #213)", () => {
     const s = buildSnapshot("JFK", "new-york-jfk", pageData([lot("e", 9, { shuttleInfo: { summary: "" } } as Partial<UnifiedLot>)]), 1);
     expect(s!.lots[0].shuttle).toBe(false);
+    for (const summary of ["Shuttle retired", "No shuttle", "Shuttle suspended until further notice"]) {
+      const t = buildSnapshot("JFK", "new-york-jfk", pageData([lot("f", 9, { shuttleInfo: { summary } } as Partial<UnifiedLot>)]), 1);
+      expect(t!.lots[0].shuttle, summary).toBe(false);
+    }
   });
 
   it("labels US$ from the cheapest lot itself", () => {
@@ -120,6 +129,7 @@ describe("getBlogPriceSnapshot", () => {
   const phase = process.env.NEXT_PHASE;
   beforeEach(() => {
     dataMock.fetchAirportPageData.mockReset();
+    dataMock.isSelfReportingAirportPageError.mockReset().mockReturnValue(false);
     sentryMock.captureAPIError.mockReset();
     afterMock.after.mockReset();
     store.clear();
@@ -167,7 +177,14 @@ describe("getBlogPriceSnapshot", () => {
     expect(dataMock.fetchAirportPageData).toHaveBeenCalledTimes(2);
   });
 
-  it("renders without prices when the search is slow, and the late result fills the cache", async () => {
+  it("leaves the airport page's throttled circuit-breaker errors to it (no Sentry event per blog request)", async () => {
+    dataMock.isSelfReportingAirportPageError.mockReturnValue(true);
+    dataMock.fetchAirportPageData.mockRejectedValueOnce(new Error("location backoff"));
+    expect(await getBlogPriceSnapshot("JFK")).toBeNull();
+    expect(sentryMock.captureAPIError).not.toHaveBeenCalled();
+  });
+
+  it("renders without prices when the search is slow; requests during the load share it", async () => {
     vi.useFakeTimers();
     let release!: (v: AirportPageData) => void;
     dataMock.fetchAirportPageData.mockReturnValue(new Promise<AirportPageData>((r) => (release = r)));
@@ -218,16 +235,42 @@ describe("getBlogPriceSnapshot", () => {
     expect(await p).toBeNull();
   });
 
-  it("drops last good prices older than 2 hours", async () => {
+  it("serves last good prices up to exactly 2 hours old, never older", async () => {
     vi.useFakeTimers();
-    vi.setSystemTime(Date.UTC(2026, 10, 18, 12));
+    const t0 = Date.UTC(2026, 10, 18, 12);
+    vi.setSystemTime(t0);
     dataMock.fetchAirportPageData.mockResolvedValueOnce(pageData([lot("a", 10)]));
     await getBlogPriceSnapshot("JFK");
-    vi.setSystemTime(Date.UTC(2026, 10, 18, 14, 30));
+    dataMock.fetchAirportPageData.mockReturnValue(new Promise<AirportPageData>(() => {}));
+    // Clock set so that the check runs exactly at 2h, then at 2h + 1ms.
+    vi.setSystemTime(t0 + 2 * 3600_000 - SNAPSHOT_TIMEOUT_MS);
+    const atLimit = getBlogPriceSnapshot("JFK");
+    await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS);
+    expect((await atLimit)?.fromPrice).toBe(10);
+    vi.setSystemTime(t0 + 2 * 3600_000 + 1 - SNAPSHOT_TIMEOUT_MS);
+    const past = getBlogPriceSnapshot("JFK");
+    await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS);
+    expect(await past).toBeNull();
+  });
+
+  it("a late load from an earlier window never replaces newer last good prices", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.UTC(2026, 10, 18, 15));
+    let releaseOld!: (v: AirportPageData) => void;
+    dataMock.fetchAirportPageData.mockReturnValueOnce(new Promise<AirportPageData>((r) => (releaseOld = r)));
+    const old = getBlogPriceSnapshot("JFK");
+    await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS + 1);
+    expect(await old).toBeNull();
+    vi.setSystemTime(Date.UTC(2026, 10, 18, 16, 30)); // next window
+    dataMock.fetchAirportPageData.mockResolvedValueOnce(pageData([lot("b", 20)]));
+    expect((await getBlogPriceSnapshot("JFK"))?.fromPrice).toBe(20);
+    releaseOld(pageData([lot("a", 10)])); // the first window's load lands late
+    await vi.advanceTimersByTimeAsync(0);
+    vi.setSystemTime(Date.UTC(2026, 10, 18, 17, 40)); // a third window that times out
     dataMock.fetchAirportPageData.mockReturnValue(new Promise<AirportPageData>(() => {}));
     const p = getBlogPriceSnapshot("JFK");
     await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS + 1);
-    expect(await p).toBeNull();
+    expect((await p)?.fromPrice).toBe(20);
   });
 
   it("still answers when after() is unavailable (outside a request)", async () => {
@@ -248,13 +291,37 @@ describe("getBlogPriceSnapshot", () => {
   });
 });
 
+describe("loadBlogPrices (the page's 50/50 gate)", () => {
+  beforeEach(() => {
+    dataMock.fetchAirportPageData.mockReset();
+    store.clear();
+    __resetBlogPriceInFlightForTests();
+  });
+
+  it("control arm (odd id) never looks up prices", async () => {
+    expect(await loadBlogPrices({ id: 7, airportCode: "JFK" })).toBeNull();
+    expect(dataMock.fetchAirportPageData).not.toHaveBeenCalled();
+  });
+
+  it("price arm (even id) loads the post's airport", async () => {
+    dataMock.fetchAirportPageData.mockResolvedValue(pageData([lot("a", 10)]));
+    expect((await loadBlogPrices({ id: 8, airportCode: "JFK" }))?.fromPrice).toBe(10);
+  });
+});
+
 describe("priceCacheWindow", () => {
   it("lasts an hour per airport", () => {
     const t = Date.UTC(2026, 10, 18, 15);
     const w = priceCacheWindow(t, "JFK");
+    // Exactly one flip in any 60 minutes (a 30-minute window would flip twice).
     let changes = 0;
-    for (let m = 1; m <= 60; m++) if (priceCacheWindow(t + m * 60_000, "JFK") !== w) changes++;
-    expect(changes).toBeGreaterThan(0);
+    let prev = w;
+    for (let m = 1; m <= 60; m++) {
+      const cur = priceCacheWindow(t + m * 60_000, "JFK");
+      if (cur !== prev) changes++;
+      prev = cur;
+    }
+    expect(changes).toBe(1);
     expect(priceCacheWindow(t + 60 * 60_000, "JFK")).not.toBe(w);
     expect(priceCacheWindow(t + 2 * 60 * 60_000, "JFK")).not.toBe(priceCacheWindow(t + 60 * 60_000, "JFK"));
   });

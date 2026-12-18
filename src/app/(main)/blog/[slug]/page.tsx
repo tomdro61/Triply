@@ -14,14 +14,13 @@ import { HubLayout } from '@/components/blog/HubLayout'
 import { SubPillarLayout } from '@/components/blog/SubPillarLayout'
 import { SpokeLayout } from '@/components/blog/SpokeLayout'
 import { ArticleBookingPrompt } from '@/components/blog/ArticleBookingPrompt'
-import { ArticleCta, ArticleCtaInline } from '@/components/blog/ArticleCta'
+import { ArticleCtaInline } from '@/components/blog/ArticleCta'
 import { ArticleEmailCapture } from '@/components/blog/ArticleEmailCapture'
 import { getMidArticleInsertIndex } from '@/lib/blog/article-split'
 import { isPromoPost } from '@/lib/blog/promo-post'
-import { BlogPriceCard } from '@/components/blog/BlogPriceCard'
 import { BlogPriceBar } from '@/components/blog/BlogPriceBar'
-import { getBlogPriceSnapshot, type BlogPriceSnapshot } from '@/lib/blog/price-snapshot'
-import { priceBarArm } from '@/lib/blog/price-bar-arm'
+import { PriceOrCta } from '@/components/blog/PriceOrCta'
+import { loadBlogPrices, type BlogPriceSnapshot } from '@/lib/blog/price-snapshot'
 import { blogRedirectTarget, queryString, rewriteBlogLinks } from '@/lib/blog/blog-redirects.mjs'
 import blogRedirectMap from '@/config/blog-redirects.json'
 import { captureAPIError } from '@/lib/sentry'
@@ -117,10 +116,8 @@ async function ArticleContent({
         articleSlug={post.slug}
         insertAfterIndex={midCtaIndex}
         insertContent={
-          midCtaIndex === null ? null : prices ? (
-            <BlogPriceCard snapshot={prices} />
-          ) : (
-            <ArticleCta airportCode={post.airportCode} placement="mid-article" />
+          midCtaIndex === null ? null : (
+            <PriceOrCta prices={prices} airportCode={post.airportCode} placement="mid-article" />
           )
         }
       />
@@ -208,8 +205,9 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   const midCtaIndex = getMidArticleInsertIndex(post.content)
   // 50/50 test (price-bar-arm.ts): only the price arm loads live prices, so
   // the control arm costs nothing extra. null = control arm, an airport we
-  // don't sell, nothing priced, or the search failed: today's layout.
-  const prices = priceBarArm(post.id) === 'price' ? await getBlogPriceSnapshot(post.airportCode) : null
+  // don't sell, nothing priced, the search failed, or it timed out with no
+  // recent price on this instance: today's layout.
+  const prices = await loadBlogPrices(post)
 
   return (
     <>
@@ -350,11 +348,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
           <div className="container mx-auto px-4 pb-12">
             <div className="max-w-3xl mx-auto">
               {/* Too short to split: the live price card (price arm) takes the end slot instead. */}
-              {prices ? (
-                <BlogPriceCard snapshot={prices} />
-              ) : (
-                <ArticleCta airportCode={post.airportCode} placement="end-of-article" />
-              )}
+              <PriceOrCta prices={prices} airportCode={post.airportCode} placement="end-of-article" />
             </div>
           </div>
         ) : (

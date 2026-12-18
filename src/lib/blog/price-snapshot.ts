@@ -1,7 +1,9 @@
 import { unstable_cache } from "next/cache";
 import { after } from "next/server";
 import { getAirportByCode, getSellableAirportCode } from "@/config/airports";
-import { fetchAirportPageData, type AirportPageData } from "@/lib/airport-page/data";
+import { fetchAirportPageData, isSelfReportingAirportPageError, type AirportPageData } from "@/lib/airport-page/data";
+import { priceBarArm } from "@/lib/blog/price-bar-arm";
+import { lotRunsShuttle } from "@/lib/airport-page/shuttle";
 import { isUsdLabelled } from "@/lib/fx/usd-label";
 import { captureAPIError } from "@/lib/sentry";
 import type { UnifiedLot } from "@/types/lot";
@@ -15,8 +17,10 @@ import type { UnifiedLot } from "@/types/lot";
  *
  * Cached per airport, not per post: roughly one ResLab search per airport per
  * hour from the blog (more only when several server instances miss the same
- * window at once). The post page's own ISR hour stacks on the cache hour, so a
- * shown "from" price can be up to about 2 hours old.
+ * window at once). The post page renders on every request (production answers
+ * `private, no-store`; see the note above `revalidate` in blog/[slug]/page.tsx),
+ * so a shown "from" price is at most about an hour old, or up to 2 hours when
+ * a timed-out load falls back to this instance's last good snapshot.
  *
  * Accepts what the airport page accepts: a result where one lot of many
  * failed to price (`degraded`) is shown, a thin location list or a ResLab
@@ -49,13 +53,15 @@ export interface BlogPriceSnapshot {
 
 const CACHE_S = 3600;
 /**
- * A cold post must not wait on a slow ResLab sweep (up to ~40s); past this it
- * renders without prices. Generous on purpose: only the first render of a post
- * waits (ISR then serves the cached page while it rebuilds in the background),
- * and every timeout bakes a price-less page for an hour, so a tight limit would
- * quietly turn slow airports into the control arm. Timeouts go to Sentry.
+ * A reader must not wait on a slow ResLab sweep (up to ~40s); past this the
+ * post renders without prices. Tight on purpose: the post page renders on
+ * every request (it was never ISR, despite `revalidate`), so this wait sits in front of every
+ * reader on the price arm whose airport has no cached snapshot this hour, and
+ * crawlers see it as server response time. A timeout bakes nothing: the load
+ * keeps running (after()); requests while it is in flight share it, and later
+ * ones that time out get this instance's last good snapshot. Timeouts go to Sentry.
  */
-export const SNAPSHOT_TIMEOUT_MS = 10_000;
+export const SNAPSHOT_TIMEOUT_MS = 3_000;
 
 /**
  * Cache key part: the hour window, offset per airport so ~85 entries don't all
@@ -93,8 +99,9 @@ export function buildSnapshot(
       slug: lot.slug,
       price,
       usdLabel: isUsdLabelled(lot),
-      // Same test as the airport page's hasShuttle (data.ts): a summary, not just the object.
-      shuttle: Boolean(lot.shuttleInfo?.summary),
+      // Same rule as the airport page's lot grid (#213): only a summary that reads as a running
+      // shuttle. "Shuttle retired", "no shuttle Sundays" or an unclear summary makes no claim.
+      shuttle: lotRunsShuttle(lot),
       distance: typeof lot.distanceFromAirport === "number" ? lot.distanceFromAirport : null,
     }));
   const [first, ...rest] = priced;
@@ -113,8 +120,8 @@ export function buildSnapshot(
 
 /**
  * One in-flight load per cache key on this instance. unstable_cache does not
- * merge simultaneous misses, so without this every post at a busy airport
- * rebuilt in the first seconds of a new window would run its own search.
+ * merge simultaneous misses, so without this every request for a post at a
+ * busy airport in the first seconds of a new window would run its own search.
  */
 const inFlight = new Map<string, Promise<BlogPriceSnapshot | null>>();
 
@@ -123,7 +130,7 @@ const inFlight = new Map<string, Promise<BlogPriceSnapshot | null>>();
  * unstable_cache saves a value only after the render that asked for it, so a
  * load that finishes late may never reach the shared cache; this keeps a warm
  * instance from showing a slow airport without prices hour after hour. At most
- * 2 hours old, the same bound as a cache entry under a stale ISR page.
+ * 2 hours old: one cache hour plus one window of slow loads.
  */
 const lastGood = new Map<string, BlogPriceSnapshot>();
 const LAST_GOOD_MAX_MS = 2 * CACHE_S * 1000;
@@ -190,9 +197,12 @@ export async function getBlogPriceSnapshot(code?: string | null): Promise<BlogPr
         return snapshot;
       })
       .catch((err: unknown) => {
-        // fetchAirportPageData already reported its own failures; Sentry drops an
-        // error object it has seen, so this only adds the ones it didn't (the
-        // cache layer, buildSnapshot). Prices are optional on a blog post.
+        // Prices are optional on a blog post: log and render without them.
+        // fetchAirportPageData throttles its circuit-breaker errors to one per
+        // window and leaves the rest to Next's onRequestError, which never sees
+        // this swallowed rethrow; skip those here or the blog undoes the throttle.
+        // Anything else is captured (Sentry drops an object it has already seen).
+        if (isSelfReportingAirportPageError(err)) return null;
         captureAPIError(err instanceof Error ? err : new Error(String(err)), {
           endpoint: "/blog/[slug]",
           method: "GET",
@@ -227,4 +237,12 @@ export async function getBlogPriceSnapshot(code?: string | null): Promise<BlogPr
   }
   const prev = lastGood.get(airport.code);
   return prev && Date.now() - prev.fetchedAt <= LAST_GOOD_MAX_MS ? prev : null;
+}
+
+/**
+ * The page's entry point: prices only for a post on the price arm of the 50/50
+ * test (price-bar-arm.ts). The control arm returns null without any lookup.
+ */
+export async function loadBlogPrices(post: { id: unknown; airportCode?: string | null }): Promise<BlogPriceSnapshot | null> {
+  return priceBarArm(post.id) === "price" ? getBlogPriceSnapshot(post.airportCode) : null;
 }

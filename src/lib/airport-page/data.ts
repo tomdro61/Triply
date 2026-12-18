@@ -10,6 +10,21 @@ import { fetchLotReviewSummaries, withReviews } from "@/lib/reviews/summary";
 const AIRPORT_PAGE_REPORT_INTERVAL_MS = 10 * 60 * 1000;
 let lastAirportPageReportAt: number | null = null;
 
+/**
+ * The high-volume circuit-breaker failures this file reports at most once per
+ * window (see the throttle in fetchAirportPageData). Callers that catch its
+ * errors (the blog price card) skip these too, or they would undo the throttle.
+ */
+export function isSelfReportingAirportPageError(err: unknown): boolean {
+  return (
+    isLocationBackoffError(err) ||
+    (err instanceof ReslabError &&
+      typeof err.details === "object" &&
+      err.details !== null &&
+      ("reslabUnavailableDirectServed" in err.details || "directLotsReadFailed" in err.details))
+  );
+}
+
 // After an airport's render fails at runtime, later requests for it within
 // this window rethrow the same error without calling ResLab again. Airport
 // pages are no longer prerendered, so right after a deploy (or while ResLab is
@@ -174,13 +189,7 @@ export const fetchAirportPageData = cache(async function fetchAirportPageData(
     // Requests the previous (expired) memo entry answered without reaching
     // ResLab — invisible in Sentry otherwise.
     const memoSuppressed = recentFailures.get(airport.code)?.suppressed ?? 0;
-    const isSelfReporting =
-      isLocationBackoffError(err) ||
-      (err instanceof ReslabError &&
-        typeof err.details === "object" &&
-        err.details !== null &&
-        ("reslabUnavailableDirectServed" in err.details ||
-          "directLotsReadFailed" in err.details));
+    const isSelfReporting = isSelfReportingAirportPageError(err);
     const capture =
       !isSelfReporting ||
       lastAirportPageReportAt === null ||
