@@ -307,6 +307,9 @@ export class FakeSupabase {
   selects: Array<{ table: string; select: string }> = [];
   /** `.select(...)` strings asked for on an insert / update / delete. */
   mutationSelects: Array<{ table: string; op: string; select: string }> = [];
+  /** Every query that carried `.abortSignal(...)`, with its write payload. The
+   *  fake never hangs, so this is how a test proves a write is bounded at all. */
+  signalled: Array<{ table: string; op: string; payload: Row | null }> = [];
 
   seed(table: string, rows: Row[]) {
     this.tables[table] = rows.map((r) => ({ ...r }));
@@ -621,10 +624,11 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
     this.limitN = to - from + 1;
     return this;
   }
-  /** Accepted and ignored: the fake never hangs, so a deadline has nothing to
-   *  cut short. Its presence in a call chain is what lets a bounded query run
-   *  under this fake at all. */
+  /** Accepted, never fired: the fake never hangs, so a deadline has nothing to
+   *  cut short. Recorded in `db.signalled` so a test can check a query is
+   *  bounded. Call it after the operation (as the code does). */
   abortSignal(_signal: AbortSignal) {
+    this.db.signalled.push({ table: this.table, op: this.op, payload: this.payload });
     return this;
   }
   /** Type-only in supabase-js. */
