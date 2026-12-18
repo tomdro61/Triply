@@ -56,7 +56,7 @@ describe("a slow airport whose late cache write never lands", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it("is searched once and reported once in its window, however many readers come", async () => {
+  it("is searched once in its window, however many readers come (a 5 s load is a normal cold one: not reported)", async () => {
     // Every search takes 5 s, longer than any reader waits.
     dataMock.fetchAirportPageData.mockImplementation(() => new Promise((r) => setTimeout(() => r(data), 5000)));
     const answers: (number | null)[] = [];
@@ -69,7 +69,7 @@ describe("a slow airport whose late cache write never lands", () => {
       await vi.advanceTimersByTimeAsync(10_000); // the load finishes; the next reader comes 10 s later
     }
     expect(dataMock.fetchAirportPageData).toHaveBeenCalledTimes(1);
-    expect(sentryMock.captureAPIError).toHaveBeenCalledTimes(1);
+    expect(sentryMock.captureAPIError).not.toHaveBeenCalled();
     expect(cache.store.size).toBe(0); // nothing reached the shared cache
     expect(answers).toEqual([null, 10, 10, 10, 10, 10]); // from the second reader on, this instance's answer
   });

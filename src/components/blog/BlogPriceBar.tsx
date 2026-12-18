@@ -58,10 +58,13 @@ export function BlogPriceBar({
   const [bannerOpen, setBannerOpen] = useState(true)
 
   useEffect(() => {
-    const update = () => setBannerOpen(!isBannerDismissed())
-    update()
-    window.addEventListener(COOKIE_BANNER_CLOSED_EVENT, update)
-    return () => window.removeEventListener(COOKIE_BANNER_CLOSED_EVENT, update)
+    const readCookie = () => setBannerOpen(!isBannerDismissed())
+    readCookie()
+    // Trust the event, not the cookie: a reader whose consent cookie can't be
+    // written (cookies blocked) still closed the banner.
+    const closed = () => setBannerOpen(false)
+    window.addEventListener(COOKIE_BANNER_CLOSED_EVENT, closed)
+    return () => window.removeEventListener(COOKIE_BANNER_CLOSED_EVENT, closed)
   }, [])
 
   useEffect(() => {

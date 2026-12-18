@@ -69,7 +69,9 @@ const CACHE_S = 3600;
  * per airport per hour per instance, and crawlers see it as server response
  * time. Past this the post renders without prices, or with this instance's
  * last good ones. A timeout bakes nothing: the load keeps running (after())
- * and fills the cache for the next reader. Timeouts go to Sentry, throttled.
+ * and fills the cache for the next reader. A reader's timeout is the designed
+ * miss path, so it is NOT reported; a load that itself takes longer than
+ * SLOW_LOAD_REPORT_MS is (see reportSlowLoad).
  */
 export const SNAPSHOT_TIMEOUT_MS = 1_000;
 
@@ -173,39 +175,49 @@ function fallback(code: string): BlogPriceSnapshot | null {
 }
 
 /**
- * Timeout warnings: at most one Sentry event per instance per 10 minutes (the
- * same throttle as data.ts), carrying how many slow loads were held back since
- * the last one. A slow-ResLab day is expected and would otherwise send one
- * event per airport per window per instance.
+ * A load (the shared-cache read, or the airport sweep on a miss) slower than
+ * this is reported: a cold sweep takes a few seconds on a healthy day, the
+ * location sweep's own budget is 40 s, so past 20 s ResLab is struggling.
+ * A failed load is reported by the loader itself (see the catch below).
  */
-const TIMEOUT_REPORT_INTERVAL_MS = 10 * 60 * 1000;
-let lastTimeoutReportAt: number | null = null;
-let timeoutsSinceReport = 0;
+export const SLOW_LOAD_REPORT_MS = 20_000;
+/**
+ * Slow-load warnings: at most one Sentry event per instance per 10 minutes
+ * (the same throttle as data.ts), carrying how many slow loads, and at which
+ * airports, were held back since the last one.
+ */
+const SLOW_REPORT_INTERVAL_MS = 10 * 60 * 1000;
+let lastSlowReportAt: number | null = null;
+let slowSinceReport = 0;
+const slowAirportsSinceReport = new Set<string>();
 
-function reportSlowLoad(code: string): void {
+function reportSlowLoad(code: string, ms: number): void {
   const now = Date.now();
-  if (lastTimeoutReportAt !== null && now - lastTimeoutReportAt < TIMEOUT_REPORT_INTERVAL_MS) {
-    timeoutsSinceReport++;
+  if (lastSlowReportAt !== null && now - lastSlowReportAt < SLOW_REPORT_INTERVAL_MS) {
+    slowSinceReport++;
+    slowAirportsSinceReport.add(code);
     return;
   }
-  captureAPIError(new Error(`Blog price snapshot timed out after ${SNAPSHOT_TIMEOUT_MS}ms`), {
+  captureAPIError(new Error(`Blog price load took ${Math.round(ms / 1000)}s (over ${SLOW_LOAD_REPORT_MS / 1000}s)`), {
     endpoint: "/blog/[slug]",
     method: "GET",
-    stage: "blog-price-snapshot-timeout",
+    stage: "blog-price-snapshot-slow",
     level: "warning",
-    fingerprint: ["blog-price-snapshot-timeout"],
-    extra: { airport: code, suppressedSinceLast: timeoutsSinceReport },
+    fingerprint: ["blog-price-snapshot-slow"],
+    extra: { airport: code, ms, slowSinceLast: slowSinceReport, slowAirportsSinceLast: [...slowAirportsSinceReport].slice(0, 20) },
   });
-  lastTimeoutReportAt = now;
-  timeoutsSinceReport = 0;
+  lastSlowReportAt = now;
+  slowSinceReport = 0;
+  slowAirportsSinceReport.clear();
 }
 
 export function __resetBlogPriceInFlightForTests(): void {
   inFlight.clear();
   slowLoads.clear();
   latest.clear();
-  lastTimeoutReportAt = null;
-  timeoutsSinceReport = 0;
+  lastSlowReportAt = null;
+  slowSinceReport = 0;
+  slowAirportsSinceReport.clear();
 }
 
 /**
@@ -257,6 +269,7 @@ export async function getBlogPriceSnapshot(code?: string | null): Promise<BlogPr
   const key = `${airport.code}:${window}`;
   let load = inFlight.get(key);
   if (!load) {
+    const startedAt = Date.now();
     load = unstable_cache(
       async () => {
         const fetchedAt = Date.now();
@@ -267,6 +280,8 @@ export async function getBlogPriceSnapshot(code?: string | null): Promise<BlogPr
     )()
       .then((snapshot) => {
         remember(airport.code, snapshot ? snapshot.fetchedAt : now, snapshot);
+        const ms = Date.now() - startedAt;
+        if (ms > SLOW_LOAD_REPORT_MS) reportSlowLoad(airport.code, ms);
         return snapshot;
       })
       .catch((err: unknown) => {
@@ -301,13 +316,13 @@ export async function getBlogPriceSnapshot(code?: string | null): Promise<BlogPr
     timer = setTimeout(() => resolve("timeout"), SNAPSHOT_TIMEOUT_MS);
   });
   const result = await Promise.race([load, timedOut]).finally(() => clearTimeout(timer));
-  if (result !== "timeout") return result;
+  // null = nothing priced (remember() just set a fresh marker, so the fallback
+  // is null too) or a failed load (no marker: this instance's last good
+  // prices, at most 2 h old, as on a timeout).
+  if (result !== "timeout") return result ?? fallback(airport.code);
 
   finishAfterResponse(load);
-  if (!slowLoads.has(key)) {
-    slowLoads.add(key);
-    reportSlowLoad(airport.code);
-  }
+  slowLoads.add(key);
   return fallback(airport.code);
 }
 

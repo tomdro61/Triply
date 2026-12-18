@@ -36,6 +36,7 @@ import {
   getBlogPriceSnapshot,
   loadBlogPrices,
   priceCacheWindow,
+  SLOW_LOAD_REPORT_MS,
   SNAPSHOT_TIMEOUT_MS,
   __resetBlogPriceInFlightForTests,
 } from "../price-snapshot";
@@ -199,7 +200,7 @@ describe("getBlogPriceSnapshot", () => {
     expect(sentryMock.captureAPIError).not.toHaveBeenCalled();
   });
 
-  it("renders without prices when the search is slow; requests during the load share it", async () => {
+  it("renders without prices when the search is slow (not reported: the designed miss path); the next reader gets the finished load's prices", async () => {
     vi.useFakeTimers();
     let release!: (v: AirportPageData) => void;
     dataMock.fetchAirportPageData.mockReturnValue(new Promise<AirportPageData>((r) => (release = r)));
@@ -207,22 +208,14 @@ describe("getBlogPriceSnapshot", () => {
     await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS + 1);
     expect(await first).toBeNull();
     expect(afterMock.after).toHaveBeenCalledTimes(1);
-    expect(sentryMock.captureAPIError).toHaveBeenCalledWith(
-      expect.any(Error),
-      expect.objectContaining({
-        stage: "blog-price-snapshot-timeout",
-        level: "warning",
-        fingerprint: ["blog-price-snapshot-timeout"],
-        extra: { airport: "JFK", suppressedSinceLast: 0 },
-      })
-    );
+    expect(sentryMock.captureAPIError).not.toHaveBeenCalled();
     release(pageData([lot("a", 10)]));
     await vi.advanceTimersByTimeAsync(0);
     expect((await getBlogPriceSnapshot("JFK"))?.fromPrice).toBe(10);
     expect(dataMock.fetchAirportPageData).toHaveBeenCalledTimes(1);
   });
 
-  it("on a timeout, serves this instance's last good prices for the airport, and reports once", async () => {
+  it("on a timeout, serves this instance's last good prices for the airport, without a Sentry event", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(Date.UTC(2026, 10, 18, 15));
     dataMock.fetchAirportPageData.mockResolvedValueOnce(pageData([lot("a", 10)]));
@@ -234,7 +227,7 @@ describe("getBlogPriceSnapshot", () => {
     await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS + 1);
     expect((await a)?.fromPrice).toBe(10);
     expect((await b)?.fromPrice).toBe(10);
-    expect(sentryMock.captureAPIError).toHaveBeenCalledTimes(1);
+    expect(sentryMock.captureAPIError).not.toHaveBeenCalled();
     // The captured after() callback waits on the slow load itself.
     const cb = afterMock.after.mock.calls[0][0] as () => unknown;
     expect(cb()).toBeInstanceOf(Promise);
@@ -363,25 +356,115 @@ describe("getBlogPriceSnapshot", () => {
     expect(store.size).toBe(0);
   });
 
-  it("sends at most one timeout warning per 10 minutes, counting the ones held back", async () => {
+  it("a load slower than SLOW_LOAD_REPORT_MS is reported once it finishes; a 5 s cold load is not", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(Date.UTC(2026, 10, 18, 15));
-    dataMock.fetchAirportPageData.mockReturnValue(new Promise<AirportPageData>(() => {}));
-    for (const code of ["JFK", "LGA", "EWR"]) {
-      const p = getBlogPriceSnapshot(code);
-      await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS + 1);
-      await p;
-    }
+    dataMock.fetchAirportPageData.mockImplementationOnce(() => new Promise((r) => setTimeout(() => r(pageData([lot("a", 10)])), 5_000)));
+    const quick = getBlogPriceSnapshot("LGA");
+    await vi.advanceTimersByTimeAsync(5_001);
+    await quick;
+    expect(sentryMock.captureAPIError).not.toHaveBeenCalled();
+    dataMock.fetchAirportPageData.mockImplementationOnce(() => new Promise((r) => setTimeout(() => r(pageData([lot("a", 10)])), 25_000)));
+    const slow = getBlogPriceSnapshot("JFK");
+    await vi.advanceTimersByTimeAsync(25_001);
+    await slow;
     expect(sentryMock.captureAPIError).toHaveBeenCalledTimes(1);
-    vi.setSystemTime(Date.UTC(2026, 10, 18, 15, 10, 30));
-    const p = getBlogPriceSnapshot("BOS");
-    await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS + 1);
-    await p;
+    expect(sentryMock.captureAPIError.mock.calls[0][1]).toMatchObject({
+      stage: "blog-price-snapshot-slow",
+      level: "warning",
+      fingerprint: ["blog-price-snapshot-slow"],
+      extra: { airport: "JFK", slowSinceLast: 0 },
+    });
+    expect(SLOW_LOAD_REPORT_MS).toBe(20_000);
+  });
+
+  it("sends at most one slow-load warning per 10 minutes (held back at +9 min), naming the airports held back", async () => {
+    vi.useFakeTimers();
+    const t0 = Date.UTC(2026, 10, 18, 15);
+    const slowLoad = async (code: string, at: number) => {
+      vi.setSystemTime(at);
+      dataMock.fetchAirportPageData.mockImplementationOnce(() => new Promise((r) => setTimeout(() => r(pageData([lot("a", 10)])), 21_000)));
+      const p = getBlogPriceSnapshot(code);
+      await vi.advanceTimersByTimeAsync(21_001);
+      await p;
+    };
+    await slowLoad("JFK", t0);
+    expect(sentryMock.captureAPIError).toHaveBeenCalledTimes(1);
+    await slowLoad("LGA", t0 + 2 * 60_000);
+    await slowLoad("EWR", t0 + 9 * 60_000);
+    expect(sentryMock.captureAPIError).toHaveBeenCalledTimes(1);
+    await slowLoad("BOS", t0 + 10 * 60_000 + 30_000);
     expect(sentryMock.captureAPIError).toHaveBeenCalledTimes(2);
     expect(sentryMock.captureAPIError.mock.calls[1][1]).toMatchObject({
-      fingerprint: ["blog-price-snapshot-timeout"],
-      extra: { airport: "BOS", suppressedSinceLast: 2 },
+      fingerprint: ["blog-price-snapshot-slow"],
+      extra: { airport: "BOS", slowSinceLast: 2, slowAirportsSinceLast: ["LGA", "EWR"] },
     });
+  });
+
+  it("a failed load falls back to this instance's recent good prices (as a timeout does)", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.UTC(2026, 10, 18, 15));
+    dataMock.fetchAirportPageData.mockResolvedValueOnce(pageData([lot("a", 10)]));
+    expect((await getBlogPriceSnapshot("JFK"))?.fromPrice).toBe(10);
+    vi.setSystemTime(Date.UTC(2026, 10, 18, 16, 30)); // next window
+    dataMock.fetchAirportPageData.mockRejectedValueOnce(new Error("ResLab 503"));
+    expect((await getBlogPriceSnapshot("JFK"))?.fromPrice).toBe(10);
+  });
+
+  // "Nothing priced" (lesson 15) against late loads, with the shared cache
+  // entry gone so only this instance's own answers can decide.
+  async function slowPricedThenNothing() {
+    vi.useFakeTimers();
+    const edge = windowStart("JFK", Date.UTC(2026, 10, 18, 12));
+    vi.setSystemTime(edge - 5 * 60_000); // W: a slow load that will find a price
+    let releaseOld!: (v: AirportPageData) => void;
+    dataMock.fetchAirportPageData.mockReturnValueOnce(new Promise<AirportPageData>((r) => (releaseOld = r)));
+    const old = getBlogPriceSnapshot("JFK");
+    await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS + 1);
+    expect(await old).toBeNull();
+    vi.setSystemTime(edge + 60_000); // W+1: nothing priced
+    dataMock.fetchAirportPageData.mockResolvedValueOnce(pageData([lot("u", undefined)]));
+    expect(await getBlogPriceSnapshot("JFK")).toBeNull();
+    releaseOld(pageData([lot("a", 10)])); // W's price lands late
+    await vi.advanceTimersByTimeAsync(0);
+    return edge;
+  }
+
+  it("a late older price never overrides a newer 'nothing priced' (same window, shared entry gone)", async () => {
+    await slowPricedThenNothing();
+    store.clear();
+    dataMock.fetchAirportPageData.mockReturnValue(new Promise<AirportPageData>(() => {}));
+    const p = getBlogPriceSnapshot("JFK");
+    await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS + 1);
+    expect(await p).toBeNull();
+  });
+
+  it("a late older price never comes back as the next window's fallback", async () => {
+    const edge = await slowPricedThenNothing();
+    vi.setSystemTime(edge + 61 * 60_000);
+    dataMock.fetchAirportPageData.mockReturnValue(new Promise<AirportPageData>(() => {}));
+    const p = getBlogPriceSnapshot("JFK");
+    await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS + 1);
+    expect(await p).toBeNull();
+  });
+
+  it("a late 'nothing priced' from an earlier window never withdraws a newer price", async () => {
+    vi.useFakeTimers();
+    const edge = windowStart("JFK", Date.UTC(2026, 10, 18, 12));
+    vi.setSystemTime(edge - 60_000); // W: a slow load that will find nothing priced
+    let releaseOld!: (v: AirportPageData) => void;
+    dataMock.fetchAirportPageData.mockReturnValueOnce(new Promise<AirportPageData>((r) => (releaseOld = r)));
+    const old = getBlogPriceSnapshot("JFK");
+    await vi.advanceTimersByTimeAsync(SNAPSHOT_TIMEOUT_MS + 1);
+    await old;
+    vi.setSystemTime(edge + 60_000); // W+1: priced
+    dataMock.fetchAirportPageData.mockResolvedValueOnce(pageData([lot("b", 20)]));
+    expect((await getBlogPriceSnapshot("JFK"))?.fromPrice).toBe(20);
+    vi.setSystemTime(edge + 2 * 60_000);
+    releaseOld(pageData([lot("u", undefined)])); // W's "nothing priced" lands late
+    await vi.advanceTimersByTimeAsync(0);
+    store.clear();
+    expect((await getBlogPriceSnapshot("JFK"))?.fromPrice).toBe(20);
   });
 
   it("keys the shared cache by deploy, so a new deploy never reads the last deploy's prices", async () => {

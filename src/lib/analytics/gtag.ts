@@ -85,6 +85,8 @@ export function safeEvent(name: string, params: Record<string, unknown>) {
 // Event-scoped custom dimensions to register in GA4 for these: item_surface,
 // lots_shown, price_band, stay_days, dates_defaulted, search_outcome,
 // search_trigger, sort_by (lead_days is shared with checkout_view).
+// For the blog price test (#210), BEFORE it ships (not retroactive): arm,
+// prices_shown, post_id (blog_price_shown) and cta_slot (blog_cta_click).
 
 /** A lot's details were shown, on the search panel or the full lot page. */
 export function trackLotView(lot: {
