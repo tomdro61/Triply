@@ -15,6 +15,8 @@ import {
   isWaitlistConfigError,
 } from "@/lib/waitlist/unsubscribe-token";
 import { currentCadRate } from "@/lib/fx/cad-usd";
+import { readSuppressed } from "@/lib/trip-emails/shared";
+import { budgetStillOpen, isQuotaError, remainingDailyBudget } from "@/lib/trip-emails/budget";
 import { recoveryUnsubscribeUrl } from "@/lib/checkout-recovery/unsubscribe-token";
 import {
   RECOVERY_MAX_AGE_MS,
@@ -27,6 +29,7 @@ import {
   isIdempotencyConflict,
   isSendConfigFailure,
   isTransientSendFailure,
+  RecoverySendError,
   sendRecoveryEmail,
   RESEND_SEND_TIMEOUT_MS,
   type RecoveryLotInfo,
@@ -76,6 +79,13 @@ import {
  * means an email under this key may be out and is recorded as sent.
  * Failure modes all err toward NOT emailing.
  *
+ * BUDGET (since migration 053): before any send, and again before each send
+ * after the first, the shared daily budget is read (src/lib/trip-emails/
+ * budget.ts, which counts trip_emails from 053 too); the run sends at most
+ * what is left. An unreadable budget sends nothing and returns 500, and the
+ * opt-out list is the view email_optouts (053): with 053 missing, this cron
+ * sends nothing.
+ *
  * TIME: maxDuration 60. Every external call is bounded (Stripe 15 s per page
  * with retries off and a 10 s list budget, Supabase 3 s each and the
  * exclusion reads in parallel, the snapshot read 5 s, a live ResLab lookup
@@ -108,6 +118,8 @@ const RESLAB_LOOKUP_MS = 8_000;
  *  + send-start stamp + Resend + mark. A candidate is started only when
  *  this still fits before the deadline. */
 const CANDIDATE_RESERVE_MS = RESLAB_LOOKUP_MS + DB_TIMEOUT_MS * 4 + RESEND_SEND_TIMEOUT_MS;
+/** The budget re-check before every send after the first (one parallel round of counts). */
+const RECHECK_RESERVE_MS = DB_TIMEOUT_MS;
 /** At most one recovery email per address in this window. */
 export const PER_EMAIL_CAP_MS = 7 * 24 * 60 * 60_000;
 /** A booking or a Pay-Now attempt for the same trip in this window means it
@@ -245,26 +257,14 @@ export function checkinStillBookable(
 }
 
 /** Emails (lowercased) that must not be emailed: opted out of this email, the
- *  newsletter, or the waitlist. Throws on any read error — an unreadable
- *  opt-out list means we cannot honour it, so nobody gets emailed this run. */
-async function suppressedEmails(supabase: Supabase, emails: string[]): Promise<Set<string>> {
-  const [optouts, newsletter, waitlist] = await Promise.all([
-    supabase.from("checkout_recovery_optouts").select("email").in("email", emails).abortSignal(dbSignal()),
-    supabase.from("newsletter_subscribers").select("email, unsubscribed_at").in("email", emails).abortSignal(dbSignal()),
-    supabase.from("booking_waitlist").select("email, unsubscribed_at").in("email", emails).abortSignal(dbSignal()),
-  ]);
-  if (optouts.error) throw new Error(`optouts read failed: ${optouts.error.message}`);
-  if (newsletter.error) throw new Error(`newsletter_subscribers read failed: ${newsletter.error.message}`);
-  if (waitlist.error) throw new Error(`booking_waitlist read failed: ${waitlist.error.message}`);
-
-  const out = new Set<string>();
-  for (const r of (optouts.data ?? []) as Array<{ email: string }>) out.add(r.email.toLowerCase());
-  for (const res of [newsletter, waitlist]) {
-    for (const r of (res.data ?? []) as Array<{ email: string; unsubscribed_at: string | null }>) {
-      if (r.unsubscribed_at) out.add(r.email.toLowerCase());
-    }
-  }
-  return out;
+ *  next-trip email, the newsletter, or the waitlist — the view email_optouts
+ *  (migration 053) through the one shared reader, so every cron matches
+ *  addresses the same way (lower(btrim)). The review opt-out is not one of
+ *  them (it only stops review requests). Throws on any read error or a full
+ *  page — an unreadable opt-out list means we cannot honour it, so nobody gets
+ *  emailed this run. */
+function suppressedEmails(supabase: Supabase, emails: string[]): Promise<Set<string>> {
+  return readSuppressed(supabase, emails, ["recovery", "trip", "newsletter", "waitlist"]);
 }
 
 function embeddedEmail(r: { customers: unknown }): string | null {
@@ -772,13 +772,57 @@ async function run(postalAddress: string) {
     for (const loc of (await getChannelLocationsNoSweep()) ?? []) snapshot.set(loc.id, loc);
   }
 
+  // The shared daily budget (src/lib/trip-emails/budget.ts): this run sends at
+  // most what is left, so booking confirmations keep their share of Resend's
+  // daily quota. An unreadable budget sends nothing (fail closed).
+  let maxSends = MAX_SENDS_PER_RUN;
+  let budgetLeft: number | null = null;
+  if (toSend.length > 0) {
+    try {
+      const b = await remainingDailyBudget(supabase, nowMs);
+      budgetLeft = b.remaining;
+      maxSends = Math.min(maxSends, b.remaining);
+      if (b.remaining === 0) {
+        alarm(
+          "checkout_recovery_budget_spent",
+          `checkout-recovery: the daily budget for automated emails is spent (${b.used} of ${b.budget} in 24 h); ${toSend.length} reminder(s) wait`,
+          "warning"
+        );
+      }
+    } catch (error) {
+      captureAPIError(new Error(`checkout-recovery: daily budget read failed: ${redact(errorMessage(error))}`), { ...CTX, stage: "budget" });
+      return respond({ ok: false, stoppedEarly: "budget_read", ...result, deferredToNextRun: toSend.length, skipped }, 500);
+    }
+  }
+
   let attempted = 0;
-  for (const c of toSend) {
-    // Start a candidate only when its worst case still fits before the
-    // deadline: nothing here may be cut off by the function timeout.
-    if (attempted >= MAX_SENDS_PER_RUN || elapsed() + CANDIDATE_RESERVE_MS > RUN_DEADLINE_MS) {
-      result.deferredToNextRun++;
-      continue;
+  let budgetReadFailed = false;
+  let budgetClosedMidRun = false;
+  for (const [i, c] of toSend.entries()) {
+    // Start a candidate only when its worst case (with the budget re-check
+    // from the second on) still fits before the deadline: nothing here may be
+    // cut off by the function timeout. Tested FIRST, so a run past its
+    // deadline stops here and makes no more reads.
+    if (attempted >= maxSends || elapsed() + CANDIDATE_RESERVE_MS + (attempted > 0 ? RECHECK_RESERVE_MS : 0) > RUN_DEADLINE_MS) {
+      result.deferredToNextRun += toSend.length - i;
+      break;
+    }
+    // Another cron may have spent the budget since the start (see budget.ts).
+    // One parallel round of counts, bounded by DB_TIMEOUT_MS (RECHECK_RESERVE_MS).
+    if (attempted > 0) {
+      let open: boolean;
+      try {
+        open = await budgetStillOpen(supabase);
+      } catch (error) {
+        captureAPIError(new Error(`checkout-recovery: daily budget re-check failed: ${redact(errorMessage(error))}`), { ...CTX, stage: "budget" });
+        budgetReadFailed = true;
+        open = false;
+      }
+      if (!open) {
+        if (!budgetReadFailed) budgetClosedMidRun = true;
+        result.deferredToNextRun += toSend.length - i;
+        break;
+      }
     }
 
     // 3) Resolve the lot BEFORE claiming: a lot that is gone, or a check-in
@@ -847,6 +891,18 @@ async function run(postalAddress: string) {
       }
       captureAPIError(new Error(`checkout-recovery send failed: ${message}`), { ...CTX, stage: "send" });
       result.sendFailed++;
+      if (error instanceof RecoverySendError && isQuotaError(error.resendName)) {
+        // Resend's daily or monthly quota is spent: every later send fails,
+        // and so do booking confirmations until it resets. Park and stop.
+        await markRow(supabase, rowId, { status: "retry", last_error: message.slice(0, 500) }, result);
+        result.deferredToNextRun += toSend.length - toSend.indexOf(c) - 1;
+        alarm(
+          "checkout_recovery_quota",
+          `checkout-recovery: Resend quota exceeded (${error.resendName}) — booking confirmations fail until it resets; run stopped`,
+          "error"
+        );
+        break;
+      }
       if (isWaitlistConfigError(error) || isSendConfigFailure(error)) {
         // Env changed under a running instance, or Resend rejected OUR key /
         // domain — not this row's fault, and every later send would fail
@@ -877,14 +933,19 @@ async function run(postalAddress: string) {
   if (result.deferredToNextRun > 0) {
     alarm(
       "checkout_recovery_capped",
-      `checkout-recovery: ${result.deferredToNextRun} candidate(s) deferred to the next run (cap ${MAX_SENDS_PER_RUN} / ${RUN_DEADLINE_MS}ms deadline)`,
+      `checkout-recovery: ${result.deferredToNextRun} candidate(s) deferred to the next run (${
+        budgetClosedMidRun
+          ? "the daily email budget closed mid-run"
+          : `cap ${maxSends}${maxSends < MAX_SENDS_PER_RUN ? " set by the daily email budget" : ""} / ${RUN_DEADLINE_MS}ms deadline`
+      })`,
       "warning"
     );
   }
 
   // Nothing went out although we tried: an outage or a broken write path.
   // Loud, non-2xx, so Vercel's cron alerting sees it.
-  const allFailed = attempted + result.claimFailed > 0 && result.sent === 0;
+  // An unreadable budget mid-run is a failure even after some sends.
+  const allFailed = (attempted + result.claimFailed > 0 && result.sent === 0) || budgetReadFailed;
   if (result.sendFailed + result.claimFailed + result.markFailed > 0) {
     alarm(
       "checkout_recovery_failures",
@@ -893,5 +954,8 @@ async function run(postalAddress: string) {
     );
   }
 
-  return respond({ ok: !allFailed, ...result, skipped }, allFailed ? 500 : 200);
+  return respond(
+    { ok: !allFailed, ...result, budgetLeft, budgetClosedMidRun, ...(budgetReadFailed && { stoppedEarly: "budget_read" }), skipped },
+    allFailed ? 500 : 200
+  );
 }
