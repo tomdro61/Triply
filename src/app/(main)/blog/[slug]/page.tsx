@@ -14,10 +14,16 @@ import { HubLayout } from '@/components/blog/HubLayout'
 import { SubPillarLayout } from '@/components/blog/SubPillarLayout'
 import { SpokeLayout } from '@/components/blog/SpokeLayout'
 import { ArticleBookingPrompt } from '@/components/blog/ArticleBookingPrompt'
-import { ArticleCta, ArticleCtaInline } from '@/components/blog/ArticleCta'
+import { ArticleCtaInline } from '@/components/blog/ArticleCta'
 import { ArticleEmailCapture } from '@/components/blog/ArticleEmailCapture'
 import { getMidArticleInsertIndex } from '@/lib/blog/article-split'
 import { isPromoPost } from '@/lib/blog/promo-post'
+import { BlogPriceBar } from '@/components/blog/BlogPriceBar'
+import { PriceOrCta } from '@/components/blog/PriceOrCta'
+import { BlogPriceShown } from '@/components/blog/BlogPriceShown'
+import { loadBlogPrices, type BlogPriceSnapshot } from '@/lib/blog/price-snapshot'
+import { priceBarArm } from '@/lib/blog/price-bar-arm'
+import { getSellableAirportCode } from '@/config/airports'
 import { blogRedirectTarget, queryString, rewriteBlogLinks } from '@/lib/blog/blog-redirects.mjs'
 import blogRedirectMap from '@/config/blog-redirects.json'
 import { captureAPIError } from '@/lib/sentry'
@@ -48,6 +54,15 @@ async function redirectIfMerged(slug: string, searchParams: Props['searchParams'
 // `await searchParams` throws "Page changed from static to dynamic at runtime" and every merged URL
 // (2,500+) becomes a 500; with force-static the 308 silently drops the query.
 export const revalidate = 3600
+
+// The price-arm load (loadBlogPrices) can reach the same ~54-page ResLab
+// location sweep as the airport page (fetchAirportPageData → searchParking →
+// getChannelLocationsCached, budgeted at 40s), kept running past the response
+// by after(). The invocation ceiling must sit above that budget so the sweep
+// settles and arms its circuit breaker; killed mid-sweep it leaves the breaker
+// un-armed (the 2026-08-10 outage). Same reason and value as the airport page:
+// do not lower.
+export const maxDuration = 60
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -97,9 +112,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 async function ArticleContent({
   post,
   midCtaIndex,
+  prices,
 }: {
   post: any
   midCtaIndex: number | null
+  /** Price arm with live prices: the mid-article block becomes the live price card. */
+  prices: BlogPriceSnapshot | null
 }) {
   const content = (
     <>
@@ -110,7 +128,9 @@ async function ArticleContent({
         articleSlug={post.slug}
         insertAfterIndex={midCtaIndex}
         insertContent={
-          midCtaIndex === null ? null : <ArticleCta airportCode={post.airportCode} placement="mid-article" />
+          midCtaIndex === null ? null : (
+            <PriceOrCta prices={prices} airportCode={post.airportCode} placement="mid-article" />
+          )
         }
       />
 
@@ -195,6 +215,11 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
   // Where the "Ready to Book…" block goes inside the body (~30% down). null =
   // the article is too short to split, so the full block stays at the end.
   const midCtaIndex = getMidArticleInsertIndex(post.content)
+  // 50/50 test (price-bar-arm.ts): only the price arm loads live prices, so
+  // the control arm costs nothing extra. null = control arm, an airport we
+  // don't sell, nothing priced, the search failed, or it timed out with no
+  // recent price on this instance: today's layout.
+  const prices = await loadBlogPrices(post)
 
   return (
     <>
@@ -316,7 +341,7 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
         {/* Article Content with Layout (holds the mid-article CTA) */}
         <div className="container mx-auto px-4 py-12">
           <div className="max-w-3xl mx-auto">
-            <ArticleContent post={post} midCtaIndex={midCtaIndex} />
+            <ArticleContent post={post} midCtaIndex={midCtaIndex} prices={prices} />
 
             {/* Email capture — where a reader who finished the article but
                 did not book lands. One per article, after the body/FAQ and
@@ -334,7 +359,8 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
         {midCtaIndex === null ? (
           <div className="container mx-auto px-4 pb-12">
             <div className="max-w-3xl mx-auto">
-              <ArticleCta airportCode={post.airportCode} placement="end-of-article" />
+              {/* Too short to split: the live price card (price arm) takes the end slot instead. */}
+              <PriceOrCta prices={prices} airportCode={post.airportCode} placement="end-of-article" />
             </div>
           </div>
         ) : (
@@ -347,6 +373,21 @@ export default async function BlogPostPage({ params, searchParams }: Props) {
       </article>
     </main>
     <Footer />
+    {/* Exposure for the 50/50 test, once per page view on both arms (price-bar-arm.ts). */}
+    <BlogPriceShown
+      arm={priceBarArm(post.id)}
+      airportCode={getSellableAirportCode(post.airportCode)}
+      pricesShown={prices !== null}
+      postId={post.id}
+    />
+    {/* After the footer: its spacer (shown with the bar) keeps the footer's last row clear. */}
+    {prices && (
+      <BlogPriceBar
+        airportCode={prices.airportCode}
+        fromPrice={prices.fromPrice}
+        fromUsdLabel={prices.fromUsdLabel}
+      />
+    )}
     </>
   )
 }

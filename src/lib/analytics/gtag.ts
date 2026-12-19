@@ -85,6 +85,8 @@ export function safeEvent(name: string, params: Record<string, unknown>) {
 // Event-scoped custom dimensions to register in GA4 for these: item_surface,
 // lots_shown, price_band, stay_days, dates_defaulted, search_outcome,
 // search_trigger, sort_by (lead_days is shared with checkout_view).
+// For the blog price test (#210), BEFORE it ships (not retroactive): arm,
+// prices_shown, post_id (blog_price_shown) and cta_slot (blog_cta_click).
 
 /** A lot's details were shown, on the search panel or the full lot page. */
 export function trackLotView(lot: {
@@ -388,12 +390,51 @@ export function trackPartnerInquirySubmit(airportCode: string) {
 export function trackBlogCtaClick(params: {
   /** Empty string when the article/reader hasn't picked an airport we sell. */
   airportCode: string;
-  placement: "top-widget" | "mid-article" | "end-of-article" | "end-of-article-inline";
+  /**
+   * price-bar: the sticky "Check prices" bar. price-card-lot / price-card-all:
+   * a lot row / the "see all lots" link in the mid-article live price card.
+   * The three price-* placements only exist on the price arm (price-bar-arm.ts).
+   */
+  placement:
+    | "top-widget"
+    | "mid-article"
+    | "end-of-article"
+    | "end-of-article-inline"
+    | "price-bar"
+    | "price-card-lot"
+    | "price-card-all";
+  /** For the price card's placements: which slot the card filled (mid-article, or the end of a post too short to split). */
+  slot?: "mid-article" | "end-of-article";
 }) {
   if (typeof window !== "undefined" && window.gtag) {
     window.gtag("event", "blog_cta_click", {
       airport_code: params.airportCode || undefined,
       placement: params.placement,
+      cta_slot: params.slot,
+    });
+  }
+}
+
+/**
+ * Exposure for the blog price test (price-bar-arm.ts): once per blog post
+ * view, on both arms. `prices_shown` is false on the control arm and on a
+ * price-arm post that rendered without prices (an airport we don't sell, a
+ * failed or slow search). The readout is begin_checkout per blog landing
+ * session, split by `arm`. No personal data: a post id and an airport code.
+ */
+export function trackBlogPriceShown(params: {
+  arm: "price" | "control";
+  /** Empty string when the post has no airport we sell. */
+  airportCode: string;
+  pricesShown: boolean;
+  postId: string | undefined;
+}) {
+  if (typeof window !== "undefined" && window.gtag) {
+    window.gtag("event", "blog_price_shown", {
+      arm: params.arm,
+      airport_code: params.airportCode || undefined,
+      prices_shown: params.pricesShown,
+      post_id: params.postId,
     });
   }
 }
