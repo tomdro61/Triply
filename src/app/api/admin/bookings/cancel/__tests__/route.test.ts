@@ -46,6 +46,12 @@ vi.mock("@/lib/parkguard/client", () => ({
 }));
 
 import { POST } from "../route";
+import {
+  adminRefundOptions,
+  adminRefundRequestFlags,
+  paidOnlineCents,
+  type AdminRefundRow,
+} from "@/lib/cancellation/admin-refund-choice";
 
 const PG_ROW = {
   protection_plan: "parkguard",
@@ -553,20 +559,29 @@ describe("POST /api/admin/bookings/cancel — direct lots + environment guards (
 
 /**
  * The response says what THIS request refunded (Dec 20, 2026): the admin
- * dialog's choices are row-based estimates, so the result box shows Stripe's
- * accepted figure. Additive: the money calls are the ones the tests above pin.
+ * dialog's choices are row-based estimates, so the result box shows the figure
+ * Stripe accepted. Additive: the money calls are the ones the tests above pin.
  */
-describe("POST /api/admin/bookings/cancel — refundedNow / holdReleased in the response", () => {
-  it("a standard cancel reports the refund it issued (94.05) and no released hold", async () => {
+describe("POST /api/admin/bookings/cancel — refundedNow in the response", () => {
+  it("a standard cancel reports the refund it issued (94.05)", async () => {
     const res = await POST(req({ reason: "plans_changed" }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ refundedNow: 94.05, holdReleased: false });
+    expect((await res.json()).refundedNow).toBe(94.05);
   });
 
   it("a policy refund with Park Guard reports 94.00", async () => {
     seed(PG_ROW);
     const res = await POST(req({ reason: "plans_changed", refundServiceFeeOnly: true }));
-    expect(await res.json()).toMatchObject({ refundedNow: 94, holdReleased: false });
+    expect((await res.json()).refundedNow).toBe(94);
+  });
+
+  it("a refund that went out is reported even when a later step failed (Park Guard sync → 207)", async () => {
+    seed(PG_ROW);
+    parkGuardMock.updateReservation.mockRejectedValue(new Error("pg down"));
+    const res = await POST(req({ reason: "plans_changed" }));
+    expect(res.status).toBe(207);
+    expect(stripeMock.createRefund).toHaveBeenCalledWith("pi_1", 88.05, "admin-cancel:pi_1");
+    expect((await res.json()).refundedNow).toBe(88.05);
   });
 
   it("an earlier refund already covering the target reports 0 refunded now", async () => {
@@ -578,17 +593,17 @@ describe("POST /api/admin/bookings/cancel — refundedNow / holdReleased in the 
     });
     const res = await POST(req({ reason: "plans_changed", refundServiceFeeOnly: true }));
     expect(stripeMock.createRefund).not.toHaveBeenCalled();
-    expect(await res.json()).toMatchObject({ refundedNow: 0, holdReleased: false });
+    expect((await res.json()).refundedNow).toBe(0);
   });
 
-  it("a refund Stripe rejects reports 0 refunded now (207)", async () => {
-    stripeMock.createRefund.mockRejectedValue(new Error("card_declined"));
+  it("a refund call that throws reports null (unknown), never a definite 0 (207)", async () => {
+    stripeMock.createRefund.mockRejectedValue(new Error("socket hang up"));
     const res = await POST(req({ reason: "plans_changed" }));
     expect(res.status).toBe(207);
-    expect(await res.json()).toMatchObject({ refundedNow: 0 });
+    expect((await res.json()).refundedNow).toBeNull();
   });
 
-  it("an uncaptured hold is released, not refunded: holdReleased true, 0 refunded now", async () => {
+  it("an uncaptured hold is released, not refunded: 0 refunded now", async () => {
     stripeMock.getPaymentIntentWithCharge.mockResolvedValue({
       status: "requires_capture",
       amount_received: 0,
@@ -598,6 +613,45 @@ describe("POST /api/admin/bookings/cancel — refundedNow / holdReleased in the 
     const res = await POST(req({ reason: "plans_changed" }));
     expect(stripeMock.cancelPaymentIntent).toHaveBeenCalledWith("pi_1");
     expect(stripeMock.createRefund).not.toHaveBeenCalled();
-    expect(await res.json()).toMatchObject({ refundedNow: 0, holdReleased: true });
+    expect((await res.json()).refundedNow).toBe(0);
+  });
+});
+
+/**
+ * The admin dialog's estimate for each choice equals what this route refunds
+ * for the flags that choice sends, when the row matches the Stripe charge (a
+ * normally captured booking, no earlier refund). Ties the dialog's module to
+ * the route, so a change to the route's withholding the dialog doesn't follow
+ * fails here.
+ */
+describe("POST /api/admin/bookings/cancel — the dialog's estimates match the route", () => {
+  const rows: Array<[string, AdminRefundRow]> = [
+    ["no Park Guard (Dec 20 screenshot)", { grand_total: "100.91", triply_service_fee: "6.05", protection_plan: null, protection_plan_price: null, protection_plan_wholesale: null, due_at_location: "0", discount_amount: null }],
+    ["Park Guard Plan A", { grand_total: "81.06", triply_service_fee: "5.95", protection_plan: "parkguard", protection_plan_price: "12.99", protection_plan_wholesale: "6.00", due_at_location: "0", discount_amount: null }],
+    ["Park Guard Plan B", { grand_total: "60.00", triply_service_fee: "5.95", protection_plan: "parkguard", protection_plan_price: "7.99", protection_plan_wholesale: "4.00", due_at_location: "0", discount_amount: null }],
+    ["promo discount", { grand_total: "88.40", triply_service_fee: "6.19", protection_plan: null, protection_plan_price: null, protection_plan_wholesale: null, due_at_location: "0", discount_amount: "7.36" }],
+    ["pay at the lot", { grand_total: "120.00", triply_service_fee: "7.00", protection_plan: null, protection_plan_price: null, protection_plan_wholesale: null, due_at_location: "100.00", discount_amount: null }],
+  ];
+  const cases = rows.flatMap(([label, r]) =>
+    adminRefundOptions(r).map((o) => [`${label}: ${o.choice}`, r, o] as const),
+  );
+
+  it.each(cases)("%s", async (_label, r, o) => {
+    seed({ ...r, pg_identifier: r.protection_plan ? "pg_1" : null });
+    const paid = paidOnlineCents(r);
+    stripeMock.getPaymentIntentWithCharge.mockResolvedValue({
+      status: "succeeded",
+      amount_received: paid,
+      latest_charge: { amount: paid, amount_captured: paid, amount_refunded: 0 },
+    });
+    const res = await POST(req({ reason: "plans_changed", ...adminRefundRequestFlags(o.choice, r) }));
+    expect(res.status).toBe(200);
+    expect(o.refundCents).not.toBeNull();
+    if (o.refundCents === 0) {
+      expect(stripeMock.createRefund).not.toHaveBeenCalled();
+    } else {
+      expect(stripeMock.createRefund).toHaveBeenCalledWith("pi_1", (o.refundCents ?? 0) / 100, "admin-cancel:pi_1");
+    }
+    expect((await res.json()).refundedNow).toBe((o.refundCents ?? 0) / 100);
   });
 });

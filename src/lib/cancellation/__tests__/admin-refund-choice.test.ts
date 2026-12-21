@@ -7,6 +7,7 @@ import {
   parkGuardKeptCents,
   parkGuardWholesaleMissing,
   policyReasonText,
+  serviceFeeCents,
   type AdminRefundRow,
 } from "../admin-refund-choice";
 import type { CancellabilityResult } from "../eligibility";
@@ -23,8 +24,9 @@ const NO_PG: AdminRefundRow = {
   discount_amount: null,
 };
 
-// The route test's Park Guard row: $100 received = 81.06 parking + 5.95 fee + 12.99 premium,
-// Plan A wholesale $6.
+// A Park Guard row whose paid-online sum equals the route test's $100 Stripe charge
+// (81.06 parking + 5.95 fee + 12.99 premium, Plan A wholesale $6). The route test's own
+// seed row differs (the route reads Stripe, not the row).
 const PG: AdminRefundRow = {
   grand_total: "81.06",
   triply_service_fee: "5.95",
@@ -55,7 +57,7 @@ describe("paidOnlineCents", () => {
     expect(paidOnlineCents({ ...NO_PG, due_at_location: "500" })).toBe(0);
   });
 
-  it("rounds each part to cents before adding (no float drift)", () => {
+  it("adds in cents, with no float drift (0.1 + 0.2 = 30¢)", () => {
     expect(paidOnlineCents({ ...NO_PG, grand_total: "0.1", triply_service_fee: "0.2" })).toBe(30);
   });
 
@@ -78,7 +80,7 @@ describe("adminRefundOptions", () => {
     expect(o.refund_fee).toEqual({ choice: "refund_fee", refundCents: 10_696, keptFeeCents: 0, keptParkGuardCents: 0 });
   });
 
-  it("Park Guard: the three figures equal the route's refunds for the same row (88.05 / 94.00 / 100.00)", () => {
+  it("Park Guard: when the row matches the charge, the figures equal the route test's refunds (88.05 / 94.00 / 100.00)", () => {
     const o = byChoice(PG);
     expect(Object.keys(o)).toEqual(["keep_fee", "refund_fee", "refund_all"]);
     expect(o.keep_fee.refundCents).toBe(8_805);
@@ -113,6 +115,8 @@ describe("adminRefundOptions", () => {
     const o = byChoice({ ...NO_PG, grand_total: "10", due_at_location: "10", triply_service_fee: "6.05" });
     expect(o.keep_fee.refundCents).toBe(0);
     expect(o.refund_fee.refundCents).toBe(605);
+    // Kept (fee $6.05) is more than paid online ($5.05): still $0, never negative.
+    expect(byChoice({ ...NO_PG, grand_total: "10", due_at_location: "10", discount_amount: "1" }).keep_fee.refundCents).toBe(0);
   });
 
   it("an unreadable parking total gives no figures, but the choices are still offered", () => {
@@ -135,12 +139,22 @@ describe("defaultAdminRefundChoice", () => {
     }
   });
 
-  it("never pre-selects refund everything", () => {
-    for (const p of [OK, WITHIN, NO_TZ, BAD_TS]) expect(defaultAdminRefundChoice(PG, p)).not.toBe("refund_all");
+  it("never pre-selects refund everything, $0 fee included", () => {
+    for (const p of [OK, WITHIN, NO_TZ, BAD_TS]) {
+      expect(defaultAdminRefundChoice(PG, p)).not.toBe("refund_all");
+      expect(defaultAdminRefundChoice({ ...PG, triply_service_fee: "0" }, p)).toBe("refund_fee");
+    }
   });
 
   it("a $0 fee: keep_fee isn't offered, so the default is the (same-money) refund_fee", () => {
     expect(defaultAdminRefundChoice({ ...NO_PG, triply_service_fee: "0" }, WITHIN)).toBe("refund_fee");
+  });
+});
+
+describe("serviceFeeCents", () => {
+  it("reads the fee in cents; a missing fee is 0", () => {
+    expect(serviceFeeCents(NO_PG)).toBe(605);
+    expect(serviceFeeCents({ triply_service_fee: null })).toBe(0);
   });
 });
 
@@ -159,7 +173,7 @@ describe("adminRefundRequestFlags", () => {
 describe("policyReasonText", () => {
   it("has a line for every reason the 24-hour rule can give", () => {
     expect(policyReasonText(OK)).toMatch(/free cancellation/);
-    expect(policyReasonText(WITHIN)).toMatch(/Within 24 hours/);
+    expect(policyReasonText(WITHIN)).toMatch(/Less than 24 hours before check-in, or check-in has passed/);
     expect(policyReasonText(NO_TZ)).toMatch(/time zone is unknown/);
     expect(policyReasonText(BAD_TS)).toMatch(/check-in time can't be read/);
   });

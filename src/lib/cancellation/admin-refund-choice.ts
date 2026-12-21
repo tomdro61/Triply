@@ -2,7 +2,7 @@
  * The admin cancel dialog's refund choice (Tom, Dec 20, 2026: "That's not clear
  * at all"). One radio list replaces a checkbox and two buttons; each choice
  * maps to exactly one request-flag pair for `POST /api/admin/bookings/cancel`,
- * which is unchanged and still decides the money from Stripe.
+ * whose refund math is unchanged and still works the money out from Stripe.
  *
  * Client-safe: imported by a "use client" page, so no server imports here.
  *
@@ -50,6 +50,10 @@ export interface AdminRefundOption {
 }
 
 const cents = (v: string | number | null | undefined): number => Math.round(parseMoneyColumn(v) * 100);
+
+/** The Triply service fee on the row, in CENTS. */
+export const serviceFeeCents = (row: Pick<AdminRefundRow, "triply_service_fee">): number =>
+  cents(row.triply_service_fee);
 
 /** True when the value is a real number (parseMoneyColumn would turn garbage into 0). */
 const readable = (v: string | number | null | undefined): boolean =>
@@ -99,7 +103,7 @@ export const parkGuardWholesaleMissing = (row: AdminRefundRow): boolean => pgWho
  */
 export function adminRefundOptions(row: AdminRefundRow): AdminRefundOption[] {
   const paid = paidOnlineCents(row);
-  const fee = cents(row.triply_service_fee);
+  const fee = serviceFeeCents(row);
   const pgKept = parkGuardKeptCents(row);
   const refund = (kept: number): number | null => (paid === null ? null : Math.max(0, paid - kept));
 
@@ -117,13 +121,12 @@ export function adminRefundOptions(row: AdminRefundRow): AdminRefundOption[] {
 /**
  * The choice pre-selected when the dialog opens, from the free-cancellation
  * rule (more than 24 h before check-in, lot time: the self-cancel's own check):
- * refund the fee when it applies, else keep it. When that choice isn't offered
- * (a $0 fee hides keep_fee), the first offered choice: the same money.
+ * refund the fee when it applies, else keep it. When keep_fee isn't offered
+ * (a $0 fee), refund_fee: the same money. Never refund_all.
  */
 export function defaultAdminRefundChoice(row: AdminRefundRow, policy: CancellabilityResult): AdminRefundChoice {
-  const wanted: AdminRefundChoice = policy.cancellable ? "refund_fee" : "keep_fee";
-  const offered = adminRefundOptions(row).map((o) => o.choice);
-  return offered.includes(wanted) ? wanted : offered[0];
+  if (policy.cancellable) return "refund_fee";
+  return adminRefundOptions(row).some((o) => o.choice === "keep_fee") ? "keep_fee" : "refund_fee";
 }
 
 /** Why the policy pre-selected what it did, in the lot's time. */
@@ -132,7 +135,7 @@ export function policyReasonText(policy: CancellabilityResult): string {
     case "ok":
       return "More than 24 hours before check-in (lot time): free cancellation, the same as an online cancel.";
     case "within_24h":
-      return "Within 24 hours of check-in (lot time): the service fee is normally kept.";
+      return "Less than 24 hours before check-in, or check-in has passed (lot time): the service fee is normally kept.";
     case "unknown_timezone":
       return "The lot's time zone is unknown, so the 24-hour rule can't be checked: the service fee is normally kept.";
     case "bad_timestamp":
@@ -140,15 +143,21 @@ export function policyReasonText(policy: CancellabilityResult): string {
   }
 }
 
+/** The three flag pairs the route accepts; both true (a 400) can't be built. */
+export type AdminRefundFlags =
+  | { refundServiceFee: false; refundServiceFeeOnly: false }
+  | { refundServiceFee: false; refundServiceFeeOnly: true }
+  | { refundServiceFee: true; refundServiceFeeOnly: false };
+
 /**
- * The request flags for a choice. Never both true (the route answers 400).
- * Throws on refund_all for a booking without Park Guard: the dialog never
- * offers it there, so reaching it is a bug, not a request to send.
+ * The request flags for a choice. Throws on refund_all for a booking without
+ * Park Guard: the dialog never offers it there, so reaching it is a bug, not a
+ * request to send.
  */
 export function adminRefundRequestFlags(
   choice: AdminRefundChoice,
   row: Pick<AdminRefundRow, "protection_plan">,
-): { refundServiceFee: boolean; refundServiceFeeOnly: boolean } {
+): AdminRefundFlags {
   switch (choice) {
     case "keep_fee":
       return { refundServiceFee: false, refundServiceFeeOnly: false };
