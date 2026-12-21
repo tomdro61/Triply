@@ -1,7 +1,7 @@
 {
   "code": "DFW",
   "fullName": "Dallas/Fort Worth International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Unincorporated areas of Tarrant and Dallas counties, Texas — between Dallas and Fort Worth, straddling the cities of Irving, Euless, Grapevine, and Coppell",
     "iataCode": "DFW",
@@ -41,42 +41,81 @@
   "terminals": [
     {
       "name": "Terminal A",
-      "status": "Active — 21 gates. American Airlines domestic operations. Terminal A expansion (10 gates, ~140,000 sq ft) completion anticipated late 2026.",
-      "airlines": ["American Airlines", "American Eagle"],
+      "status": "Active. American Airlines. Terminal A expansion under construction.",
+      "airlines": [
+        "American Airlines",
+        "American Eagle"
+      ],
       "gates": "A8-A11, A13, A17-A25, A28-A29, A33-A39",
-      "notes": "Exclusively American Airlines domestic flights. Admirals Club near gate A24. Terminal A expansion underway — five rebuilt and five new gates opening late 2026. DART Orange Line station at Terminal A provides direct rail to downtown Dallas. Remote South parking serves Terminal A."
+      "notes": "Exclusively American Airlines domestic flights. Admirals Club near gate A24. Terminal A expansion underway, five rebuilt and five new gates opening late 2026. DART Orange Line station at Terminal A provides direct rail to downtown Dallas. Remote South parking serves Terminal A."
     },
     {
       "name": "Terminal B",
-      "status": "Active — 45 gates. American Airlines' busiest terminal at DFW. DART Silver Line and TEXRail station at Terminal B.",
-      "airlines": ["American Airlines", "American Eagle"],
+      "status": "Active. American Airlines' busiest terminal at DFW. DART Silver Line and TEXRail station.",
+      "airlines": [
+        "American Airlines",
+        "American Eagle"
+      ],
       "gates": "B1-B11, B12a, B12b, B14, B16-B19, B21-B22, B24-B44, B46-B49",
       "notes": "Largest terminal at DFW with 45 gates, exclusively American Airlines. Admirals Club near gate B3. DART Silver Line (opened October 2025) and Trinity Metro TEXRail both stop at Terminal B, providing direct rail access to Plano, Richardson, Addison, Fort Worth, and Grapevine. Remote North parking serves Terminal B."
     },
     {
       "name": "Terminal C",
-      "status": "Active — 29 gates. American Airlines domestic and some international. Major $3 billion renovation underway with 9 new/rebuilt gates opening mid-2026.",
-      "airlines": ["American Airlines", "American Eagle"],
+      "status": "Active. American Airlines. Nine new and rebuilt gates opened June 8, 2026.",
+      "airlines": [
+        "American Airlines",
+        "American Eagle"
+      ],
       "gates": "C2, C4, C6-C8, C10-C12, C14-C17, C19-C22, C24, C26-C27, C33, C35-C39",
       "notes": "American Airlines terminal undergoing massive $3B renovation. Nine new or rebuilt gates and expanded concourse expected to open mid-2026. Admirals Club near gate C20. Remote North parking serves Terminal C."
     },
     {
       "name": "Terminal D",
-      "status": "Active — 32 gates. DFW's international terminal with Federal Inspection Station. Mix of American Airlines international and partner/foreign carrier flights.",
-      "airlines": ["Aeromexico", "Air France", "American Airlines", "Avianca", "British Airways", "Emirates", "Frontier Airlines", "Japan Airlines", "Korean Air", "Lufthansa", "Qantas", "Qatar Airways", "Sun Country Airlines", "Viva Aerobus", "Volaris"],
+      "status": "Active. DFW's international terminal with customs; most foreign airlines use gates D6-D16.",
+      "airlines": [
+        "Aeromexico",
+        "Air France",
+        "American Airlines",
+        "Avianca",
+        "British Airways",
+        "Cathay Pacific",
+        "Contour Airlines",
+        "Emirates",
+        "EVA Air",
+        "Japan Airlines",
+        "Korean Air",
+        "Lufthansa",
+        "Qantas",
+        "Qatar Airways",
+        "Royal Jordanian",
+        "Sun Country Airlines",
+        "Turkish Airlines",
+        "Viva Aerobus",
+        "Volaris"
+      ],
       "gates": "D2, D4-D8, D10-D12, D14-D18, D20-D25, D27-D31, D33-D34, D36-D38, D40",
       "notes": "DFW's international terminal opened in 2005. American Airlines Flagship Lounge between gates D21-D22. Admirals Club near gate D24. Capital One Lounge and American Express Centurion Lounge also in Terminal D. Future Terminal F will connect to Terminal D via walking corridor and new Skylink station. Remote North parking serves Terminal D."
     },
     {
       "name": "Terminal E",
-      "status": "Active — 41 gates (26 main terminal + 15 satellite). Non-American Airlines domestic carriers plus some American Eagle regional flights.",
-      "airlines": ["Alaska Airlines", "American Airlines", "American Eagle", "Breeze Airways", "Delta Air Lines", "Frontier Airlines", "JetBlue Airways", "Spirit Airlines", "United Airlines"],
+      "status": "Active. Most non-American domestic airlines, plus some American flights at gates E35-E38.",
+      "airlines": [
+        "Air Canada",
+        "Alaska Airlines",
+        "American Airlines",
+        "American Eagle",
+        "Breeze Airways",
+        "Delta Air Lines",
+        "Frontier Airlines",
+        "JetBlue Airways",
+        "United Airlines"
+      ],
       "gates": "E2-E38",
       "notes": "Terminal E houses most non-AA carriers at DFW. Delta Sky Club in Terminal E. Admirals Club on satellite mezzanine. 15-gate satellite building connected to main terminal. American Airlines uses gates E35-E38 for overflow. Remote South parking serves Terminal E."
     }
   ],
   "roads": ["International Parkway (main airport spine road)", "State Highway 114", "State Highway 121 (Sam Rayburn Tollway)", "State Highway 183", "State Highway 360", "Interstate 635 (LBJ Freeway)", "John W. Carpenter Freeway", "President George Bush Turnpike", "TEXpress Lanes (SH 183/SH 114)"],
-  "transit": ["DART Orange Line to Terminal A (direct to downtown Dallas — $3 single ride)", "DART Silver Line to Terminal B (Plano, Richardson, Addison, Carrollton, Coppell — opened October 2025)", "Trinity Metro TEXRail to Terminal B (Fort Worth T&P Station, North Richland Hills, Grapevine — $2.50 single ride)", "Rental Car Shuttle (free, every 10-15 minutes, 24/7)", "Trinity Metro Bus Route 65 (Northeast Connector)"],
+  "transit": ["DART Orange Line to Terminal A (direct to downtown Dallas — $3 single ride)", "DART Silver Line to Terminal B (Plano, Richardson, Addison, Carrollton, Coppell — opened October 2025)", "Trinity Metro TEXRail to Terminal B (Fort Worth T&P Station, North Richland Hills, Grapevine, $2.00 single ride)", "Rental Car Shuttle (free, every 10-15 minutes, 24/7)", "Trinity Metro Bus Route 65 (Northeast Connector)"],
   "neighborhoods": ["Irving", "Grapevine", "Euless", "Coppell", "Southlake", "Colleyville", "Bedford", "Hurst", "North Richland Hills", "Las Colinas", "Arlington", "Grand Prairie", "Downtown Dallas", "Uptown Dallas", "Fort Worth Downtown", "Fort Worth Stockyards", "Frisco", "Plano"],
   "authority": "DFW Airport Board (joint board of the cities of Dallas and Fort Worth)",
   "groundTransportation": {
@@ -92,7 +131,7 @@
       "stationName": "DFW Airport Terminal A Station",
       "operator": "Dallas Area Rapid Transit (DART)",
       "lines": ["Orange Line"],
-      "fare": "$3.00 single trip. $6.00 day pass. Payment: GoPass app, contactless tap, DART pass.",
+      "fare": "$3.00 3-hour pass (DART replaced the single ride with it in March 2025). $6.00 day pass. Payment: GoPass app, GoPass Tap card, or station ticket machines (cash or card).",
       "hours": "Approximately 4:00 AM - 1:00 AM daily",
       "frequency": "Every 15 minutes (peak), 20 minutes (midday), 30 minutes (late night)",
       "accessFromTerminal": "Take Skylink to Terminal A, exit to landside, follow signs to DART station",
@@ -119,7 +158,7 @@
     "texRail": {
       "stationName": "DFW Airport Terminal B Station",
       "operator": "Trinity Metro",
-      "fare": "$2.50 single trip. Payment: GoPass app, cash, credit.",
+      "fare": "$2.00 single ride. $4.00 day pass. Buy in the GoPass app or at station ticket machines.",
       "hours": "Approximately 3:45 AM - 12:15 AM daily",
       "frequency": "Every 30 minutes (peak), 60 minutes (off-peak)",
       "accessFromTerminal": "Take Skylink to Terminal B, exit to landside, follow signs to TEXRail station",
@@ -179,8 +218,8 @@
   "onAirportParking": {
     "terminalParking": {
       "name": "Terminal Parking (Garages A, B, C, D, E)",
-      "rate": "$2.00 first 30 min, $3.00 up to 2 hours, $6.00 for under 8 min",
-      "dailyMax": 27,
+      "rate": "Paying by card at exit: $3 up to 30 min, $5 up to 1 hour, $7 up to 2 hours, $13 up to 4 hours, $18 up to 6 hours, $40 for 6 to 24 hours. With a TollTag: $1, $3, $5, $11, $16, $37. Rates from 1 Oct 2026.",
+      "dailyMax": 40,
       "maxStay": "90 days",
       "serves": "Each terminal garage serves its corresponding terminal — walk directly to check-in",
       "features": "Closest parking to terminals. Direct covered walkway to terminal. Best for short stays, drop-offs, and pickups.",
@@ -189,11 +228,11 @@
     },
     "expressParking": {
       "name": "Express Parking (North and South lots)",
-      "uncoveredRate": "$10.00/day",
-      "coveredRate": "$15.00/day",
-      "hourlyRate": "$3.00/hour",
-      "dailyMaxUncovered": 10,
-      "dailyMaxCovered": 15,
+      "uncoveredRate": "$22/day paying by card at exit ($20 with a TollTag)",
+      "coveredRate": "$25/day paying by card at exit ($23 with a TollTag)",
+      "hourlyRate": "$4 up to 2 hours, $5 up to 4 hours, $8 up to 6 hours",
+      "dailyMaxUncovered": 22,
+      "dailyMaxCovered": 25,
       "capacity": 7000,
       "locations": "Express North (near north entry) and Express South (near south entry)",
       "connection": "FREE 24/7 shuttle to all terminals",
@@ -204,43 +243,43 @@
     },
     "remoteParking": {
       "name": "Remote Parking (North and South lots)",
-      "rate": "$2.00/hour, $10.00/day max",
-      "dailyMax": 10,
+      "rate": "$3 up to 2 hours, $4 up to 4 hours, $6 up to 6 hours, $16 for 6 to 24 hours paying by card at exit ($14 with a TollTag)",
+      "dailyMax": 16,
       "locations": "Remote North (serves Terminals B, C, D) and Remote South (serves Terminals A, E)",
       "connection": "FREE 24/7 shuttle service every 15-20 minutes",
       "features": "Most affordable on-airport option. 24/7 CCTV, lighting, and security patrols. Digital shuttle arrival displays at stops. Allow 15-20 minutes for shuttle transfer.",
       "shuttleTracker": "https://www.dfwairport.com/shuttles/remote/",
       "preBookingUrl": "https://www.dfwairport.com/park/remote/",
-      "note": "Budget on-airport option at $10/day. Remote North → Terminals B, C, D. Remote South → Terminals A, E. Pre-book to save up to 50%. Allow extra time for shuttle connection."
+      "note": "Budget on-airport option at $16/day ($14 with a TollTag). Remote North → Terminals B, C, D. Remote South → Terminals A, E. Pre-book to save up to 50%. Allow extra time for shuttle connection."
     },
     "valetParking": {
       "name": "Valet Parking",
-      "rate": "$34/day",
+      "rate": "$55/day plus taxes and fees",
       "maxStay": "90 days",
-      "locations": "Available at select terminals — check DFW website for current valet locations",
+      "locations": "Terminals A, B, C and E: in the garages' 1-hour zones on the Arrivals level. Terminal D: curbside on the Departures level at D18 and D30.",
       "features": "Premium drop-off and pickup. Vehicle retrieved when you return. Most convenient but most expensive option."
     },
     "cellPhoneLots": {
       "name": "Cell Phone Waiting Lots (North and South)",
       "locations": "North Cell Phone Lot (north end of airport) and South Cell Phone Lot (south end, near intersection of Rental Car Drive and Southgate Avenue)",
       "cost": "FREE",
-      "capacity": "~60 spaces per lot",
+      "capacity": "North lot 53 spaces, South lot about 60 spaces",
       "timeLimit": "2-hour maximum",
-      "hours": "24/7",
-      "rules": "For passenger pickup only. Driver must remain with vehicle. 2-hour limit enforced."
+      "rules": "For passenger pickup only. Driver must remain with vehicle. 2-hour limit enforced.",
+      "source": "https://www.dfwairport.com/park/cellphonelots/"
     },
     "evCharging": {
       "locations": [
-        "Terminal A garage (one-hour parking area)",
-        "Terminal E garage (one-hour parking area)",
-        "Terminal D (Tesla Destination Chargers — 4 ports, 8kW max)"
+        "Terminal A garage, one-hour parking areas on the 3rd level at A10, A20 and A35 (4 Level 2 chargers each)",
+        "Terminal E garage, one-hour parking areas on the 3rd level at E16 and E35 (4 Level 2 chargers each)",
+        "Terminal Valet in every terminal, including Terminal D: valet staff charge your car before returning it, as a complimentary service"
       ],
-      "totalPorts": "EV charging available in Terminals A, D, and E",
-      "note": "Limited EV charging compared to some major airports. Tesla Destination Chargers in Terminal D. Check DFW website for current charger availability and pricing."
+      "totalPorts": "20 Level 2 chargers in the Terminal A and E garages, plus valet charging in every terminal",
+      "note": "20 Level 2 chargers (SemaConnect network) sit in the one-hour parking areas on the 3rd level of the Terminal A and E garages. Terminal Valet customers in every terminal can have their car charged as a complimentary service."
     },
     "accessibleParking": "Accessible parking available in all terminal garages and express/remote lots. Follow ADA signs. DFW Airport complies with all ADA accessibility requirements.",
     "totalCapacity": "~40,000+ parking spaces across all on-airport facilities",
-    "paymentMethods": "Major credit cards, NTTA TollTag (express/remote), DFW Airport app. NO cash at Express or Remote lots. Terminal garages accept cash and credit.",
+    "paymentMethods": "Contactless only: major credit cards, or an NTTA TollTag with a credit card on file. No cash in the terminal garages or Express lots.",
     "parkingPhone": "(972) 973-3112",
     "parkingEmail": "finparkingrev@dfwairport.com",
     "garageServiceAreas": "Terminal A Garage → Terminal A. Terminal B Garage → Terminal B. Terminal C Garage → Terminal C. Terminal D Garage → Terminal D. Terminal E Garage → Terminal E. Express North → all terminals via shuttle. Express South → all terminals via shuttle. Remote North → Terminals B, C, D via shuttle. Remote South → Terminals A, E via shuttle."
@@ -260,7 +299,7 @@
       "freeCancellation": true,
       "notes": "On-demand shuttle is a strong advantage — no fixed schedule to worry about. Covered parking protects from Texas sun and hail. Loyalty rewards program available.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Spot Premium (DFW)",
@@ -276,7 +315,7 @@
       "freeCancellation": true,
       "notes": "Best off-site option for frequent travelers who want covered parking + priority shuttle. Higher rate justified by priority service and covered spots.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Spot South (DFW)",
@@ -292,7 +331,7 @@
       "freeCancellation": true,
       "notes": "Best option for travelers approaching from the south (Fort Worth, Arlington). On-demand shuttle is reliable. Same quality as North location.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Ausby Airport Parking (DFW)",
@@ -308,7 +347,7 @@
       "freeCancellation": true,
       "notes": "WARNING: Shuttle only runs free 10 AM - 9:30 PM. After-hours pickup costs $25 extra. Not ideal for early morning or late night flights unless you factor in the after-hours fee. Budget rate is attractive for daytime travelers.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Days Inn by Wyndham DFW Airport North (Parking)",
@@ -324,7 +363,7 @@
       "freeCancellation": true,
       "notes": "Budget hotel parking option. Confirm current shuttle schedule before booking — hours may vary. Good option for park-sleep-fly packages.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Red Roof Inn Dallas DFW Airport North (Parking)",
@@ -340,10 +379,10 @@
       "freeCancellation": true,
       "notes": "Budget option near north DFW entrance. 24/7 front desk is helpful for late arrivals. Confirm shuttle hours before booking.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 160,
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Clarion Inn & Suites North",
@@ -359,9 +398,9 @@
       "freeCancellation": true,
       "notes": "Mid-range off-site option with hotel-quality security. Good for park-sleep-fly packages. Confirm shuttle schedule before booking.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 155
     },
     {
@@ -383,21 +422,21 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 70). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     }
   ],
   "shuttleInfo": "On-airport: FREE Skylink connects all terminals airside every 2 minutes, 24/7. Rental Car Shuttle runs every 10-15 minutes 24/7 from lower level of all terminals. Remote parking shuttle every 15-20 minutes 24/7. Express parking has on-demand 24/7 shuttle. Off-site: The Parking Spot offers 24/7 on-demand shuttle. Ausby shuttle runs 10 AM-9:30 PM (after-hours $25 fee). Hotel lots have scheduled shuttle service — verify hours before booking. CRITICAL: Some off-site lots charge extra for after-hours shuttle — confirm before booking for early/late flights.",
-  "distanceFromCity": "20 miles northwest of downtown Dallas. 25 miles northeast of downtown Fort Worth. DFW sits almost exactly between the two cities. 30-55 minutes to either downtown by car depending on traffic. ~50 minutes by DART Orange Line to downtown Dallas ($3). ~50 minutes by TEXRail to downtown Fort Worth ($2.50).",
+  "distanceFromCity": "20 miles northwest of downtown Dallas. 25 miles northeast of downtown Fort Worth. DFW sits almost exactly between the two cities. 30-55 minutes to either downtown by car depending on traffic. ~50 minutes by DART Orange Line to downtown Dallas ($3). ~50 minutes by TEXRail to downtown Fort Worth ($2.00).",
   "keyDistances": {
     "toDowntownDallas": "20 miles, 30-55 min by car, ~50 min by DART Orange Line ($3), $57 flat-rate taxi, $35-50 rideshare",
     "toUptownDallas": "18 miles, 25-45 min by car, $35-50 rideshare",
-    "toDowntownFortWorth": "25 miles, 30-50 min by car, ~50 min by TEXRail ($2.50), $55-65 taxi, $30-45 rideshare",
+    "toDowntownFortWorth": "25 miles, 30-50 min by car, ~50 min by TEXRail ($2.00), $55-65 taxi, $30-45 rideshare",
     "toFortWorthStockyards": "27 miles, 35-55 min by car, $35-50 rideshare",
     "toArlington": "15 miles, 20-35 min by car, $25-40 rideshare (AT&T Stadium, Globe Life Field)",
     "toIrving": "5 miles, 10-15 min by car, $18-30 rideshare (Las Colinas, Toyota Music Factory)",
-    "toGrapevine": "5 miles, 10-15 min by car, ~7 min by TEXRail ($2.50), $15-25 rideshare (Grapevine Mills, historic downtown)",
+    "toGrapevine": "5 miles, 10-15 min by car, ~7 min by TEXRail ($2.00), $15-25 rideshare (Grapevine Mills, historic downtown)",
     "toPlano": "30 miles, 30-45 min by car, DART Silver Line available, $40-60 rideshare",
     "toFrisco": "35 miles, 35-50 min by car, $45-65 rideshare",
     "toDenton": "35 miles, 40-55 min by car",
@@ -408,23 +447,23 @@
     "toAustin": "195 miles, 3-3.5 hours by car",
     "toHouston": "240 miles, 3.5-4 hours by car",
     "toSanAntonio": "275 miles, 4-4.5 hours by car",
-    "competitiveAdvantage": "DFW's DART and TEXRail rail connections provide affordable transit to both Dallas ($3) and Fort Worth ($2.50), though travel times are ~50 minutes. The $57 flat-rate taxi to downtown Dallas is reliable and avoids surge pricing. DFW's central location between Dallas and Fort Worth makes it equidistant to both cities. For Arlington (AT&T Stadium, Rangers), DFW is significantly closer than Dallas Love Field."
+    "competitiveAdvantage": "DFW's DART and TEXRail rail connections provide affordable transit to both Dallas ($3) and Fort Worth ($2.00), though travel times are ~50 minutes. The $57 flat-rate taxi to downtown Dallas is reliable and avoids surge pricing. DFW's central location between Dallas and Fort Worth makes it equidistant to both cities. For Arlington (AT&T Stadium, Rangers), DFW is significantly closer than Dallas Love Field."
   },
   "construction2026": {
     "status": "Massive $12+ billion expansion program underway — the largest infrastructure project in DFW Airport's history.",
     "projects": [
-      "Terminal F ($4 billion) — Brand new 6th terminal. 31 gates total when complete, exclusively American Airlines. Phase 1 (15 gates + new Skylink station) opening May 2027. Built using innovative modular construction — six prefabricated megastructure modules (largest weighing 3,320 tons) moved via self-propelled transporters. Walking connection to Terminal D. Phase 2 expands to 31 gates.",
-      "Terminal A Expansion (~$140M) — 10 gates (5 rebuilt, 5 new) in ~140,000 sq ft. Completion anticipated late 2026.",
-      "Terminal C Renovation ($3 billion) — Major overhaul with 9 new or rebuilt gates and expanded concourse. Phase opening mid-2026.",
+      "Terminal F ($4 billion): Brand new sixth terminal for American Airlines, 31 gates at full build-out. The first phase opens 15 gates in 2027 (10 gates in May 2027 and 5 more by the end of 2027) with a new Skylink station. Built with six prefabricated megastructure modules (largest 3,320 tons) moved by self-propelled transporters. Walking connection to Terminal D in the final layout.",
+      "Terminal A Pier Expansion: 10 gates (5 rebuilt, 5 net new) in about 140,000 sq ft. The first four gates (A10, A11, A13, A15) opened in October 2026, and the full pier is expected to open for the 2026 winter holiday travel season.",
+      "Terminal C Renovation ($3 billion): Multi-year rebuild in three phases. The first phase pier, 9 gates (5 rebuilt, 4 new) in about 115,000 sq ft, opened 8 June 2026; later phases and a rebuilt, larger south parking garage are underway.",
       "Skylink Station for Terminal F ($79 million) — New Skylink station to connect Terminal F to the people mover network. Opening with Terminal F Phase 1 in 2027.",
       "DART Silver Line Station at Terminal B — Opened October 2025. New commuter rail connecting DFW to Plano, Richardson, Addison, Carrollton.",
       "Roadway and infrastructure improvements across the airport campus."
     ],
-    "travelImpact": "Construction is ongoing but airport remains fully operational. Some roadway detours possible. Terminal C travelers may encounter temporary walkway changes. No parking closures expected. Terminal F construction is airside and does not impact current terminal operations.",
+    "travelImpact": "The airport remains fully operational. Express South parking is closed for Terminal F construction (Express North, Remote North and Remote South are open). At Terminal C the south garage (gates C26 to C39) is closed while a larger garage is built; the north and central garages are open. Terminal C check-in and security at C30 are closed during the rebuild (use the C10, C11 or C20 checkpoints), Terminal Link stops once on the lower level near Gate C17, and lower-level ground transportation stops have shifted. Expect detours near terminal entrances.",
     "timeline": {
-      "terminalCPhase": "Mid-2026 (9 new/rebuilt gates)",
-      "terminalAExpansion": "Late 2026 (10 gates)",
-      "terminalFPhase1": "May 2027 (15 gates + Skylink station)",
+      "terminalCPhase": "Opened June 2026 (first phase pier, 9 gates: 5 rebuilt, 4 new); later phases ongoing",
+      "terminalAExpansion": "First 4 gates opened October 2026; all 10 gates expected for the 2026 winter holidays",
+      "terminalFPhase1": "May 2027 (first 10 gates + Skylink station), 5 more gates by end of 2027",
       "terminalFPhase2": "TBD (expanding to 31 total gates)",
       "fullProgram": "Multi-year phased construction through late 2020s"
     }
@@ -435,21 +474,21 @@
       "note": "TSA PreCheck available at all terminal security checkpoints"
     },
     "clear": {
-      "terminals": ["Terminal A", "Terminal D", "Terminal E"],
-      "note": "CLEAR available at select checkpoints. Check DFW website for current locations."
+      "terminals": [
+        "Terminal E"
+      ],
+      "note": "CLEAR is available only in Terminal E (DFW lists checkpoint E18; CLEAR also lists E8 and E16)."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in Terminal D arrivals for international passengers. Mobile Passport Control (MPC) also available."
     },
     "standardWaitTimes": {
-      "average": "15-30 minutes",
-      "peakHours": "5:00-8:00 AM (morning departure banks), 11:00 AM-1:00 PM, 4:00-7:00 PM (evening departure banks)",
-      "tips": "DFW handles enormous volume — allow extra time during peak departure banks, especially in the morning. American Airlines dominates scheduling, so departure waves create concentrated peaks."
+      "tips": "Each checkpoint shows its own wait and the waits at nearby checkpoints, and DFW Fast Pass lets you book a screening time. Check live waits in the DFW Airport app or at dfwairport.com/security."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours for Thanksgiving, Christmas, spring break, State Fair of Texas period"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (DFW holiday guidance)"
     }
   },
   "lounges": {
@@ -483,7 +522,7 @@
     "terminalD": [
       {
         "name": "American Airlines Flagship Lounge",
-        "location": "Terminal D, between gates D21 and D22",
+        "location": "Terminal D, Gate D23",
         "hours": "5:00 AM - 10:00 PM daily",
         "access": "First/Business Class on qualifying long-haul American Airlines and Oneworld flights",
         "amenities": "Premium dining, full-service bar, shower suites, day beds, premium WiFi, workspaces. DFW's most premium lounge experience."
@@ -497,33 +536,86 @@
       },
       {
         "name": "Capital One Lounge",
-        "location": "Terminal D",
+        "location": "Terminal D, near Gate D22",
         "hours": "5:30 AM - 10:00 PM daily",
         "access": "Capital One Venture X cardholders (free + 2 guests). All other travelers: $65 per person with same-day boarding pass, up to 3 hours before departure.",
         "amenities": "Premium dining, craft cocktails, espresso bar, shower suites, wellness room, multi-faith prayer room, premium WiFi. Often cited as the best overall lounge experience at DFW."
       },
       {
         "name": "American Express Centurion Lounge",
-        "location": "Terminal D",
+        "location": "Terminal D, near Gate D12",
         "hours": "5:00 AM - 10:00 PM daily",
         "access": "Amex Platinum, Centurion, Business Platinum cardholders. Additional guests $50/person ($30 for children 2-17).",
         "amenities": "Premium food, cocktails by local mixologist, full bar, WiFi, shower suites, workspaces, phone rooms."
+      },
+      {
+        "name": "Chase Sapphire Lounge by The Club",
+        "location": "Terminal D, near Gate D25",
+        "access": "Set by the lounge; check its access rules before you go",
+        "amenities": "Chef-driven dining, wellness amenities, family-friendly spaces and areas to work or rest."
+      },
+      {
+        "name": "The Club DFW",
+        "location": "Terminal D, near Gate D27",
+        "access": "Set by the lounge; check its access rules before you go",
+        "amenities": "Several seating areas, shower facilities, dining and work spaces."
+      },
+      {
+        "name": "Plaza Premium First",
+        "location": "Terminal D, near Gate D16",
+        "access": "Set by the lounge; check its access rules before you go",
+        "amenities": "Dining and personal hospitality. Plaza Premium also runs lounges in Terminals D and E."
+      },
+      {
+        "name": "Air France Lounge",
+        "location": "Terminal D, Gate D16",
+        "access": "Set by the airline; check with your airline"
+      },
+      {
+        "name": "British Airways Lounge",
+        "location": "Terminal D, Gate D27",
+        "access": "Set by the airline; check with your airline"
+      },
+      {
+        "name": "Emirates Lounge",
+        "location": "Terminal D, Gate D16",
+        "access": "Set by the airline; check with your airline"
+      },
+      {
+        "name": "Korean Air Lounge",
+        "location": "Terminal D, Gate D16",
+        "access": "Set by the airline; check with your airline"
+      },
+      {
+        "name": "Lufthansa Lounge",
+        "location": "Terminal D, Gate D16",
+        "access": "Set by the airline; check with your airline"
+      },
+      {
+        "name": "Qantas Business Lounge",
+        "location": "Terminal D, Gate D27",
+        "access": "Set by the airline; check with your airline"
       }
     ],
     "terminalE": [
       {
         "name": "American Airlines Admirals Club",
-        "location": "Terminal E, satellite mezzanine",
+        "location": "Terminal E, Gate E22",
         "hours": "5:30 AM - 9:00 PM daily",
         "access": "Admirals Club membership, Oneworld Emerald/Sapphire, AAdvantage Executive Platinum/Platinum Pro, Citi/AAdvantage Executive card",
         "amenities": "Complimentary food, drinks, bar, WiFi, workspaces."
       },
       {
         "name": "Delta Sky Club",
-        "location": "Terminal E",
+        "location": "Terminal E, Gate E10",
         "hours": "5:00 AM - 9:00 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
         "amenities": "Full-service bar, shower facilities, food, WiFi, workspaces."
+      },
+      {
+        "name": "United Club",
+        "location": "Terminal E, Gate E6",
+        "access": "Set by the airline; check with your airline"
       }
     ],
     "other": [
@@ -535,70 +627,62 @@
       },
       {
         "name": "Minute Suites",
-        "location": "Terminal D (near gate D23)",
+        "location": "Terminals A and D",
         "access": "Open to all — paid walk-in or Priority Pass",
         "amenities": "Private suites with daybed, workstation, TV. Bookable by the hour. Shower suites available."
       }
     ]
   },
   "wifi": {
-    "networkName": "DFW WiFi",
+    "networkName": "DFW Public 5G Wi-Fi or DFW Public 6E Wi-Fi",
     "cost": "Free",
     "coverage": "All terminals, concourses, and common areas"
   },
   "evCharging": {
     "terminalA": {
-      "chargers": "Available",
-      "location": "Terminal A garage, one-hour parking area",
+      "chargers": "12",
+      "location": "Terminal A garage, one-hour parking areas on the 3rd level at A10, A20 and A35",
       "type": "Level 2"
     },
     "terminalD": {
-      "chargers": 4,
       "location": "Terminal D valet area",
-      "type": "Tesla Destination Charger (8kW max)",
-      "cost": "Free for parked vehicles",
-      "note": "Tesla-specific connectors. 24/7 availability."
+      "cost": "Complimentary charging for Terminal Valet customers"
     },
     "terminalE": {
-      "chargers": "Available",
-      "location": "Terminal E garage, one-hour parking area",
+      "chargers": "8",
+      "location": "Terminal E garage, one-hour parking areas on the 3rd level at E16 and E35",
       "type": "Level 2"
     },
-    "totalPorts": "Limited EV charging — available in Terminals A, D, E",
-    "note": "DFW's EV charging infrastructure is limited compared to some major airports. Tesla Destination Chargers at Terminal D. Check dfwairport.com/park/evchargers/ for current availability. Dallas-Fort Worth area has extensive ChargePoint, Blink, and Tesla Supercharger networks nearby."
+    "totalPorts": "20 Level 2 chargers in Terminals A and E, plus valet charging in every terminal",
+    "note": "20 Level 2 chargers (SemaConnect network) sit in the one-hour parking areas on the 3rd level of the Terminal A and E garages. Terminal Valet customers in every terminal can have their car charged as a complimentary service.",
+    "source": "https://www.dfwairport.com/park/evchargers/"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT widely available on-site at DFW. Check terminal concierge services for options.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Dallas, Uptown, Fort Worth" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Dallas locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Dallas, Fort Worth" }
-    ]
+    "onSite": "No luggage storage service is listed on the DFW Airport website."
   },
   "petFacilities": {
-    "total": "5 pet relief areas — one in each terminal (A, B, C, D, E)",
-    "note": "Each terminal has a designated pet relief area. Check DFW airport maps for exact locations within each terminal. Areas are maintained and accessible 24/7."
+    "total": "10 pet relief areas, 4 inside security and 6 outside security, across all five terminals",
+    "note": "Inside security: A29, B28, D18 and E31. Outside security, by the lower level entry doors (boarding pass and ID needed to re-enter): A8, D15, D29, E2, E38, plus a temporary area in the Terminal C parking garage near C17 during construction. Pets must stay on a leash."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (American Airlines morning departure banks)", "11:00 AM-1:00 PM (midday departures)", "4:00-7:00 PM (evening departure banks)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Thanksgiving week is the single busiest period (DFW is America's busiest airport for Thanksgiving travel). Christmas/New Year, spring break (March), State Fair of Texas (late September-October), and major Cowboys/Rangers/Mavericks events also create significant spikes. Summer (June-August) is consistently busy.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours for Thanksgiving and Christmas travel"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (DFW holiday guidance)"
     }
   },
   "weatherPatterns": {
     "climate": "Humid subtropical climate. Hot summers (June-September), mild winters, unpredictable spring weather. North Texas sits at the intersection of multiple weather systems — sometimes called 'Tornado Alley.'",
-    "commonDisruptions": "Ice storms (December-February) are the #1 disruption risk — even light ice accumulation can shut down the airport for hours or days as deicing capacity is overwhelmed. Severe thunderstorms with hail and tornadoes (March-June) cause ground stops. Extreme summer heat (100F+) can cause minor delays and affect aircraft performance.",
+    "commonDisruptions": "Ice storms (December-February) are a major disruption risk: even light ice can shut down the airport for hours or days. Severe thunderstorms with hail and tornadoes (March-June) cause ground stops. Extreme summer heat (100F+) can cause minor delays and affect aircraft performance.",
     "bestMonths": "October through November — pleasant temperatures, lower storm risk, past summer heat. March through May are pleasant but tornado/severe storm risk is elevated.",
     "worstMonths": "January-February (ice storm risk), late April-June (severe thunderstorm/tornado season), July-August (extreme heat, afternoon thunderstorms)",
-    "iceStormNote": "North Texas ice storms are DFW's Achilles heel. Unlike northern airports built for winter, DFW has limited deicing infrastructure relative to its size. A major ice storm can ground 1,000+ flights and strand travelers for 2-3 days. Travel insurance strongly recommended for December-February travel. The January 2026 ice event caused widespread multi-day disruptions.",
-    "tornadoNote": "DFW sits in Tornado Alley. Severe thunderstorm watches and tornado warnings are common March through June. The airport has extensive shelter protocols. Ground stops during severe weather typically last 1-3 hours.",
-    "summerHeat": "June-September: temperatures regularly exceed 100F. Afternoon thunderstorms common. Heat can affect aircraft weight limits on shorter runways. Early morning flights are most reliable in summer.",
-    "note": "DFW's weather is the most variable of any major U.S. hub. 'If you don't like the weather, wait 15 minutes' is a local saying. Morning flights are the most reliable year-round."
+    "iceStormNote": "North Texas ice storms are a serious risk for DFW. In the January 23-28, 2026 storm, sleet and snow cut the airport to one runway at one point and led to about 5,859 cancellations at DFW (NWS Fort Worth). Travel insurance strongly recommended for December-February travel.",
+    "tornadoNote": "DFW sits in Tornado Alley. Severe thunderstorm watches and tornado warnings are common March through June. The airport has extensive shelter protocols. Severe weather can bring ground stops.",
+    "summerHeat": "June-September: normal highs are about 96F in July and August, and DFW reaches 100F on about 20 days a year (NOAA 1991-2020 normals). Afternoon thunderstorms are common. Heat can affect aircraft weight limits on shorter runways. Early morning flights are most reliable in summer.",
+    "note": "North Texas weather can change fast. 'If you don't like the weather, wait 15 minutes' is a local saying. Morning flights are the most reliable year-round."
   },
   "parkSleepFly": {
     "description": "Hotel + parking + shuttle packages near DFW. Hotels along SH-114 (Grapevine), SH-183 (Irving/Las Colinas), and SH-360 (Arlington) offer park-sleep-fly packages.",
@@ -637,11 +721,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "book2park.com", "airportparkingreservations.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -659,7 +743,7 @@
     },
     "publicTransit": {
       "dartOrangeLineRoundTrip": { "costPerPersonRoundTrip": "$6.00", "travelTime": "~50 min to downtown Dallas", "note": "$3.00 per ride. Cheapest option for Dallas-bound travelers." },
-      "texRailRoundTrip": { "costPerPersonRoundTrip": "$5.00", "travelTime": "~50 min to downtown Fort Worth", "note": "$2.50 per ride. Best option for Fort Worth-bound travelers." },
+      "texRailRoundTrip": { "costPerPersonRoundTrip": "$4.00", "travelTime": "~50 min to downtown Fort Worth", "note": "$2.00 per ride. Best option for Fort Worth-bound travelers." },
       "rideshareRoundTrip": { "costForCouple": "$70-$100 (round trip to downtown Dallas)", "note": "Cheaper than a week of terminal parking — consider skipping parking entirely for short trips." }
     },
     "keyDifference": "DFW offers excellent value across the board. Remote parking at $10/day is the budget on-airport pick. Express parking at $10-15/day (uncovered/covered) balances cost and convenience. Off-site lots from $4.95/day can save ~$150 vs terminal garages on a 7-day trip. For Dallas or Fort Worth bound travelers, DART ($3) and TEXRail ($2.50) are unbeatable on price — just budget 50 minutes for the trip."
@@ -766,6 +850,64 @@
       "fortWorthStarTelegram": "https://www.star-telegram.com/",
       "nbcDFW": "https://www.nbcdfw.com/",
       "fox4DFW": "https://www.fox4news.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.dfwairport.com/park/terminal/",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://ridetrinitymetro.org/about-texrail/",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.dfwairport.com/explore/plan/airlines/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.dfwairport.com/construction/",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.dfwairport.com/explore/wifi-tech/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.dfwairport.com/explore/terminals/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.dfwairport.com/explore/terminals/pettravel/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.dfwairport.com/explore/lounges/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.dfwairport.com/park/evchargers/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.dfwairport.com/park/cellphonelots/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.dfwairport.com/security/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.dfwairport.com/dfwnewsroom/dfw-airport-prepares-for-thanksgiving-holiday-travel-surge/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.weather.gov/fwd/january2026",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

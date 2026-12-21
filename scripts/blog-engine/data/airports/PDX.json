@@ -1,7 +1,7 @@
 {
   "code": "PDX",
   "fullName": "Portland International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Northeast Portland, Oregon — 12 miles northeast of downtown Portland, just south of the Columbia River in Multnomah County",
     "iataCode": "PDX",
@@ -57,52 +57,46 @@
   "terminals": [
     {
       "name": "Concourse B",
-      "status": "Active — 9 gates (B3-B11). South security checkpoint.",
+      "status": "Active. 9 gates (B3-B11). South security checkpoint.",
       "airlines": [
-        "Alaska Airlines",
-        "Horizon Air",
-        "JetBlue Airways",
-        "American Airlines"
+        "Alaska Airlines"
       ],
       "gates": "B3-B11",
       "notes": "Alaska Airlines and Horizon Air primary concourse. JetBlue and American Airlines also operate here. Accessible via the south security checkpoint. Connected to Concourses D and E via the concourse connector."
     },
     {
       "name": "Concourse C",
-      "status": "Active — 18 gates (C5-C13, C15-C23). Largest concourse. South security checkpoint.",
+      "status": "Active. 18 gates (C5-C13, C15-C23). Largest concourse. South security checkpoint.",
       "airlines": [
         "Alaska Airlines",
-        "Horizon Air",
         "American Airlines",
-        "Allegiant Air",
-        "Contour Airlines",
-        "Frontier Airlines",
-        "Hawaiian Airlines",
-        "JetBlue Airways",
-        "Spirit Airlines",
-        "Sun Country Airlines",
-        "Volaris"
+        "Frontier Airlines"
       ],
       "gates": "C5-C13, C15-C23",
       "notes": "The largest concourse at PDX with 18 gates. Serves Alaska Airlines overflow plus most low-cost and ultra-low-cost carriers. Pet relief area near gates C1/C2. Accessible via south security checkpoint."
     },
     {
       "name": "Concourse D",
-      "status": "Active — 11 gates (D5-D15). North security checkpoint.",
+      "status": "Active. 11 gates (D5-D15). North security checkpoint.",
       "airlines": [
         "Delta Air Lines",
-        "American Airlines",
-        "Icelandair"
+        "Alaska Airlines",
+        "Allegiant Air",
+        "British Airways",
+        "Icelandair",
+        "KLM",
+        "Volaris"
       ],
       "gates": "D5-D15",
       "notes": "Delta Air Lines' primary concourse at PDX. Handles Delta's domestic and international flights (Tokyo-Narita, Amsterdam, London seasonal). Delta Sky Club between gates D5-D7. Escape Lounge near gate D8 (Priority Pass). International arrivals. North security checkpoint open 24/7."
     },
     {
       "name": "Concourse E",
-      "status": "Active — 12 gates (E2-E13). North security checkpoint.",
+      "status": "Active. 12 gates (E2-E13). North security checkpoint.",
       "airlines": [
         "Southwest Airlines",
-        "United Airlines"
+        "United Airlines",
+        "Air Canada"
       ],
       "gates": "E2-E13",
       "notes": "Extended in 2020 with 6 additional gates for Southwest Airlines' relocation from Concourse C. United Airlines also operates here. Accessible via north security checkpoint or concourse connector."
@@ -147,7 +141,7 @@
   "groundTransportation": {
     "maxLightRail": {
       "description": "TriMet MAX Red Line light rail connects PDX directly to downtown Portland, Beaverton, and Hillsboro. Station located at the west end of the terminal building near baggage claim — no shuttle required.",
-      "fare": "$2.80 single trip (adult). $1.40 youth/honored citizen. $5.50 day pass. Contactless payment accepted.",
+      "fare": "$2.80 single trip (adult). $1.40 youth/honored citizen. $5.60 day pass. Contactless payment accepted.",
       "frequency": "Every 15 minutes during peak hours, every 20-30 minutes evenings/weekends",
       "hours": "First train arrives at PDX at 4:43 AM, last train departs PDX at 12:27 AM",
       "accessFromTerminal": "Walk directly from baggage claim to the MAX station at the west end of the terminal — no shuttle needed",
@@ -271,12 +265,13 @@
       "source": "https://www.flypdx.com/Parking"
     },
     "cellPhoneLot": {
-      "name": "Cell Phone Waiting Area",
-      "location": "Off NE Airport Way and NE 82nd Avenue (signed); about a 3-minute drive to the terminal",
+      "name": "Cell Phone Waiting Areas",
+      "location": "Two signed lots off NE Airport Way and NE 82nd Avenue: the main lot on NE Air Cargo Road and an overflow lot off NE Air Cargo Court; about a 3-minute drive to the terminal curb",
       "cost": "FREE",
-      "capacity": 30,
+      "capacity": 35,
       "maxWait": "30 minutes",
-      "rules": "Free for up to 30 minutes; motorists must stay with their vehicles at all times."
+      "rules": "Free for up to 30 minutes; motorists must stay with their vehicles at all times.",
+      "source": "https://www.flypdx.com/Parking"
     },
     "evCharging": {
       "locations": [
@@ -343,7 +338,7 @@
       "freeCancellation": true,
       "notes": "Well-established PDX off-site lot. 24/7 shuttle is reliable. Gated and fenced lot with security cameras. Pre-booking online saves ~$1.50/day.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "AirPark Portland",
@@ -369,9 +364,9 @@
       "phone": "503-257-2559",
       "reslabLocationId": 105,
       "freeCancellation": true,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "taxesFor8Days": 0,
       "paymentMethod": "Pay Online"
     },
@@ -394,7 +389,7 @@
       "freeCancellation": true,
       "notes": "Regular shuttle every 15 minutes. Gated and secure. Convenient location on NE 82nd Avenue near airport.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Holiday Inn Portland Airport",
@@ -420,9 +415,9 @@
       "phone": "503-256-5000",
       "reslabLocationId": 181,
       "freeCancellation": true,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "minimumBookingDays": 4,
       "taxesFor8Days": 0,
       "paymentMethod": "Pay Online"
@@ -446,7 +441,7 @@
       "freeCancellation": true,
       "notes": "Good budget option. Park-sleep-fly packages available if you need a pre-flight hotel stay. Verify shuttle schedule before booking.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Hampton Inn & Suites Portland Airport Parking",
@@ -469,7 +464,7 @@
       "rating": "4.5/5",
       "notes": "Reliable shuttle and well-maintained lot. Hampton Inn quality. Good option for travelers who value a trustworthy brand.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Radisson Portland Airport",
@@ -493,13 +488,12 @@
       "phone": "503-251-2000",
       "reslabLocationId": 478,
       "freeCancellation": true,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "availability": "limited",
       "taxesFor8Days": 0,
-      "paymentMethod": "Pay Online",
-      "rateSpreadPct": 16.39
+      "paymentMethod": "Pay Online"
     }
   ],
   "shuttleInfo": "On-airport: free Economy shuttle every 7-9 minutes 4 AM-midnight and every 15 minutes midnight-4 AM; the Short-Term and Long-Term garages connect to the terminal by skybridge/tunnel (no shuttle). Off-site (Triply): AirPark Portland free 24 hours on demand, picks you up at your car; Radisson Portland Airport 24/7 every 30 min at :15/:45 (reserve a seat by phone within 24 hours of arrival, max 4 passengers); Holiday Inn Portland Airport every 20 min 3-11 AM, on call 11 AM-3 AM, airport pickups on call 24/7.",
@@ -522,21 +516,20 @@
     "competitiveAdvantage": "PDX's MAX Red Line provides cheap ($2.80) direct light rail to downtown Portland in ~38 minutes — no shuttle, no transfer. The station is built directly into the terminal. For travelers staying downtown, the MAX eliminates the need for parking or rideshare entirely. PDX is also uniquely compact — one terminal, four concourses — so ground transportation connections are simpler than at multi-terminal airports."
   },
   "construction2026": {
-    "status": "PDX Next — $2 billion terminal redevelopment program nearing completion. Phase 1 (new main terminal) opened August 2024. Phase 2 completing in 2026.",
+    "status": "PDX Next is complete. The $2.15 billion main terminal reconstruction finished on 30 June 2026, on time and on budget; the new terminal first opened in August 2024. Work now shifts to ongoing improvements such as baggage claim upgrades.",
     "projects": [
       "New Main Terminal (Phase 1, completed August 2024) — Pacific Northwest-inspired architecture with mass timber ceiling, 9-acre large-span roof, doubled ticketing/lobby area, new pre- and post-security concessions featuring local Portland businesses.",
-      "Terminal Expansion Phase 2 (completing early-mid 2026) — North and south expansion of post-security spaces. New concessions, seating areas, and passenger amenities.",
-      "Concourse Connector Restoration — Walkway connecting Concourses B/C to D/E reopened after temporary construction closure.",
-      "New Alaska Lounge (opening 2026) — 13,000+ sq ft lounge with Pacific Northwest design, fireplace, barista station, double the seating of the temporary Express Lounge.",
+      "Terminal Expansion Phase 2: Final phase of the main terminal, adding new exit lanes on the north and south sides, more restrooms including four banks of all-user restrooms, and 27 more local brands. Completed 30 June 2026.",
+      "New Alaska Lounge: About 14,000 sq ft, roughly double the old lounge, with a fireplace, a wooden Mt. Hood mural and barista-made drinks. Opened 4 June 2026.",
       "150-foot Multi-Floor Addition — New structure between Concourses C and D with additional amenities.",
       "Local Business Concessions — Portland-area restaurants and shops integrated throughout the new terminal (e.g., Stumptown Coffee, Portland food scene represented)."
     ],
-    "travelImpact": "Most construction is complete or in final phases. Walking distances between Concourses B/E were temporarily longer during construction but normalizing as Phase 2 wraps up. No parking closures. The new terminal is fully operational.",
+    "travelImpact": "The terminal project is complete (30 June 2026) and the airport is fully operational. New exit lanes on the north and south sides give shorter routes from gates to bags and to people meeting you. Baggage claim upgrades are the next improvements.",
     "timeline": {
       "phase1MainTerminal": "Completed August 2024",
-      "phase2Expansion": "Early-mid 2026 completion",
-      "newAlaskaLounge": "Opening 2026",
-      "fullCompletion": "Summer 2026"
+      "phase2Expansion": "Completed June 2026",
+      "newAlaskaLounge": "Opened June 2026",
+      "fullCompletion": "Completed June 2026"
     }
   },
   "securityAndScreening": {
@@ -560,23 +553,22 @@
     },
     "clear": {
       "terminals": [
-        "Available at PDX"
+        "North Checkpoint (Concourses D and E)",
+        "South Checkpoint (Concourses B and C)"
       ],
-      "note": "CLEAR Plus uses biometric identity verification to expedite the screening process. Can be combined with TSA PreCheck."
+      "note": "CLEAR lanes at the North Checkpoint 4:00 AM to 10:00 PM and the South Checkpoint 4:30 AM to 9:00 PM (Sun, Mon, Thu) or 8:30 PM (other days). CLEAR can be combined with TSA PreCheck."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in the arrivals area for international passengers."
     },
     "standardWaitTimes": {
-      "average": "18 minutes",
-      "peakHours": "5:00-8:00 AM (morning departure rush), 12:00-2:00 PM",
-      "peakWait": "Up to 45 minutes during peak hours",
-      "tips": "PDX is a compact airport — security lines are generally reasonable. Early morning (5-8 AM) is the busiest. TSA PreCheck significantly reduces wait times."
+      "peakHours": "Early morning, and lunchtime at check-in",
+      "tips": "Early morning is the busiest time at PDX; PreCheck lanes are open about 4:00 AM to 4:00 PM at both checkpoints."
     },
     "arrivalRecommendation": {
-      "domestic": "2 hours before departure",
+      "domestic": "2 hours before departure during the busy early morning hours; for other times of day, ask your airline",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during summer peak, Thanksgiving, Christmas, spring break"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA holiday advice)"
     }
   },
   "lounges": {
@@ -598,27 +590,28 @@
     ],
     "concourseBC": [
       {
-        "name": "Alaska Express Lounge (temporary)",
-        "location": "Concourse B",
-        "hours": "Varies",
-        "access": "Alaska Airlines Lounge membership, First Class on qualifying flights, day pass ($65)",
-        "amenities": "Temporary lounge accommodating up to 35 guests. Snacks, beverages, WiFi. Will be replaced by the new 13,000+ sq ft Alaska Lounge opening 2026."
+        "name": "Alaska Lounge",
+        "location": "South Concession Hall, post-security, on the way to Concourses B and C (lounge elevator)",
+        "hours": "See alaskaair.com for current hours",
+        "access": "Alaska Lounge and Lounge+ members, eligible First Class guests, eligible oneworld and partner airline passengers",
+        "amenities": "About 14,000 sq ft with more than 200 seats. Opened June 4, 2026."
       }
     ],
-    "upcoming": [
+    "upcoming": [],
+    "concourseE": [
       {
-        "name": "Alaska Lounge (new, opening 2026)",
-        "location": "Main terminal area",
-        "access": "Alaska Airlines Lounge membership, First Class, day pass ($65)",
-        "amenities": "13,000+ sq ft. Fireplace, Pacific Northwest design, custom signature Loungers, barista station with hand-crafted espresso, local craft beer and West Coast wines, complimentary food, spectacular terminal views. Double the seating of the temporary Express Lounge."
+        "name": "United Club",
+        "location": "Concourse E, post-security",
+        "hours": "Daily 4:30 AM to 7:30 PM",
+        "access": "United Club members and eligible passengers"
       }
     ]
   },
   "wifi": {
     "networkName": "flypdx",
     "cost": "Free",
-    "coverage": "Entire terminal and all concourses",
-    "note": "Connect and accept Terms and Conditions. No time limit."
+    "coverage": "Entire terminal including gates, plus the rental car center and TriMet MAX platform",
+    "note": "Connect to flypdx and accept the Terms and Conditions. No time limit, but devices disconnect after one hour of inactivity and must accept the terms again."
   },
   "evCharging": {
     "shortTermGarage": {
@@ -640,49 +633,44 @@
     },
     "valet": "EV charging stations available (count not stated)",
     "totalPorts": "70 chargers (24 + 10 + 36) plus valet charging",
-    "note": "Verified on flypdx.com 2026-10-14: no time restrictions and no cost beyond regular parking. None of the Triply-bookable off-site lots lists EV charging."
+    "note": "Verified on flypdx.com 2026-10-14: no time restrictions and no cost beyond regular parking. None of the Triply-bookable off-site lots lists EV charging.",
+    "source": "https://www.flypdx.com/Parking"
   },
   "luggageStorage": {
     "onSite": "Luggage storage is NOT available on-site at PDX for security reasons.",
     "offSiteAlternatives": [
       {
         "provider": "Bounce",
-        "rate": "From $5.90/day",
+        "rate": "From $5.90 per bag",
         "locations": "Downtown Portland, Pearl District, Lloyd District"
-      },
-      {
-        "provider": "LuggageHero",
-        "rate": "From $1.49/hour",
-        "locations": "Various Portland locations"
-      },
-      {
-        "provider": "Vertoe",
-        "rate": "From $5.95/day",
-        "locations": "Downtown Portland, Pearl District"
       }
     ]
   },
   "petFacilities": {
-    "total": "2 pet relief areas",
+    "total": "3 pet relief areas",
     "locations": [
       {
         "name": "Landside Pet Relief Area",
-        "location": "Outside the Baggage Claim area (pre-security)",
-        "features": "Artificial grass, fire hydrant, refuse bags, sink, bench, ADA/wheelchair accessible, luggage counter"
+        "location": "Outside the baggage claim level, south side, next to police parking near the MAX Light Rail (pre-security)",
+        "features": "Pet waste bags and receptacles. Animals must be leashed."
       },
       {
         "name": "Airside Pet Relief Area",
-        "location": "Near gates C1/C2 (post-security)",
-        "features": "Artificial grass, decorative rock, refuse bags, sink, bench, ADA/wheelchair accessible, luggage counter"
+        "location": "Just past security for Concourses B and C, in the hallway between Capers and Stumptown Coffee (post-security)",
+        "features": "Artificial grass with a fire hydrant or rock, refuse bags, sink, bench, ADA/wheelchair accessible, luggage counter"
+      },
+      {
+        "name": "Concourse D Pet Relief Area",
+        "location": "Concourse D, across from gate D5 (post-security)",
+        "features": "Artificial grass with a fire hydrant or rock, refuse bags, sink, bench, ADA/wheelchair accessible, luggage counter"
       }
     ],
-    "note": "Both pet relief areas are ADA accessible. Animals must remain on a leash at all times."
+    "note": "Both post-security pet relief areas are ADA accessible. Animals must remain on a leash at all times."
   },
   "peakTravelTimes": {
     "busiestHours": [
-      "5:00-8:00 AM (morning departure rush)",
-      "12:00-2:00 PM",
-      "4:00-7:00 PM (evening arrivals)"
+      "Early morning (busiest at PDX)",
+      "Lunchtime (long check-in lines)"
     ],
     "busiestDays": [
       "Friday",
@@ -695,17 +683,17 @@
     ],
     "seasonalPeak": "June through September is peak season (summer travel to the Pacific Northwest). Thanksgiving week, Christmas/New Year, and spring break (March-April) are also heavy. Rose Festival (June) brings additional regional traffic. Ski season (December-March) increases weekend traffic for Mt. Hood travelers.",
     "arrivalRecommendation": {
-      "domestic": "2 hours before departure",
+      "domestic": "2 hours before departure during the busy early morning hours; for other times of day, ask your airline",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during summer peak and holiday weekends"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA holiday advice)"
     }
   },
   "weatherPatterns": {
-    "climate": "Marine west coast climate. Mild, wet winters and warm, dry summers. Portland averages 36 inches of rain per year, mostly October through May.",
-    "commonDisruptions": "Ice storms are the primary severe disruption risk — freezing rain from cold air funneling through the Columbia River Gorge can shut down PDX for 1-3 days. Winter fog can cause delays and low-visibility approaches. Snow is rare but paralyzing when it occurs (Portland lacks major snow removal infrastructure).",
+    "climate": "Marine west coast climate. Mild, wet winters and warm, dry summers. Portland averages about 37 inches of rain per year (1991-2020 normal), mostly October through May.",
+    "commonDisruptions": "Ice storms are the primary severe disruption risk: freezing rain from cold air funneling through the Columbia River Gorge can shut down PDX. Winter fog can cause delays and low-visibility approaches. Snow is rare but paralyzing when it occurs (Portland lacks major snow removal infrastructure).",
     "bestMonths": "June through September — dry, warm, clear skies. July and August are peak with minimal precipitation and temperatures around 80°F.",
     "worstMonths": "December through February (ice storm risk + persistent rain + occasional snow events)",
-    "iceStormNote": "PDX's biggest weather threat is ice storms caused by cold east winds channeling through the Columbia River Gorge meeting moist Pacific air. These freezing rain events can completely shut down the airport and roads for 1-3 days. Major ice storms occurred in January 2024 and February 2025. Travel insurance strongly recommended for December-February travel.",
+    "iceStormNote": "PDX's biggest weather threat is ice storms caused by cold east winds channeling through the Columbia River Gorge meeting moist Pacific air. These freezing rain events can shut down the airport and roads. Travel insurance strongly recommended for December-February travel.",
     "winterFog": "Dense fog is common October-February, especially in the Willamette Valley. Can cause ground delays and diversions. Morning fog usually burns off by midday.",
     "rainNote": "Portland's reputation for rain is earned — October through May is consistently wet. However, rain rarely causes flight cancellations. Drizzle and overcast skies are the norm, not heavy downpours. Summer (June-September) is remarkably dry and sunny.",
     "note": "Morning flights are the most reliable year-round. Winter travelers should monitor Columbia River Gorge wind conditions — east wind events signal potential freezing rain."
@@ -737,11 +725,11 @@
     ]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "Nov 2 10 AM - Nov 9 2 PM, 2026 (7 nights). On-airport = flypdx.com official calculator for that exact window (verified 2026-10-14). Off-site = live Triply checkout total incl. lot fees (no tax at PDX lots), before Triply service fee.",
@@ -780,7 +768,7 @@
       "maxRedLineRoundTrip": {
         "costPerPersonRoundTrip": "$5.60",
         "travelTime": "38 min to downtown",
-        "note": "$2.80 per ride. Cheapest option for downtown Portland travelers. $5.50 day pass if doing multiple trips."
+        "note": "$2.80 per ride. Cheapest option for downtown Portland travelers. $5.60 day pass if doing multiple trips."
       },
       "rideshareRoundTrip": {
         "costForCouple": "$40-$70 (UberX downtown round trip)",
@@ -882,6 +870,64 @@
       "opb": "https://www.opb.org/",
       "kgw": "https://www.kgw.com/",
       "koin": "https://www.koin.com/"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://trimet.org/fares/",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.flypdx.com/Flights",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://www.flypdx.com/Parking",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.flypdx.com/Newsroom/we-made-it-pdx-our-journey-to-create-the-local-est-airport-yet-is-complete",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.flypdx.com/freewifi",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.flypdx.com/Contact",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.flypdx.com/Contact",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.flypdx.com/Shops-Dining",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flypdx.com/Parking",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flypdx.com/Parking",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.flypdx.com/TravelTips",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.flypdx.com/TravelTips",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00024229&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

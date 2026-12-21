@@ -1,7 +1,7 @@
 {
   "code": "SEA",
   "fullName": "Seattle-Tacoma International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "City of SeaTac, Washington — 14 miles south of downtown Seattle and 20 miles north of Tacoma",
     "iataCode": "SEA",
@@ -38,43 +38,88 @@
   "terminals": [
     {
       "name": "Concourse A",
-      "status": "Active — 14 gates. Delta Air Lines hub operations and SkyTeam partners.",
-      "airlines": ["Delta Air Lines", "Delta Connection", "Air France", "Korean Air", "Virgin Atlantic"],
+      "status": "Active. 14 gates. Delta Air Lines hub operations.",
+      "airlines": [
+        "Delta Air Lines",
+        "WestJet"
+      ],
       "gates": "A1-A14",
       "notes": "Delta Air Lines' primary concourse at SEA. New Delta Sky Club in Concourse A opened 2025 as part of a concourse expansion. South Satellite is accessible via underground train from Concourse A."
     },
     {
       "name": "Concourse B",
-      "status": "Active — 15 gates. Mix of domestic carriers.",
-      "airlines": ["Southwest Airlines", "Spirit Airlines", "Sun Country Airlines", "Frontier Airlines", "JetBlue Airways"],
+      "status": "Active. 15 gates. Mix of domestic carriers.",
+      "airlines": [
+        "Delta Air Lines",
+        "Frontier Airlines",
+        "Southwest Airlines",
+        "United Airlines",
+        "WestJet"
+      ],
       "gates": "B1-B15",
       "notes": "Home to the American Express Centurion Lounge (opposite Gate B3). Primarily serves low-cost and domestic carriers."
     },
     {
       "name": "Concourse C",
-      "status": "Active — 20 gates. Alaska Airlines hub. Major expansion completing 2026.",
-      "airlines": ["Alaska Airlines", "Horizon Air"],
+      "status": "Active. 20 gates. Alaska Airlines hub. C Concourse expansion opened 11 June 2026.",
+      "airlines": [
+        "Alaska Airlines"
+      ],
       "gates": "C2-C20",
-      "notes": "Alaska Airlines' primary concourse. Major C Concourse expansion (Turner Construction, $260M) completing Q2 2026 — adds 10+ restaurants, new retail, artwork, and an airside observation deck. Alaska Lounge located in Concourse C."
+      "notes": "Alaska Airlines' primary concourse. The rebuilt C Concourse opened 11 June 2026 with new restaurants and shops, a larger Alaska Lounge and the Lookout at C observation deck. Alaska Lounge located in Concourse C."
     },
     {
       "name": "Concourse D",
-      "status": "Active — 12 gates. Shared by Alaska Airlines, American Airlines, and United Airlines.",
-      "airlines": ["Alaska Airlines", "American Airlines", "United Airlines", "Condor", "Icelandair"],
+      "status": "Active. 12 gates. Alaska Airlines and American Airlines.",
+      "airlines": [
+        "Alaska Airlines",
+        "American Airlines"
+      ],
       "gates": "D1-D12",
       "notes": "Alaska Lounge located in Concourse D. Serves a mix of domestic legacy carriers and European international flights."
     },
     {
       "name": "North Satellite (N Gates)",
-      "status": "Active — 16 gates. Alaska Airlines overflow and international flights.",
-      "airlines": ["Alaska Airlines", "Hawaiian Airlines", "Cathay Pacific", "EVA Air", "Hainan Airlines"],
+      "status": "Active. 16 gates. Alaska Airlines.",
+      "airlines": [
+        "Alaska Airlines"
+      ],
       "gates": "N1-N16",
       "notes": "Accessible via underground train from the main terminal. Alaska Lounge located in North Satellite. Handles overflow Alaska flights and select international carriers."
     },
     {
       "name": "South Satellite (S Gates)",
-      "status": "Active — 12 gates. International flights and Delta operations.",
-      "airlines": ["Delta Air Lines", "British Airways", "Emirates", "Lufthansa", "Singapore Airlines", "Japan Airlines", "ANA (All Nippon Airways)"],
+      "status": "Active. 12 gates. Most international airlines.",
+      "airlines": [
+        "Aer Lingus",
+        "Aeromexico",
+        "Air Canada",
+        "Air France",
+        "ANA",
+        "Asiana Airlines",
+        "British Airways",
+        "Cathay Pacific",
+        "China Airlines",
+        "Condor",
+        "Emirates",
+        "EVA Air",
+        "Finnair",
+        "Hainan Airlines",
+        "Hawaiian Airlines",
+        "Icelandair",
+        "Japan Airlines",
+        "JetBlue",
+        "Korean Air",
+        "Lufthansa",
+        "Philippine Airlines",
+        "Qatar Airways",
+        "Scandinavian Airlines",
+        "Singapore Airlines",
+        "STARLUX Airlines",
+        "Turkish Airlines",
+        "Virgin Atlantic",
+        "Volaris"
+      ],
       "gates": "S1-S12",
       "notes": "Primary international departure area. Accessible via underground train from Concourse A. Handles most long-haul international flights including Emirates A380 service."
     }
@@ -89,7 +134,7 @@
       "stationName": "SeaTac/Airport Station",
       "operator": "Sound Transit",
       "lines": ["1 Line (formerly Central Link)"],
-      "fare": "$3.00 adult one-way to downtown Seattle. Fares range $2.25-$3.50 depending on distance. Payment: ORCA card, ORCA app, contactless tap.",
+      "fare": "$3.00 adult one-way, a flat fare to any Link station. Payment: ORCA card, contactless bank card tap, or station ticket machines.",
       "hours": "Mon-Sat 5:00 AM - 1:00 AM, Sun/holidays 6:00 AM - midnight",
       "frequency": "Every 8-15 minutes depending on time of day",
       "accessFromTerminal": "Follow signs from baggage claim to the Link Light Rail station via the skybridge on the mezzanine level (4th floor of parking garage)",
@@ -152,31 +197,35 @@
       "pickup": "3rd floor of the parking garage"
     }
   },
-  "parkingRates": "On-airport (rates include taxes and fees): General Parking $8/hr, $37/day, $222/week. Reserved Parking (Floor 4, reservation only; expanding to Level 5) $47/day ($329 for 7 days). Cell Phone Lot FREE. Off-site: from ~$9/day (Motel 6) to ~$19/day (Seattle Airport Marriott), the lots Triply sells. EV charging FREE in garage (94 stalls).",
+  "parkingRates": "On-airport (rates include taxes and fees): General Parking $8/hr, $37/day, $222/week. Reserved Parking (Level 4 all rows and Level 5 rows N-W, reservation only, 1,871 stalls) $47 per 24 hours ($329 for 7 days). From January 1, 2027 (Port of Seattle): General Parking $9/hr, $42/day, $273/week; Reserved Parking $52 per 24 hours. Cell Phone Lot FREE. Off-site: from ~$9/day (Motel 6) to ~$19/day (Seattle Airport Marriott), the lots Triply sells. EV charging FREE in garage (94 stalls).",
   "onAirportParking": {
     "generalParking": {
-      "name": "General Parking (Floors 1-3, 5-8)",
+      "name": "General Parking (Levels 1-3 and 6-8; Level 5 rows A-M)",
       "rate": "$8.00 per hour",
       "dailyMax": 37,
       "weeklyRate": 222,
+      "rates2027": { "from": "2027-01-01", "hourly": 9, "dailyMax": 42, "weeklyRate": 273, "source": "https://www.portseattle.org/sea/parking/parking-information" },
       "serves": "All concourses — connected to terminal via skybridge",
-      "features": "SEA's main parking garage is one of the largest under one roof in North America, with more than 11,000 spaces across 8 floors. Floors 1-3 and 5-8 are General Parking. Skybridge connects directly to the main terminal. Free EV charging on Floor 7 (64 stalls). Over-height vehicles (over 6'10\") use a separate 78-stall outdoor lot.",
+      "features": "SEA's main parking garage is one of the largest under one roof in North America, with more than 11,000 spaces across 8 floors. Levels 1-3 and 6-8, plus Level 5 rows A-M, are General Parking. Skybridge connects directly to the main terminal. Free EV charging on Floor 7 (64 stalls). Over-height vehicles (over 6'10\") use a separate 78-stall outdoor lot.",
       "preBookingUrl": "https://www.portseattle.org/sea-tac/parking"
     },
     "reservedParking": {
-      "name": "Reserved Parking (Floor 4)",
+      "name": "Reserved Parking (Level 4 all rows, Level 5 rows N-W)",
       "rate": "$47 per 24-hour day (overstay $10/hour up to the daily maximum)",
       "weeklyRate": 329,
+      "rates2027": { "from": "2027-01-01", "daily": 52, "overstayHourly": 12, "source": "https://www.portseattle.org/sea/parking/parking-information" },
       "serves": "All concourses — premium reserved spaces on Floor 4",
-      "features": "Formerly called Terminal Direct. Drive-up parking discontinued March 2024 — reservation required through the Port's ReserveSEA site, at least 6 hours before entry and up to 120 days ahead (QR code entry). Expands to Level 5 from 13 Oct 2026. Guaranteed space on Floor 4 closest to terminal skybridge. Best for short trips where convenience matters.",
+      "features": "Formerly called Terminal Direct. Drive-up parking discontinued March 2024 — reservation required through the Port's ReserveSEA site, at least 6 hours before entry and up to 120 days ahead (QR code entry). Level 5 rows N-W added 641 stalls, 1,871 reserved stalls in total (Port of Seattle, 13 Nov 2026). Guaranteed space on Floor 4 closest to terminal skybridge. Best for short trips where convenience matters.",
       "preBookingUrl": "https://www.portseattle.org/sea-tac/parking",
       "note": "Must be pre-booked online. No drive-up availability for Floor 4."
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lot",
-      "location": "Off Airport Expressway, south of the terminal",
+      "location": "2623 S. 170th Street, SeaTac, directly across from the S. 170th Street exit of the Airport Expressway",
       "cost": "FREE",
-      "rules": "For passenger pickup only. Driver must remain with vehicle. 30-minute maximum stay. Monitor flight status before heading to arrivals."
+      "rules": "Only for waiting for arriving passengers. Drivers must stay with their vehicles. 20-minute maximum. No taxi, rideshare or commercial use. Unauthorized vehicles are towed 24 hours a day at the owner's expense.",
+      "timeLimit": "20 minutes",
+      "source": "https://www.portseattle.org/places/sea-tac-airport-cell-phone-lot"
     },
     "evCharging": {
       "locations": [
@@ -207,7 +256,7 @@
       "freeCancellation": true,
       "notes": "Closest off-site lot. 50+ years in business. 3-minute shuttle is fastest of all off-site options. Early booking saves up to 30%.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "WallyPark Premier Garage",
@@ -224,7 +273,7 @@
       "freeCancellation": true,
       "notes": "Best covered off-site option. Premium amenities (WiFi, coffee, water). Text-for-shuttle return service is convenient.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "WallyPark Outdoor Self Park",
@@ -240,7 +289,7 @@
       "freeCancellation": true,
       "notes": "Same great shuttle and amenities as WallyPark Premier but uncovered and cheaper. Good value for budget-conscious travelers.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "MasterPark Lot A",
@@ -258,7 +307,7 @@
       "freeCancellation": true,
       "notes": "38+ years in business. EV charging available. Rewards program for frequent parkers. Largest shuttle fleet at SEA.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "MasterPark Garage",
@@ -276,7 +325,7 @@
       "freeCancellation": true,
       "notes": "Covered garage option from MasterPark. Valet available. Good for travelers concerned about Seattle rain.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Jiffy Airport Parking",
@@ -294,7 +343,7 @@
       "weeklyRate": 69.95,
       "notes": "Good budget option with 24/7 shuttle and car-side pickup. Weekly rate ($69.95) is competitive for longer trips.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "ShuttlePark2",
@@ -312,7 +361,7 @@
       "weeklyRate": 80.00,
       "notes": "Convenient self-park and lock — no waiting for valet. Pre-pay online for best rates. Shuttle drops at garage level for easy terminal access.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Ajax Parking R Us",
@@ -328,7 +377,7 @@
       "freeCancellation": true,
       "notes": "Competitive budget option. Online pre-booking recommended for best rates.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Motel 6",
@@ -347,16 +396,16 @@
       "phone": "(206) 248-9000",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 176
     },
     {
       "name": "Fox Parking SeaTac",
       "slug": "fox-parking-seatac",
-      "dailyRate": 15.1,
-      "reservationRate": 15.1,
+      "dailyRate": 12.97,
+      "reservationRate": 12.97,
       "amenities": [
         "24/7 Front Desk",
         "Valet"
@@ -368,17 +417,17 @@
       "phone": "206 589-7526",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
-      "rateSpreadPct": 24.63,
+      "rateVerified": "2026-12-14",
+      
       "reslabLocationId": 563
     },
     {
       "name": "Evods Parking at Spark by Hilton SEA-TAC Airport",
       "slug": "evods-parking-at-spark-by-hilton-sea-tac-airport",
-      "dailyRate": 31.49,
-      "reservationRate": 31.49,
+      "dailyRate": 26.24,
+      "reservationRate": 26.24,
       "amenities": [
         "Valet",
         "Covered/Garage",
@@ -393,10 +442,10 @@
       "phone": "(800) 273-1163",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
-      "rateSpreadPct": 27.54,
+      "rateVerified": "2026-12-14",
+      
       "reslabLocationId": 470
     },
     {
@@ -415,9 +464,9 @@
       "phone": "206-241-2000",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 462
     }
   ],
@@ -441,10 +490,10 @@
     "competitiveAdvantage": "SEA's Link Light Rail provides cheap ($3.00) direct transit to downtown Seattle in ~38 minutes, avoiding notoriously bad I-5 traffic. During rush hour, the train is often faster than driving. For Eastside destinations (Bellevue, Redmond, Kirkland), rideshare or rental car is the only practical option until East Link opens."
   },
   "construction2026": {
-    "status": "Massive Sustainable Airport Master Plan (SAMP) underway — FAA issued FONSI/ROD approval September 2025 for near-term projects.",
+    "status": "Sustainable Airport Master Plan (SAMP) near-term projects, including a second 19-gate terminal, were approved by the FAA in September 2025. The Port expects the state Final EIS in early January 2027, and each project still needs Port Commission approval before work starts.",
     "projects": [
-      "C Concourse Expansion ($260M, Turner Construction) — 10+ new restaurants, new retail, artwork, and airside observation deck. Substantial completion Q2 2026.",
-      "SEA Gateway Project — Roadway and terminal frontage improvements. Completion 2026. Improved traffic flow for arrivals and departures.",
+      "C Concourse Expansion: $399 million rebuild by Turner Construction that added four floors (81,000 to 229,500 sq ft), new restaurants and shops, an Alaska Airlines Lounge of more than 41,000 sq ft and the glass-enclosed Lookout at C observation deck. Opened 11 June 2026.",
+      "SEA Gateway Project: $546 million renovation of the north end of the main terminal with Alaska Airlines, adding new check-in and automated bag drop, an expanded Checkpoint 6 and upgraded baggage claim. Completed January 2026.",
       "New Second Terminal (19 gates) — FAA-approved. 575,000 sq ft, three-level terminal with skybridge and 1,350-space garage. Target capacity: 56M passengers by 2032.",
       "Ground Transportation Center — New consolidated facility for buses, shuttles, and transit connections. Part of SAMP near-term projects.",
       "Off-Site Cargo Facilities — Modernized cargo operations to replace aging facilities.",
@@ -452,10 +501,10 @@
       "Fuel Facility Expansion — Upgraded fuel storage and distribution infrastructure.",
       "Delta Sky Club Concourse A — New second Sky Club location opened 2025 as part of Concourse A expansion."
     ],
-    "travelImpact": "C Concourse expansion and roadway improvements targeting completion ahead of 2026 FIFA World Cup matches in Seattle. Some construction zones may cause temporary detours. Parking garage remains fully operational.",
+    "travelImpact": "Roadway Improvements added two lanes, one straight to the parking garage and one for shuttles and rideshares to Floor 3 (done by August 2026). As of 25 November 2026 all yellow garage elevators are closed for refurbishment and other garage elevators close at times. Overnight closures around the C Concourse entry run through 22 December 2026, and S Concourse construction starts 1 February 2027, with no lounges or sit-down restaurants on S during the work.",
     "timeline": {
-      "cConcourseExpansion": "Q2 2026 completion",
-      "seaGatewayProject": "2026 completion",
+      "cConcourseExpansion": "Opened June 2026",
+      "seaGatewayProject": "Completed January 2026",
       "secondTerminal": "Under construction by 2032",
       "groundTransportationCenter": "Part of SAMP near-term projects",
       "fullSAMPBuildOut": "Projects through 2032"
@@ -464,49 +513,56 @@
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["Main Terminal (all checkpoints)"],
-      "note": "TSA PreCheck available at all central terminal security checkpoints"
+      "note": "TSA PreCheck lanes at Checkpoints 1, 3, 5 and 6 (not 2 or 4). Checkpoint 3 PreCheck runs 4:00 AM to 8:00 PM; Checkpoint 5 (4:00 AM to 8:00 PM) is PreCheck and service members only."
     },
     "clear": {
       "terminals": ["Main Terminal"],
-      "note": "CLEAR available at the main security checkpoint"
+      "note": "CLEAR lanes at Checkpoint 1 (4:00 AM to 8:00 PM) and Checkpoint 6 (4:00 AM to 10:00 PM). CLEAR does not give PreCheck screening on its own."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in the international arrivals area. Mobile Passport Control (MPC) also available."
     },
     "standardWaitTimes": {
-      "average": "15-30 minutes",
-      "peakHours": "5:00-8:00 AM (morning departure banks), 12:00-2:00 PM, 4:00-6:00 PM",
+      "peakHours": "Mornings; lines go down considerably after 11:00 AM (Port of Seattle)",
       "tips": "SEA has centralized security checkpoints between check-in and the concourses. Once through security, you can access all concourses (A, B, C, D) airside. North and South Satellites require underground train after security."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours for Thanksgiving, Christmas, spring break, and summer weekends"
+      "holidays": "Be in the terminal 2 hours before a domestic flight and 3 hours before an international flight (Port of Seattle)"
     }
   },
   "lounges": {
     "concourseA": [
       {
         "name": "Delta Sky Club (Concourse A)",
-        "location": "Concourse A",
+        "location": "Concourse A, near Gate A1",
         "hours": "4:30 AM - 11:00 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
-        "amenities": "Full-service bar, Pacific Northwest-inspired food, shower facilities, WiFi, workspaces. Newest Sky Club at SEA, opened 2025."
+        "amenities": "Full-service bar, Pacific Northwest-inspired food, shower facilities, WiFi, workspaces."
+      },
+      {
+        "name": "Delta Sky Club (near Gate A11)",
+        "location": "Concourse A, near Gate A11",
+        "amenities": "Delta's second Sky Club at SEA. The Delta One Lounge is on its upper level."
+      },
+      {
+        "name": "Delta One Lounge",
+        "location": "Concourse A, near Gate A11, upper level of the Sky Club",
+        "amenities": "Open-air terrace with views of Mount Rainier."
+      },
+      {
+        "name": "United Club",
+        "location": "Concourse A, near Gate A9"
       }
     ],
     "concourseB": [
-      {
-        "name": "American Express Centurion Lounge",
-        "location": "Concourse B, opposite Gate B3",
-        "hours": "5:00 AM - 9:00 PM daily",
-        "access": "Amex Platinum, Centurion, Business Platinum cardholders",
-        "amenities": "Premium food, cocktails by local mixologist, full bar, WiFi, shower suites, workspaces, phone rooms. Pacific Northwest-themed design."
-      }
+      
     ],
     "concourseC": [
       {
         "name": "Alaska Lounge (Concourse C)",
-        "location": "Concourse C",
+        "location": "Concourse C, near Gate C16A",
         "hours": "4:30 AM - 11:30 PM daily",
         "access": "Alaska Lounge membership, Alaska Airlines First Class, MVP Gold 75K, Oneworld Emerald/Sapphire, day pass purchase",
         "amenities": "Pacific Northwest food and drinks, Alaskan beer and wine, WiFi, workspaces, views of the airfield."
@@ -524,38 +580,46 @@
     "northSatellite": [
       {
         "name": "Alaska Lounge (North Satellite)",
-        "location": "North Satellite Terminal",
+        "location": "N Concourse, mezzanine level above Gate N15",
         "hours": "5:00 AM - 10:00 PM daily",
         "access": "Alaska Lounge membership, Alaska Airlines First Class, MVP Gold 75K, Oneworld Emerald/Sapphire, day pass purchase",
         "amenities": "Pacific Northwest food and drinks, Alaskan beer and wine, WiFi, workspaces. Quieter lounge option compared to main terminal locations."
       }
     ],
     "southSatellite": [
-      {
-        "name": "Delta Sky Club (South Satellite)",
-        "location": "South Satellite, near Gate S8",
-        "hours": "5:00 AM - 10:45 PM daily",
-        "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
-        "amenities": "Full-service bar, food, shower facilities, WiFi, workspaces, runway views."
-      }
+      
     ],
     "other": [
       {
-        "name": "The Club at SEA",
-        "location": "Concourse A, near Gate A11",
+        "name": "The Club at SEA (A Concourse)",
+        "location": "Concourse A, near Gate A12",
         "access": "Priority Pass, day pass purchase ($50)",
         "amenities": "Food, drinks, WiFi, workspaces. Third-party lounge accessible to Priority Pass members."
       },
       {
         "name": "USO Center",
-        "location": "Main Terminal, near baggage claim",
+        "location": "Mezzanine level above Checkpoint 4",
         "access": "Active-duty military, reservists, and families. FREE.",
         "amenities": "Refreshments, charging stations, WiFi, TV, rest area."
+      },
+      {
+        "name": "American Express Centurion Lounge",
+        "location": "Central Terminal, mezzanine level above Evergreens, Pallino, Pei Wei and Lucky Louie Fish Shack",
+        "access": "Amex Platinum, Centurion, Business Platinum cardholders"
+      },
+      {
+        "name": "The Club at SEA (S Concourse)",
+        "location": "S Concourse, mezzanine level above Gate S10",
+        "amenities": "Free WiFi, airfield and mountain views, complimentary snacks, drinks and bar service, TV and newspapers. Open 6 AM to midnight daily."
+      },
+      {
+        "name": "British Airways Terraces Lounge",
+        "location": "S Concourse, near Gate S10"
       }
     ]
   },
   "wifi": {
-    "networkName": "SEA Free WiFi",
+    "networkName": "SEA-FREE-WIFI",
     "cost": "Free",
     "coverage": "All concourses, satellites, and terminal areas"
   },
@@ -563,43 +627,40 @@
     "mainGarage": {
       "chargers": 94,
       "location": "Floor 7 (General Parking, rows E and F: 64) and Floor 4 (Reserved Parking: 30)",
-      "type": "ChargePoint Level 2",
       "cost": "FREE (included with paid parking)"
     },
     "totalPorts": "94 EV charging stalls",
-    "note": "SEA leads all North American airports in free EV charging. All 94 Level 2 stalls are free for garage parkers — included in the daily parking rate. First-come, first-served, not reservable."
+    "source": "https://www.portseattle.org/sea/parking/parking-information"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at SEA Airport.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Seattle, Pioneer Square, Capitol Hill" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Seattle locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Downtown Seattle, Pike Place area" }
-    ]
+    "onSite": "Smarte Carte offers walk-up bag storage on the Baggage Claim level between Carousels 9 and 10. Open 7 AM to 10 PM daily, closed 11:30 AM to 12 PM and 6 PM to 6:30 PM. No reservation needed. Phone (206) 248-3645."
   },
   "petFacilities": {
-    "total": "Multiple pet relief areas available inside and outside the terminal",
-    "locations": ["Pre-security: outside the terminal near arrivals curb", "Post-security: indoor pet relief areas in Concourse A, Concourse B, and Concourse D areas"],
+    "total": "10 pet relief areas (6 inside security, 4 outside the terminal)",
+    "locations": ["Outside the terminal (4): door #33 on the Departures Drive and door #26 on the Arrivals Drive (north end, by Alaska Airlines), near door #00/02 past Carousel 1 (south end), and the parking garage first level near the blue elevators", "Inside security (6): near Gate A10, restrooms near C3, restrooms near D1, S and N SEA Underground train stations, and the International Arrivals Facility mezzanine (arriving international passengers only)"],
     "note": "SEA has both indoor and outdoor pet relief areas. Check airport maps or information desks for current locations. Service animals welcome throughout the terminal."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (morning departure banks)", "12:00-2:00 PM", "4:00-7:00 PM (evening departures + I-5 rush hour)"],
+    "busiestHours": [
+      "Mornings (longest waits)",
+      "Lines go down considerably after 11:00 AM"
+    ],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday"],
     "seasonalPeak": "June through September is peak season (Pacific Northwest summer tourism + cruise season at Port of Seattle). Thanksgiving week, Christmas/New Year, and spring break (March-April) also create significant spikes. Summer weekends and Friday afternoons are the busiest times at SEA.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak season and holidays"
+      "holidays": "Be in the terminal 2 hours before a domestic flight and 3 hours before an international flight (Port of Seattle)"
     }
   },
   "weatherPatterns": {
     "climate": "Oceanic/marine climate. Mild year-round but famously overcast and rainy October through April. Dry, pleasant summers June-September.",
-    "commonDisruptions": "Fog is the primary weather disruption, especially in fall and winter. Heavy rain can cause minor delays. Snow and ice are rare but can significantly disrupt operations (happens ~1-2 times per winter). Pacific storm systems can bring high winds November-March.",
+    "commonDisruptions": "Fog is the primary weather disruption, especially in fall and winter. Heavy rain can cause minor delays. Snow and ice are rare but can significantly disrupt operations. Pacific storm systems can bring high winds November-March.",
     "bestMonths": "June through September — dry, sunny, 70-80F. Best weather for travel and least disruptions.",
     "worstMonths": "November through January — shortest days, most rain, occasional fog delays, rare snow/ice events",
-    "fogNote": "Tule fog events can reduce visibility and cause ground stops, especially in late fall and early winter. Morning fog typically burns off by late morning.",
-    "snowNote": "Snow is rare at SEA (averages ~5 inches per year) but when it happens, the region is not well-equipped for de-icing, leading to significant delays and cancellations. 2-3 day disruptions possible during rare snow events.",
+    "fogNote": "Fog events can reduce visibility and cause ground stops, especially in late fall and early winter. Morning fog typically burns off by late morning.",
+    "snowNote": "Snow is rare at SEA (about 6 inches a year, 1991-2020 normal) but when it happens, the region is not well-equipped for de-icing, leading to significant delays and cancellations.",
     "note": "SEA's mild maritime climate means weather disruptions are less frequent than most major airports. The biggest risk is fall/winter fog and the rare snow event. Summer is nearly ideal for air travel."
   },
   "parkSleepFly": {
@@ -631,11 +692,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "airportparkingreservations.com", "parksleepflyhotels.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -659,7 +720,6 @@
     "alaskaAirlinesHub": "SEA is the primary hub for Alaska Airlines, the dominant carrier in the Pacific Northwest. Alaska operates more flights from SEA than any other airline, with connectivity across the West Coast, Hawaii, Mexico, and select international destinations.",
     "deltaInternationalGateway": "Delta Air Lines has rapidly expanded SEA into a major international gateway, particularly for Asia-Pacific routes. Delta operates nonstop flights to Tokyo, Seoul, Shanghai, Osaka, and other Asian destinations from SEA.",
     "largestParkingGarageInNorthAmerica": "SEA's single parking structure, with more than 11,000 spaces, is one of the largest parking garages under one roof in North America.",
-    "freeEVCharging": "SEA leads all North American airports in free EV charging with 94 Level 2 stalls — free for anyone parking in the garage.",
     "linkLightRailAccess": "One of the best airport rail connections in the western U.S. Link Light Rail provides direct, affordable ($3.00) service to downtown Seattle, Capitol Hill, University of Washington, and Northgate every 8-15 minutes.",
     "pacificNorthwestGateway": "SEA is the primary gateway to the Pacific Northwest, serving as the closest major airport to Mount Rainier, Olympic National Park, San Juan Islands, and the Cascade Range. Also the primary airport for Alaska cruise departures from Port of Seattle.",
     "cruisePortProximity": "Port of Seattle cruise terminal (Pier 91) is 16 miles from SEA — the departure point for Alaska cruises on major lines. Over 1 million cruise passengers annually. Link Light Rail + taxi/rideshare from International District is the most affordable route.",
@@ -753,6 +813,64 @@
       "seattleTimes": "https://www.seattletimes.com/",
       "fox13Seattle": "https://www.fox13seattle.com/",
       "king5": "https://www.king5.com/"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://www.soundtransit.org/ride-with-us/how-to-pay/fares",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.portseattle.org/projects/c-concourse-expansion",
+      "checkedOn": "2026-12-15"
+    },
+    "onAirportRates": {
+      "url": "https://www.portseattle.org/sea/parking/parking-information",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.portseattle.org/page/construction-impacts",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.portseattle.org/sea/traveling-with-kids",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.portseattle.org/sea/customer-services-amenities/baggage-services",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.portseattle.org/services-amenities/traveling-pets",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.portseattle.org/services-amenities/airport-lounges",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.portseattle.org/sea/parking/parking-information",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.portseattle.org/places/sea-tac-airport-cell-phone-lot",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.portseattle.org/Security",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.portseattle.org/blog/why-can-checkpoints-sea-be-such-challenge",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00024233&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

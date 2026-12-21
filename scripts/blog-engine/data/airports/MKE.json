@@ -1,7 +1,7 @@
 {
   "code": "MKE",
   "fullName": "Milwaukee Mitchell International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "South side of Milwaukee, Wisconsin — about 5.8 miles south of downtown Milwaukee, between I-41/I-94 and Howell Avenue (WI 38). Renamed from 'General Mitchell International' in February 2019; the FAA and U.S. government still use the old name.",
     "iataCode": "MKE",
@@ -168,7 +168,7 @@
       "lastVerified": "2026-10-16",
       "source": "https://www.mitchellairport.com/parking-transportation/parking",
       "location": "Left side of the ticketing roadway, across from the terminal",
-      "features": "Hours — verify."
+      "features": "Fully insured staff park your car in a secure, covered area; it is waiting in the Valet Parking area when you return, based on the flight information you give."
     },
     "motorcycle": {
       "name": "Motorcycle Parking",
@@ -188,13 +188,12 @@
     "cellPhoneLot": {
       "name": "Cell Phone Lot",
       "location": "Immediately south of the parking structure, within walking distance of the terminal",
-      "cost": "FREE for 30 minutes or less (then $2/hr — verify)",
+      "cost": "Free for 30 minutes or less; then $2 for the second 30 minutes and $2 per hour after that, up to the daily maximum",
       "rules": "Stays of 30 minutes or less are free",
       "source": "https://www.mitchellairport.com/parking-transportation/parking"
     },
     "evCharging": {
-      "locations": ["Daily Garage — level 3, yellow section, aisle E", "Saver Lot — just east of the main entrance"],
-      "totalPorts": "verify — count not published",
+      "locations": ["Daily Garage — level 3, yellow section, aisle E", "Saver Lot A, just east of the main entrance"],
       "cost": "$5 per charge plus regular parking rates",
       "note": "ChargePoint network.",
       "source": "https://www.mitchellairport.com/parking-transportation/parking"
@@ -229,9 +228,9 @@
       "phone": "414-481-2400",
       "notes": "Lowest sellable rate at MKE on 2026-10-16 ($47.28 grand total for a 7-night Nov 2-9 stay, 8 billed days; same on Nov 9-16 and 16-23). Minimum booking 2 days. No shuttle 1-4 AM. Listing name is 'Royle Hotel' but its own description says 'Royce Hotel' — verify spelling before publishing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 228
     },
     {
@@ -249,16 +248,16 @@
       "phone": "414-769-2100",
       "notes": "$61.44 grand total for Nov 2-9 (8 billed days), same on all three test weeks. No shuttle 12-4 AM.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 229
     },
     {
       "name": "Crowne Plaza Milwaukee Airport",
       "slug": "crowne-plaza-milwaukee-airport",
-      "dailyRate": 8.70,
-      "reservationRate": 8.70,
+      "dailyRate": 6.64,
+      "reservationRate": 6.64,
       "parkingType": "Self-park (hotel lot)",
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "shuttleInfo": "4:00 AM-11:00 PM on demand; no shuttle 11:00 PM-4:00 AM. Check in at the front desk before parking (a vehicle waiver form is required). For pickup call 414-764-5300. First come, first served — airline crews get priority; arrive 20-30 minutes earlier than you'd like to leave.",
@@ -269,16 +268,16 @@
       "phone": "414-764-5300",
       "notes": "$69.58 grand total for Nov 2-9 (8 billed days). Minimum booking 2 days. Crew members get shuttle priority — build in a buffer. Good pick for oversized vehicles. No shuttle 11 PM-4 AM.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 152
     },
     {
       "name": "ExecPark Valet Parking & Shuttle",
       "slug": "execpark-valet-parking-shuttle",
-      "dailyRate": 13.94,
-      "reservationRate": 13.94,
+      "dailyRate": 15.35,
+      "reservationRate": 15.35,
       "parkingType": "Valet (fenced, well-lit lot)",
       "amenities": ["24/7 Front Desk", "Valet", "Security", "Wheelchair Access"],
       "shuttleInfo": "24/7 on-demand pickup from the airport. Stop outside the office doors to check in (have your email confirmation ready), then ride the shuttle to your airline's ticket counter. On return, call ExecPark after claiming luggage.",
@@ -289,9 +288,9 @@
       "phone": "(414) 747-1000",
       "notes": "$103.45 grand total for Nov 2-9 (8 billed days). Lot accepts arrivals only 2:30 AM-7 PM CST — closed for drop-off 7 PM-2:30 AM (office 24/7). Only Triply MKE lot with 24/7 shuttle and winter snow clearing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 399
     }
   ],
@@ -306,92 +305,90 @@
     "competitiveAdvantage": "Three of Triply's four MKE lots are under a mile from the terminal on Howell Ave, so shuttle rides are very short; ExecPark adds valet, 24/7 shuttle and winter snow clearing."
   },
   "construction2026": {
-    "status": "Concourse E is being redeveloped into a new international concourse (began ~September 2025; completion expected 2027 — verify on mitchellairport.com).",
+    "status": "Concourse E is being redeveloped into a new two-gate international concourse that can also handle domestic flights, connected to the main terminal. Construction launched in late 2025 (official kickoff 16 September 2025) and the airport expects it to open in late 2027.",
     "projects": [
-      "Concourse E international concourse redevelopment (2-5 gates planned); current International Arrivals Building to close after completion."
+      "Concourse E Redevelopment: two flexible domestic/international gates connected to the main terminal, replacing the separate 1975 International Arrivals Terminal and raising capacity to 400 international arrivals per hour. Construction began late 2025; opening expected late 2027."
     ],
-    "travelImpact": "No parking facility closures identified as of 2026-10-16 — verify current alerts before travel.",
+    "travelImpact": "No parking closures are listed on the airport parking page as of 11 December 2026.",
     "timeline": {
-      "start": "~September 2025 (verify)",
-      "expectedCompletion": "2027 (verify)"
+      "start": "September 2025 (official kickoff 16 September 2025)",
+      "expectedCompletion": "Late 2027"
     }
   },
   "securityAndScreening": {
-    "checkpointHours": "verify — not captured from mitchellairport.com",
     "tsaPreCheck": {
-      "note": "TSA PreCheck available — enroll at tsa.gov/tsa-precheck (verify lanes)"
+      "note": "TSA PreCheck lanes at Checkpoints C and D. Enroll at the CLEAR kiosk at MKE or at tsa.gov/precheck."
     },
     "clear": {
-      "note": "verify whether CLEAR operates at MKE"
+      "note": "CLEAR+ lanes at Checkpoints C and D: Sunday to Thursday 4:00 AM to 5:30 PM (C) or 6:00 PM (D), Friday and Saturday 4:00 AM to 4:30 PM. CLEAR kiosk enrollment 6:00 AM to 6:00 PM Sunday to Thursday, 6:00 AM to 5:30 PM Friday and Saturday."
     },
     "globalEntry": {
-      "note": "International arrivals processed at the International Arrivals Building until the Concourse E facility opens (verify)."
+      "note": "International arrivals use the International Arrivals Terminal, which is not connected to the main terminal. A redeveloped Concourse E will replace it, expected to open in late 2027."
     },
     "standardWaitTimes": {
-      "average": "verify",
-      "peakHours": "Early-morning departure bank — verify",
       "tips": "Southwest (Concourse C) dominates early departures."
     },
     "arrivalRecommendation": {
-      "domestic": "At least 2 hours before departure (standard TSA guidance — verify airport guidance)",
+      "domestic": "2 hours before departure (MKE advice)",
       "international": "3 hours recommended",
-      "holidays": "2.5-3 hours around Thanksgiving, Christmas and spring break"
+      "holidays": "2 hours before your flight, especially on peak travel days (MKE advice)"
     },
-    "source": "verify"
+    "source": "https://www.mitchellairport.com/airport-guide/security-tsa"
   },
   "lounges": {
     "concourseC": [],
     "concourseD": [
       {
         "name": "Delta Sky Club",
-        "location": "Concourse D (verify exact gate area)",
-        "hours": "Third-party listings conflict (closes 6:30-7:30 PM) — verify on delta.com",
+        "location": "Concourse D",
         "access": "Delta Sky Club members, eligible Delta/SkyTeam premium passengers and cardholders"
       }
     ],
-    "other": "Delta Sky Club is reported as the only lounge at MKE (verify). USO room on site."
+    "other": "The Delta Sky Club in Concourse D is the only airline lounge the airport lists. A USO Lounge for active duty military is in the Main Terminal, before security."
   },
   "wifi": {
-    "networkName": "verify on arrival",
-    "cost": "verify",
-    "coverage": "Terminal and concourses (verify)"
+    "networkName": "MKE Free WiFi",
+    "cost": "Free and unlimited. Faster paid access through Boingo",
+    "coverage": "Throughout the airport"
   },
   "evCharging": {
     "dailyGarage": {
-      "chargers": "verify",
       "location": "Level 3, yellow section, aisle E",
       "type": "ChargePoint",
       "cost": "$5/charge plus Daily rate ($18/day)"
     },
     "saverLot": {
-      "chargers": "verify",
       "location": "Just east of the main entrance",
       "type": "ChargePoint",
       "cost": "$5/charge plus Saver rate ($11/day)"
     },
-    "totalPorts": "verify",
-    "note": "Regular parking rates apply on top of the $5 charging fee. ExecPark offers free jump-starts but not for EVs.",
     "source": "https://www.mitchellairport.com/parking-transportation/parking"
   },
   "luggageStorage": {
-    "onSite": "verify",
+    "onSite": "No bag storage listed by the airport. A seasonal coat check (November 1 to April 1) runs at Summerfest Marketplace, before security.",
     "offSiteAlternatives": []
   },
   "petFacilities": {
-    "total": "verify",
-    "locations": [],
-    "note": "verify on mitchellairport.com",
-    "source": "verify"
+    "total": "6 relief areas: 3 indoor service animal relief areas and 3 outdoor pet relief areas",
+    "locations": [
+      "Before security: Concession Mall, across from the Miller Brewhouse, near the family restroom",
+      "After security: Concourse C across from Gate C14, and Concourse D between Gates D34 and D36",
+      "Outdoor: near the American Airlines entrance to Ticketing, and outside each end of Baggage Claim"
+    ],
+    "note": "The indoor areas are service animal relief areas; the outdoor ones are pet relief areas.",
+    "source": "https://www.mitchellairport.com/airport-guide/accessibility-information"
   },
   "peakTravelTimes": {
-    "busiestHours": ["Early morning departures", "verify afternoon peaks"],
+    "busiestHours": [
+      "Early morning departures"
+    ],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Summer (June-August, incl. Summerfest), spring break, Thanksgiving and Christmas/New Year. Winter getaways to Florida/Arizona drive demand January-March.",
     "arrivalRecommendation": {
       "domestic": "At least 2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak periods"
+      "holidays": "2 hours before your flight, especially on peak travel days (MKE advice)"
     }
   },
   "weatherPatterns": {
@@ -413,11 +410,11 @@
     "bookingSites": ["triplypro.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-night trip (Nov 2-9, 2026, 10 AM drop-off / 2 PM pickup — Triply bills 8 days), quoted 2026-10-16. On-airport figures assume 8 days at the daily max (partial-day billing — verify).",
@@ -500,6 +497,56 @@
       "jsonline": "https://www.jsonline.com/",
       "wisn": "https://www.wisn.com/",
       "biztimes": "https://biztimes.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.mitchellairport.com/parking-transportation/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.mitchellairport.com/e",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.mitchellairport.com/airport-guide/wi-fi-services",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.mitchellairport.com/airport-guide/general-information",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.mitchellairport.com/airport-guide/accessibility-information",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.mitchellairport.com/airport-guide/interactive-terminal-guide",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.mitchellairport.com/parking-transportation/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.mitchellairport.com/parking-transportation/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.mitchellairport.com/airport-guide/security-tsa",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.mitchellairport.com/application/files/1817/4162/3432/NewsRelease-SpringBreakTravelTipsfromMKE.pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00014839&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

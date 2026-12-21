@@ -1,7 +1,7 @@
 {
   "code": "OAK",
   "fullName": "Oakland San Francisco Bay Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Oakland, California — about 7 miles south of downtown Oakland and 12 miles east of San Francisco, off I-880 via Hegenberger Road / Airport Drive. Formerly Metropolitan Oakland International Airport; renamed Oakland San Francisco Bay Airport in July 2025 after a 2024 rename ('San Francisco Bay Oakland International Airport') was blocked by a November 2024 injunction won by San Francisco (SFO). The dispute was settled in April 2026: OAK keeps 'Oakland San Francisco Bay Airport' and its IATA code, 'Oakland' must come first, and the name drops 'International'.",
     "iataCode": "OAK",
@@ -35,15 +35,25 @@
   "terminals": [
     {
       "name": "Terminal 1",
-      "status": "Active",
-      "airlines": ["Alaska Airlines", "Delta Connection", "Frontier Airlines", "Hawaiian Airlines", "Volaris", "Volaris El Salvador", "Advanced Air", "Southwest Airlines (some flights)"],
+      "status": "Active. Serves all airlines, including some Southwest flights.",
+      "airlines": [
+        "Alaska Airlines",
+        "Advanced Air",
+        "Delta Air Lines",
+        "Frontier Airlines",
+        "Hawaiian Airlines",
+        "Southwest Airlines",
+        "Volaris"
+      ],
       "gates": "16 gates",
-      "notes": "Handles all non-precleared international arrivals. Escape Lounge is here, near Gate 8 (between Gates 8 and 8A, across from Gate 9) — open to passengers of any airline by booking."
+      "notes": "Handles all non-precleared international arrivals. Escape Lounge is here, near Gate 8 (between Gates 8 and 8A, across from Gate 9), open to passengers of any airline by booking."
     },
     {
       "name": "Terminal 2",
-      "status": "Active",
-      "airlines": ["Southwest Airlines"],
+      "status": "Active. Southwest only; all Southwest check-in is here.",
+      "airlines": [
+        "Southwest Airlines"
+      ],
       "gates": "13 gates",
       "notes": "Southwest-only terminal. Trader Vic's and Plum Market opened here October 15, 2026. From the Daily, Hourly and Premier lots, Terminal 2 is on the far side of the elevated BART station."
     }
@@ -177,9 +187,9 @@
       "phone": "510-899-2014",
       "notes": "Lowest grand total at OAK on 2026-10-16: $75.50 for a 7-night Nov 2-9 stay (8 billed days; $55.60 subtotal + fees + 20% tax); same on Nov 9-16 and 16-23. The listing mentions indoor parking but does not say a Triply booking gets a covered space — do not promise covered parking.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 452
     },
     {
@@ -196,9 +206,9 @@
       "phone": "510-333-6603",
       "notes": "$76.50 grand total for Nov 2-9 (8 billed days), same on all three test weeks. Same $6.95/day as Express Park Fly but $1 more in fees. Listing description says '0.5 miles' of drive; Triply's search measures 1.4 mi — use 1.4 mi.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 474
     },
     {
@@ -217,9 +227,9 @@
       "specialConditions": "No RVs, no Sprinter vans, no dually trucks.",
       "notes": "$121.16 grand total for Nov 2-9 (8 billed days), same on all three test weeks. Must be booked at least 24 hours ahead. Only Triply OAK lot with a scheduled (every-10-minute) shuttle and a fixed curb pickup (4F); after midnight call for pickup. Wheelchair access listed.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 138
     },
     {
@@ -229,7 +239,7 @@
       "address": "82 98th Ave, Oakland, CA 94603",
       "notes": "Major off-airport operator on 98th Avenue. Not sold on Triply — comparison only; never use as a CTA.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "VIP Airport Parking",
@@ -238,7 +248,7 @@
       "address": "303 Hegenberger Rd, Oakland, CA 94621",
       "notes": "Off-airport operator on Hegenberger Road. Not sold on Triply — comparison only; never use as a CTA.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     }
   ],
   "shuttleInfo": "On-airport: Economy Lot shuttle every 15-20 minutes from 7 stops, on demand overnight (510-563-3890); Daily, Hourly and Premier are walkable. Off-site: Triply's three OAK lots are 1.3-1.7 mi away and all run 24/7 — Express Park Fly and Spring Park on demand (call after bags), Airpark every 10 minutes from the 4th curb (Section 4F), continuous until midnight then call 510-568-1221.",
@@ -252,11 +262,11 @@
     "competitiveAdvantage": "All three Triply OAK lots sit within 1.7 miles of the terminals off Hegenberger Road and 98th Avenue and all run 24/7 shuttles; two of them cost less than half of OAK's $18/day Economy Lot over a week."
   },
   "construction2026": {
-    "status": "Terminal Modernization and Development Project: Final EIR released October 17, 2024 (new terminal north of Terminal 1, modernized Terminals 1 and 2, expanded international arrivals, roadway and parking changes). No construction schedule is published on iflyoak.com as of 2026-10-16.",
+    "status": "Terminal Modernization and Development Project: Final EIR released 17 October 2024 (new modern passenger terminal, modernized Terminals 1 and 2, expanded international arrivals, roadway and parking improvements). No construction schedule is published on iflyoak.com as of 11 December 2026.",
     "projects": [
-      "Terminal Modernization and Development Project (planning/environmental stage complete; up to 16 net new gates in the plan)"
+      "Terminal Modernization and Development Project: modernize Terminals 1 and 2, build a new passenger terminal and expanded international arrivals facilities, add up to 16 net new gates and improve the terminal roadway and parking areas. Environmental review complete (Final EIR October 2024); no construction schedule published."
     ],
-    "travelImpact": "No parking facility closures identified as of 2026-10-16 — tell readers to check iflyoak.com before travel."
+    "travelImpact": "No parking, shuttle or roadway closures are posted on iflyoak.com as of 11 December 2026."
   },
   "securityAndScreening": {
     "tsaPreCheck": {
@@ -265,23 +275,24 @@
     "arrivalRecommendation": {
       "domestic": "At least 2 hours before departure (standard airline guidance)",
       "international": "3 hours recommended",
-      "holidays": "2.5-3 hours around Thanksgiving, Christmas and spring break"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (OAK holiday advice)"
     },
-    "note": "Southwest flights use Terminal 2 (and some Terminal 1 gates); check your boarding pass for the terminal before choosing where to be dropped off. Checkpoint hours, CLEAR and wait times are not published on iflyoak.com — use the MyTSA app."
+    "note": "Southwest flights use Terminal 2 (and some Terminal 1 gates); check your boarding pass for the terminal before choosing where to be dropped off. CLEAR+ eGates and TSA PreCheck enrollment are in Terminal 2 (since January 2026), and CLEAR lanes open at 4:30 AM. Checkpoint hours and wait times are not published on iflyoak.com; use the MyTSA app."
   },
   "lounges": {
     "terminal1": [
       {
         "name": "Escape Lounge",
         "location": "Terminal 1, near Gate 8 (between Gates 8 and 8A, across from Gate 9)",
-        "access": "Open to all passengers on any airline and class — register and book through iflyoak.com/visit/escape-lounge"
+        "access": "Open to all passengers on any airline and class. Some American Express cardholders get in free; others buy a day pass, booked through iflyoak.com/visit/escape-lounge"
       }
     ],
     "terminal2": [],
     "other": "Escape Lounge (Terminal 1) is the only lounge listed on iflyoak.com."
   },
   "luggageStorage": {
-    "offSiteAlternatives": []
+    "offSiteAlternatives": [],
+    "onSite": "No. OAK does not have lockers or other storage facilities."
   },
   "peakTravelTimes": {
     "busiestHours": ["Early-morning Southwest departure bank"],
@@ -291,7 +302,7 @@
     "arrivalRecommendation": {
       "domestic": "At least 2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak periods"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (OAK holiday advice)"
     }
   },
   "weatherPatterns": {
@@ -309,11 +320,11 @@
     "bookingSites": ["triplypro.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-night trip (Nov 2-9, 2026, 10 AM drop-off / 2 PM pickup — Triply bills 8 days), quoted 2026-10-16. On-airport figures assume 8 days at the 24-hour max (tax included).",
@@ -387,5 +398,71 @@
       "nameSettlementKqed": "https://www.kqed.org/news/12081612/oaklands-airport-name-dispute-finally-lands-after-2-years-of-legal-turbulence",
       "nameSettlementSf": "https://www.sf.gov/news-san-francisco-and-port-of-oakland-reach-settlement-in-airport-renaming-lawsuit"
     }
+  },
+  "sourcesChecked": {
+    "terminals": {
+      "url": "https://www.iflyoak.com/fly/buy-tickets/",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://www.iflyoak.com/park/book-parking/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.iflyoak.com/business/terminal-modernization/",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.iflyoak.com/business/resources-faq/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.iflyoak.com/business/resources-faq/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.iflyoak.com/visit/accessibility/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.iflyoak.com/visit/escape-lounge/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.iflyoak.com/park/frequently-asked-questions/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.iflyoak.com/park/book-parking/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.iflyoak.com/press_release/clear-launches-biometric-egates-and-tsa-precheck-enrollment-at-oak/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.iflyoak.com/press_release/oak-prepares-for-busy-thanksgiving-travel-season/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00023230&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
+    }
+  },
+  "wifi": {
+    "provider": "Boingo",
+    "cost": "Free, in 45-minute sponsored sessions after a 30-second ad. Faster ad-free service for a small fee"
+  },
+  "petFacilities": {
+    "total": 3,
+    "locations": [
+      "Outside Terminal 1",
+      "Outside Terminal 2",
+      "Inside Terminal 2, near Gate 25"
+    ]
   }
 }

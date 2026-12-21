@@ -1,7 +1,7 @@
 {
   "code": "LAX",
   "fullName": "Los Angeles International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Westchester neighborhood, Los Angeles, California — 16 miles southwest of downtown Los Angeles, bordered by El Segundo, Inglewood, and the Pacific Ocean",
     "passengerVolume": "73.7 million passengers in 2025 (down 3.8% from 76.6 million in 2024) — 5th busiest in the U.S., busiest in California, busiest origin-and-destination airport in the world",
@@ -20,74 +20,159 @@
     {
       "name": "Terminal 1",
       "gates": "14 gates (9, 11A, 11B, 12A, 12B, 13-16, 17A, 17B, 18A, 18B, bus gate)",
-      "status": "Active — renovated 2018, expanded 2021 with post-security connector to Terminal 2",
-      "airlines": ["Southwest Airlines (operating base)", "JetBlue Airways"],
-      "checkInOnly": ["Allegiant Air", "Breeze Airways", "Cayman Airways", "Frontier Airlines", "Sun Country Airlines", "Viva Aerobus"],
+      "status": "Active. Renovated 2018, expanded 2021 with post-security connector to Terminal 2. Several airlines here board at Terminal B West Gates by bus.",
+      "airlines": [
+        "Southwest Airlines",
+        "JetBlue",
+        "Allegiant Air",
+        "Cayman Airways",
+        "Frontier Airlines",
+        "Norse Atlantic Airways",
+        "Sun Country Airlines",
+        "Viva Aerobus"
+      ],
+      "checkInOnly": [
+        "Allegiant Air",
+        "Breeze Airways",
+        "Cayman Airways",
+        "Frontier Airlines",
+        "Sun Country Airlines",
+        "Viva Aerobus"
+      ],
       "notes": "Originally built 1984 for Pacific Southwest Airlines. Southwest Airlines is the dominant carrier. Post-security connector bridge to Terminal 2 opened 2021. Will connect to Automated People Mover. Airside walkway connects T1 through T3 to TBIT."
     },
     {
       "name": "Terminal 2",
       "gates": "13 gates (20, 21, 21B, 22, 23A, 23B, 24, 25A, 25B, 26A, 26B, 27, 28)",
-      "status": "Active — rebuilt 1984-1988 ($94 million), CBP facility being rebuilt as of 2023",
-      "airlines": ["Delta Air Lines (check-in and some departures)"],
-      "checkInOnly": ["Norse Atlantic Airways", "Spirit Airlines", "WestJet"],
+      "status": "Check-in for LATAM, Virgin Atlantic and WestJet, who board from Terminal 3. Its gates (20 to 28) are now part of Delta's Terminal 3 complex.",
+      "airlines": [
+        "LATAM",
+        "Virgin Atlantic",
+        "WestJet"
+      ],
+      "checkInOnly": [
+        "Norse Atlantic Airways",
+        "Spirit Airlines",
+        "WestJet"
+      ],
       "notes": "Originally opened 1962 as the international terminal. Delta Sky Club on upper level. Part of Delta's $1.9 billion Sky Way modernization project. Connected to Terminal 3 via airside walkway. Designed by Leo A Daly."
     },
     {
       "name": "Terminal 3",
       "gates": "15 gates (30A, 30B, 31A, 31B, 32A, 32B, 33, 34A, 34B, 35, 36, 37A, 37B, 38)",
-      "status": "Active — demolished and reconstructed November 2020-April 2022 as part of Delta Sky Way ($1.9 billion)",
-      "airlines": ["Delta Air Lines (hub)", "Aeromexico", "Virgin Atlantic", "WestJet"],
+      "status": "Active. Delta hub, rebuilt 2020 to 2022. Delta and Aeromexico check in here; LATAM, Virgin Atlantic and WestJet board here after checking in at Terminal 2.",
+      "airlines": [
+        "Delta Air Lines",
+        "Aeromexico"
+      ],
       "notes": "Originally opened 1961 for Trans World Airlines (TWA). Completely rebuilt as part of Delta Sky Way modernization. Features 30,000 sq ft Delta Sky Club (one of the largest in Delta's portfolio) and Delta One Lounge (opened October 8, 2024). Secure connector bridge links T3 to TBIT for international connections. 11 new gates added during reconstruction."
     },
     {
       "name": "Terminal 4",
       "gates": "16 gates (40, 41, 42A, 42B, 43-45, 46A, 46C, 47A, 47B, 48A, 48B, 49A, 49B)",
-      "status": "Active — expanded 1983, renovated 2002 ($400 million), $1.6B modernization with Terminal 5 underway",
-      "airlines": ["American Airlines (hub)", "American Eagle"],
+      "status": "Active. Expanded 1983, renovated 2002 ($400 million), $1.6B modernization with Terminal 5 underway. British Airways and Japan Airlines check in here and fly from Terminal B.",
+      "airlines": [
+        "American Airlines",
+        "British Airways",
+        "Japan Airlines",
+        "Contour Airlines"
+      ],
       "notes": "American Airlines primary terminal. Two lounges: Admirals Club and Flagship Lounge (near gate 40). Designed by Rivers & Christian. Part of $1.6 billion Terminal 4/5 modernization creating unified departure hall."
     },
     {
       "name": "Terminal 5",
-      "gates": "17 gates (50, 51A, 51B, 53A, 53B, 54A, 54B, 55A, 55B, 57-59, bus gate) — CLOSED",
-      "status": "CLOSED — last operational day October 28, 2025. Undergoing demolition and reconstruction. Reopening anticipated 2028.",
+      "gates": "17 gates (50, 51A, 51B, 53A, 53B, 54A, 54B, 55A, 55B, 57-59, bus gate), CLOSED",
+      "status": "CLOSED. Last operational day October 28, 2025. Undergoing demolition and reconstruction. Reopening anticipated 2028.",
       "airlines": [],
       "notes": "Originally opened 1962 for Western Airlines. JetBlue relocated to Terminal 1 (October 21, 2025), Spirit Airlines relocated to Terminal 2 (October 22, 2025). $1.6 billion modernization will create unified departure hall with Terminal 4 and new south concourse. Regional Terminal gates 52A-52I serve American Eagle via shuttle buses."
     },
     {
       "name": "Terminal 6",
       "gates": "16 gates (60-63, 64A-64C, 65A-65C, 66, 67, 68A, 68B, 69A, 69B)",
-      "status": "Active — Alaska Airlines renovation 2011-2012, refurbishment began July 2021",
-      "airlines": ["Alaska Airlines (hub)", "Hawaiian Airlines (hub)", "Air Canada", "Porter Airlines", "Southern Airways Express"],
+      "status": "Active. Alaska Airlines renovation 2011-2012, refurbishment began July 2021.",
+      "airlines": [
+        "Alaska Airlines",
+        "Hawaiian Airlines",
+        "Air Canada",
+        "Breeze Airways",
+        "Horizon Air",
+        "Porter Airlines",
+        "Southern Airways Express"
+      ],
       "notes": "Originally opened November 1963 as 'Satellite 6'. Two lounges: Air Canada Maple Leaf Lounge (closed for renovations) and Alaska Airlines Lounge. Four gates have dual jetways. Gameway gaming lounge available."
     },
     {
       "name": "Terminal 7",
       "gates": "13 gates (70A, 70B, 71A, 71B, 72A, 72B, 73, 74, 75A, 75B, 76A, 76B, 77)",
-      "status": "Active — interior renovated 1998-1999 ($250 million), concessions renovated 2017",
-      "airlines": ["United Airlines (hub)"],
+      "status": "Active. Interior renovated 1998-1999 ($250 million), concessions renovated 2017.",
+      "airlines": [
+        "United Airlines"
+      ],
       "notes": "Originally opened 1962, expanded for widebody aircraft 1970. Two lounges: United Club and United Polaris Lounge. Customs area for select international flights. Four gates have dual jetways. Designed by HNTB, constructed by Hensel Phelps. LAX Fast Lane reservation service available for security screening."
     },
     {
       "name": "Terminal 8",
       "gates": "8 gates (80-85, 86A, 86B)",
-      "status": "Active — redeveloped 1982 ahead of 1984 Olympics",
-      "airlines": ["United Airlines (hub, shared with Terminal 7)"],
-      "notes": "Originally opened 1961 as 'Concourse 8' or 'Satellite 8'. Does not have its own passenger processing facilities — relies on Terminal 7 infrastructure. Connected airside to Terminal 7."
+      "status": "Active. Redeveloped 1982 ahead of 1984 Olympics.",
+      "airlines": [
+        "United Airlines"
+      ],
+      "notes": "Originally opened 1961 as 'Concourse 8' or 'Satellite 8'. Does not have its own passenger processing facilities, relies on Terminal 7 infrastructure. Connected airside to Terminal 7."
     },
     {
       "name": "Tom Bradley International Terminal (Terminal B / TBIT)",
       "gates": "40 gates (130-225) across North Concourse (9 gates), South Concourse (10 gates), West Gates (23 gates), Bus Gates (6 gates), Bus Port",
-      "status": "Active — opened June 18, 1984 for 1984 Summer Olympics, heavily modernized 2008-2021 in three phases. TBIT check-in/arrivals hall renovation began January 2026 for 2028 Olympics.",
-      "airlines": ["Air China", "Air France", "Air New Zealand", "Air Tahiti Nui", "ANA (All Nippon Airways)", "Avianca", "British Airways", "Cathay Pacific", "China Airlines", "China Eastern", "China Southern", "Copa Airlines", "El Al", "Emirates", "Ethiopian Airlines", "Etihad Airways", "EVA Air", "Fiji Airways", "Hainan Airlines", "Japan Airlines", "KLM", "Korean Air", "LATAM", "LOT Polish Airlines", "Lufthansa", "Malaysia Airlines", "Norwegian", "Philippine Airlines", "Qantas", "Qatar Airways", "Saudia", "Scandinavian Airlines (SAS)", "Sichuan Airlines", "Singapore Airlines", "Swiss International", "TAP Air Portugal", "Thai Airways", "Turkish Airlines", "Vietnam Airlines", "Virgin Atlantic", "Volaris", "XiamenAir", "Zipair"],
+      "status": "Active. Opened June 18, 1984 for 1984 Summer Olympics, heavily modernized 2008-2021 in three phases. TBIT check-in/arrivals hall renovation began January 2026 for 2028 Olympics.",
+      "airlines": [
+        "Aer Lingus",
+        "Air China",
+        "Air France",
+        "Air New Zealand",
+        "Air Premia",
+        "Air Tahiti Nui",
+        "ANA",
+        "Asiana Airlines",
+        "Austrian Airlines",
+        "Avianca",
+        "Cathay Pacific",
+        "China Airlines",
+        "China Eastern",
+        "China Southern",
+        "Condor",
+        "Copa Airlines",
+        "EgyptAir",
+        "El Al",
+        "Emirates",
+        "EVA Air",
+        "Fiji Airways",
+        "Finnair",
+        "Flair Airlines",
+        "French Bee",
+        "Hainan Airlines",
+        "Iberia",
+        "ITA Airways",
+        "KLM",
+        "Korean Air",
+        "LEVEL",
+        "LOT Polish Airlines",
+        "Lufthansa",
+        "Philippine Airlines",
+        "Qantas",
+        "Qatar Airways",
+        "Royal Air Maroc",
+        "Saudia",
+        "Scandinavian Airlines",
+        "Sichuan Airlines",
+        "Singapore Airlines",
+        "STARLUX Airlines",
+        "SWISS",
+        "TAP Air Portugal",
+        "Turkish Airlines",
+        "Volaris",
+        "Xiamen Airlines",
+        "Zipair"
+      ],
       "notes": "Named after former Los Angeles Mayor Tom Bradley. Largest international terminal on the U.S. West Coast with 40+ airlines. Nine gates equipped with triple jetbridges for A380/747-8 aircraft. West Gates opened May 1, 2021. Midfield Satellite Concourse (MSC) South completed and opened October 24, 2025 (8 new gates for narrow-body aircraft). Nine lounges including Oneworld, Star Alliance, SkyTeam/Korean Air, Centurion, Emirates, Qantas, and more. Secure connector bridge to Terminal 3 (Delta). Major renovation began January 2026 for 2028 Olympics."
-    },
-    {
-      "name": "Regional Terminal (Eagle's Nest)",
-      "gates": "9 gates (52A-52I, with 52B as bus gate)",
-      "status": "Active — accessed via shuttle bus from Terminals 4/5",
-      "airlines": ["American Eagle (exclusive)"],
-      "notes": "Located southeast of LAX airfield, east of Sepulveda Boulevard from Terminal 8. Covered walkway and ramp at each gate instead of jet bridges. Nicknamed 'the eagle's nest'. One Admirals Club. Accessible only by shuttle bus to Terminal 4 or 5."
     }
   ],
   "runways": [
@@ -151,7 +236,7 @@
       "location": "Adjacent to the Aviation/Century station area, connected to APM Station 5",
       "connections": ["Metro C Line (Green Line) — Norwalk, Downey, Lynwood, Hawthorne", "Metro K Line (Crenshaw/LAX) — Crenshaw, Inglewood, Redondo Beach", "11 bus lines", "LAX Shuttle"],
       "directAPMconnection": "Direct connection to LAX Automated People Mover expected when APM opens (~June 2026). Until then, LAX Shuttle connects Transit Center to terminals.",
-      "metroFare": "$1.75 per ride (TAP card), $3.50 day pass, $12.50 weekly pass",
+      "metroFare": "$1.75 per ride (TAP), capped at $5 a day and $18 a week",
       "kLineExtension": "K Line Extension to Torrance approved January 22, 2026 — will extend light rail service further into the South Bay"
     },
     "flyAway": {
@@ -284,84 +369,49 @@
       "dailyMax": 35,
       "preBookedRate": "$15/day (includes shuttle)",
       "spaces": "4,000+ spaces",
-      "evChargers": "305 EV charging stations",
+      "evChargers": "514 active EV chargers, with more coming soon",
       "shuttle": "Free shuttle to all terminals every 10-15 minutes, 24/7. Call (310) 486-8334 for shuttle info.",
       "features": "Most affordable on-airport option for multi-day parking. Best for trips of 3+ days. Pre-booking available online.",
       "preBooking": "https://parking.flylax.com/lax-economy.html"
     },
     "budgetParking": {
       "description": "LAX Budget Parking — drive-up general parking at remote lot",
-      "rate": "$5 first hour",
+      "rate": "$5 per hour, $20 daily maximum",
       "dailyMax": 20,
       "features": "Most affordable on-airport option. Shuttle connection to terminals.",
       "preBooking": "https://parking.flylax.com/lax-budget.html"
     },
     "cellPhoneLot": {
-      "location": "Northwest corner of 96th Street/Vicksburg Avenue, 400m west of the 96th Street Bridge entrance into the CTA",
+      "location": "Two lots: the 96th Street Lot at 6217 96th Street (enter from Jetway Boulevard or westbound 96th Street, just east of the Sky Way bridge into the terminal area, 100 stalls) and the Century Lot at 5800 W. Century Boulevard (southeast corner of Century and Airport Boulevards, 23 stalls).",
       "cost": "Free",
       "rules": "Maximum 2 hours. Driver must remain with vehicle. For motorists waiting for arriving passengers — wait here until your party calls, then drive into the CTA for curbside pickup.",
-      "evCharging": "Not available at Cell Phone Lot"
+      "hours": "Open 24 hours a day",
+      "source": "https://www.flylax.com/parking-at-lax"
     }
   },
   "evCharging": {
-    "overview": "LAX provides EV charging stations across all CTA garages and the Economy Parking facility. Managed by PowerFlex. Available by reservation or first-come, first-served.",
+    "overview": "LAX has EV charging in the Central Terminal Area garages (P1 to P7) and at Economy Parking, run through the PowerFlex app. Chargers are first-come, first-served and cannot be reserved; a parking reservation does not guarantee a charger.",
     "garageStations": {
-      "ctaGarages": "Level 2 and DCFC (DC Fast Charging) stations available in all CTA parking structures (P1-P7)",
-      "valetGarages": "EV charging available in P1, P3, and P4 valet parking garages",
-      "economyParking": "305 EV charging stations on Level 1 of the Economy Parking facility — largest EV charging deployment at any U.S. airport"
+      "ctaGarages": "Level 2 chargers in all CTA parking structures (P1 to P7); DC fast chargers in P1, P2A, P3, P4, P6 and P7",
+      "economyParking": "514 active EV chargers at LAX Economy Parking (6100 W. 94th Street), with more coming soon"
     },
     "rates": {
       "level2": "$2.00 per session + $0.45 per kWh",
       "dcFastCharging": "$2.00 per session + $0.80 per kWh"
     },
     "howToUse": "Download the PowerFlex app and create an account to begin your charging session",
-    "totalEstimatedPorts": "305+ in Economy Parking alone, plus additional ports across all CTA garages",
+    "totalEstimatedPorts": "Over 1,200 chargers: 514 at Economy Parking plus 750 Level 2 and 8 DC fast chargers across CTA garages P1 to P7",
     "chargingTypes": {
-      "level2": "240V J1772 connector — adds ~25 miles of range per hour",
-      "dcfc": "DC Fast Charging — adds significant range in 30-60 minutes"
-    }
+      
+    },
+    "source": "https://parking.flylax.com/lax-ev.html"
   },
   "luggageStorage": {
     "onAirport": {
       "provider": "No dedicated luggage storage service inside LAX terminals",
       "luggageCarts": "$8 rental — available at all terminals, upper and lower levels. Cash, debit, and credit cards accepted.",
       "note": "LAX does not have a traditional left-luggage or bag storage counter inside the terminals."
-    },
-    "offSiteAlternatives": [
-      {
-        "name": "Bounce",
-        "website": "bounce.com",
-        "ratePerBag": "From $5.90/day",
-        "locations": "Partner shops and hotels near LAX and throughout Los Angeles",
-        "insurance": "Up to $10,000 per bag",
-        "booking": "Online booking required — app or website"
-      },
-      {
-        "name": "LuggageHero",
-        "website": "luggagehero.com",
-        "ratePerBag": "From $1.49/hour or $7.95/day",
-        "locations": "Partner locations in Los Angeles area",
-        "insurance": "Up to $3,000 per bag included",
-        "booking": "Online — book now, pay later"
-      },
-      {
-        "name": "Radical Storage",
-        "website": "radicalstorage.com",
-        "ratePerBag": "$6.00/day flat rate (all bag sizes)",
-        "locations": "Multiple partner locations in Los Angeles",
-        "insurance": "Up to $3,000 per bag",
-        "booking": "Online booking"
-      },
-      {
-        "name": "Vertoe",
-        "website": "vertoe.com",
-        "ratePerBag": "From $5.95/day",
-        "locations": "Locations near LAX and throughout LA",
-        "insurance": "Up to $5,000 per bag",
-        "booking": "Online booking — guaranteed space"
-      }
-    ],
-    "comparison": "LAX has no on-airport luggage storage. Off-site services like LuggageHero ($1.49/hr) and Bounce ($5.90/day) are the most practical option. All require travel to partner locations outside the airport."
+    }
   },
   "petReliefAreas": {
     "overview": "LAX has 11 designated pet relief areas throughout the airport — 8 indoor post-security stations and 3 outdoor pre-security areas. All provide waste bags, trash bins, and water bowls.",
@@ -412,7 +462,7 @@
       {
         "name": "Be Relax Spa",
         "location": "Near gate 12, post-security",
-        "hours": "Varies",
+        "hours": "6:00 AM - 10:00 PM daily",
         "access": {
           "membership": "Priority Pass (excluding Amex and Capital One cardholders)",
           "dayPass": "Walk-in available"
@@ -529,7 +579,7 @@
       {
         "name": "Air Canada Maple Leaf Lounge",
         "location": "Terminal 6, post-security",
-        "hours": "Currently closed for renovations (check Air Canada for reopening)",
+        "hours": "Varies with the Air Canada flight schedule",
         "access": {
           "membership": "Star Alliance Gold members",
           "status": "Air Canada business class passengers",
@@ -663,7 +713,7 @@
       },
       {
         "name": "Virgin Atlantic Clubhouse",
-        "location": "TBIT, third floor, post-security",
+        "location": "TBIT, 6th floor, post-security",
         "hours": "Varies (tied to Virgin Atlantic flight schedule)",
         "access": {
           "membership": "Virgin Atlantic Flying Club Gold",
@@ -685,10 +735,10 @@
       },
       {
         "name": "USO Lounge",
-        "location": "TBIT",
-        "hours": "Varies",
+        "location": "Theme Building, 201 World Way (not inside TBIT)",
+        "hours": "7:00 AM - 9:00 PM, Sunday to Friday",
         "access": {
-          "membership": "Active-duty military, reservists, and their families",
+          "membership": "Active duty, Guard, Reserve, military retirees and their family members, with valid military ID",
           "dayPass": "Free for eligible military personnel"
         },
         "amenities": "Snacks, beverages, comfortable seating, Wi-Fi, phone charging, entertainment"
@@ -716,28 +766,42 @@
   "securityAndScreening": {
     "provider": "TSA (federal screeners)",
     "standardWaitTimes": {
-      "average": "15-25 minutes",
-      "peakHours": "25-40 minutes (5-8 AM and 4-7 PM)",
-      "offPeak": "Under 15 minutes",
-      "bestTimes": "10:00 AM - 2:00 PM (mid-morning to early afternoon) and after 8:00 PM"
+      
     },
     "tsaPreCheck": {
       "available": true,
       "terminals": ["Terminal 1", "Terminal 2", "Terminal 3", "Terminal 4", "Terminal 6", "Terminal 7", "Terminal B (TBIT)"],
-      "avgWaitTime": "~5-10 minutes (significantly shorter than standard)",
       "benefits": "No need to remove shoes, light outerwear, belts; keep laptops and 3-1-1 liquids in carry-on",
-      "cost": "$78 for 5-year enrollment (or $85 via TSA direct)"
+      "cost": "$85 or less for 5 years; new enrollment is $79.75 to $84.95 depending on the enrollment provider"
     },
     "clear": {
       "available": true,
-      "annualCost": "$209/year (discounts for Delta SkyMiles, United MileagePlus members)",
+      "annualCost": "$219/year (discounts for some airline partners such as Delta SkyMiles and United MileagePlus)",
       "locations": [
-        {"terminal": "Terminal 1", "hours": "4:00 AM - 11:00 PM"},
-        {"terminal": "Terminal 3", "hours": "4:00 AM - 11:00 PM"},
-        {"terminal": "Terminal 4", "hours": "4:00 AM - 11:00 PM"},
-        {"terminal": "Terminal 6", "hours": "4:00 AM - 11:00 PM"},
-        {"terminal": "Terminal 7", "hours": "4:00 AM - 11:00 PM"},
-        {"terminal": "Tom Bradley International Terminal (TBIT)", "hours": "4:00 AM - 11:00 PM"}
+        {
+          "terminal": "Terminal 1",
+          "hours": "4:00 AM - 7:00 PM"
+        },
+        {
+          "terminal": "Terminal 3",
+          "hours": "4:00 AM - 10:00 PM"
+        },
+        {
+          "terminal": "Terminal 4",
+          "hours": "4:00 AM - 7:00 PM"
+        },
+        {
+          "terminal": "Terminal 6",
+          "hours": "4:00 AM - 7:00 PM"
+        },
+        {
+          "terminal": "Terminal 7",
+          "hours": "4:00 AM - 10:00 PM"
+        },
+        {
+          "terminal": "Tom Bradley International Terminal (TBIT)",
+          "hours": "7:00 AM - 10:00 PM"
+        }
       ],
       "howItWorks": "Biometric verification (fingerprint + iris scan) lets you skip the ID check line and go directly to physical screening"
     },
@@ -761,21 +825,17 @@
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "busyPeriods": "2.5-3 hours recommended during peak travel (holidays, summer, 2026 World Cup period)"
+      "busyPeriods": "Allow more than the usual 2 hours domestic and 3 hours international at peak periods (LAX guidance)"
     }
   },
   "peakTravelTimes": {
-    "busiestHours": [
-      "5:00-8:00 AM (morning departure bank — heaviest security queues)",
-      "4:00-7:00 PM (afternoon and early-evening peak)"
-    ],
     "busiestDays": ["Thursday", "Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Summer (June-August) is the heaviest season, driven by leisure and international traffic. Thanksgiving week and the Christmas/New Year stretch are the busiest periods of the year — the Wednesday before Thanksgiving and the Sunday after are consistently among the busiest travel days in the U.S. Spring break (March) and the Memorial Day and Labor Day weekends also spike. The 2026 FIFA World Cup is expected to add substantial additional demand.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during holidays, summer peak, and the 2026 World Cup period"
+      "holidays": "Allow more than the usual 2 hours domestic and 3 hours international at peak periods (LAX guidance)"
     }
   },
   "weatherAndDelays": {
@@ -807,20 +867,20 @@
     "recommendation": "Book afternoon flights during May-June to avoid marine layer fog delays. LAX has excellent on-time performance overall."
   },
   "construction2026": {
-    "status": "Massive multi-billion dollar modernization program ('Transforming LAX') in progress, with several projects targeting completion for 2026 FIFA World Cup and 2028 Olympics",
+    "status": "Multi-billion dollar 'Transforming LAX' program in progress ahead of the 2028 Olympics: the Rental Car Center opened in March 2026, the SkyLink people mover is not open yet, and Terminal 5 is closed for rebuilding until just before the 2028 Games.",
     "projects": [
       {
-        "name": "Automated People Mover (APM)",
+        "name": "LAX SkyLink (Automated People Mover)",
         "budget": "$4.9 billion+ (originally ~$4 billion, $880 million+ over budget)",
         "contractor": "LAX Integrated Express Solutions (LINXS) — consortium of Fluor, Balfour Beatty, ACS Infrastructure Development, Bombardier Transportation",
         "scope": "2.25 miles of elevated guideway connecting 6 stations: 3 in CTA, 1 at Economy Parking, 1 at LAX/Metro Transit Center, 1 at ConRAC",
         "timeline": {
           "constructionStart": "2019",
           "originalCompletion": "2023",
-          "revisedCompletion": "June 2026 (targeted ahead of FIFA World Cup)",
-          "currentStatus": "Safety testing and certification in progress. No firm opening date announced as of March 2026."
+          "revisedCompletion": "No date set. The June 2026 target was missed; on 3 December 2026 LAWA and LINXS agreed to set a new schedule toward passenger service",
+          "currentStatus": "Not open to passengers as of December 2026. On 3 December 2026 LAWA and builder LINXS agreed to pause disputes, extend the passenger service deadline and work toward a systems demonstration; LAWA will announce the opening date once SkyLink meets passenger service requirements."
         },
-        "impact": "First-ever rail connection to LAX terminals. Will eliminate 3,200+ daily rental car shuttle trips."
+        "impact": "First rail link to the LAX terminals: free, 24 hours a day, with trains every 2 minutes at peak. Expected to take about 42 million vehicle miles off the roads each year."
       },
       {
         "name": "Consolidated Rent-A-Car Facility (ConRAC)",
@@ -857,7 +917,7 @@
         "budget": "$1.4 billion",
         "scope": "8 new gates for narrow-body aircraft at West Gates/TBIT, using innovative Offsite Construction and Relocation (OCR) technique",
         "timeline": {
-          "completed": "October 24, 2025 (first flight: Frontier Airlines to Las Vegas, September 30, 2025)"
+          "completed": "October 21, 2025 (opened to the public)"
         },
         "impact": "Added 150,000+ sq ft of terminal space to TBIT West Gates."
       },
@@ -886,7 +946,7 @@
       "ConRAC ($2B+) — COMPLETE March 2026. Consolidated rental car facility.",
       "Tom Bradley International Terminal West Gates — COMPLETE May 2021. 15 gates added."
     ],
-    "travelAdvice2026": "LAX is undergoing its largest-ever construction program. Terminal 5 is closed. The APM is expected to open mid-2026 but dates are uncertain. The new ConRAC facility opened March 2026 — rental cars now at 5251 W 98th St (shuttle or future APM). Allow extra time for ground transportation until APM opens. Check terminal assignments before travel as airlines have shifted terminals."
+    "travelAdvice2026": "Terminal 5 is closed for rebuilding until just before the 2028 Olympics; American Airlines flies from Terminal 4. The SkyLink people mover is not open yet and has no opening date. All 12 on-airport rental car brands are at the Rental Car Center, 5251 W 98th St, reached by rental car shuttle from the terminals. Westbound 98th Street between Vicksburg Ave and Sepulveda Blvd is closed from 4 December 2026 to January 2028 (eastbound stays open with one lane). Expect barricades and construction on the Lower/Arrivals Level and allow extra time. Check your airline's terminal, as several airlines have moved."
   },
   "parkingLots": [
     {
@@ -903,7 +963,7 @@
       "website": "https://www.theparkingspot.com/locations/los-angeles/lax/the-parking-spot-century",
       "notes": "Well-known national brand on LAX's main hotel corridor (Century Blvd). Covered and valet options available.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Spot Sepulveda",
@@ -921,7 +981,7 @@
       "website": "https://www.theparkingspot.com",
       "notes": "Second Parking Spot location. Uncovered from $19.95/day, covered from $24.95/day, valet from $25.95/day.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "WallyPark Premier Garage",
@@ -937,7 +997,7 @@
       "website": "https://www.wallypark.com/lax-airport-parking/",
       "notes": "Premium indoor garage parking. All-electric shuttle fleet. Self park $25.95/day, valet $29.95/day. Car wash service available.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "WallyPark Express",
@@ -950,7 +1010,7 @@
       "website": "https://www.wallypark.com",
       "notes": "WallyPark's express option. ~$138.86/week.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "105 Airport Parking",
@@ -965,7 +1025,7 @@
       "freeCancellation": true,
       "notes": "Budget option off Sepulveda Blvd near I-105. 3 levels indoor + 1 rooftop outdoor. One of the cheapest LAX parking options starting at ~$7.72/day pre-booked.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "QuikPark LAX",
@@ -983,7 +1043,7 @@
       "website": "https://www.quikparklosangelesairport.com/",
       "notes": "Closest off-site lot — one block east of the airport, adjacent to the Concourse hotel. Self park $16.95/day, valet $17.95/day. Very fast shuttle due to proximity.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Joe's Airport Parking",
@@ -998,7 +1058,7 @@
       "website": "https://www.cheapairportparking.org/lot/Joes-LAX",
       "notes": "Large covered facility with 1,400+ spaces on Century Blvd. ~$208.76/week. Solid mid-range option.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "9750 AIRPORT BLVD (LAX) Formerly Four Points by Sheraton (LAX)",
@@ -1017,14 +1077,14 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 46). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Fox Parking (LAX)",
       "slug": "fox-parking",
-      "dailyRate": 13.19,
+      "dailyRate": 10.04,
       "address": "10121 Glasgow Place, Los Angeles, CA 90045",
       "reslabLocationId": 201,
       "amenities": [
@@ -1040,10 +1100,10 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 201). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
-      "rateSpreadPct": 15.85
+      "rateVerified": "2026-12-14",
+      "rateSpreadPct": 28.29
     },
     {
       "name": "405 Airport Parking (LAX)",
@@ -1062,9 +1122,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 476). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Simply Park (LAX)",
@@ -1084,9 +1144,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 418). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Travelodge by Wyndham LAX South (LAX)",
@@ -1106,14 +1166,14 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 238). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Sheraton Gateway Los Angeles Hotel (LAX)",
       "slug": "sheraton-gateway-los-angeles-hotel",
-      "dailyRate": 28.08,
+      "dailyRate": 24.52,
       "address": "6101 W Century Blvd, Los Angeles, CA 90045",
       "reslabLocationId": 372,
       "amenities": [
@@ -1130,9 +1190,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 372). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "Sonesta Los Angeles Airport (LAX)",
@@ -1155,9 +1215,9 @@
       "bookableOnTriply": true,
       "notes": "Added 2026-10-06 from live triplypro.com search (ResLab 192). Rate = all-in daily for a 7-day stay booked 3 weeks out.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "South Bay Airport Parking - 105",
@@ -1170,9 +1230,9 @@
       "amenities": ["24/7 Front Desk", "Valet", "Covered/Garage", "Wheelchair Access"],
       "paymentMethod": "Pay Online",
       "dailyRate": 9.65,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
@@ -1206,11 +1266,11 @@
     "note": "Hotels on Century Blvd (the main LAX hotel corridor) offer the most convenient park-sleep-fly packages. Most include free airport shuttles and 7-14 days of parking with one overnight stay."
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
-    "valetParking": "$3-5 at drop-off, $3-5 at pickup",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
+    "valetParking": "$2-5 (tip when the car is returned to you)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app tipping, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag"
+    "rideshare": "In-app tipping, typically 15-20%",
+    "skycap": "$1-2 per bag"
   },
   "savingsComparison": {
     "scenario": "5-day trip",
@@ -1343,6 +1403,48 @@
       "upgradedPoints": "https://upgradedpoints.com/travel/airports/los-angeles-lax-airport/",
       "wikipedia": "https://en.wikipedia.org/wiki/Los_Angeles_International_Airport",
       "wikipediaTerminals": "https://en.wikipedia.org/wiki/Terminals_of_Los_Angeles_International_Airport"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://parking.flylax.com/lax-home.html",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://www.metro.net/fares/",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.flylax.com/lax-airline-list",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.lawa.org/transforminglax/resources/advisories",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://parking.flylax.com/lax-ev.html",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flylax.com/parking-at-lax",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.clearme.com/all-locations/los-angeles-international-airport",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.flylax.com/lax-frequently-asked-questions-faq",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.transtats.bts.gov/airports.asp?20=E&Nv42146=YNk&Nv42146_anzr=Y15%20N0tryr5,%20PN:%20Y15%20N0tryr5%20V06r40n6v10ny&pn44vr4=SNPgf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }
