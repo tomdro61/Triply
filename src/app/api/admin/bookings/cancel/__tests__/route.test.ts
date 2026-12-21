@@ -550,3 +550,54 @@ describe("POST /api/admin/bookings/cancel — direct lots + environment guards (
     expect(row().cancel_claimed_at).toBeNull();
   });
 });
+
+/**
+ * The response says what THIS request refunded (Dec 20, 2026): the admin
+ * dialog's choices are row-based estimates, so the result box shows Stripe's
+ * accepted figure. Additive: the money calls are the ones the tests above pin.
+ */
+describe("POST /api/admin/bookings/cancel — refundedNow / holdReleased in the response", () => {
+  it("a standard cancel reports the refund it issued (94.05) and no released hold", async () => {
+    const res = await POST(req({ reason: "plans_changed" }));
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ refundedNow: 94.05, holdReleased: false });
+  });
+
+  it("a policy refund with Park Guard reports 94.00", async () => {
+    seed(PG_ROW);
+    const res = await POST(req({ reason: "plans_changed", refundServiceFeeOnly: true }));
+    expect(await res.json()).toMatchObject({ refundedNow: 94, holdReleased: false });
+  });
+
+  it("an earlier refund already covering the target reports 0 refunded now", async () => {
+    seed(PG_ROW);
+    stripeMock.getPaymentIntentWithCharge.mockResolvedValue({
+      status: "succeeded",
+      amount_received: 10_000,
+      latest_charge: { amount: 10_000, amount_captured: 10_000, amount_refunded: 9_400 },
+    });
+    const res = await POST(req({ reason: "plans_changed", refundServiceFeeOnly: true }));
+    expect(stripeMock.createRefund).not.toHaveBeenCalled();
+    expect(await res.json()).toMatchObject({ refundedNow: 0, holdReleased: false });
+  });
+
+  it("a refund Stripe rejects reports 0 refunded now (207)", async () => {
+    stripeMock.createRefund.mockRejectedValue(new Error("card_declined"));
+    const res = await POST(req({ reason: "plans_changed" }));
+    expect(res.status).toBe(207);
+    expect(await res.json()).toMatchObject({ refundedNow: 0 });
+  });
+
+  it("an uncaptured hold is released, not refunded: holdReleased true, 0 refunded now", async () => {
+    stripeMock.getPaymentIntentWithCharge.mockResolvedValue({
+      status: "requires_capture",
+      amount_received: 0,
+      latest_charge: { amount: 10_000, amount_captured: 0, amount_refunded: 0 },
+    });
+    stripeMock.cancelPaymentIntent.mockResolvedValue({ status: "canceled" });
+    const res = await POST(req({ reason: "plans_changed" }));
+    expect(stripeMock.cancelPaymentIntent).toHaveBeenCalledWith("pi_1");
+    expect(stripeMock.createRefund).not.toHaveBeenCalled();
+    expect(await res.json()).toMatchObject({ refundedNow: 0, holdReleased: true });
+  });
+});

@@ -678,6 +678,12 @@ export async function POST(request: NextRequest) {
         // note was given.
         reasonRecorded,
         noteRecorded,
+        // What THIS request refunded, in dollars (0 when nothing went out: no
+        // refund due, already refunded earlier, a failed refund, or a released
+        // hold). The dialog's choices are row-based estimates; this is the
+        // figure Stripe accepted, shown in the result box.
+        refundedNow: intendToRefund && results.stripe ? refundAmount : 0,
+        holdReleased,
         message: allSucceeded
           ? `${
               alreadyRefunded
