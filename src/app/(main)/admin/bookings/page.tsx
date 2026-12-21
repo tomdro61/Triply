@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/utils";
 import { csvEscape } from "@/lib/utils/csv";
+import { captureAPIError } from "@/lib/sentry";
 import type { AttributionRow } from "@/lib/attribution/display";
 import { bookingSourceLabel as sourceLabel } from "@/lib/attribution/source";
 import { isCancellable, type CancellabilityResult } from "@/lib/cancellation/eligibility";
@@ -652,6 +653,8 @@ export default function AdminBookingsPage() {
      * undefined when the response didn't say.
      */
     refundedNow?: number | null;
+    /** The route wrote the booking cancelled/refunded: this dialog can't retry it. */
+    markedCancelled?: boolean;
     parkGuardSyncFailed?: boolean;
     // The cancel went through but the reason / note did not get saved
     // (migration 032 not applied, or a transient write failure).
@@ -665,6 +668,22 @@ export default function AdminBookingsPage() {
     const stored = choiceFor(booking);
     if (!stored) return; // no choice for THIS booking: the button is disabled too
     const fail = (message: string) => setCancelResult({ bookingId: booking.id, success: false, message });
+    // The dialog's own failures go to Sentry too: a function timeout (504) is
+    // killed before the route's own Sentry call can flush, and the route may
+    // already have released the lot and refunded.
+    const report = (stage: string, what: string, err: unknown, statusCode?: number) =>
+      captureAPIError(new Error(`Admin cancel dialog: ${what}`), {
+        endpoint: "/api/admin/bookings/cancel",
+        method: "POST",
+        statusCode,
+        stage,
+        fingerprint: ["admin-cancel-dialog", stage],
+        extra: {
+          reservationNumber: booking.reslab_reservation_number,
+          choice: stored.choice,
+          cause: err instanceof Error ? err.message : String(err),
+        },
+      });
     if (!cancelReason) {
       fail("Pick a cancellation reason first.");
       return;
@@ -684,6 +703,7 @@ export default function AdminBookingsPage() {
       flags = adminRefundRequestFlags(choice, booking); // throws on refund_all without Park Guard
     } catch (err) {
       console.error("admin cancel: refund choice refused", err);
+      report("admin_dialog_choice_refused", "refund choice refused by the flag builder", err);
       fail("That refund choice can't be sent for this booking. Nothing was changed. Close and reopen it.");
       return;
     }
@@ -721,6 +741,7 @@ export default function AdminBookingsPage() {
         data = await response.json();
       } catch (err) {
         console.error(`admin cancel: unreadable response (HTTP ${response.status})`, err);
+        report("admin_dialog_unreadable", `unreadable response (HTTP ${response.status})`, err, response.status);
         fail(
           `HTTP ${response.status}, no readable result: the cancel may have partly run. Check the booking and the payment in Stripe, and refresh, before retrying.`
         );
@@ -741,6 +762,7 @@ export default function AdminBookingsPage() {
         message: data.message ?? data.error ?? `Cancel failed (HTTP ${response.status})`,
         refundedNow:
           typeof data.refundedNow === "number" || data.refundedNow === null ? data.refundedNow : undefined,
+        markedCancelled: cancelled,
         parkGuardSyncFailed: data.results?.parkGuard === false,
         reasonNotRecorded: cancelled && !reasonRecorded,
         noteNotRecorded: cancelled && noteGiven && !noteRecorded,
@@ -763,6 +785,7 @@ export default function AdminBookingsPage() {
       }
     } catch (err) {
       console.error("admin cancel: request failed", err);
+      report("admin_dialog_network", "request failed before a response", err);
       fail(
         "Network error: the request may or may not have reached the server. Check the booking and the payment in Stripe, and refresh, before retrying."
       );
@@ -1679,7 +1702,9 @@ export default function AdminBookingsPage() {
                     )}
                     {cancelResult.refundedNow === null && (
                       <span className="mt-1 block font-medium">
-                        The refund call failed, so whether money went back is unknown: check the payment in Stripe before retrying.
+                        {cancelResult.markedCancelled
+                          ? "The refund call failed, so whether money went back is unknown. Check the payment in Stripe: if no refund is there, refund it in Stripe by hand. The booking is now marked cancelled, so this window can't retry it."
+                          : "The refund call failed, so whether money went back is unknown: check the payment in Stripe before retrying."}
                       </span>
                     )}
                   </div>
