@@ -38,15 +38,18 @@ const cancelSchema = z.object({
     .string()
     .startsWith("pi_", "stripePaymentIntentId must be a Stripe PaymentIntent ID")
     .optional(),
-  // When true, the Triply service fee is refunded too (a full refund). Used
-  // when a lot turns the customer away — Triply returns its own fee as goodwill.
-  // Defaults false: the standard path retains the non-refundable service fee.
+  // When true, EVERYTHING is refunded: the Triply service fee and the whole Park
+  // Guard premium (Triply eats the PG wholesale). The admin dialog sends it for
+  // "Refund everything, Park Guard included" (Park Guard bookings only), e.g.
+  // when the lot turned the customer away. Defaults false: the standard path
+  // retains the non-refundable service fee.
   refundServiceFee: z.boolean().optional().default(false),
   // The POLICY refund (Terms §5.2, 2026-10-13): refunds the service fee but,
   // like the self-cancel, still withholds the Park Guard wholesale. The admin
-  // dialog pre-ticks it when check-in is more than 24 h away, so a guest who
-  // cancels by email gets the same "free cancellation" as one who cancels
-  // online. Exclusive with refundServiceFee (the full / goodwill refund).
+  // dialog pre-selects it ("Refund the service fee too") when check-in is more
+  // than 24 h away, so a guest who cancels by email gets the same "free
+  // cancellation" as one who cancels online. Exclusive with refundServiceFee
+  // (the full / goodwill refund).
   refundServiceFeeOnly: z.boolean().optional().default(false),
   // Why (migration 032). REQUIRED for an admin cancel — the admin always knows
   // (or picks "other" + a note). `unknown` is deliberately not accepted here.
@@ -311,9 +314,10 @@ export async function POST(request: NextRequest) {
     // customer still gets their PG margin back as goodwill. Never more than
     // the premium actually paid, via the same helper the self-cancel uses.
     //
-    // The "Cancel & Full Refund" path (refundServiceFee=true) intentionally
-    // refunds EVERYTHING, including the full PG premium — Triply eats the
-    // wholesale there by design (it's the goodwill / lot-turned-them-away path).
+    // The full-refund path (refundServiceFee=true; the dialog's "Refund
+    // everything, Park Guard included") intentionally refunds EVERYTHING,
+    // including the full PG premium — Triply eats the wholesale there by
+    // design (it's the goodwill / lot-turned-them-away path).
     const pgPremium = parseMoneyColumn(booking.protection_plan_price);
     const pgRow = pgWholesaleForRow(booking);
     // A plan row with no wholesale is a deploy-window row written before
@@ -678,6 +682,12 @@ export async function POST(request: NextRequest) {
         // note was given.
         reasonRecorded,
         noteRecorded,
+        // What THIS request refunded, in dollars, for the dialog's result box
+        // (its choices are row-based estimates). 0 when no refund was sent: none
+        // due, already refunded earlier, a released hold, a failed lookup. null
+        // when the refund call itself failed: Stripe may or may not have made
+        // it (a lost response), so never a definite 0 (Codex review, Dec 20).
+        refundedNow: intendToRefund ? (results.stripe ? refundAmount : null) : 0,
         message: allSucceeded
           ? `${
               alreadyRefunded
