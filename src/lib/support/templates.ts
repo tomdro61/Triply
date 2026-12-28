@@ -1,4 +1,4 @@
-import { formatLiteralDateTime } from "@/lib/booking/literal-time";
+import { formatLiteralDateTime } from "@/lib/booking/alert-helpers";
 
 /**
  * Saved replies for /admin/support — fixed, copy-paste messages the team

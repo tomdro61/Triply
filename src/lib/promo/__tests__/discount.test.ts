@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { normalisePromoCode, parsePromoRule, promoDiscountCents, promoRefusalMessage, promoRuleLabel, type Cart, type PromoRule } from "../discount";
+import { normalisePromoCode, parsePromoRule, promoDiscountCents, promoMinimumLabel, promoRefusalMessage, promoRuleAmountLabel, promoRuleLabel, type Cart, type PromoRule } from "../discount";
 import { computeDirectQuote } from "@/lib/direct/pricing";
 
 /**
@@ -217,10 +217,22 @@ describe("the customer's words", () => {
     expect(promoRuleLabel({ ...JFK5, amountCents: 250 })).toBe("$2.50 off");
   });
 
+  it("promoRuleAmountLabel: the amount alone; promoMinimumLabel: the minimum or null", () => {
+    expect(promoRuleAmountLabel(JFK5)).toBe("$5");
+    expect(promoRuleAmountLabel(SAVE10)).toBe("10%");
+    expect(promoMinimumLabel(JFK5)).toBe("$25");
+    expect(promoMinimumLabel({ minSubtotalCents: 2450 })).toBe("$24.50");
+    expect(promoMinimumLabel(SAVE10)).toBeNull();
+  });
+
   it("promoRefusalMessage names the minimum and the pay-at-the-lot rule", () => {
-    expect(promoRefusalMessage("below_minimum", JFK5)).toBe("This code needs at least $25 of parking.");
-    expect(promoRefusalMessage("below_minimum", { minSubtotalCents: 2450 })).toBe("This code needs at least $24.50 of parking.");
-    expect(promoRefusalMessage("not_applicable", JFK5)).toBe("This code isn't valid for pay-at-the-lot bookings.");
-    expect(promoRefusalMessage("currency", JFK5)).toBe("This code can't be used at this lot.");
+    expect(promoRefusalMessage("below_minimum", JFK5, false)).toBe("This code needs at least $25 of parking.");
+    expect(promoRefusalMessage("below_minimum", { minSubtotalCents: 2450 }, false)).toBe("This code needs at least $24.50 of parking.");
+    expect(promoRefusalMessage("not_applicable", JFK5, false)).toBe("This code isn't valid for pay-at-the-lot bookings.");
+    expect(promoRefusalMessage("currency", JFK5, false)).toBe("This code can't be used at this lot.");
+    // A lot converted from Canadian dollars: the minimum is US dollars and says so.
+    expect(promoRefusalMessage("below_minimum", JFK5, true)).toBe("This code needs at least US$25 of parking.");
+    expect(promoRefusalMessage("below_minimum", { minSubtotalCents: 2450 }, true)).toBe("This code needs at least US$24.50 of parking.");
+    expect(promoRefusalMessage("not_applicable", JFK5, true)).toBe("This code isn't valid for pay-at-the-lot bookings.");
   });
 });

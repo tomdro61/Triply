@@ -12,7 +12,7 @@
 
 /** The booking columns the evidence page reads (bookings table). */
 export const EVIDENCE_BOOKING_COLUMNS =
-  "id, reslab_reservation_number, status, check_in, check_out, location_timezone, location_name, location_address, airport_code, created_at, cancellation_reason, cancelled_by, cancel_state, cancel_claimed_at, inventory_source";
+  "id, reslab_reservation_number, status, check_in, check_out, location_timezone, location_name, location_address, airport_code, created_at, cancellation_reason, cancelled_by, cancel_state, cancel_claimed_at, inventory_source, reslab_location_id, livemode";
 
 export interface EvidenceBooking {
   id: string;
@@ -33,6 +33,9 @@ export interface EvidenceBooking {
   /** When the cancellation was started. Kept after it completes. */
   cancel_claimed_at: string | null;
   inventory_source: string | null;
+  /** These two say whether it is a test booking (config/admin isTestBooking). */
+  reslab_location_id: number | null;
+  livemode: boolean | null;
 }
 
 function validZone(tz: string | null | undefined): string | null {
@@ -93,11 +96,14 @@ export const BOOKING_STATUS_LABEL: Record<string, string> = {
   pending: "Pending",
   cancelled: "Cancelled",
   canceled: "Cancelled",
-  refunded: "Cancelled and refunded",
+  refunded: "Refunded",
   completed: "Completed",
 };
 
-export function bookingStatusLabel(b: Pick<EvidenceBooking, "status" | "cancel_state">): string {
+export function bookingStatusLabel(b: Pick<EvidenceBooking, "status" | "cancel_state" | "cancelled_by">): string {
+  // "refunded" alone can be a refund made in Stripe that cancelled nothing at the lot
+  // (same rule as cancellationHeadline in booking-details.ts).
+  if (b.status === "refunded" && (b.cancelled_by === "admin" || b.cancelled_by === "customer")) return "Cancelled and refunded";
   const base = b.status ? (BOOKING_STATUS_LABEL[b.status] ?? b.status) : "not recorded";
   // A cancellation can be in progress while the status still reads confirmed.
   if (b.cancel_state && (b.status === "confirmed" || b.status === "pending")) return `${base} (cancellation in progress)`;

@@ -89,16 +89,30 @@ export type CheckoutPromoOutcome =
 /** "$25" for whole dollars, "$24.50" otherwise. */
 const dollarsLabel = (cents: number): string => (cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`);
 
-/** The code's offer as the customer reads it: "$5 off" / "10% off". */
-export function promoRuleLabel(rule: PromoRule): string {
-  return rule.amountCents !== null ? `${dollarsLabel(rule.amountCents)} off` : `${rule.percent}% off`;
+/** The amount alone, as the customer reads it: "$5" / "10%" (e.g. "save $5"). */
+export function promoRuleAmountLabel(rule: Pick<PromoRule, "percent" | "amountCents">): string {
+  return rule.amountCents !== null ? dollarsLabel(rule.amountCents) : `${rule.percent}%`;
 }
 
-/** Why a code gives no discount on this cart, in the customer's words — the same text in the widget and the checkout notice. */
-export function promoRefusalMessage(refusal: PromoRefusal, rule: Pick<PromoRule, "minSubtotalCents">): string {
+/** The code's offer as the customer reads it: "$5 off" / "10% off". */
+export function promoRuleLabel(rule: Pick<PromoRule, "percent" | "amountCents">): string {
+  return `${promoRuleAmountLabel(rule)} off`;
+}
+
+/** The least parking the code needs, "$25", or null when it has no minimum. */
+export function promoMinimumLabel(rule: Pick<PromoRule, "minSubtotalCents">): string | null {
+  return rule.minSubtotalCents > 0 ? dollarsLabel(rule.minSubtotalCents) : null;
+}
+
+/**
+ * Why a code gives no discount on this cart, in the customer's words — the
+ * same text in the widget and the checkout notice. `usdLabel`: the lot's price
+ * is converted from Canadian dollars, so the minimum reads "US$25".
+ */
+export function promoRefusalMessage(refusal: PromoRefusal, rule: Pick<PromoRule, "minSubtotalCents">, usdLabel: boolean): string {
   switch (refusal) {
     case "below_minimum":
-      return `This code needs at least ${dollarsLabel(rule.minSubtotalCents)} of parking.`;
+      return `This code needs at least ${usdLabel ? "US" : ""}${dollarsLabel(rule.minSubtotalCents)} of parking.`;
     case "not_applicable":
       return "This code isn't valid for pay-at-the-lot bookings.";
     case "currency":

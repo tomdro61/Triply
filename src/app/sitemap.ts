@@ -6,10 +6,10 @@ import {
   AIRPORT_SEARCH_RADIUS_KM,
   getChannelLocationsNoSweep,
   isHiddenReslabLocation,
-  isUsdPricedLocation,
   locationsNearPoint,
 } from "@/lib/reslab/search";
 import { isSnapshotEnabled } from "@/lib/reslab/location-snapshot";
+import { isSellableLocation } from "@/lib/reslab/currency";
 import { isOwnAirportFilterEnabled, locationBelongsToAirport } from "@/lib/search/airport-ownership";
 import { resolveEnv } from "@/lib/env";
 import { captureAPIError } from "@/lib/sentry";
@@ -34,6 +34,7 @@ import {
   BLOG_POSTS_PER_SEGMENT,
   getSitemapSegmentIds,
 } from "@/lib/sitemap-config";
+import blogRedirectMap from "@/config/blog-redirects.json";
 
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://triplypro.com";
 
@@ -121,7 +122,7 @@ function reslabLocationsFor(channel: readonly ReslabLocation[], airport: Airport
       : locationsNearPoint(channel, airport.latitude, airport.longitude, AIRPORT_SEARCH_RADIUS_KM).filter(
           (loc) => !isOwnAirportFilterEnabled() || locationBelongsToAirport(loc, airport)
         );
-  return near.filter((loc) => !isHiddenReslabLocation(loc.id) && isUsdPricedLocation(loc));
+  return near.filter((loc) => !isHiddenReslabLocation(loc.id) && isSellableLocation(loc));
 }
 
 async function blogAirportHubPages(): Promise<MetadataRoute.Sitemap> {
@@ -294,7 +295,14 @@ async function blogPostPages(id: number): Promise<MetadataRoute.Sitemap> {
       spoke: 0.6,
     };
 
-    return posts.map(
+    // A merged post stays published in the CMS until it is unpublished, but its
+    // URL 308s to the survivor (the blog post page reads blog-redirects.json).
+    // Listing it made Search Console report "Page with redirect" (9 URLs on
+    // 10 Dec 2026), so the sitemap lists final URLs only.
+    const redirected: Record<string, string> = blogRedirectMap;
+    return posts
+      .filter((post: { slug: string }) => !Object.hasOwn(redirected, post.slug.toLowerCase()))
+      .map(
       (post: {
         slug: string;
         updatedAt: string;

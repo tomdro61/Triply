@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Download, Loader2 } from "lucide-react";
-import { formatLiteralDateTime } from "@/lib/booking/literal-time";
+import { formatLiteralDateTime } from "@/lib/booking/alert-helpers";
 import { getAirportByCode } from "@/config/airports";
 import {
   MATCH_STATEMENT,
@@ -41,7 +41,7 @@ interface EvidenceTicket {
   livemode: boolean;
 }
 
-type Loaded = { ticket: EvidenceTicket; booking: EvidenceBooking | null; bookingError: boolean };
+type Loaded = { ticket: EvidenceTicket; booking: EvidenceBooking | null; bookingError: boolean; bookingDeleted: boolean; testBooking: boolean };
 
 const PRINT_CSS = `
 @media print {
@@ -95,7 +95,9 @@ export default function SupportEvidencePage() {
     );
   }
 
-  const { ticket, booking, bookingError } = data;
+  const { ticket, booking, bookingError, bookingDeleted, testBooking } = data;
+  // A failed read may work on a reload; a deleted booking never will, so the PDF says so instead.
+  const mustReload = bookingError && !bookingDeleted;
   const zone = evidenceZone(booking, booking?.airport_code ? getAirportByCode(booking.airport_code)?.timezone : null);
   const notes = ticket.notes.trim();
 
@@ -114,8 +116,8 @@ export default function SupportEvidencePage() {
           </label>
           <button
             onClick={() => window.print()}
-            disabled={bookingError}
-            title={bookingError ? "The reservation didn't load: reload the page first" : undefined}
+            disabled={mustReload}
+            title={mustReload ? "The reservation didn't load: reload the page first" : undefined}
             className="inline-flex items-center gap-2 rounded-lg bg-brand-orange px-4 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-50"
           >
             <Download className="h-4 w-4" /> Download PDF
@@ -128,6 +130,11 @@ export default function SupportEvidencePage() {
         {!ticket.livemode && (
           <p className="mb-4 rounded border border-amber-300 bg-amber-50 px-3 py-2 font-semibold text-amber-800">
             TEST TICKET (made on staging): not a real customer request.
+          </p>
+        )}
+        {testBooking && (
+          <p className="mb-4 rounded border border-amber-300 bg-amber-50 px-3 py-2 font-semibold text-amber-800">
+            TEST BOOKING: not a real reservation. Don&apos;t send this record to anyone.
           </p>
         )}
         <div className="border-b border-gray-200 pb-4">
@@ -164,7 +171,9 @@ export default function SupportEvidencePage() {
         {(booking || bookingError) && (
           <>
             <h2 className="mt-5 mb-2 font-bold text-gray-900">The reservation</h2>
-            {bookingError || !booking ? (
+            {bookingDeleted ? (
+              <p className="text-gray-900">The matched booking was deleted from our records, so its details aren&apos;t available.</p>
+            ) : bookingError || !booking ? (
               <p className="text-red-700">The reservation details couldn&apos;t be loaded. Reload this page before saving it.</p>
             ) : (
               <table className="w-full">

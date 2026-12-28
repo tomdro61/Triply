@@ -6,8 +6,10 @@
  * (src/app/(main)/admin/accounting/page.tsx) can import without dragging
  * server-only code into the client bundle.
  *
- * Zero runtime imports.
+ * Zero runtime imports (type-only imports are erased).
  */
+
+import type { CanadianRowKind } from "./reslab-currency";
 
 export type DateField = "created" | "checkout" | "checkin";
 
@@ -16,6 +18,14 @@ export interface ReconcileOptions {
   to: string; // YYYY-MM-DD inclusive
   by: DateField;
   invoiceAmount: number;
+  /**
+   * The US-dollar value of one Canadian dollar that ResLab used on this
+   * invoice (it converts what Canadian lots are owed on the invoice date).
+   * Above 0.5 and below 1, at most six decimals: anything else is refused.
+   * Omitted = not known: the Canadian part of the invoice is then estimated at
+   * each booking's own rate. Only moves the invoice comparison, never the keep.
+   */
+  invoiceCadRate?: number;
   includeReslab: boolean;
   includeStripe: boolean;
   /**
@@ -42,6 +52,66 @@ export interface ReconcileOptions {
    * reads as incomplete rather than as a figure.
    */
   deadline?: number;
+  /**
+   * Also work out what Triply made on each direct-lot booking
+   * (`result.direct.detail`): three more database reads for the direct rows and
+   * the payout rules. Only the accounting page sets it; every other caller gets
+   * exactly the reads it always had.
+   */
+  includeDirectDetail?: boolean;
+}
+
+/** A sum over the direct bookings whose figure is known: `known` of `of` rows are in `cents`. */
+export interface DirectSum {
+  cents: number;
+  known: number;
+  of: number;
+}
+
+/** One direct-lot booking in the report. Integer cents; null = unknown, never $0. */
+export interface DirectBookingDetail {
+  reservationNumber: string;
+  status: string;
+  /** Literal airport-local wall clock, "YYYY-MM-DD HH:MM:SS". */
+  checkIn: string;
+  checkOut: string;
+  lotName: string;
+  /**
+   * ok                  every figure below is known
+   * needs_decision      only a person can decide what the lot is owed (payout statement)
+   * adjustment_pending  paid, and something changed since: waiting on a person
+   * not_read            the payment was not read from Stripe: no figure, never an estimate
+   * no_figure           a figure it needs is unknown, the booking was disputed, or it was decided
+   *                     by hand where Triply remits the tax
+   * blocked             cannot be worked out at all (no PaymentIntent, no terms, a broken ledger,
+   *                     its booking columns could not be read)
+   */
+  state: "ok" | "needs_decision" | "adjustment_pending" | "not_read" | "no_figure" | "blocked";
+  reason: string | null;
+  receivedCents: number | null;
+  /** Capped at what was received (Stripe reports a released hold as refunded). */
+  refundedCents: number | null;
+  owedToLotCents: number | null;
+  /** ledger = what was recorded as paid to the lot; rule = what the rules say is due, not paid yet. */
+  owedSource: "rule" | "ledger" | null;
+  stripeFeeCents: number | null;
+  /** Triply revenue before Stripe fees (like for like with the ResLab "Triply revenue (gross)"). */
+  grossCents: number | null;
+  /** After Stripe fees, by the payout statement's rule; on a paid booking, against what the lot was actually paid. */
+  netCents: number | null;
+}
+
+export interface DirectDetail {
+  bookings: DirectBookingDetail[];
+  totals: {
+    /** Received − refunded, over confirmed, refunded and cancelled bookings: a disputed booking is left out, as in the ResLab column. `of` counts only those bookings. */
+    collected: DirectSum;
+    /** Over the same bookings as `net` (those with a full figure), so gross − stripeFees = net. */
+    owedToLots: DirectSum;
+    gross: DirectSum;
+    stripeFees: DirectSum;
+    net: DirectSum;
+  };
 }
 
 export interface BookingDetail {
@@ -109,6 +179,27 @@ export interface BookingDetail {
   // refunded along with parking). For cancelled bookings, 0.
   triply_total: number | null;
   note: string;
+  /**
+   * Only on a booking whose ResLab reservation is in Canadian dollars. Every
+   * `reslab_*` field above is then US dollars ("converted": at the booking's
+   * own rate, an estimate until ResLab invoices) or null (anything else: the
+   * ResLab side is left out). The `*_cad` figures are ResLab's own, in
+   * Canadian dollars; they are null on a fault ("no_rate" / "conflict") and
+   * on a booking ResLab gave no answer for ("unread"): those figures are in no
+   * sum in any currency.
+   */
+  fx?: {
+    kind: CanadianRowKind;
+    /** The booking's own rate, six decimals; null when the row has no usable one. */
+    rate: string | null;
+    /** Owed to the lot (location_total − due at the lot), like `reslab_location_total`. */
+    location_total_cad: number | null;
+    due_at_location_cad: number | null;
+    channel_fee_cad: number | null;
+    channel_total_cad: number | null;
+    commissions_total_cad: number | null;
+    grand_total_cad: number | null;
+  };
 }
 
 /**
@@ -193,6 +284,64 @@ export interface ReconcileResult {
     // live direct row's PI). Separate from stripeFetch.errors, whose rows are
     // in the CSV; these are not.
     stripeErrors: Array<{ resNum: string; err: string }>;
+    /**
+     * Per-booking profit, only when `options.includeDirectDetail` was set.
+     * `{ error }` = its reads failed: the rest of the report is still good.
+     */
+    detail?: DirectDetail | { error: string };
+  };
+  /**
+   * Bookings whose ResLab reservation is in Canadian dollars (all zero for a
+   * US-only period). ResLab invoices them in US dollars at its own rate on the
+   * invoice date, so what is owed for them is kept apart from the US-dollar
+   * settlement figures in `reslab`.
+   */
+  canadian: {
+    /**
+     * Converted at checkout. In `confirmed`, `triplyNet` and the take rates at
+     * the booking's own rate. NOT in the `reslab` settlement sums: what is owed
+     * for them is `convertedOwed`. All statuses.
+     */
+    converted: number;
+    /** The old bookings charged one-for-one before conversion: ResLab side left out. All statuses. */
+    noRateLegacy: number;
+    /**
+     * Any other row whose currency cannot be handled (kinds "no_rate" and
+     * "conflict"). All statuses. A confirmed one withholds the headline.
+     */
+    faults: number;
+    reservations: Array<{ resNum: string; kind: CanadianRowKind; reason: string | null }>;
+    /**
+     * What ResLab bills for converted bookings (lot settlement + its fee;
+     * `rows` = reservations it has not cancelled): in CAD, and in US dollars
+     * at each booking's own rate.
+     */
+    convertedOwed: { rows: number; cad: number; usdAtBookingRates: number };
+    /** The same for the old one-for-one bookings. CAD only: there is no rate to estimate with. */
+    legacyOwed: { rows: number; cad: number };
+    /** Fault rows ResLab has not cancelled: billed by ResLab and in NO figure here, in either currency. */
+    billedFaults: number;
+    /**
+     * Marked Canadian bookings ResLab gave no answer for this time (kind
+     * "unread"): whether they are billed is not known. In no figure; a
+     * confirmed one withholds the headline, as any missing read does.
+     */
+    unread: number;
+    /** Channel commission − ResLab fee on confirmed converted bookings: the estimated part of `triplyNet.total`. */
+    keepEstimate: number;
+    confirmedConverted: number;
+    /**
+     * Confirmed bookings whose ResLab side is left out, and their Stripe
+     * parking. It IS in `confirmed.stripeParkingCollected`; the page takes it
+     * out of "net parking cash", where there is nothing owed to set against it.
+     */
+    leftOutConfirmed: number;
+    leftOutStripeParking: number;
+    /**
+     * Stripe refunds on confirmed Canadian bookings (a partial refund does not
+     * lower `triplyNet`). null when a payment was not read from Stripe.
+     */
+    stripeRefunded: number | null;
   };
   // Reservation numbers of the rows counted in `counts.stagingExcluded` — the
   // audit trail for the exclusion (which specific bookings were dropped as
@@ -237,11 +386,15 @@ export interface ReconcileResult {
     // bookings. A cost to Triply, deducted in triplyNet.total.
     channelFee: number | null;
     channelTotal: number | null;
+    // Also null when a converted Canadian booking's figure could not be read,
+    // or a confirmed booking's ResLab side is left out (`canadian.leftOutConfirmed`).
     commissionsTotal: number | null;
     // Authoritative parking cash collected = SUM(Stripe amount_received −
     // service_fee − pg_premium) over confirmed bookings. Falls back to the
     // Supabase-derived parkingOnline per booking when live Stripe is
     // unavailable; `stripeParkingIsDerived` is true if ANY booking fell back.
+    // Includes confirmed Canadian bookings whose ResLab side is left out
+    // (`canadian.leftOutStripeParking`).
     stripeParkingCollected: number;
     stripeParkingIsDerived: boolean;
     // Authoritative at-gate amount = SUM(ResLab due_at_location_total).
@@ -295,16 +448,23 @@ export interface ReconcileResult {
     // When `total` or `cashTotal` is null, explains why so the UI can
     // render an inline reason at the headline.
     totalReason: string | null;
+    // Confirmed Canadian bookings inside `total` at a booking-rate estimate.
+    canadianEstimated: number;
+    // Confirmed bookings whose channel commission is NOT in `total` (their
+    // ResLab side is left out: no rate, or a currency conflict).
+    canadianLeftOut: number;
   };
   takeRates: TakeRates;
   reslab: {
     invoiceAmount: number;
-    // What ResLab's settlement invoice bills = sumLocationTotal + sumChannelFee.
-    // Compare this against the invoice total; `variance` is measured off it.
+    // The US-DOLLAR reservations' part of what ResLab's settlement invoice
+    // bills = sumLocationTotal + sumChannelFee. `variance` is measured off it.
+    // In a period with Canadian reservations the invoice bills those too:
+    // read `varianceInclCanadian`.
     //
     // Scope note: the settlement figures below follow ResLab's OWN billing rule,
-    // which is NOT the same as our booking status. They cover every reservation
-    // ResLab has not cancelled — so a `disputed` booking counts (ResLab bills
+    // which is NOT the same as our booking status. They cover every US-dollar
+    // reservation ResLab has not cancelled — so a `disputed` booking counts (ResLab bills
     // it) and a ResLab-cancelled one does not (they bill neither the parking
     // nor the fee, even though the fee line survives in the history).
     sumAmountOwed: number | null;
@@ -316,8 +476,31 @@ export interface ReconcileResult {
     // Reservations behind the settlement figures (non-cancelled, ResLab data
     // present). Differs from `fetched`, which is confirmed-only.
     settlementRows: number;
+    // US-dollar reservations only (as are the three sums above).
     variance: number | null;
-    grandTotalMismatches: Array<{ resNum: string; supabase: number; reslab: number; diff: number }>;
+    /**
+     * What the invoice bills for Canadian reservations, in US dollars. null
+     * when the ResLab cross-check is off.
+     *  - "invoice_rate" (`options.invoiceCadRate` set): every Canadian dollar
+     *    owed at ResLab's rate. `exchangeDifference` = what that cost (+) or
+     *    saved (−) on converted bookings against their booking rates.
+     *  - "booking_rates": converted bookings at their own rates, an estimate.
+     * `unpriced` = reservations ResLab bills, or may bill, that are NOT in
+     * `usd`: the old one-for-one bookings (booking_rates only), every billed
+     * currency fault, and every booking ResLab could not be read for.
+     */
+    canadianInvoice: null | {
+      basis: "invoice_rate" | "booking_rates";
+      usd: number;
+      exchangeDifference: number | null;
+      unpriced: number;
+    };
+    // sumAmountOwed + canadianInvoice.usd − invoiceAmount: the variance to read
+    // in a period with Canadian reservations. Equals `variance` for a US-only
+    // period. null when `canadianInvoice.unpriced > 0`: a gap in the sum is
+    // never shown as a difference from the invoice.
+    varianceInclCanadian: number | null;
+    grandTotalMismatches: Array<{ resNum: string; supabase: number; reslab: number; diff: number; note?: string }>;
     fetchErrors: Array<{ resNum: string; err: string }>;
     fetched: number;
     // Confirmed bookings that expected a ResLab fetch (have a reservation

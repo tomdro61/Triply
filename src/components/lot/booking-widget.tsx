@@ -26,6 +26,7 @@ import { PriceFooter } from "./price-footer";
 import { bookableCheckinTimes, stillBookableCheckinTime } from "@/lib/utils/time";
 import { VehicleSizeModal } from "./vehicle-size-modal";
 import { directReserveQuote, surchargeRangeText } from "@/lib/direct/vehicle-display";
+import { isUsdLabelled } from "@/lib/fx/usd-label";
 
 interface BookingWidgetProps {
   lot: UnifiedLot;
@@ -99,7 +100,7 @@ export function BookingWidget({
   const router = useRouter();
 
   useEffect(() => {
-    trackLotView({ id: lot.id, name: lot.name, price: lot.pricing?.minPrice });
+    trackLotView({ id: lot.id, name: lot.name, price: lot.pricing?.minPrice, surface: "lot_page" });
   }, [lot.id, lot.name, lot.pricing?.minPrice]);
 
   const [checkIn, setCheckIn] = useState(initialCheckIn);
@@ -156,6 +157,7 @@ export function BookingWidget({
     pricedCheckIn: initialCheckIn,
     pricedCheckOut: initialCheckOut,
     enabled: !bookingNotOpenYet,
+    fxRateId: lot.fxRateId,
   });
   const shown = shownPrice(live, loadedView, price);
 
@@ -305,7 +307,7 @@ export function BookingWidget({
           justifyContent: "space-between",
           gap: 16,
         }}>
-        <PriceFooter shown={shown} dailyRate={price} />
+        <PriceFooter shown={shown} dailyRate={price} usdLabel={isUsdLabelled(lot)} />
         <button
           onClick={handleReserve}
           disabled={reserveDisabled}
@@ -322,7 +324,7 @@ export function BookingWidget({
     <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-6 sticky top-24">
       {/* Price Header */}
       <div className="mb-6" aria-live="polite">
-        <PriceHeadline shown={shown} dailyRate={price} />
+        <PriceHeadline shown={shown} dailyRate={price} usdLabel={isUsdLabelled(lot)} />
       </div>
 
       {bookingNotOpenYet && (
@@ -478,6 +480,7 @@ export function BookingWidget({
 
       <PriceBreakdown
         shown={shown}
+        usdLabel={isUsdLabelled(lot)}
         className="mb-6"
         note={
           surchargeNotice && (

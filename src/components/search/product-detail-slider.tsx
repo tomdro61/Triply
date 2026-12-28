@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,7 +33,8 @@ import { PriceFooter } from "@/components/lot/price-footer";
 import { bookableCheckinTimes, stillBookableCheckinTime } from "@/lib/utils/time";
 import { VehicleSizeModal } from "@/components/lot/vehicle-size-modal";
 import { directReserveQuote, surchargeRangeText } from "@/lib/direct/vehicle-display";
-import { trackBookingTimeChange } from "@/lib/analytics/gtag";
+import { trackBookingTimeChange, trackLotView } from "@/lib/analytics/gtag";
+import { isUsdLabelled } from "@/lib/fx/usd-label";
 
 const timeOptions = [
   "12:00 AM", "12:30 AM", "1:00 AM", "1:30 AM", "2:00 AM", "2:30 AM",
@@ -66,6 +67,16 @@ export function ProductDetailSlider({
   onClose,
 }: ProductDetailSliderProps) {
   const router = useRouter();
+  // Analytics: opening this panel is a lot view (view_item), once per lot
+  // shown. The page mounts the panel per opening, so that is once per opening;
+  // the ref keeps React's dev-mode double effect from counting twice.
+  // trackLotView never throws.
+  const viewReportedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (viewReportedRef.current === lot.id) return;
+    viewReportedRef.current = lot.id;
+    trackLotView({ id: lot.id, name: lot.name, price: lot.pricing?.minPrice, surface: "search_panel" });
+  }, [lot.id, lot.name, lot.pricing?.minPrice]);
   const [localCheckIn, setLocalCheckIn] = useState(checkIn);
   const [localCheckOut, setLocalCheckOut] = useState(checkOut);
   const [localCheckInTime, setLocalCheckInTime] = useState(checkInTime);
@@ -131,6 +142,7 @@ export function ProductDetailSlider({
     pricedCheckIn: checkIn,
     pricedCheckOut: checkOut,
     enabled: !bookingNotOpenYet,
+    fxRateId: lot.fxRateId,
   });
   const shown = shownPrice(live, loadedView, price);
   const soldOutForStay = isUnavailable(live);
@@ -495,7 +507,7 @@ export function ProductDetailSlider({
           <div>
             {/* Price Header */}
             <div className="mb-4" aria-live="polite">
-              <PriceHeadline shown={shown} dailyRate={price} />
+              <PriceHeadline shown={shown} dailyRate={price} usdLabel={isUsdLabelled(lot)} />
             </div>
 
             {/* Pay at Location Indicator */}
@@ -513,6 +525,7 @@ export function ProductDetailSlider({
 
             <PriceBreakdown
               shown={shown}
+              usdLabel={isUsdLabelled(lot)}
               note={
                 surchargeNotice && (
                   // Before Reserve, so the fee is never a surprise (review R10).
@@ -529,7 +542,7 @@ export function ProductDetailSlider({
         {/* Sticky Footer — both mobile and desktop */}
         <div className="border-t border-gray-200 px-4 py-3 bg-white shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] flex items-center justify-between gap-4">
           <div>
-            <PriceFooter shown={shown} dailyRate={price} />
+            <PriceFooter shown={shown} dailyRate={price} usdLabel={isUsdLabelled(lot)} />
           </div>
           <button
             onClick={handleReserve}

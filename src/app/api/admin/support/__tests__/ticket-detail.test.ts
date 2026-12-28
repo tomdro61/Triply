@@ -19,7 +19,9 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/sentry", () => ({ captureAPIError: vi.fn() }));
-vi.mock("@/config/admin", () => ({
+// Only the admin list is replaced; isTestBooking stays the real rule.
+vi.mock("@/config/admin", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/config/admin")>()),
   isAdminEmail: (e?: string | null) => !!e && ["vin@triplypro.com"].includes(e.toLowerCase()),
   ALERT_EMAILS: [],
 }));
@@ -109,10 +111,25 @@ describe("GET /api/admin/support/[id]", () => {
     expect(state.tables).toEqual(["support_tickets"]);
   });
 
+  it("says when the matched booking is a test one, so its evidence file can't pass for a real customer's", async () => {
+    expect((await (await call()).json()).testBooking).toBe(false);
+    state.booking = { id: "b1", reslab_location_id: 42, livemode: false };
+    expect((await (await call()).json()).testBooking).toBe(true);
+    state.booking = { id: "b1", reslab_location_id: 194, livemode: true };
+    expect((await (await call()).json()).testBooking).toBe(true);
+  });
+
+  it("a matched ticket whose booking was deleted (booking_id cleared) is flagged too", async () => {
+    state.ticket = { id: ID, booking_id: null, booking_match: "matched" };
+    const body = await (await call()).json();
+    // Deleted, not a failed read: reloading can't help, so the page still allows the PDF.
+    expect(body).toMatchObject({ booking: null, bookingError: true, bookingDeleted: true });
+  });
+
   it("a booking that can't be read is flagged, not shown as none", async () => {
     state.bookingError = { message: "timeout" };
     let body = await (await call()).json();
-    expect(body).toMatchObject({ booking: null, bookingError: true });
+    expect(body).toMatchObject({ booking: null, bookingError: true, bookingDeleted: false });
     state.bookingError = null;
     state.booking = null;
     vi.mocked(captureAPIError).mockClear();

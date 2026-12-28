@@ -28,10 +28,18 @@ describe("support evidence formatting", () => {
   });
 
   it("a started cancellation shows even while the status still reads confirmed", () => {
-    expect(bookingStatusLabel({ status: "confirmed", cancel_state: "claimed" })).toBe("Confirmed (cancellation in progress)");
-    expect(bookingStatusLabel({ status: "refunded", cancel_state: "refund_issued" })).toBe("Cancelled and refunded");
-    expect(bookingStatusLabel({ status: null, cancel_state: null })).toBe("not recorded");
-    expect(bookingStatusLabel({ status: "weird_new", cancel_state: null })).toBe("weird_new");
+    expect(bookingStatusLabel({ status: "confirmed", cancel_state: "claimed", cancelled_by: null })).toBe("Confirmed (cancellation in progress)");
+    expect(bookingStatusLabel({ status: null, cancel_state: null, cancelled_by: null })).toBe("not recorded");
+    expect(bookingStatusLabel({ status: "weird_new", cancel_state: null, cancelled_by: null })).toBe("weird_new");
+  });
+
+  it("says cancelled only when someone cancelled: a refund made in Stripe cancels nothing at the lot", () => {
+    for (const by of ["admin", "customer"]) {
+      expect(bookingStatusLabel({ status: "refunded", cancel_state: "refund_issued", cancelled_by: by })).toBe("Cancelled and refunded");
+    }
+    for (const by of ["system", null]) {
+      expect(bookingStatusLabel({ status: "refunded", cancel_state: null, cancelled_by: by })).toBe("Refunded");
+    }
   });
 
   it("never claims the form's email was verified or was the sender", () => {

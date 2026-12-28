@@ -216,28 +216,6 @@ export async function getAllSlugsAnyStatus(airportCode?: string): Promise<{ slug
   return out
 }
 
-export async function getAllPublishedSlugsSinglePage(airportCode?: string): Promise<PublishedPost[]> {
-  const params = new URLSearchParams({
-    'where[status][equals]': 'published',
-    limit: '500',
-    'select[slug]': 'true',
-    'select[title]': 'true',
-    'select[articleType]': 'true',
-    'select[airportCode]': 'true',
-  })
-  if (airportCode) {
-    params.set('where[airportCode][equals]', airportCode.toUpperCase())
-  }
-
-  const result = await payloadFetch(`/posts?${params.toString()}`)
-  return (result.docs || []).map((doc: Record<string, unknown>) => ({
-    slug: doc.slug as string,
-    title: doc.title as string,
-    articleType: (doc.articleType as string) || 'spoke',
-    airportCode: (doc.airportCode as string) || '',
-  }))
-}
-
 /**
  * Like getAllPublishedSlugs but paginates through ALL published posts (the
  * single-page version caps at 500 → drops the oldest on large clusters). The
@@ -374,10 +352,6 @@ export async function getQueueItems(filters: Record<string, string> = {}) {
   }
   if (!params.has('limit')) params.set('limit', '200')
   return payloadFetch(`/content-queue?${params.toString()}`)
-}
-
-export async function getQueueItem(id: string) {
-  return payloadFetch(`/content-queue/${id}`)
 }
 
 export async function updateQueueItem(id: string, data: Record<string, unknown>) {

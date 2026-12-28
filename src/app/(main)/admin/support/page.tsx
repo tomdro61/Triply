@@ -25,6 +25,7 @@ import {
   replySubject,
   type TemplateBooking,
 } from "@/lib/support/templates";
+import { SupportBookingPanel } from "./booking-panel";
 
 interface Ticket {
   id: string;
@@ -125,6 +126,9 @@ export default function AdminSupportPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Ticket | null>(null);
+  // Bumped by the Refresh button: part of the booking panel's key, so Refresh
+  // reloads the open ticket's booking too (the ticket id alone doesn't change).
+  const [panelReload, setPanelReload] = useState(0);
   const [saving, setSaving] = useState(false);
   const [notesDraft, setNotesDraft] = useState("");
   // The ticket version (updated_at) the notes draft was based on. A notes save
@@ -133,7 +137,8 @@ export default function AdminSupportPage() {
   const [notesBase, setNotesBase] = useState("");
   // Saved replies: the matched booking for the open ticket (read on open, so a
   // reply can quote it), the chosen template, and the editable text.
-  const [replyBooking, setReplyBooking] = useState<{ ticketId: string; booking: TemplateBooking | null; failed: boolean } | null>(null);
+  const [replyBooking, setReplyBooking] = useState<{ ticketId: string; booking: TemplateBooking | null; failed: boolean; testBooking: boolean } | null>(null);
+  const replyBookingRequest = useRef(0);
   const [templateId, setTemplateId] = useState("");
   const [replyDraft, setReplyDraft] = useState("");
   const [copied, setCopied] = useState(false);
@@ -237,14 +242,18 @@ export default function AdminSupportPage() {
     setCopied(false);
     openTicketId.current = t.id;
     setReplyBooking(null);
-    if (t.booking_match === "matched" && t.booking_id) void loadReplyBooking(t.id);
-    else setReplyBooking({ ticketId: t.id, booking: null, failed: false });
+    // Also when booking_id is gone (the booking was deleted): the route answers "couldn't load".
+    if (t.booking_match === "matched") void loadReplyBooking(t.id);
+    else setReplyBooking({ ticketId: t.id, booking: null, failed: false, testBooking: false });
   }
 
-  /** The matched booking, for saved replies. Only the open ticket's answer is kept. */
+  /** The matched booking, for saved replies. Only the open ticket's newest answer is kept. */
   async function loadReplyBooking(ticketId: string) {
     let booking: TemplateBooking | null = null;
     let failed = false;
+    let testBooking = false;
+    const request = ++replyBookingRequest.current;
+    setReplyBooking(null);
     try {
       const res = await fetch(`/api/admin/support/${ticketId}`, { signal: AbortSignal.timeout(10_000) });
       const data = await res.json().catch(() => null);
@@ -254,6 +263,7 @@ export default function AdminSupportPage() {
         | undefined;
       if (!res.ok || data?.bookingError || !b) failed = true;
       else {
+        testBooking = data.testBooking === true;
         booking = {
           reservationNumber: b.reslab_reservation_number,
           locationName: b.location_name,
@@ -265,7 +275,9 @@ export default function AdminSupportPage() {
     } catch {
       failed = true;
     }
-    if (openTicketId.current === ticketId) setReplyBooking({ ticketId, booking, failed });
+    if (openTicketId.current === ticketId && request === replyBookingRequest.current) {
+      setReplyBooking({ ticketId, booking, failed, testBooking });
+    }
   }
 
   function pickTemplate(t: Ticket, id: string) {
@@ -300,7 +312,13 @@ export default function AdminSupportPage() {
           <p className="text-gray-600">Contact-form requests. Every customer already got an instant reply.</p>
         </div>
         <button
-          onClick={() => load()}
+          onClick={() => {
+            // Also reload the open ticket's booking panel (it is keyed on this).
+            setPanelReload((n) => n + 1);
+            load();
+            // And the booking the saved replies fill in from.
+            if (selected?.booking_match === "matched") void loadReplyBooking(selected.id);
+          }}
           className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
         >
           <RefreshCw className="h-4 w-4" /> Refresh
@@ -467,6 +485,12 @@ export default function AdminSupportPage() {
                 )}
               </div>
 
+              <SupportBookingPanel
+                key={`${selected.id}:${panelReload}`}
+                ticketId={selected.id}
+                hasReservationNumber={!!selected.reservation_number || !!selected.booking_id}
+              />
+
               <div className="mt-4 whitespace-pre-wrap rounded-lg border border-gray-200 p-4 text-sm leading-relaxed text-gray-800">
                 {selected.message}
               </div>
@@ -530,6 +554,9 @@ export default function AdminSupportPage() {
                 </label>
                 {replyBooking?.ticketId === selected.id && replyBooking.failed && (
                   <p className="mt-2 text-xs text-red-600">Couldn&apos;t load the booking: fill in the [blanks] by hand.</p>
+                )}
+                {replyBooking?.ticketId === selected.id && replyBooking.testBooking && (
+                  <p className="mt-2 text-xs font-semibold text-red-600">This is a TEST booking, not a real reservation.</p>
                 )}
                 {templateId && (
                   <>

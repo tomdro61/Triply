@@ -10,6 +10,7 @@ import {
   cancelPaymentIntent,
 } from "@/lib/stripe/client";
 import { sendCancellationConfirmation } from "@/lib/resend/send-cancellation-confirmation";
+import { isUsdLabelledBooking } from "@/lib/fx/usd-label";
 import { captureAPIError, captureParkGuardError } from "@/lib/sentry";
 import { parkGuard, ParkGuardError } from "@/lib/parkguard/client";
 import { adminClaim } from "@/lib/cancellation/claim";
@@ -37,15 +38,18 @@ const cancelSchema = z.object({
     .string()
     .startsWith("pi_", "stripePaymentIntentId must be a Stripe PaymentIntent ID")
     .optional(),
-  // When true, the Triply service fee is refunded too (a full refund). Used
-  // when a lot turns the customer away — Triply returns its own fee as goodwill.
-  // Defaults false: the standard path retains the non-refundable service fee.
+  // When true, EVERYTHING is refunded: the Triply service fee and the whole Park
+  // Guard premium (Triply eats the PG wholesale). The admin dialog sends it for
+  // "Refund everything, Park Guard included" (Park Guard bookings only), e.g.
+  // when the lot turned the customer away. Defaults false: the standard path
+  // retains the non-refundable service fee.
   refundServiceFee: z.boolean().optional().default(false),
   // The POLICY refund (Terms §5.2, 2026-10-13): refunds the service fee but,
   // like the self-cancel, still withholds the Park Guard wholesale. The admin
-  // dialog pre-ticks it when check-in is more than 24 h away, so a guest who
-  // cancels by email gets the same "free cancellation" as one who cancels
-  // online. Exclusive with refundServiceFee (the full / goodwill refund).
+  // dialog pre-selects it ("Refund the service fee too") when check-in is more
+  // than 24 h away, so a guest who cancels by email gets the same "free
+  // cancellation" as one who cancels online. Exclusive with refundServiceFee
+  // (the full / goodwill refund).
   refundServiceFeeOnly: z.boolean().optional().default(false),
   // Why (migration 032). REQUIRED for an admin cancel — the admin always knows
   // (or picks "other" + a note). `unknown` is deliberately not accepted here.
@@ -94,7 +98,7 @@ export async function POST(request: NextRequest) {
       .select(`
         id, status, location_name, location_address, check_in, check_out, grand_total, triply_service_fee,
         protection_plan, protection_plan_price, protection_plan_wholesale, pg_identifier, stripe_payment_intent_id,
-        inventory_source, livemode,
+        inventory_source, livemode, reslab_currency,
         customers ( email, first_name, last_name )
       `)
       .eq("reslab_reservation_number", reservationNumber)
@@ -310,9 +314,10 @@ export async function POST(request: NextRequest) {
     // customer still gets their PG margin back as goodwill. Never more than
     // the premium actually paid, via the same helper the self-cancel uses.
     //
-    // The "Cancel & Full Refund" path (refundServiceFee=true) intentionally
-    // refunds EVERYTHING, including the full PG premium — Triply eats the
-    // wholesale there by design (it's the goodwill / lot-turned-them-away path).
+    // The full-refund path (refundServiceFee=true; the dialog's "Refund
+    // everything, Park Guard included") intentionally refunds EVERYTHING,
+    // including the full PG premium — Triply eats the wholesale there by
+    // design (it's the goodwill / lot-turned-them-away path).
     const pgPremium = parseMoneyColumn(booking.protection_plan_price);
     const pgRow = pgWholesaleForRow(booking);
     // A plan row with no wholesale is a deploy-window row written before
@@ -641,6 +646,7 @@ export async function POST(request: NextRequest) {
           checkOutDate: booking.check_out,
           refundAmount: totalRefunded,
           wasRefunded,
+          usdLabel: isUsdLabelledBooking(booking),
           // Only surface the fee as "retained" when it actually was. On a full
           // refund the fee is folded into refundAmount and no retained note shows.
           serviceFee: !serviceFeeRefunded && serviceFee > 0 ? serviceFee : undefined,
@@ -676,6 +682,12 @@ export async function POST(request: NextRequest) {
         // note was given.
         reasonRecorded,
         noteRecorded,
+        // What THIS request refunded, in dollars, for the dialog's result box
+        // (its choices are row-based estimates). 0 when no refund was sent: none
+        // due, already refunded earlier, a released hold, a failed lookup. null
+        // when the refund call itself failed: Stripe may or may not have made
+        // it (a lost response), so never a definite 0 (Codex review, Dec 20).
+        refundedNow: intendToRefund ? (results.stripe ? refundAmount : null) : 0,
         message: allSucceeded
           ? `${
               alreadyRefunded

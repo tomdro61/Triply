@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { isAdminEmail } from "@/config/admin";
+import { isAdminEmail, isTestBooking } from "@/config/admin";
 import { captureAPIError } from "@/lib/sentry";
 import { TICKET_COLUMNS, supportLivemode } from "@/lib/support/tickets";
-import { EVIDENCE_BOOKING_COLUMNS } from "@/lib/support/evidence";
+import { EVIDENCE_BOOKING_COLUMNS, type EvidenceBooking } from "@/lib/support/evidence";
 
 /**
  * GET /api/admin/support/[id] — one ticket plus the booking it is about
@@ -55,15 +55,17 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
     if (ticketError) throw new Error(`admin support ticket read failed: ${ticketError.message}`);
     if (!ticket) return NextResponse.json({ error: "Ticket not found" }, { status: 404 });
 
-    let booking: unknown = null;
-    let bookingError = false;
+    let booking: EvidenceBooking | null = null;
+    // Deleting a booking clears booking_id but leaves the match: say its details are missing, never "none".
+    const bookingDeleted = ticket.booking_match === "matched" && !ticket.booking_id;
+    let bookingError = bookingDeleted;
     if (ticket.booking_id && ticket.booking_match === "matched") {
       const { data, error } = await db
         .from("bookings")
         .select(EVIDENCE_BOOKING_COLUMNS)
         .eq("id", ticket.booking_id)
         .abortSignal(AbortSignal.timeout(DB_TIMEOUT_MS))
-        .maybeSingle();
+        .maybeSingle<EvidenceBooking>();
       if (error || !data) {
         bookingError = true;
         captureAPIError(new Error(`admin support booking read failed: ${error ? error.message : "linked booking not found"}`), {
@@ -75,7 +77,7 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
       }
     }
 
-    return NextResponse.json({ ticket, booking, bookingError });
+    return NextResponse.json({ ticket, booking, bookingError, bookingDeleted, testBooking: booking !== null && isTestBooking(booking) });
   } catch (error) {
     captureAPIError(error instanceof Error ? error : new Error(String(error)), {
       endpoint: "/api/admin/support/[id]",

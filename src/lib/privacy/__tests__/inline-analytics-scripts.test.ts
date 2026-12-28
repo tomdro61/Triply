@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { clarityInitScript, gtagInitScript } from "../inline-analytics-scripts";
 
 const window_ = (): Record<string, unknown> => ({});
@@ -23,6 +23,10 @@ function run(script: string, page: { href: string; referrer?: string; cookie?: s
 }
 
 const OPTED_OUT = `triply_cookie_consent=${encodeURIComponent(JSON.stringify({ analyticsOptOut: true }))}`;
+// The exact form consent.ts stores through js-cookie (braces and colons left as
+// they are, quotes and commas encoded), pinned in src/lib/cookies/__tests__/cookie-format.test.ts.
+const OPTED_OUT_AS_STORED =
+  "triply_cookie_consent={%22dismissed%22:true%2C%22analyticsOptOut%22:true%2C%22timestamp%22:%222026-12-03T20:00:00.000Z%22}";
 
 describe("gtag-init", () => {
   it("a normal page: config sends its own page_view", () => {
@@ -60,6 +64,55 @@ describe("gtag-init", () => {
   it("an opt-out sets analytics_storage denied; utm_medium=email is not a secret", () => {
     const { calls } = run(gtagInitScript("G-TEST"), { href: "https://www.triplypro.com/?utm_medium=email", cookie: OPTED_OUT });
     expect(calls).toContainEqual(["consent", "default", expect.objectContaining({ analytics_storage: "denied" })]);
+    expect(calls).toContainEqual(["config", "G-TEST"]);
+  });
+
+  it("an opt-out in the exact form the consent banner stores it is honoured", () => {
+    const { calls } = run(gtagInitScript("G-TEST"), { href: "https://www.triplypro.com/", cookie: OPTED_OUT_AS_STORED });
+    expect(calls).toContainEqual(["consent", "default", expect.objectContaining({ analytics_storage: "denied" })]);
+    expect(run(clarityInitScript("abc123"), { href: "https://www.triplypro.com/", cookie: OPTED_OUT_AS_STORED }).clarityLoaded).toBe(false);
+  });
+});
+
+describe("gtag-init: automated browsers are tagged, not dropped", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const href = "https://www.triplypro.com/blog/jfk-airport-parking-rates";
+
+  // Both ways the first page_view can go out: config sends it, or (a URL
+  // carrying a secret) config is told not to and a cleaned page_view follows.
+  it.each([
+    ["a normal page", href],
+    ["an emailed confirmation link", "https://www.triplypro.com/confirmation/RTL1?lot=reslab-2&email=dana%40example.com"],
+  ])("navigator.webdriver on %s: tagged before the config and before any page_view", (_label, url) => {
+    vi.stubGlobal("navigator", { webdriver: true });
+    const { calls } = run(gtagInitScript("G-TEST"), { href: url });
+    const set = calls.findIndex((c) => c[0] === "set");
+    const config = calls.findIndex((c) => c[0] === "config");
+    const pageView = calls.findIndex((c) => c[0] === "event" && c[1] === "page_view");
+    expect(calls[set]).toEqual(["set", { traffic_type: "automation" }]);
+    // Still measured: the config goes out as usual, after the tag.
+    expect(config).toBeGreaterThan(set);
+    if (pageView !== -1) expect(pageView).toBeGreaterThan(set);
+    expect(pageView !== -1).toBe(url.includes("email="));
+  });
+
+  it.each([
+    ["an ordinary browser", { webdriver: false }],
+    ["a browser without the flag", {}],
+  ])("%s is not tagged", (_label, nav) => {
+    vi.stubGlobal("navigator", nav);
+    const { calls } = run(gtagInitScript("G-TEST"), { href });
+    expect(calls.some((c) => c[0] === "set")).toBe(false);
+    expect(calls).toContainEqual(["config", "G-TEST"]);
+  });
+
+  it("a navigator that throws does not stop analytics from starting", () => {
+    vi.stubGlobal("navigator", {
+      get webdriver() {
+        throw new Error("blocked");
+      },
+    });
+    const { calls } = run(gtagInitScript("G-TEST"), { href });
     expect(calls).toContainEqual(["config", "G-TEST"]);
   });
 });

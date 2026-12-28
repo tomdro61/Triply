@@ -55,7 +55,10 @@ import type { Embed } from "@/lib/digest/render";
 import { capturePaymentError } from "@/lib/sentry";
 import { stripeKeyIsLive } from "@/lib/cancellation/source-guard";
 import { formatMoneyOnCard, markAlerted, readCard, type CardState, type MoneyOnCard } from "@/lib/stripe/money-on-card";
-import { formatLiteralDateTime } from "./literal-time";
+import { formatLiteralDateTime, isIdempotencyConflict, plain, stripeUrl, validEmail } from "./alert-helpers";
+
+// Kept importable from here: support replies read it from this module.
+export { formatLiteralDateTime } from "./alert-helpers";
 
 export type ReconciliationStatus = "needs_reconciliation" | "capture_ambiguous";
 
@@ -132,25 +135,12 @@ function report(piId: string, step: string, error: unknown, perPayment = false):
   });
 }
 
-/**
- * Free text as plain Discord text: markdown escaped so a name or a supplier
- * error can't become a link or a heading, whitespace collapsed, clipped.
- */
-function plain(text: string, max = 300): string {
-  const oneLine = text.replace(/\s+/g, " ").trim();
-  const clipped = oneLine.length > max ? `${oneLine.slice(0, max - 1)}…` : oneLine;
-  return clipped.replace(/([\\`*_~|>[\]()])/g, "\\$1").replace(/^([#-])/, "\\$1");
-}
-
 /** A supplier error can be a whole HTML page; keep the first readable line.
  *  ≤ 400 chars → ≤ 800 after Discord escaping, under the 1024 field limit. */
 function reasonSummary(reason: string, max = 400): string {
   const stripped = reason.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   return stripped.length > max ? `${stripped.slice(0, max - 1)}…` : stripped || "(no reason recorded)";
 }
-
-// Moved to a plain module so client pages (admin support) can use it too.
-export { formatLiteralDateTime };
 
 function moneySentence(money: MoneyOnCard): string {
   const figure = formatMoneyOnCard(money);
@@ -174,10 +164,6 @@ function moneyLine(money: MoneyOnCard): string {
   return "unknown — read the PaymentIntent in Stripe";
 }
 
-function stripeUrl(piId: string, live: boolean): string {
-  return `https://dashboard.stripe.com/${live ? "" : "test/"}payments/${encodeURIComponent(piId)}`;
-}
-
 /** The row says; else Stripe says; else the caller's PaymentIntent; else the deployment's key. */
 function isLive(input: ReconciliationAlertInput, card: CardState): boolean {
   const { row } = input;
@@ -185,20 +171,6 @@ function isLive(input: ReconciliationAlertInput, card: CardState): boolean {
   if (typeof card.livemode === "boolean") return card.livemode;
   if (typeof input.fallback?.livemode === "boolean") return input.fallback.livemode;
   return stripeKeyIsLive();
-}
-
-/** Resend answers a repeated idempotency key with one of these: the OTHER
- *  caller sent this email. Not a failure, and never "customer NOT emailed". */
-function isIdempotencyConflict(error: unknown): boolean {
-  const name = error && typeof error === "object" ? String((error as { name?: unknown }).name ?? "") : "";
-  const message = error instanceof Error ? error.message : String(error);
-  return /concurrent_idempotent_requests|invalid_idempotent_request|idempoten/i.test(`${name} ${message}`);
-}
-
-function validEmail(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const v = value.trim();
-  return v.includes("@") ? v : null;
 }
 
 /** Where the customer email goes: the staged row, then the PaymentIntent's metadata (read here, else as the caller saw it). */

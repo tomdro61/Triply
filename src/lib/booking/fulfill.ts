@@ -42,6 +42,7 @@ import {
   captureBookingError,
 } from "@/lib/sentry";
 import { convertTo12Hour } from "@/lib/utils/time";
+import { rateToColumn } from "@/lib/fx/cad-usd";
 import { reslabExtraFieldValues } from "@/lib/booking/required-extra-fields";
 import { stampedDiscountRefusal, type CheckoutFigures, type StampedDiscount } from "@/lib/promo/stamped-discount";
 // Attribution helpers are pure and import nothing from @/lib/reslab/search or
@@ -107,10 +108,12 @@ export interface PersistResult {
 /**
  * Create the reservation at ResLab.
  *
- * Throws on failure. The caller MUST distinguish a definitive rejection (4xx —
- * nothing was created, safe to release the payment) from an ambiguous one
- * (5xx / timeout — a reservation may or may not exist, and ResLab gives us no
- * idempotency key with which to find out). See classifyReslabError.
+ * Throws on failure. The caller MUST distinguish a definitive rejection (a 4xx
+ * other than 429, or ResLab's fast "system seems down" 500 — nothing was
+ * created, safe to release the payment) from an ambiguous one (any other 5xx,
+ * a 429 or a timeout — a reservation may or may not exist, and ResLab gives us
+ * no idempotency key with which to find out). The caller times this call for
+ * the "system seems down" rule. See classifyReslabError.
  */
 export async function createReslabReservation(
   payload: BookingPayload
@@ -532,6 +535,15 @@ export async function persistBooking(
           protection_plan_price: charged.premium,
           protection_plan_wholesale: charged.plan.wholesalePrice,
         }),
+        // Migration 052. Written only when fulfilment converted with a
+        // CAD-stamped rate (fr.fx): the money columns above are US dollars at
+        // that rate. A US lot's insert carries neither key, exactly as before
+        // the columns existed; NULL = no conversion.
+        ...(fr.source === "reslab" &&
+          fr.fx && {
+            reslab_currency: "CAD",
+            fx_rate: rateToColumn(fr.fx.rate),
+          }),
       })
       .select("id")
       .single();
@@ -1320,6 +1332,9 @@ export async function sendBookingEmails(
       checkInTime: convertTo12Hour(checkInTime24),
       checkOutTime: convertTo12Hour(checkOutTime24),
       totalAmount,
+      // Stamped CAD (the same test that writes reslab_currency on the row):
+      // the charge is US dollars for a Canadian-dollar lot.
+      usdLabel: fr.fx !== null,
       dueAtLocation: fr.money.dueAtLocation || 0,
       vehicleInfo,
       shuttleDetails,
@@ -1679,6 +1694,7 @@ export async function sendDirectCustomerConfirmation(
       checkInTime: convertTo12Hour(checkInTime24),
       checkOutTime: convertTo12Hour(checkOutTime24),
       totalAmount,
+      usdLabel: false, // a direct lot is priced in US dollars
       dueAtLocation: 0,
       vehicleInfo: `${v.make} ${v.model} (${v.color}) - ${v.licensePlate}`,
       shuttleDetails: stripHtml(fr.location.shuttleDetailsHtml ?? null) || undefined,
