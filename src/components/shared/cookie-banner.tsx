@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { isBannerDismissed, dismissBanner } from "@/lib/cookies/consent";
+import { isBannerDismissed, dismissBanner, COOKIE_BANNER_CLOSED_EVENT } from "@/lib/cookies/consent";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 
@@ -17,6 +17,7 @@ export function CookieBanner() {
   const handleDismiss = () => {
     dismissBanner();
     setShow(false);
+    window.dispatchEvent(new Event(COOKIE_BANNER_CLOSED_EVENT));
   };
 
   if (!show) return null;
