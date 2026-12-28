@@ -86,11 +86,16 @@ describe("GET /api/admin/support", () => {
     expect((await GET(new NextRequest("https://x/api/admin/support"))).status).toBe(403);
   });
 
-  it("open view sorts urgent first then oldest; assignees are alert ∩ admins", async () => {
+  it("every view lists newest first; assignees are alert ∩ admins", async () => {
     const res = await GET(new NextRequest("https://x/api/admin/support?view=open"));
     expect(res.status).toBe(200);
-    expect(state.orders).toEqual([["priority_rank", true], ["created_at", true]]);
+    expect(state.orders).toEqual([["created_at", false]]);
     expect((await res.json()).assignees).toEqual(["vin@triplypro.com", "john@triplypro.com"]);
+    for (const view of ["urgent", "done", "all"]) {
+      state.orders.length = 0;
+      await GET(new NextRequest(`https://x/api/admin/support?view=${view}`));
+      expect(state.orders, view).toEqual([["created_at", false]]);
+    }
   });
 
   it("strips filter syntax from search; ticket_number only for digits", async () => {

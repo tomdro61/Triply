@@ -4,7 +4,7 @@
  * the customer's answer (422, not reported), outages are 503 and reported,
  * throttled.
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, beforeAll, afterAll, vi } from "vitest";
 import { NextRequest } from "next/server";
 
 const { lookup, getMinPrice, getCost, getLocation } = vi.hoisted(() => ({
@@ -49,6 +49,17 @@ vi.mock("@/lib/sentry", () => ({ captureAPIError }));
 import { directLotFromRow } from "@/lib/direct/store";
 import { directLotRow } from "@/lib/direct/__tests__/fixtures";
 import { flagSwitch } from "@/lib/direct/__tests__/flag-switch";
+
+// The trip below is Dec 10–13, 2026. Pin the clock before it, or the direct-lot path
+// refuses it as a past check-in once the real date passes (it did on Dec 10, 2026).
+// Only Date is faked: timers stay real.
+beforeAll(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-01T12:00:00Z"));
+});
+afterAll(() => {
+  vi.useRealTimers();
+});
 
 const req = (over: Record<string, string> = {}) => {
   const q = new URLSearchParams({

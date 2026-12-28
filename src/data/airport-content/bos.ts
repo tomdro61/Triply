@@ -2,7 +2,7 @@ import { AirportContent } from "./types";
 
 const bosContent: AirportContent = {
   publishedOn: "2026-04-25",
-  updatedOn: "2026-10-30",
+  updatedOn: "2026-12-11",
   metaDescription:
     "Compare bookable off-airport BOS parking lots, including 24/7 shuttle lots, at today's prices. Save vs $46/day Central Parking — and the Silver Line SL1 is FREE from airport to downtown. Free cancellation.",
 
@@ -13,7 +13,7 @@ const bosContent: AirportContent = {
 
 On-airport parking at BOS is straightforward but pricey. Central Parking and Terminal B Garage cost $46/day at the gate, with advance reservations as low as $29/day. Economy Parking is $37/day ($29 with advance reservation). Logan Express buses from suburban stations cost just $7/day for parking + $9 each way for the bus.
 
-Off-airport parking through Triply typically costs less than half of Central Parking's walk-up rate; the lot list on this page shows current per-day rates, and a search with your dates shows your total with taxes and fees. Every bookable lot offers a shuttle to the terminals — free at all but one, and three run it around the clock.`,
+Off-airport parking through Triply typically costs less than half of Central Parking's walk-up rate; the lot list on this page shows current per-day rates, and a search with your dates shows your total with taxes and fees. Every bookable lot but one offers a free shuttle to the terminals, and three run it around the clock.`,
     },
     {
       heading: "Best Off-Airport Parking Lots Near BOS",
@@ -25,7 +25,7 @@ Off-airport parking through Triply typically costs less than half of Central Par
 
 **Ramada by Wyndham Boston** — Hotel lot 5.2 miles out. Free on-demand shuttle 6 AM–10 PM only — no shuttle overnight, so check your flight time.
 
-**Broadway Motor Service** — Low pre-booked rates, 2.7 miles out in Revere, but **the shuttle isn't included in the rate** — it's $16 each way, so a round trip adds $32 to whatever the lot list shows. Plan a drop-off or rideshare if that's cheaper for you. Oil changes, repairs, car washes and detailing can be added while you travel.`,
+**Broadway Motor Service** — Low pre-booked rates, 2.7 miles out in Revere, but **no shuttle**: you arrange your own ride to and from the airport, such as a drop-off, taxi or rideshare. Oil changes, repairs, car washes and detailing can be added while you travel.`,
     },
     {
       heading: "The Silver Line SL1 — Free Transit to Downtown Boston",
@@ -57,8 +57,8 @@ The airport remains fully operational. Terminal E surface parking is closed unti
       heading: "Tips for Parking at BOS",
       body: `• **Use the Silver Line SL1 if downtown-bound** — Free from airport to South Station. Beats every parking option on cost for downtown trips.
 • **Pre-book on-airport for $29/day** — Walk-up parking is $46/day at Central. Advance reservations drop that to $29/day — a $17/day savings.
-• **Logan Express from the suburbs** — If you're driving from Back Bay, Braintree, Danvers, Framingham, or Woburn, Logan Express is $7/day parking + $9 each way for the bus. A 5-day trip costs ~$53 vs ~$185 at Central with reservation.
-• **Check the shuttle before you book** — Broadway Motor Service's shuttle is $16 each way (not included in the rate), and Ramada's shuttle stops 10 PM–6 AM. For red-eyes, pick a 24/7 shuttle lot (Park N Boston, Se-lect, PreFlight).
+• **Logan Express from the suburbs** — If you're driving from Braintree, Danvers, Framingham, or Woburn, Logan Express is $7/day parking + $9 each way for the bus. A 5-day trip costs ~$53 vs ~$145 at Central with an advance reservation.
+• **Check the shuttle before you book** — Broadway Motor Service has no shuttle, and Ramada's shuttle stops 10 PM–6 AM. For red-eyes, pick a 24/7 shuttle lot (Park N Boston, Se-lect, PreFlight).
 • **Watch for nor'easters in winter** — Major winter storms can shut Logan for 12–24 hours. Build buffer time November–March, especially January–February.
 • **Allow time for fog** — Coastal fog in spring and fall mornings can delay early departures. Usually clears by mid-morning.
 • **Massport shuttle is free** — Free 24/7 shuttle (Routes 11/22/33/55/66/88) connects all terminals to parking, Rental Car Center, Airport Blue Line Station, and Water Taxi Dock. Every 5–15 minutes.`,
@@ -69,7 +69,7 @@ The airport remains fully operational. Terminal E surface parking is closed unti
     {
       question: "What is the cheapest parking at Boston Logan?",
       answer:
-        "Broadway Motor Service, 2.7 miles from Logan, usually has the lowest pre-booked rate, but its shuttle costs $16 each way on top of it — add $32 for a round trip before comparing. Park N Boston, Se-lect and PreFlight include a free 24/7 shuttle. The cheapest on-airport option is Economy Parking at $37/day ($29 with advance reservation). Off-airport prices change with your dates: the lot list on this page shows current per-day rates, and a search with your dates shows your total with taxes and fees.",
+        "Broadway Motor Service, 2.7 miles from Logan, usually has the lowest pre-booked rate, but it has no shuttle, so add the cost of your ride to the airport before comparing. Park N Boston, Se-lect and PreFlight include a free 24/7 shuttle. The cheapest on-airport option is Economy Parking at $37/day ($29 with advance reservation). Off-airport prices change with your dates: the lot list on this page shows current per-day rates, and a search with your dates shows your total with taxes and fees.",
     },
     {
       question: "How much does it cost to park at BOS?",
@@ -84,7 +84,7 @@ The airport remains fully operational. Terminal E surface parking is closed unti
     {
       question: "Do BOS off-airport parking lots run shuttles 24/7?",
       answer:
-        "Three bookable lots do: Park N Boston (every 30 minutes), Se-lect Airport Valet Parking (every 20 minutes), and PreFlight Airport Parking (every 10 minutes). Ramada by Wyndham Boston runs its shuttle 6 AM–10 PM only, and Broadway Motor Service's shuttle costs $16 each way (not included in its rate). If you have a red-eye or very early flight, book one of the 24/7 lots.",
+        "Three bookable lots do: Park N Boston (every 30 minutes), Se-lect Airport Valet Parking (every 20 minutes), and PreFlight Airport Parking (every 10 minutes). Ramada by Wyndham Boston runs its shuttle 6 AM–10 PM only, and Broadway Motor Service has no shuttle. If you have a red-eye or very early flight, book one of the 24/7 lots.",
     },
     {
       question: "How early should I arrive at Boston Logan?",

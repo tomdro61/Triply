@@ -23,6 +23,7 @@ vi.mock("@/lib/booking/reconciliation-alert", () => ({
   alertNeedsReconciliation: vi.fn(async () => ({ team: "discord", customer: "sent" })),
   scheduleReconciliationAlert: vi.fn(async () => undefined),
 }));
+vi.mock("@/lib/booking/property-down-alert", () => ({ schedulePropertyDownAlert: vi.fn(async () => undefined) }));
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: async () => db }));
 vi.mock("@/lib/stripe/client", async () => {
   const actual = await vi.importActual<typeof import("@/lib/stripe/client")>("@/lib/stripe/client");
@@ -30,7 +31,7 @@ vi.mock("@/lib/stripe/client", async () => {
 });
 vi.mock("@/lib/reslab/client", async () => {
   const actual = await vi.importActual<typeof import("@/lib/reslab/client")>("@/lib/reslab/client");
-  return { reslab: reslabMock, ReslabError: actual.ReslabError, stripHtml: actual.stripHtml };
+  return { reslab: reslabMock, ReslabError: actual.ReslabError, isReslabSignInFailure: actual.isReslabSignInFailure, stripHtml: actual.stripHtml };
 });
 vi.mock("@/lib/resend/send-booking-confirmation", () => ({
   sendBookingConfirmation: vi.fn(async () => ({ success: true, emailId: "em_1" })),
@@ -499,7 +500,7 @@ describe("a converted booking: the paths around the normal one", () => {
   });
 });
 
-describe("the currency check when the payment is ALREADY captured (Link, or manual capture switched off)", () => {
+describe("the currency check when the payment is ALREADY captured (a Link payment from before 2026-12-04, or manual capture switched off)", () => {
   const captured = (metadata: Record<string, string>) =>
     paymentIntent({ status: "succeeded", amount_received: 9716, metadata: { customerEmail: "ada@example.com", ...metadata }, latest_charge: { id: "ch_1", amount_refunded: 0 } });
   const expectBookedOnThePagesFigures = async () => {
@@ -550,5 +551,25 @@ describe("refusals that must not depend on another guard happening to fire", () 
     const eur = fromReslab(JSON.parse(JSON.stringify(reservation({}, "EUR"))), null);
     expect(currencyMismatch({ kind: "usd" }, eur)).toMatch(/priced in EUR/);
     expect(currencyMismatch({ kind: "absent" }, eur)).toMatch(/priced in EUR/);
+  });
+});
+
+describe("ResLab's fast 'system seems down' on a Canadian-dollar lot (PR 2)", () => {
+  it("released like any lot, and the customer email is told to say US$", async () => {
+    reslabMock.createReservation.mockRejectedValue(
+      new (await import("@/lib/reslab/client")).ReslabError(
+        500,
+        'API request failed: {"errors":[],"message":"This property\'s system seems down at the moment, please try again later or choose a different property.","status":500}'
+      )
+    );
+
+    const out = await book();
+
+    expect(out).toMatchObject({ kind: "failed", reason: "ResLab property system down" });
+    expect(cancelPaymentIntent).toHaveBeenCalledWith(PI);
+    expect(db.tables.pending_bookings[0].status).toBe("released_failed");
+    const { schedulePropertyDownAlert } = await import("@/lib/booking/property-down-alert");
+    expect(schedulePropertyDownAlert).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(schedulePropertyDownAlert).mock.calls[0][0]).toMatchObject({ usdLabel: true, lotId: 330, amountCents: 9716 });
   });
 });

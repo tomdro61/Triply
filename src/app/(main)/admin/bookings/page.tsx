@@ -17,12 +17,24 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/utils";
-import { parseMoneyColumn, pgWholesaleWithheld } from "@/lib/utils/money";
 import { csvEscape } from "@/lib/utils/csv";
+import { captureAPIError } from "@/lib/sentry";
 import type { AttributionRow } from "@/lib/attribution/display";
 import { bookingSourceLabel as sourceLabel } from "@/lib/attribution/source";
-import { PG_WHOLESALE_SHORT_SUMMARY } from "@/lib/parkguard/plans";
-import { isCancellable } from "@/lib/cancellation/eligibility";
+import { isCancellable, type CancellabilityResult } from "@/lib/cancellation/eligibility";
+import {
+  adminRefundOptions,
+  adminRefundRequestFlags,
+  defaultAdminRefundChoice,
+  paidOnlineCents,
+  parkGuardKeptCents,
+  parkGuardWholesaleMissing,
+  policyReasonText,
+  serviceFeeCents,
+  type AdminRefundChoice,
+  type AdminRefundFlags,
+  type AdminRefundOption,
+} from "@/lib/cancellation/admin-refund-choice";
 import {
   ADMIN_CANCELLATION_REASONS,
   CANCELLATION_REASON_LABELS,
@@ -131,6 +143,65 @@ function StatusBadge({ status }: { status: string }) {
 /** ResLab vs Triply's own (direct) lots — the list column, filter and CSV. */
 const inventoryLabel = (b: Pick<Booking, "inventory_source">) =>
   b.inventory_source === "direct" ? "Triply lot" : "ResLab";
+
+const usdFromCents = (c: number) => formatPrice(c / 100);
+
+/** The dialog's refund choice for one booking, with the policy read it was shown with. */
+interface StoredRefundChoice {
+  bookingId: string;
+  choice: AdminRefundChoice;
+  /** The free-cancellation rule's answer when the dialog opened. */
+  policy: CancellabilityResult;
+  /** What that rule pre-selected (tagged "Policy default"). */
+  policyChoice: AdminRefundChoice;
+}
+
+/**
+ * The cancel dialog's wording for one refund choice. The figures are estimates
+ * from the booking row (see admin-refund-choice.ts); the route works the actual
+ * refund out from what Stripe received.
+ */
+function refundChoiceText(
+  o: AdminRefundOption,
+  b: Booking
+): { title: string; detail: string | null; amount: string } {
+  const feeCents = serviceFeeCents(b);
+  const fee = usdFromCents(feeCents);
+  // Park Guard's non-refundable part the fee choices keep (0 without PG or with no wholesale).
+  const pgKeptCents = parkGuardKeptCents(b);
+  const pgKept = usdFromCents(pgKeptCents);
+  const amount = o.refundCents === null ? "estimate unavailable" : `about ${usdFromCents(o.refundCents)} back`;
+  switch (o.choice) {
+    case "keep_fee":
+      return {
+        title: `Keep the ${fee} service fee`,
+        detail: pgKeptCents > 0 ? `Park Guard's ${pgKept} non-refundable part is kept too.` : null,
+        amount,
+      };
+    case "refund_fee":
+      if (pgKeptCents > 0) {
+        return {
+          title: feeCents > 0 ? `Refund the ${fee} service fee too` : "Refund everything but Park Guard's non-refundable part",
+          detail: `Park Guard's ${pgKept} non-refundable part is still kept, as on an online cancel.`,
+          amount,
+        };
+      }
+      return {
+        title: "Refund everything, service fee included",
+        detail:
+          parkGuardWholesaleMissing(b)
+            ? "Park Guard's wholesale isn't recorded on this booking, so nothing is withheld (Triply absorbs it)."
+            : null,
+        amount,
+      };
+    case "refund_all":
+      return {
+        title: "Refund everything, Park Guard included",
+        detail: `For when the lot turned the customer away: Triply absorbs Park Guard's ${pgKept} non-refundable part.`,
+        amount,
+      };
+  }
+}
 
 type InventoryFilter = "all" | "reslab" | "direct";
 /** Live vs test bookings (staging and production share one database). */
@@ -539,25 +610,51 @@ export default function AdminBookingsPage() {
   const [showCustomDatePicker, setShowCustomDatePicker] = useState(false);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [cancelling, setCancelling] = useState(false);
-  // Which cancel path is in flight, so only the clicked button shows its
-  // spinner label while both are disabled.
-  const [cancellingMode, setCancellingMode] = useState<"standard" | "full" | null>(null);
+  // Set synchronously, so a second click before the next render can't send a
+  // second request (`cancelling` only disables the button after a render).
+  const cancelInFlight = useRef(false);
   // Required reason + optional admin note for the cancel (migration 032).
   const [cancelReason, setCancelReason] = useState<AdminCancellationReason | "">("");
   const [cancelNote, setCancelNote] = useState("");
-  // Standard cancel: refund the service fee too ("policy refund")? Decided ONCE
-  // when the dialog opens, by the free-cancellation rule (more than 24 h before
-  // check-in, lot time — the self-cancel's own check), so a guest who cancels by
-  // email gets what one who cancels online gets. Fixed for the dialog's life: a
-  // retry that crosses the 24 h mark must not flip the refund (Codex review).
-  // Staff can untick it.
-  const [feeChoice, setFeeChoice] = useState<{ bookingId: string; refund: boolean } | null>(null);
-  const policyRefundDefault = (b: Booking) => isCancellable(b.check_in, b.location_timezone).cancellable;
-  const refundFeeOnStandard = (b: Booking) =>
-    feeChoice?.bookingId === b.id ? feeChoice.refund : policyRefundDefault(b);
+  // The refund choice (admin-refund-choice.ts). Pre-selected ONCE when the
+  // dialog opens, by the free-cancellation rule (more than 24 h before check-in,
+  // lot time — the self-cancel's own check), so a guest who cancels by email
+  // gets what one who cancels online gets. The rule's result is stored with it:
+  // the "Policy default" tag and its reason never move while the dialog is open, and a
+  // retry that crosses the 24 h mark never flips the refund (Codex review).
+  // Staff can pick another choice until a request has been sent.
+  const [refundChoice, setRefundChoice] = useState<StoredRefundChoice | null>(null);
+  // The choice a cancel request was already sent with (and the policy read it
+  // was shown with), per booking, for the page's life: closing and reopening
+  // the dialog keeps it; a reload clears it. That choice is then locked: a
+  // retry with another choice would reuse the `admin-cancel:<pi>` Stripe
+  // idempotency key with a different amount.
+  const [sentChoices, setSentChoices] = useState<Record<string, StoredRefundChoice>>({});
+  /** The stored choice for THIS booking, or null (the button stays disabled). */
+  const choiceFor = (b: Booking) => (refundChoice?.bookingId === b.id ? refundChoice : null);
+  function openBookingDialog(booking: Booking) {
+    const policy = isCancellable(booking.check_in, booking.location_timezone);
+    const policyChoice = defaultAdminRefundChoice(booking, policy);
+    setSelectedBooking(booking);
+    setCancelResult(null);
+    setCancelReason("");
+    setCancelNote("");
+    setRefundChoice(sentChoices[booking.id] ?? { bookingId: booking.id, choice: policyChoice, policy, policyChoice });
+  }
+  // Tagged with the booking it belongs to and shown only on that booking's
+  // dialog, so one booking's result (and refund figure) never shows on another.
   const [cancelResult, setCancelResult] = useState<{
+    bookingId: string;
     success: boolean;
     message: string;
+    /**
+     * Dollars THIS request refunded (the route's `refundedNow`): a number when
+     * known, null when the refund call failed (outcome unknown: check Stripe),
+     * undefined when the response didn't say.
+     */
+    refundedNow?: number | null;
+    /** The route wrote the booking cancelled/refunded: this dialog can't retry it. */
+    markedCancelled?: boolean;
     parkGuardSyncFailed?: boolean;
     // The cancel went through but the reason / note did not get saved
     // (migration 032 not applied, or a transient write failure).
@@ -565,35 +662,65 @@ export default function AdminBookingsPage() {
     noteNotRecorded?: boolean;
   } | null>(null);
 
-  async function handleCancelBooking(booking: Booking, refundServiceFee = false) {
-    // Standard path only: the fee comes back under the free-cancellation policy.
-    const refundServiceFeeOnly = !refundServiceFee && refundFeeOnStandard(booking);
+  async function handleCancelBooking(booking: Booking) {
+    if (cancelInFlight.current) return;
+    // ONE resolved choice drives the confirm text and the request flags.
+    const stored = choiceFor(booking);
+    if (!stored) return; // no choice for THIS booking: the button is disabled too
+    const fail = (message: string) => setCancelResult({ bookingId: booking.id, success: false, message });
+    // The dialog's own failures go to Sentry too: a function timeout (504) is
+    // killed before the route's own Sentry call can flush, and the route may
+    // already have released the lot and refunded.
+    const report = (stage: string, what: string, err: unknown, statusCode?: number) =>
+      captureAPIError(new Error(`Admin cancel dialog: ${what}`), {
+        endpoint: "/api/admin/bookings/cancel",
+        method: "POST",
+        statusCode,
+        stage,
+        fingerprint: ["admin-cancel-dialog", stage],
+        extra: {
+          reservationNumber: booking.reslab_reservation_number,
+          choice: stored.choice,
+          cause: err instanceof Error ? err.message : String(err),
+        },
+      });
     if (!cancelReason) {
-      setCancelResult({ success: false, message: "Pick a cancellation reason first." });
+      fail("Pick a cancellation reason first.");
       return;
     }
-    const fee = parseFloat(booking.triply_service_fee) || 0;
-    // Park Guard's wholesale (snapshotted per row in protection_plan_wholesale
-    // — migration 021) is non-refundable to Triply, so a STANDARD cancel
-    // withholds it — the SAME helper the route uses, so the dialog quotes the
-    // figure the server will refund. A FULL refund returns the whole premium
-    // and Triply eats the wholesale. A row with no wholesale withholds $0 (the
-    // route flags it).
-    const hasPG = !!booking.protection_plan;
-    const pgPremium = parseMoneyColumn(booking.protection_plan_price);
-    const pgWholesale = parseMoneyColumn(booking.protection_plan_wholesale);
-    const pgWithheld = hasPG ? pgWholesaleWithheld(pgPremium, pgWholesale) : 0;
-    const confirmMsg = refundServiceFee
-      ? `FULL refund for ${booking.reslab_reservation_number} — refunds everything the customer paid Triply online, INCLUDING the $${fee.toFixed(2)} service fee${hasPG ? ` and the full $${pgPremium.toFixed(2)} Park Guard premium` : ""}. Use this when the lot turned the customer away. This cannot be undone.`
-      : refundServiceFeeOnly
-      ? `Cancel ${booking.reslab_reservation_number} under the FREE-CANCELLATION policy — refunds everything the customer paid Triply online INCLUDING the $${fee.toFixed(2)} service fee${hasPG ? `, except $${pgWithheld.toFixed(2)} of the $${pgPremium.toFixed(2)} Park Guard premium (its non-refundable wholesale)` : ""}. Same as an online cancellation. This cannot be undone.`
-      : `Cancel ${booking.reslab_reservation_number} and refund the customer, RETAINING the $${fee.toFixed(2)} Triply service fee${hasPG ? ` and $${pgWithheld.toFixed(2)} of the $${pgPremium.toFixed(2)} Park Guard premium (its non-refundable wholesale — customer gets $${(pgPremium - pgWithheld).toFixed(2)} back)` : ""} (standard cancellation). This cannot be undone.`;
+    const choice = stored.choice;
+    const option = adminRefundOptions(booking).find((o) => o.choice === choice);
+    if (!option) {
+      fail(
+        sentChoices[booking.id]
+          ? "The refund choice already sent for this booking no longer fits its figures. Check the payment in Stripe, then reload the page."
+          : "That refund choice isn't offered for this booking. Close and reopen it."
+      );
+      return;
+    }
+    let flags: AdminRefundFlags;
+    try {
+      flags = adminRefundRequestFlags(choice, booking); // throws on refund_all without Park Guard
+    } catch (err) {
+      console.error("admin cancel: refund choice refused", err);
+      report("admin_dialog_choice_refused", "refund choice refused by the flag builder", err);
+      fail("That refund choice can't be sent for this booking. Nothing was changed. Close and reopen it.");
+      return;
+    }
+    const { title, detail } = refundChoiceText(option, booking);
+    const about =
+      option.refundCents === null
+        ? "The refund is worked out from what Stripe received"
+        : `The customer gets about ${usdFromCents(option.refundCents)} back. The exact amount is worked out from what Stripe received, less anything already refunded; a payment that was never captured is released in full instead (nothing is kept)`;
+    const confirmMsg = `Cancel ${booking.reslab_reservation_number}: ${title.toUpperCase()}.${detail ? ` ${detail}` : ""}\n\n${about}.\n\nThis cannot be undone.`;
     if (!confirm(confirmMsg)) {
       return;
     }
+    cancelInFlight.current = true;
     setCancelling(true);
-    setCancellingMode(refundServiceFee ? "full" : "standard");
     setCancelResult(null);
+    // Locked from here on, whatever the outcome: a retry must send the same choice.
+    setSentChoices((prev) => ({ ...prev, [booking.id]: stored }));
     try {
       const response = await fetch("/api/admin/bookings/cancel", {
         method: "POST",
@@ -601,13 +728,25 @@ export default function AdminBookingsPage() {
         body: JSON.stringify({
           reservationNumber: booking.reslab_reservation_number,
           stripePaymentIntentId: booking.stripe_payment_intent_id,
-          refundServiceFee,
-          refundServiceFeeOnly,
+          ...flags,
           reason: cancelReason,
           note: cancelNote.trim() || undefined,
         }),
       });
-      const data = await response.json();
+      // A gateway error page (e.g. a 504) is not JSON, and the route may
+      // already have released the lot and refunded: never call that a
+      // network error, and never guess.
+      let data;
+      try {
+        data = await response.json();
+      } catch (err) {
+        console.error(`admin cancel: unreadable response (HTTP ${response.status})`, err);
+        report("admin_dialog_unreadable", `unreadable response (HTTP ${response.status})`, err, response.status);
+        fail(
+          `HTTP ${response.status}, no readable result: the cancel may have partly run. Check the booking and the payment in Stripe, and refresh, before retrying.`
+        );
+        return;
+      }
       const cancelled = !!(data.success || data.results?.supabase);
       // The route says whether the reason / note actually landed. Only trust a
       // true; a missing field (older bundle / unexpected body) counts as not
@@ -616,10 +755,14 @@ export default function AdminBookingsPage() {
       const noteRecorded = data.noteRecorded === true;
       const noteGiven = cancelNote.trim().length > 0;
       setCancelResult({
+        bookingId: booking.id,
         success: !!data.success,
         // 4xx/5xx bodies carry `error`, not `message` — without this fallback a
         // refused cancel rendered an empty red box.
         message: data.message ?? data.error ?? `Cancel failed (HTTP ${response.status})`,
+        refundedNow:
+          typeof data.refundedNow === "number" || data.refundedNow === null ? data.refundedNow : undefined,
+        markedCancelled: cancelled,
         parkGuardSyncFailed: data.results?.parkGuard === false,
         reasonNotRecorded: cancelled && !reasonRecorded,
         noteNotRecorded: cancelled && noteGiven && !noteRecorded,
@@ -640,11 +783,15 @@ export default function AdminBookingsPage() {
         setBookings((prev) => prev.map((b) => (b.id === booking.id ? patch(b) : b)));
         setSelectedBooking((prev) => (prev?.id === booking.id ? patch(prev) : prev));
       }
-    } catch {
-      setCancelResult({ success: false, message: "Network error — could not reach cancel API" });
+    } catch (err) {
+      console.error("admin cancel: request failed", err);
+      report("admin_dialog_network", "request failed before a response", err);
+      fail(
+        "Network error: the request may or may not have reached the server. Check the booking and the payment in Stripe, and refresh, before retrying."
+      );
     } finally {
+      cancelInFlight.current = false;
       setCancelling(false);
-      setCancellingMode(null);
     }
   }
 
@@ -966,7 +1113,7 @@ export default function AdminBookingsPage() {
               {bookings.map((booking) => (
                 <button
                   key={booking.id}
-                  onClick={() => { setSelectedBooking(booking); setCancelResult(null); setCancelReason(""); setCancelNote(""); setFeeChoice({ bookingId: booking.id, refund: policyRefundDefault(booking) }); }}
+                  onClick={() => openBookingDialog(booking)}
                   className="w-full text-left p-4 hover:bg-gray-50 active:bg-gray-100 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
@@ -1127,7 +1274,7 @@ export default function AdminBookingsPage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <button
-                          onClick={() => { setSelectedBooking(booking); setCancelResult(null); setCancelReason(""); setCancelNote(""); setFeeChoice({ bookingId: booking.id, refund: policyRefundDefault(booking) }); }}
+                          onClick={() => openBookingDialog(booking)}
                           className="text-brand-orange hover:text-orange-600 p-1"
                           title="View Details"
                         >
@@ -1181,7 +1328,9 @@ export default function AdminBookingsPage() {
               </h2>
               <button
                 onClick={() => { setSelectedBooking(null); setCancelResult(null); }}
-                className="text-gray-400 hover:text-gray-600"
+                disabled={cancelling}
+                title={cancelling ? "Wait for the cancel to finish" : undefined}
+                className="text-gray-400 hover:text-gray-600 disabled:opacity-50"
               >
                 &times;
               </button>
@@ -1255,12 +1404,11 @@ export default function AdminBookingsPage() {
                   parseFloat(selectedBooking.grand_total) +
                   serviceFee +
                   protectionPremium;
-                // Subtract the discount so "Paid online" matches the actual Stripe
-                // charge — grand_total is the pre-discount ResLab parking total.
-                const paidOnline = Math.max(
-                  0,
-                  bookingTotal - dueAtLocation - discountAmount
-                );
+                // Parking + fee + PG premium − due at the lot − promo discount
+                // (grand_total is pre-discount), so it matches the Stripe charge.
+                // The same sum the refund choices estimate from; null when the
+                // parking total can't be read.
+                const paidOnline = paidOnlineCents(selectedBooking);
                 // Direct lots only: the oversized-vehicle surcharge the customer
                 // pays AT THE LOT. Its own line — never folded into the online
                 // figures above (a direct row's due_at_location is 0).
@@ -1321,7 +1469,9 @@ export default function AdminBookingsPage() {
                       )}
                       <div className="border-t border-gray-200 pt-2 mt-2 flex justify-between text-sm">
                         <span className="text-gray-500">Paid online</span>
-                        <span className="font-medium">{formatPrice(paidOnline)}</span>
+                        <span className="font-medium">
+                          {paidOnline === null ? "unknown" : usdFromCents(paidOnline)}
+                        </span>
                       </div>
                       {dueAtLocation > 0 && (
                         <div className="flex justify-between text-sm">
@@ -1440,7 +1590,7 @@ export default function AdminBookingsPage() {
                 </div>
               )}
 
-              {/* Cancel reason — required before either cancel button works */}
+              {/* Cancel reason (required before the cancel button works) and the refund choice */}
               {selectedBooking.status === "confirmed" && (
                 <div className="space-y-2">
                   <label htmlFor="admin-cancel-reason" className="block text-sm font-medium text-gray-700">
@@ -1472,31 +1622,91 @@ export default function AdminBookingsPage() {
                     placeholder="Note (optional, staff only — stored apart from the booking, not readable by the customer)"
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
                   />
-                  <label className="flex items-start gap-2 text-sm text-gray-700">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5"
-                      checked={refundFeeOnStandard(selectedBooking)}
-                      onChange={(e) => setFeeChoice({ bookingId: selectedBooking.id, refund: e.target.checked })}
-                      disabled={cancelling}
-                    />
-                    <span>
-                      &quot;Cancel &amp; Refund&quot; also refunds the ${(parseFloat(selectedBooking.triply_service_fee) || 0).toFixed(2)} service fee
-                      <span className="block text-xs text-gray-500">
-                        {policyRefundDefault(selectedBooking)
-                          ? "Pre-ticked: more than 24 h before check-in, so free cancellation applies (same as an online cancel; the Park Guard wholesale is still kept)."
-                          : "Within 24 h of check-in (or the lot's time zone is unknown) — the fee is normally kept."}
-                      </span>
-                    </span>
-                  </label>
+                  {/* The refund choice (admin-refund-choice.ts): one radio per
+                      distinct outcome, each with its estimated refund. */}
+                  {(() => {
+                    const stored = choiceFor(selectedBooking);
+                    const options = adminRefundOptions(selectedBooking);
+                    const locked = sentChoices[selectedBooking.id] !== undefined;
+                    // One choice (a $0 fee, no Park Guard part): nothing to pick,
+                    // so no "Policy default" tag and no reason line.
+                    const showPolicy = !!stored && options.length > 1;
+                    return (
+                      <fieldset className="space-y-2 pt-1" disabled={cancelling || locked}>
+                        <legend className="mb-1 block text-sm font-medium text-gray-700">Refund</legend>
+                        {options.map((o) => {
+                          const t = refundChoiceText(o, selectedBooking);
+                          const selected = stored?.choice === o.choice;
+                          return (
+                            <label
+                              key={o.choice}
+                              className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-70 ${
+                                selected ? "border-brand-orange bg-orange-50" : "border-gray-200 bg-white hover:border-gray-300"
+                              }`}
+                            >
+                              <input
+                                type="radio"
+                                name="admin-refund-choice"
+                                value={o.choice}
+                                className="mt-0.5 h-4 w-4 accent-[#f87356]"
+                                checked={selected}
+                                onChange={() => {
+                                  if (stored) setRefundChoice({ ...stored, choice: o.choice });
+                                }}
+                              />
+                              <span className="flex-1">
+                                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                                  <span className="font-medium text-gray-900">
+                                    {t.title}
+                                    {showPolicy && stored?.policyChoice === o.choice && (
+                                      <span className="ml-2 inline-block rounded bg-gray-100 px-1.5 py-0.5 align-middle text-xs font-medium text-gray-600">
+                                        Policy default
+                                      </span>
+                                    )}
+                                  </span>
+                                  <span className="text-gray-700">{t.amount}</span>
+                                </span>
+                                {t.detail && <span className="mt-0.5 block text-xs text-gray-500">{t.detail}</span>}
+                              </span>
+                            </label>
+                          );
+                        })}
+                        {showPolicy && stored && (
+                          <p className="text-xs text-gray-600">Policy default: {policyReasonText(stored.policy)}</p>
+                        )}
+                        <p className="text-xs text-gray-500">
+                          Amounts are estimates from the booking. The refund is worked out from what Stripe received,
+                          less anything already refunded; a payment that was never captured is released in full instead.
+                        </p>
+                        {locked && (
+                          <p className="text-xs text-amber-700">
+                            A cancel was already sent with this choice, so it is locked and a retry sends the same
+                            choice. If the result said nothing was changed, reload the page to pick again.
+                          </p>
+                        )}
+                      </fieldset>
+                    );
+                  })()}
                 </div>
               )}
 
               {/* Cancel Result */}
-              {cancelResult && (
+              {cancelResult && cancelResult.bookingId === selectedBooking.id && (
                 <>
                   <div className={`p-3 rounded-lg text-sm ${cancelResult.success ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"}`}>
                     {cancelResult.message}
+                    {typeof cancelResult.refundedNow === "number" && cancelResult.refundedNow > 0 && (
+                      <span className="mt-1 block font-medium">
+                        Refunded now: {formatPrice(cancelResult.refundedNow)}
+                      </span>
+                    )}
+                    {cancelResult.refundedNow === null && (
+                      <span className="mt-1 block font-medium">
+                        {cancelResult.markedCancelled
+                          ? "The refund call failed, so whether money went back is unknown. Check the payment in Stripe: if no refund is there, refund it in Stripe by hand. The booking is now marked cancelled, so this window can't retry it."
+                          : "The refund call failed, so whether money went back is unknown: check the payment in Stripe before retrying."}
+                      </span>
+                    )}
                   </div>
                   {cancelResult.parkGuardSyncFailed && (
                     <div className="mt-2 p-3 rounded-lg text-sm bg-amber-50 text-amber-900 border border-amber-200">
@@ -1536,36 +1746,21 @@ export default function AdminBookingsPage() {
                   View Confirmation Page
                 </Link>
                 {selectedBooking.status === "confirmed" && (
-                  <>
-                    {/* Standard cancel: refunds the customer, RETAINS the per-row
-                        Park Guard wholesale, and retains the Triply service fee
-                        unless the free-cancellation box above is ticked. */}
+                    /* One button: what it refunds is the choice picked above. */
                     <button
-                      onClick={() => handleCancelBooking(selectedBooking, false)}
-                      disabled={cancelling || !cancelReason}
-                      title={refundFeeOnStandard(selectedBooking)
-                        ? `Free cancellation: refunds everything incl. the Triply service fee; on Park Guard bookings keeps the non-refundable wholesale (${PG_WHOLESALE_SHORT_SUMMARY} by plan)`
-                        : `Refunds parking; keeps the Triply service fee and, on Park Guard bookings, its non-refundable wholesale (${PG_WHOLESALE_SHORT_SUMMARY} by plan)`}
+                      onClick={() => void handleCancelBooking(selectedBooking)}
+                      disabled={cancelling || !cancelReason || !choiceFor(selectedBooking)}
+                      title={cancelReason ? undefined : "Pick a cancellation reason first"}
                       className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
                     >
-                      {cancelling && cancellingMode === "standard" ? "Cancelling..." : "Cancel & Refund"}
+                      {cancelling ? "Cancelling..." : "Cancel & refund"}
                     </button>
-                    {/* Full refund: also returns the Triply service fee AND the
-                        full Park Guard premium. Use when the lot turned the
-                        customer away and Triply eats its fee + the PG wholesale. */}
-                    <button
-                      onClick={() => handleCancelBooking(selectedBooking, true)}
-                      disabled={cancelling || !cancelReason}
-                      title="Refunds everything incl. the Triply service fee and the full Park Guard premium — use when the lot turned the customer away"
-                      className="px-4 py-2 bg-red-800 text-white rounded-lg hover:bg-red-900 transition-colors disabled:opacity-50"
-                    >
-                      {cancelling && cancellingMode === "full" ? "Refunding..." : "Cancel & Full Refund"}
-                    </button>
-                  </>
                 )}
                 <button
                   onClick={() => { setSelectedBooking(null); setCancelResult(null); }}
-                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                  disabled={cancelling}
+                  title={cancelling ? "Wait for the cancel to finish" : undefined}
+                  className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50"
                 >
                   Close
                 </button>

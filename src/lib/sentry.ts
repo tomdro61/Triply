@@ -52,9 +52,19 @@ export function capturePaymentError(
     fingerprint?: string[];
     /** Tag `inventory_source` (direct lots, 4b plan §9.3). */
     inventorySource?: "reslab" | "direct";
+    /** Send only what this call sets (onlyOwnData): no incoming request body,
+     *  breadcrumbs or user. For a report that can fire from the Stripe webhook
+     *  (the event's metadata holds the customer's email) or a booking POST
+     *  (the body is the customer's details). The amount moves to `detail`. */
+    ownDataOnly?: boolean;
   }
 ) {
   Sentry.withScope((scope) => {
+    if (context.ownDataOnly) {
+      scope.addEventProcessor((event) =>
+        onlyOwnData(event, context.amount !== undefined ? { "payment.amount": context.amount } : undefined)
+      );
+    }
     scope.setTag("payment.error", "true");
     if (context.inventorySource) scope.setTag("inventory_source", context.inventorySource);
     if (context.fingerprint) scope.setFingerprint(context.fingerprint);

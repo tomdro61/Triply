@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeAll, beforeEach } from "vitest";
 import * as Sentry from "@sentry/nextjs";
 import type { ErrorEvent } from "@sentry/nextjs";
-import { capturePaymentCompare, onlyOwnData } from "../sentry";
+import { capturePaymentCompare, capturePaymentError, onlyOwnData } from "../sentry";
 import { scrubEventCredentials } from "../sentry-scrub";
 
 const sent: ErrorEvent[] = [];
@@ -171,5 +171,37 @@ describe("onlyOwnData", () => {
   it("copes with an event that has no contexts", () => {
     const bare: { message: string; contexts?: Record<string, unknown> } = { message: "m" };
     expect(onlyOwnData(bare)).toEqual({ message: "m", contexts: {} });
+  });
+});
+
+// 2026-12-04 (PR 1 review, Codex): the new payment reports fire from the Stripe
+// webhook (the event's metadata holds the customer's email) and booking POSTs.
+describe("capturePaymentError with ownDataOnly, on the event Sentry would send", () => {
+  it("carries no request, breadcrumbs, user or extra; keeps its tags, fingerprint, level and the amount as detail", async () => {
+    capturePaymentError(new Error("Hold on pi_1 was cancelled or expired"), {
+      stripePaymentIntentId: "pi_1",
+      amount: 94,
+      fingerprint: ["hold-gone-needs-person", "pi_1"],
+      ownDataOnly: true,
+    });
+    const [event] = await events();
+    expect(event).toBeDefined();
+    expect(event.request).toBeUndefined();
+    expect(event.breadcrumbs).toBeUndefined();
+    expect(event.user).toBeUndefined();
+    expect(event.extra).toBeUndefined();
+    expect(Object.keys(event.contexts ?? {}).filter((key) => key !== "trace")).toEqual(["detail"]);
+    expect(event.contexts?.detail).toEqual({ "payment.amount": 94 });
+    expect(event.tags).toMatchObject({ "payment.error": "true", "payment.intentId": "pi_1" });
+    expect(event.fingerprint).toEqual(["hold-gone-needs-person", "pi_1"]);
+    expect(event.level).toBe("error");
+    for (const secret of SECRETS) expect(wire(event)).not.toContain(secret);
+  });
+
+  it("without the flag it is unchanged (the surroundings still ride along: the open TRIPLY-3X question)", async () => {
+    capturePaymentError(new Error("an existing report"), { stripePaymentIntentId: "pi_1", amount: 94 });
+    const [event] = await events();
+    expect(event.request).toBeDefined();
+    expect(event.extra).toMatchObject({ "payment.amount": 94 });
   });
 });

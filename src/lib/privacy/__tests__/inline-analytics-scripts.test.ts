@@ -23,6 +23,10 @@ function run(script: string, page: { href: string; referrer?: string; cookie?: s
 }
 
 const OPTED_OUT = `triply_cookie_consent=${encodeURIComponent(JSON.stringify({ analyticsOptOut: true }))}`;
+// The exact form consent.ts stores through js-cookie (braces and colons left as
+// they are, quotes and commas encoded), pinned in src/lib/cookies/__tests__/cookie-format.test.ts.
+const OPTED_OUT_AS_STORED =
+  "triply_cookie_consent={%22dismissed%22:true%2C%22analyticsOptOut%22:true%2C%22timestamp%22:%222026-12-03T20:00:00.000Z%22}";
 
 describe("gtag-init", () => {
   it("a normal page: config sends its own page_view", () => {
@@ -61,6 +65,12 @@ describe("gtag-init", () => {
     const { calls } = run(gtagInitScript("G-TEST"), { href: "https://www.triplypro.com/?utm_medium=email", cookie: OPTED_OUT });
     expect(calls).toContainEqual(["consent", "default", expect.objectContaining({ analytics_storage: "denied" })]);
     expect(calls).toContainEqual(["config", "G-TEST"]);
+  });
+
+  it("an opt-out in the exact form the consent banner stores it is honoured", () => {
+    const { calls } = run(gtagInitScript("G-TEST"), { href: "https://www.triplypro.com/", cookie: OPTED_OUT_AS_STORED });
+    expect(calls).toContainEqual(["consent", "default", expect.objectContaining({ analytics_storage: "denied" })]);
+    expect(run(clarityInitScript("abc123"), { href: "https://www.triplypro.com/", cookie: OPTED_OUT_AS_STORED }).clarityLoaded).toBe(false);
   });
 });
 

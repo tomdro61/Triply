@@ -108,10 +108,12 @@ export interface PersistResult {
 /**
  * Create the reservation at ResLab.
  *
- * Throws on failure. The caller MUST distinguish a definitive rejection (4xx —
- * nothing was created, safe to release the payment) from an ambiguous one
- * (5xx / timeout — a reservation may or may not exist, and ResLab gives us no
- * idempotency key with which to find out). See classifyReslabError.
+ * Throws on failure. The caller MUST distinguish a definitive rejection (a 4xx
+ * other than 429, or ResLab's fast "system seems down" 500 — nothing was
+ * created, safe to release the payment) from an ambiguous one (any other 5xx,
+ * a 429 or a timeout — a reservation may or may not exist, and ResLab gives us
+ * no idempotency key with which to find out). The caller times this call for
+ * the "system seems down" rule. See classifyReslabError.
  */
 export async function createReslabReservation(
   payload: BookingPayload

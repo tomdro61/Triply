@@ -25,12 +25,43 @@ describe("createPaymentIntent — payment methods are an allowlist in code", () 
     for (const m of CHECKOUT_PAYMENT_METHOD_TYPES) expect(slow).not.toContain(m);
   });
 
-  it("cards are still authorized, not charged (manual capture on card)", async () => {
+  // Tom, 2026-12-02: never take money until a reservation exists. Until this
+  // change only cards were held; both live "paid, no reservation" cases were Link.
+  it("card AND Link are authorized, not charged (manual capture on both)", async () => {
     const spy = vi
       .spyOn(stripe.paymentIntents, "create")
       .mockResolvedValue({ id: "pi_test" } as Stripe.Response<Stripe.PaymentIntent>);
     await createPaymentIntent(10, {}, undefined);
-    expect(spy.mock.calls[0][0].payment_method_options).toEqual({ card: { capture_method: "manual" } });
+    expect(spy.mock.calls[0][0].payment_method_options).toEqual({
+      card: { capture_method: "manual" },
+      link: { capture_method: "manual" },
+    });
+  });
+
+  it("every method in the allowlist is held (a method added later must be held too)", async () => {
+    const spy = vi
+      .spyOn(stripe.paymentIntents, "create")
+      .mockResolvedValue({ id: "pi_test" } as Stripe.Response<Stripe.PaymentIntent>);
+    await createPaymentIntent(10, {}, undefined);
+    const options = spy.mock.calls[0][0].payment_method_options as Record<string, { capture_method?: string }>;
+    for (const m of CHECKOUT_PAYMENT_METHOD_TYPES) expect(options[m]?.capture_method).toBe("manual");
+  });
+
+  it("the break-glass (DISABLE_MANUAL_CAPTURE=true, read at module load) turns manual capture off for both", async () => {
+    vi.stubEnv("DISABLE_MANUAL_CAPTURE", "true");
+    vi.resetModules();
+    try {
+      const fresh = await import("../client");
+      const spy = vi
+        .spyOn(fresh.stripe.paymentIntents, "create")
+        .mockResolvedValue({ id: "pi_test" } as Stripe.Response<Stripe.PaymentIntent>);
+      await fresh.createPaymentIntent(10, {}, undefined);
+      expect(spy.mock.calls[0][0]).not.toHaveProperty("payment_method_options");
+      expect(spy.mock.calls[0][0].payment_method_types).toEqual(["card", "link"]);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 
   // #150: the version the checkout RENDERED is stamped, and only a known one —

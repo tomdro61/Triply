@@ -46,6 +46,7 @@ vi.mock("@/lib/fx/cad-usd", async (importOriginal) => ({
 }));
 
 import { searchParking, __resetLocationListCacheForTests } from "../search";
+import { ReslabError } from "@/lib/reslab/client";
 import { __resetAvailabilityLogWarnStateForTests } from "@/lib/availability/log";
 import { __resetSearchEventsLogWarnStateForTests } from "@/lib/search-events/log";
 import { __resetCaptureThrottleForTests } from "@/lib/direct/store";
@@ -302,6 +303,22 @@ describe("searchParking — direct lots ON", () => {
     const notAddingUp = minPrice();
     notAddingUp.reservation.grand_total = 130;
     reslabMock.getMinPrice.mockResolvedValue(notAddingUp);
+    directRows([directLotRow()]);
+
+    const result = await search();
+    await flush();
+
+    expect(result.results.map((l) => l.id)).toEqual(["direct-1"]);
+    expect(result.reslabUnavailable).toBe(true);
+    expect(result.degraded).toBe(true);
+    expect(searchEventRow()).toMatchObject({ degraded: true, results_count: 0 });
+  });
+
+  it("the only ResLab lot refuses a stay below its minimum, a direct lot can be shown: answered as ResLab unavailable, as before", async () => {
+    reslabMock.searchLocations.mockResolvedValue([fixtureLocation(1)]);
+    reslabMock.getMinPrice.mockRejectedValue(
+      new ReslabError(400, 'API request failed: {"errors":[],"message":"Minimum Booking Days is 30","status_code":400}')
+    );
     directRows([directLotRow()]);
 
     const result = await search();
