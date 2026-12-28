@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 // Direct file imports, not the @/components/shared barrel: the barrel re-exports
@@ -8,7 +7,8 @@ import { Footer } from "@/components/shared/footer";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ToolRunner } from "@/components/tools/tool-runner";
 import { ToolPageStyle } from "@/components/tools/tool-page-style";
-import { TOOLS, getToolSummary, loadTool, toolPath } from "@/lib/tools/registry";
+import { toolDataVersion } from "@/lib/tools/data-version";
+import { TOOLS, getToolSummary, loadTool, toolPath, TOOLS_ROBOTS } from "@/lib/tools/registry";
 
 const TOOL_ROOT_ID = "tool-root";
 const TOOL_SCRIPT_ID = "tool-script";
@@ -33,6 +33,7 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
     title: tool.title,
     description: tool.description,
     alternates: { canonical: url },
+    robots: TOOLS_ROBOTS,
     openGraph: {
       title: `${tool.title} | Triply`,
       description: tool.description,
@@ -56,13 +57,13 @@ export default async function ToolPage({ params }: ToolPageProps) {
   return (
     <>
       {tool.articleLd && <JsonLd data={tool.articleLd} />}
-      {/* The page script rewrites this block from the FAQ it renders, by id. */}
+      {/* Most page scripts rewrite this block, by id, from the FAQ they render. */}
       {tool.faqLd && <JsonLd id="faq-ld" data={tool.faqLd} />}
       <Navbar forceSolid />
       {/* Scoped under .tool-page by scripts/tool-pages/convert.mjs. */}
       <ToolPageStyle css={tool.css} />
       <div className="bg-white pt-20">
-        {/* Markup and script text are server-rendered once; the runner fetches the tool's
+        {/* Markup and script text come with the page; the runner fetches the tool's
             data from /tools/<slug>/data.json and runs the script (no large client props).
             The converter refuses "</script" in the script, so this block can't close early. */}
         <div key={`root-${tool.slug}`} id={TOOL_ROOT_ID} className="tool-page" dangerouslySetInnerHTML={{ __html: tool.bodyHtml }} />
@@ -72,7 +73,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
           slug={tool.slug}
           rootId={TOOL_ROOT_ID}
           scriptId={TOOL_SCRIPT_ID}
-          dataVersion={createHash("sha256").update(JSON.stringify(tool.data)).digest("hex").slice(0, 12)}
+          dataVersion={toolDataVersion(tool.data)}
           hasData={tool.data.length > 0}
         />
       </div>

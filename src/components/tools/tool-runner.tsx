@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import * as Sentry from "@sentry/nextjs";
 import { mountTool, type ToolScriptBlock } from "@/lib/tools/runtime";
-import type { ToolDataBlock } from "@/lib/tools/types";
+import { startTool } from "@/lib/tools/start-tool";
 
 interface ToolRunnerProps {
   /** The tool's slug; its data is fetched from /tools/<slug>/data.json. */
@@ -11,20 +12,20 @@ interface ToolRunnerProps {
   rootId: string;
   /** id of the server-rendered `<script type="text/plain">` holding the tool's script. */
   scriptId: string;
-  /** Hash of the tool's data, so the page and its data.json always come from the same build. */
+  /** Hash of the tool's data; data.json carries its own, and the runner refuses a mismatch. */
   dataVersion: string;
   /** false for tools with no data blocks: run the script at once, no fetch. */
   hasData: boolean;
 }
 
-function isDataBlocks(v: unknown): v is ToolDataBlock[] {
-  return (
-    Array.isArray(v) &&
-    v.every(
-      (b) =>
-        b && typeof b === "object" && typeof b.id === "string" && b.type === "application/json" && typeof b.text === "string"
-    )
-  );
+/** Say so where the visitor is looking: at the top of the tool itself. Returns a function that removes it. */
+function showFailure(container: HTMLElement): () => void {
+  const note = document.createElement("p");
+  note.setAttribute("role", "alert");
+  note.style.cssText = "color:#b91c1c;font-weight:600;margin:0 0 12px";
+  note.textContent = "This tool didn't load. Please refresh the page to try again.";
+  (container.querySelector(".tool") ?? container.querySelector("article") ?? container).prepend(note);
+  return () => note.remove();
 }
 
 /**
@@ -36,15 +37,14 @@ function isDataBlocks(v: unknown): v is ToolDataBlock[] {
  */
 export function ToolRunner({ slug, rootId, scriptId, dataVersion, hasData }: ToolRunnerProps) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const container = document.getElementById(rootId);
     const source = document.getElementById(scriptId);
     const host = hostRef.current;
     if (!container || !source || !host) {
-      // Can't happen when the page renders normally; log it rather than set state mid-effect.
-      console.error(`[tools] cannot start ${slug}: missing #${rootId} or #${scriptId}`);
+      // Can't happen when the page renders normally, and there is no tool to put a message in.
+      Sentry.captureException(new Error(`cannot start: missing #${rootId} or #${scriptId}`), { tags: { area: "tools", tool: slug } });
       return;
     }
     const abort = new AbortController();
@@ -58,37 +58,28 @@ export function ToolRunner({ slug, rootId, scriptId, dataVersion, hasData }: Too
       return () => el.remove();
     };
     const script = source.textContent ?? "";
-    if (!hasData) return mountTool({ win: window, insertScript, container, script, data: [] });
-    fetch(`/tools/${encodeURIComponent(slug)}/data.json?v=${encodeURIComponent(dataVersion)}`, { signal: abort.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`data.json ${res.status}`);
-        return res.json() as Promise<unknown>;
-      })
-      .then((data) => {
-        if (abort.signal.aborted) return;
-        if (!isDataBlocks(data)) throw new Error("data.json has an unexpected shape");
-        dispose = mountTool({ win: window, insertScript, container, script, data });
-      })
-      .catch((err: unknown) => {
-        if (abort.signal.aborted) return;
-        // Surface it (Sentry picks up console errors in production) and tell the visitor.
+    void startTool({
+      slug,
+      dataVersion,
+      hasData,
+      signal: abort.signal,
+      fetchData: (url, signal) => fetch(url, { signal }),
+      mount: (data) => mountTool({ win: window, insertScript, container, script, data }),
+      report: (err) => {
         console.error(`[tools] ${slug} failed to start`, err);
-        setFailed(true);
-      });
+        Sentry.captureException(err, { tags: { area: "tools", tool: slug } });
+      },
+      showFailure: () => showFailure(container),
+    }).then((cleanUp) => {
+      // The visitor may have left between the script running and this callback.
+      if (abort.signal.aborted) cleanUp?.();
+      else dispose = cleanUp;
+    });
     return () => {
       abort.abort();
       dispose?.();
     };
   }, [slug, rootId, scriptId, dataVersion, hasData]);
 
-  return (
-    <>
-      {failed && (
-        <p role="alert" className="mx-auto max-w-3xl px-4 py-3 text-sm text-red-700">
-          This tool didn&apos;t load. Please refresh the page to try again.
-        </p>
-      )}
-      <div ref={hostRef} hidden data-tool-runtime="" />
-    </>
-  );
+  return <div ref={hostRef} hidden data-tool-runtime="" />;
 }

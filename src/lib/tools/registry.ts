@@ -1,6 +1,6 @@
 /**
- * The tool pages' registry: the one list the /tools routes, the sitemap and
- * llms.txt read (generated into src/data/tools/index.ts).
+ * The tool pages' registry: the one list the /tools routes read (generated into
+ * src/data/tools/index.ts).
  */
 import { TOOLS, TOOL_LOADERS } from "@/data/tools";
 import type { ToolPage, ToolSummary } from "./types";
@@ -8,6 +8,13 @@ import type { ToolPage, ToolSummary } from "./types";
 export { TOOLS };
 
 export const TOOLS_PATH = "/tools";
+
+/**
+ * The tool pages stay out of search for now (Tom, 15 Dec 2026): the December drop is still being measured
+ * against the blog merge, and 21 new pages would blur it. While this is set they are also left out of the
+ * sitemap, llms.txt and the footer; to open them, remove it and list them in those three places.
+ */
+export const TOOLS_ROBOTS = { index: false, follow: true } as const;
 
 export function toolPath(slug: string): string {
   return `${TOOLS_PATH}/${slug}`;

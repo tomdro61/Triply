@@ -200,6 +200,29 @@ describe("generated tool pages", () => {
     }
   });
 
+  it("the markup holds nothing that can run", () => {
+    for (const html of [...pages.map((p) => p.bodyHtml), TOOL_HUB.headerHtml]) {
+      expect(html).not.toMatch(/<\s*(?:script|style|svg|math|iframe|object|embed|textarea|template|base|link|meta)\b/i);
+      for (const [tag] of html.matchAll(/<[a-z](?:"[^"]*"|'[^']*'|[^'">])*>/gi)) {
+        const attrs = tag.replace(/"[^"]*"|'[^']*'/g, (v) => v.replace(/[\s=]/g, ""));
+        const handlers = [...attrs.matchAll(/[\s/"'](on[a-z]+)\s*=\s*["']?([^"'>]*)/gi)].filter((m) => !/^returnfalse;?$/.test(m[2]));
+        expect(handlers, tag).toEqual([]);
+        expect(tag, tag).not.toMatch(/(?:javascript|vbscript|&#)/i);
+      }
+    }
+  });
+
+  it("no sentence lost its subject", () => {
+    for (const p of pages) {
+      expect(p.bodyHtml, p.slug).not.toMatch(/<(\w+)[^>]*\bdata-(?:stat|f)="[^"]+"[^>]*>\s*<\/\1>/);
+      for (const text of stringsIn(p.faqLd)) expect(text, p.slug).not.toMatch(/ \.(?!\d)| ,|\b(?:at|for|are|says) \./);
+    }
+  });
+
+  it("no page calls a price all-in or names a discount code", () => {
+    for (const p of pages) expect(`${p.bodyHtml} ${p.script}`, p.slug).not.toMatch(/\ball-in\b|\$5 off/i);
+  });
+
   it("every script compiles inside the runtime wrapper", () => {
     for (const p of pages) expect(() => new vm.Script(wrapToolScript(p.script)), p.slug).not.toThrow();
   });

@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 import { productionAirports, type Airport } from "@/config/airports";
 import type { ReslabLocation } from "@/lib/reslab/client";
 import { liveComparisons } from "@/data/comparison";
-import { TOOLS, TOOLS_PATH, toolPath } from "@/lib/tools/registry";
 import {
   AIRPORT_SEARCH_RADIUS_KM,
   getChannelLocationsNoSweep,
@@ -35,6 +34,7 @@ import {
   BLOG_POSTS_PER_SEGMENT,
   getSitemapSegmentIds,
 } from "@/lib/sitemap-config";
+import blogRedirectMap from "@/config/blog-redirects.json";
 
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://triplypro.com";
 
@@ -80,15 +80,7 @@ function staticPages(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/blog`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/terms`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${baseUrl}/privacy`, changeFrequency: "yearly", priority: 0.3 },
-    // The /tools hub and every tool page, from the generated registry.
-    { url: `${baseUrl}${TOOLS_PATH}`, changeFrequency: "weekly", priority: 0.7 },
-    ...TOOLS.map((t) => ({
-      url: `${baseUrl}${toolPath(t.slug)}`,
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-      // The Article's dateModified, as written (YYYY-MM-DD); no date math.
-      ...(t.dateModified ? { lastModified: t.dateModified } : {}),
-    })),
+    // /tools is left out while its pages are noindex (TOOLS_ROBOTS, src/lib/tools/registry.ts).
   ];
 }
 
@@ -304,7 +296,14 @@ async function blogPostPages(id: number): Promise<MetadataRoute.Sitemap> {
       spoke: 0.6,
     };
 
-    return posts.map(
+    // A merged post stays published in the CMS until it is unpublished, but its
+    // URL 308s to the survivor (the blog post page reads blog-redirects.json).
+    // Listing it made Search Console report "Page with redirect" (9 URLs on
+    // 10 Dec 2026), so the sitemap lists final URLs only.
+    const redirected: Record<string, string> = blogRedirectMap;
+    return posts
+      .filter((post: { slug: string }) => !Object.hasOwn(redirected, post.slug.toLowerCase()))
+      .map(
       (post: {
         slug: string;
         updatedAt: string;

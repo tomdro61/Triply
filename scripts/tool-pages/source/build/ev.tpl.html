@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airport EV Charging</title>
+<meta name="claude:search" content="A guide to EV charging at 44 US airports. Pick an airport to see its on-airport chargers (where, how many, what type and what the cost text says) and any Triply off-airport lots whose listing mentions EV charging, with the daily rate. A table lists the airports where our guide says on-airport charging is free with parking.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Where to charge your EV at the airport: on-airport chargers at 44 US airports, which airports offer free charging with parking, and off-airport lots that list EV charging.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "EV Charging at the Airport: Where to Plug In at 44 US Airports",
+  "description": "On-airport EV chargers at 44 US airports, which airports offer free charging with parking, and off-airport lots that list EV charging.",
+  "dateModified": "2026-12-11",
+  "datePublished": "2026-12-11",
+  "author": {"@type": "Organization", "name": "Triply"},
+  "publisher": {"@type": "Organization", "name": "Triply", "url": "https://www.triplypro.com"}
+}
+</script>
+<script type="application/ld+json" id="faq-ld">
+{{FAQLD}}
+</script>
+{{CSS}}
+</head>
+<body>
+<main>
+<article>
+<h1>EV Charging at the Airport: Where to Plug In at 44 US Airports</h1>
+<p class="dek">Pick your airport to see where its chargers are, how many there are, and what the airport says they cost. Plus the off-airport lots on Triply whose listing mentions EV charging.</p>
+
+<div class="answer"><p>Our airport guide lists on-airport EV chargers at <span data-stat="nAny">{{nAny}}</span> of <span data-stat="n">{{n}}</span> US airports, and says charging is free while you pay to park at <span data-stat="nFree">{{nFree}}</span> of them, including <span data-stat="freeShort">{{freeShort}}</span>. <span data-stat="lotShort">{{lotShort}}</span></p></div>
+
+<section class="tool" aria-labelledby="tool-h">
+  <h2 id="tool-h" style="margin-top:0;font-size:20px">Find EV charging at your airport</h2>
+  <div class="field">
+    <label class="label" for="ap-input" id="ap-label">Airport</label>
+    <div class="combo">
+      <input id="ap-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="ap-list"
+        placeholder="Type a code or city, e.g. EWR or Newark">
+      <ul id="ap-list" role="listbox" aria-labelledby="ap-label" hidden></ul>
+    </div>
+  </div>
+
+  <div class="result" aria-live="polite">
+    <p class="headline" id="headline">Loading...</p>
+    <p class="fine" id="checked"></p>
+    <p class="fine caveat">Chargers can be busy, taken, or out of service when you arrive. Arrive with enough charge to get home or to a public charger.</p>
+    <h3 id="air-h">On-airport chargers</h3>
+    <ul class="bars" id="air" aria-label="On-airport EV chargers"></ul>
+    <ul class="plain" id="air-totals"></ul>
+    <h3 id="lots-h">Triply lots that list EV charging</h3>
+    <ul class="bars" id="lots" aria-label="Triply off-airport lots that list EV charging"></ul>
+    <div class="actions">
+      <a class="btn" id="cta" href="https://www.triplypro.com">See today's prices on Triply</a>
+      <button type="button" class="btn ghost" id="copy">Copy this result</button>
+      <span class="status" id="copy-status" role="status"></span>
+    </div>
+  </div>
+  <noscript><p>The finder needs JavaScript. The table of airports with free charging below works without it.</p></noscript>
+</section>
+
+<h2>Airports with free on-airport EV charging</h2>
+<p>These are the <span data-stat="nFree">{{nFree}}</span> airports where our guide's cost text plainly says charging is free, complimentary, or has no fee on top of parking. You still pay the airport's parking rate. Charger counts are shown where the guide gives them.</p>
+<table class="stack" id="free-table">
+  <thead><tr><th scope="col">Airport</th><th scope="col">Where charging is free</th><th scope="col">Total listed</th></tr></thead>
+  <tbody id="free-body">{{FREEROWS}}</tbody>
+</table>
+<p class="fine">Charger details from our airport guide, checked <span data-stat="evDates">{{evDates}}</span>. Chargers can be busy or out of service.</p>
+
+<h2>Off-airport lots on Triply that list EV charging</h2>
+<p>Of the <span data-stat="nAllLots">{{nAllLots}}</span> off-airport lots Triply sells at these airports, <span data-stat="nLots">{{nLots}}</span> list EV charging among their amenities. The listings do not say whether charging costs extra, so ask the lot when you arrive.</p>
+<table class="stack" id="lot-table">
+  <thead><tr><th scope="col">Airport</th><th scope="col">Lot</th><th scope="col" class="num">Daily rate</th></tr></thead>
+  <tbody id="lot-body">{{LOTROWS}}</tbody>
+</table>
+<p class="fine">Prices checked <span data-stat="lotDates">{{lotDates}}</span>; Triply prices are before taxes, and live prices may differ.</p>
+
+<h2>How it works: the airport guide and the lot listings, side by side</h2>
+<p>For the airport you pick, the finder shows each on-airport charging spot in our airport guide: where it is, how many chargers or spaces it has, the charger type, and what the guide says it costs. Text comes straight from the guide, with long dashes shown as commas. When the guide gives one cost line for the whole airport, it is shown on each spot as "airport-wide".</p>
+<p>Below that, it lists any off-airport lot Triply sells at that airport whose listing mentions EV charging, with its daily rate and a link to book on Triply. Triply sells off-airport lots only; it does not sell or reserve the airport's own parking or chargers.</p>
+<p>A spot is marked "Free with parking" only when its cost text plainly says free, complimentary, or no fee beyond parking. Text such as "check the app", "varies" or a price per kWh is not counted as free. Lines our guide marks as unconfirmed or planned are shown with that label and never counted as free.</p>
+
+<h2>What the numbers mean: charging is free, parking is not</h2>
+<h3>"Free" means no extra fee for the electricity</h3>
+<p>Where charging is free, you still pay the airport's normal parking rate for that garage or lot. Charging spots are often in one garage only, which may not be the cheapest place to park.</p>
+<h3>Counts are what the airport listed</h3>
+<p>Counts are chargers, ports or spaces as the guide gives them. One charger can have two ports, so totals are not always comparable between airports.</p>
+<h3>Lots: the listing's word</h3>
+<p>A Triply lot is shown when its listing's amenities include EV charging. We have not checked the number of chargers or their cost, beyond what the listing says.</p>
+
+<h2>Questions people ask</h2>
+<div id="faq">
+<details><summary>Which US airports have free EV charging?</summary><p>Our airport guide says on-airport charging is free while you pay to park at <span data-stat="nFree">{{nFree}}</span> of <span data-stat="n">{{n}}</span> airports: <span data-stat="freeList">{{freeList}}</span>. At some of them only one garage has chargers.</p></details>
+<details><summary>Is EV charging free at airport parking?</summary><p>Not everywhere. At <span data-stat="paidList">{{paidList}}</span>, our guide's cost text for every charging spot says it is paid, priced per kWh or per charge, or set in an app. Pick your airport above to see its cost text.</p></details>
+<details><summary>Do off-airport parking lots have EV charging?</summary><p>A few do. <span data-stat="lotSentence">{{lotSentence}}</span> The listings do not say whether charging costs extra, so ask the lot.</p></details>
+<details><summary>Will a charger be free when I get to the airport?</summary><p>There is no guarantee. Chargers can be busy, taken by another car, or out of service. Arrive with enough charge to get home or to a public charger.</p></details>
+<details><summary>How fast do airport chargers charge?</summary><p>It depends on the type. Our guide's San Francisco (SFO) entry puts Level 1 (a standard 120V outlet) at about 4-5 miles of range per hour and Level 2 (240V) at about 25 miles per hour. DC fast chargers, listed at a few airports such as <span data-stat="dcList">{{dcList}}</span>, are much faster. Over a long trip even a Level 1 charger can add a lot of range.</p></details>
+<details><summary>How current is this?</summary><p>Charger details come from our airport guide, checked <span data-stat="evDates">{{evDates}}</span>. Lot prices were checked <span data-stat="lotDates">{{lotDates}}</span>; Triply prices are before taxes, and live prices may differ.</p></details>
+</div>
+
+<h2>Sources and method</h2>
+<ul class="sources">
+  <li>Data date: charger details checked <span data-stat="evDates">{{evDates}}</span>; lot prices checked <span data-stat="lotDates">{{lotDates}}</span>.</li>
+  <li>On-airport chargers: the EV charging section of Triply's airport guide for each airport. Location, count, type and cost text are shown as written. Where the guide names its source, it is the airport's own page: {{SOURCES}}.</li>
+  <li>Off-airport lots: the amenities, daily rate before taxes, distance and shuttle details on each lot's Triply listing. A lot is included when its amenities name EV charging.</li>
+  <li>Free rule: a spot counts as free only when its cost text (or the airport-wide cost text) starts with "free" or "complimentary", or says "free with parking", "free to charge", "free electricity", "no additional cost", "no extra fee" or "included with parking", and does not say "not free", "paid", "per kWh", "varies", "may apply" or a price per charge. Our guide has no confirmed on-airport charging details for <span data-stat="noneList">{{noneList}}</span>.</li>
+</ul>
+</article>
+</main>
+
+<script type="application/json" id="ev-data">{{DATA}}</script>
+<script>
+{
+{{LIB}}
+  const DATA = JSON.parse(document.getElementById('ev-data').textContent);
+  const L = EVLIB;
+  const KEY = 'triply-ev-charging';
+  const $ = id => document.getElementById(id);
+  DATA.forEach(a => { a.search = (a.c + ' ' + a.city + ' ' + a.name).toLowerCase(); });
+
+  let state = {code:'EWR'};
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && DATA.some(a => a.c === s.code)) state.code = s.code; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const current = () => DATA.find(a => a.c === state.code) || DATA[0];
+  const label = a => a.c + ', ' + a.city + ' (' + a.name + ')';
+  let lastText = '';
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const tag = (txt, cls) => el('span', 'tag' + (cls ? ' ' + cls : ''), txt);
+
+  function render(){
+    const a = current(), s = L.summary(a);
+    const h = $('headline'); h.textContent = '';
+    s.parts.forEach(p => { if (Array.isArray(p)) h.appendChild(el('span', 'fig', p[0])); else h.appendChild(document.createTextNode(p)); });
+    const checked = 'Charger details from our airport guide, checked ' + L.fmtDate(a.d) + '.' + (a.lots.length ? ' Lot prices checked ' + L.fmtDate(a.pd) + '; Triply prices are before taxes, and live prices may differ.' : '');
+    $('checked').textContent = checked;
+
+    $('air-h').textContent = 'On-airport chargers at ' + a.c;
+    const ul = $('air'); ul.textContent = '';
+    if (a.ev.none){ ul.appendChild(el('li', 'bar', 'Our airport guide has no on-airport EV charging details for ' + a.c + '. Check the airport\'s own parking page before you go.')); }
+    a.ev.facilities.forEach(f => {
+      const li = el('li', 'bar' + (f.free ? ' lot' : ''));
+      const top = el('div', 'bar-top'); const nm = el('span', 'bar-name', f.name);
+      if (f.free) nm.appendChild(tag('Free with parking', 'best'));
+      if (f.unconfirmed) nm.appendChild(tag('Unconfirmed in our guide', 'min'));
+      if (f.planned) nm.appendChild(tag('Planned or opening', 'min'));
+      top.appendChild(nm);
+      if (f.count) top.appendChild(el('span', 'bar-total small', f.count));
+      li.appendChild(top);
+      const line = (k, v) => { const d = el('div', 'meta'); const b = el('b', '', k + ': '); d.append(b, document.createTextNode(v)); li.appendChild(d); };
+      if (f.location) line('Where', f.location);
+      if (f.type) line('Type', f.type);
+      if (f.cost) line('Cost', f.cost);
+      else if (f.costFromTop && a.ev.topCost) line('Cost (airport-wide)', a.ev.topCost);
+      f.details.forEach(d => { const i = d.indexOf(': '); line(d.slice(0, i), d.slice(i + 2)); });
+      if (f.text) line('Guide says', f.text);
+      ul.appendChild(li);
+    });
+    const tl = $('air-totals'); tl.textContent = '';
+    const tot = a.ev.totals.concat(a.ev.rates.map(t => 'Rate, ' + t));
+    tot.forEach(t => tl.appendChild(el('li', '', t)));
+    tl.hidden = !tot.length;
+
+    $('lots-h').textContent = 'Triply lots at ' + a.c + ' that list EV charging';
+    const lu = $('lots'); lu.textContent = '';
+    if (!a.lots.length) lu.appendChild(el('li', 'bar meta', a.hasLots ? 'None of the ' + a.nLots + ' Triply lot' + (a.nLots === 1 ? '' : 's') + ' at ' + a.c + ' lists EV charging.' + (L.hasInfo(a) ? ' The airport\'s own chargers above are your option there.' : '') : 'Triply has no lot at ' + a.c + ' in this data.'));
+    a.lots.forEach(l => {
+      const li = el('li', 'bar lot');
+      const top = el('div', 'bar-top'); const nm = el('span', 'bar-name', l.n); nm.appendChild(tag('Triply lot', 'lot'));
+      if (l.min) nm.appendChild(tag(l.min + '-day minimum', 'min'));
+      if (l.warn) nm.appendChild(tag('No free airport transport', 'min'));
+      top.append(nm, el('span', 'bar-total', L.rate(l.r) + ' a day'));
+      li.appendChild(top);
+      if (l.warn) li.appendChild(el('div', 'warn', l.warn));
+      li.appendChild(el('div', 'meta', [ 'Listing says: ' + l.ev, l.dist, l.sh, 'The listing does not say whether charging costs extra.' ].filter(Boolean).reduce((acc, x) => acc ? acc + (/[.!?\u2026]$/.test(acc) ? ' ' : '. ') + x : x, '')));
+      lu.appendChild(li);
+    });
+
+    const cta = $('cta');
+    cta.hidden = !a.hasLots; cta.href = a.url; cta.textContent = 'See today\'s prices at ' + a.c + ' on Triply';
+
+    lastText = 'EV charging at ' + a.c + ' (' + a.name + ')\n' + s.parts.map(p => Array.isArray(p) ? p[0] : p).join('') + '\n' +
+      a.ev.facilities.map(f => '- ' + f.name + (f.free ? ' (free with parking)' : '') + (f.count ? ', ' + f.count : '') + (f.location ? ', ' + f.location : '') + (f.cost ? '. Cost: ' + f.cost : '') + (f.text ? '. ' + f.text : '')).join('\n') +
+      (a.lots.length ? '\n' + a.lots.map(l => '- Triply lot: ' + l.n + ', ' + L.rate(l.r) + ' a day').join('\n') : '') +
+      '\n' + checked + '\nChargers can be busy or out of service.' + (a.hasLots ? '\nToday\'s prices: ' + a.url : '');
+    $('copy-status').textContent = '';
+  }
+
+  // copy
+  $('copy').addEventListener('click', () => {
+    const done = ok => { $('copy-status').textContent = ok ? 'Copied' : 'Copy failed. Select the text above instead.'; };
+    const fallback = () => { try { const t = document.createElement('textarea'); t.value = lastText; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); done(ok); } catch (e) { done(false); } };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(lastText).then(() => done(true), fallback); else fallback();
+  });
+
+  // airport combobox
+  const input = $('ap-input'), list = $('ap-list');
+  let matches = [], active = -1;
+  function openList(q){
+    q = (q || '').trim().toLowerCase();
+    matches = DATA.filter(a => !q || a.search.includes(q));
+    matches.sort((x, y) => (y.c.toLowerCase() === q) - (x.c.toLowerCase() === q) || x.c.localeCompare(y.c));
+    list.textContent = ''; active = matches.length ? 0 : -1;
+    if (!matches.length){ const li = el('li', 'empty', 'No airport matches. Try a code like ORD or a city like Chicago.'); list.appendChild(li); }
+    matches.forEach(a => {
+      const li = el('li'); li.id = 'ap-opt-' + a.c; li.setAttribute('role', 'option');
+      li.append(el('span', 'c', a.c), el('span', 'n', a.city + ', ' + a.name));
+      li.addEventListener('mousedown', e => { e.preventDefault(); choose(a); });
+      list.appendChild(li);
+    });
+    list.hidden = false; input.setAttribute('aria-expanded', 'true'); mark();
+  }
+  function mark(){
+    [...list.querySelectorAll('[role=option]')].forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+    const o = matches[active] && document.getElementById('ap-opt-' + matches[active].c);
+    if (o){ input.setAttribute('aria-activedescendant', o.id); o.scrollIntoView({block:'nearest'}); } else input.removeAttribute('aria-activedescendant');
+  }
+  function closeList(){ list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
+  function choose(a){ state.code = a.c; save(); input.value = label(a); closeList(); render(); }
+  input.addEventListener('focus', () => { input.select(); openList(''); });
+  input.addEventListener('input', () => openList(input.value));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); if (list.hidden) openList(''); else if (matches.length){ active = (active + 1) % matches.length; mark(); } }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); if (matches.length){ active = (active - 1 + matches.length) % matches.length; mark(); } }
+    else if (e.key === 'Enter'){ if (!list.hidden && matches[active]){ e.preventDefault(); choose(matches[active]); } }
+    else if (e.key === 'Escape'){ closeList(); input.value = label(current()); }
+  });
+  input.addEventListener('blur', () => { closeList(); input.value = label(current()); });
+
+  // cross-airport tables, short answer and FAQ figures, recomputed from the data
+  function tables(){
+    const cell = (lbl, main, sub, cls) => { const td = el('td', cls); td.dataset.label = lbl; const w = el('div'); w.appendChild(el('span', '', main)); if (sub) w.appendChild(el('small', '', sub)); td.appendChild(w); return td; };
+    const fb = $('free-body'); fb.textContent = '';
+    L.freeRows(DATA).forEach(r => { const tr = el('tr'); tr.append(cell('Airport', r.a.c, r.a.city), cell('Where charging is free', r.where.join('; ')), cell('Total listed', r.total || 'Not given')); fb.appendChild(tr); });
+    const lb = $('lot-body'); lb.textContent = '';
+    L.lotRows(DATA).forEach(r => { const tr = el('tr'); const td = cell('Lot', r.l.n, 'Listing says: ' + r.l.ev); const link = el('a', '', 'See ' + r.a.c + ' on Triply'); link.href = r.a.url; td.firstChild.appendChild(el('small')).appendChild(link); tr.append(cell('Airport', r.a.c, r.a.city), td, cell('Daily rate', L.rate(r.l.r), r.l.min ? r.l.min + '-day minimum' : '', 'num')); lb.appendChild(tr); });
+  }
+  function fillStats(){
+    const S = L.stats(DATA);
+    document.querySelectorAll('[data-stat]').forEach(e => { if (S[e.dataset.stat] != null) e.textContent = S[e.dataset.stat]; });
+    const ld = {'@context':'https://schema.org','@type':'FAQPage', mainEntity:[...document.querySelectorAll('#faq details')].map(d => ({'@type':'Question', name:d.querySelector('summary').textContent.trim(), acceptedAnswer:{'@type':'Answer', text:d.querySelector('p').textContent.replace(/\s+/g, ' ').trim()}}))};
+    $('faq-ld').textContent = JSON.stringify(ld);
+  }
+
+  input.value = label(current());
+  render();
+  tables();
+  fillStats();
+}
+</script>
+</body>
+</html>

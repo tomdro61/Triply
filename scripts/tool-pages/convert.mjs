@@ -2,7 +2,9 @@
  * Converts the standalone tool articles (one self-contained .html file each,
  * plus the hub index.html) into the /tools section's data modules.
  *
- *   node scripts/tool-pages/convert.mjs <sourceDir>
+ *   node scripts/tool-pages/convert.mjs [sourceDir]           (default: scripts/tool-pages/source)
+ *   node scripts/tool-pages/convert.mjs --check [sourceDir]   writes nothing; exits 1 when src/data/tools
+ *                                                             is not exactly what the sources produce
  *
  * Writes, and only after every page converted cleanly:
  *   src/data/tools/<slug>.ts   one per page (slug = file name without .html)
@@ -58,8 +60,8 @@ export const SCOPE_PARAMS = [
   "cancelAnimationFrame",
 ];
 
-/** Element ids the site itself uses on every page (root layout scripts). */
-const RESERVED_IDS = new Set(["gtag-init", "clarity-init", "__next", "__NEXT_DATA__"]);
+/** Element ids the site itself uses: root layout scripts, and the tool route's own wrapper and script. */
+const RESERVED_IDS = new Set(["gtag-init", "clarity-init", "__next", "__NEXT_DATA__", "tool-root", "tool-script"]);
 const RESERVED_SLUGS = new Set(["index", "hub", "types"]);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -488,9 +490,12 @@ function findRelativeHtml(text) {
 // Script
 // ─────────────────────────────────────────────────────────────────────────────
 
-const LISTENER_RE = /\b(document\.(?:body|documentElement)|document|window)\s*\.\s*addEventListener\s*\(/g;
+const LISTENER_RE =
+  /(?<![.\w$])(?:window\s*(?:\?\.|\.)\s*)?(document\s*(?:\?\.|\.)\s*(?:body|documentElement)|document|window)\s*(?:\?\.|\.)\s*addEventListener\s*(?:\?\.\s*)?\(/g;
 /** A bare addEventListener(...) is window's (the script runs at the top level of a classic script). */
-const BARE_LISTENER_RE = /(?<![.\w$])addEventListener\s*\(/g;
+const BARE_LISTENER_RE = /(?<![.\w$])addEventListener\s*(?:\?\.\s*)?\(/g;
+/** Any other way of reaching document's or window's addEventListener (foo.document…, document["addEventListener"]). */
+const MISSED_LISTENER_RE = /\b(?:document|window)\b[\w\s.?[\]"'`]*addEventListener|\[\s*["'`]addEventListener/;
 
 /**
  * document/window.addEventListener(...) and a bare addEventListener(...) ->
@@ -500,17 +505,29 @@ export function rewriteGlobalListeners(js) {
   if (/\b(?:let|const|var|function|class)\s+addEventListener\b|[(,]\s*addEventListener\s*[,)=]/.test(js)) {
     throw new ConvertError("the script declares its own addEventListener; can't tell a bare call from window's");
   }
-  return js
+  const out = js
     .replace(LISTENER_RE, (_m, target) => `__tp.listen(${target}, `)
     .replace(BARE_LISTENER_RE, "__tp.listen(window, ");
+  const missed = MISSED_LISTENER_RE.exec(out);
+  if (missed) throw new ConvertError(`a document/window listener written in a way the converter can't move: ${missed[0]}`);
+  return out;
 }
 
+// Patterns, not a parser: they catch the ways a page script is normally written, so an honest
+// mistake stops the build. The sources are ours and reviewed; this is not a sandbox.
 const SCRIPT_REFUSALS = [
-  [/\b(?:window|document|self|globalThis)(?:\.\w+)*\.on[a-z]+\s*=(?!=)/, "an on<event> = handler on a global object"],
+  [/\b(?:window|document|self|globalThis)(?:\s*\??\.\s*\w+)*\s*\??\.\s*on[a-z]+\s*(?:\|\||&&|\?\?)?=(?!=)/, "an on<event> = handler on a global object"],
+  [/(?<![.\w$-])on(?:scroll|resize|click|key\w+|mouse\w+|pointer\w+|touch\w+|load|unload|beforeunload|pageshow|pagehide|popstate|hashchange|message|focus|blur|error|storage)\s*(?:\|\||&&|\?\?)?=(?![=>"'])/, "a bare on<event> = handler (window's)"],
+  [/\[\s*["'`]on[a-z]+["'`]\s*\]/, "an on<event> handler set through brackets"],
+  [/\bownerDocument\b|\bdefaultView\b/, "ownerDocument / defaultView (write document or window)"],
+  [/querySelector(?:All)?\s*\(\s*["'`]\s*(?:html|body|:root)\b/, "a selector for the page's own html or body"],
+  [/\/\*[^]*?\*\/\s*\??\.\s*addEventListener/, "a comment inside a listener call"],
   [/\b(?:globalThis|self|top|parent)\s*\.\s*addEventListener/, "a listener on a global other than document/window"],
-  [/matchMedia\([^)]*\)\s*\.\s*(?:addEventListener|addListener|onchange)/, "a matchMedia listener"],
-  [/\bwindow\s*\.\s*(?:setTimeout|setInterval|requestAnimationFrame)\b/, "window.setTimeout and friends (call them bare)"],
+  [/\bmatchMedia\b(?!\s*\([^()]*\)\s*\.\s*matches\b)/, "matchMedia for more than a one-off .matches (its listeners would outlive the page)"],
+  [/\b(?:window|self|globalThis)\s*\??\.\s*(?:setTimeout|setInterval|requestAnimationFrame)\b/, "window.setTimeout and friends (call them bare)"],
   [/\bdocument\s*\.\s*write/, "document.write"],
+  // `const d = document; d.addEventListener(...)` would get past the listener rewrite.
+  [/[=(,:[]\s*(?:window\s*\.\s*)?(?:document|window|globalThis|self)\s*(?:[;,)}\]]|\n)/, "document or window under another name (write it out)"],
   [/\beval\s*\(|\bnew\s+Function\s*\(/, "eval / new Function (blocked by the site's CSP)"],
   [/\bimport\s*\(/, "a dynamic import"],
   [/\bset(?:Timeout|Interval)\s*\(\s*["'`]/, "a string timer handler"],
@@ -543,44 +560,67 @@ function convertScript(js, slugs, where) {
 // HTML
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function parseAttrs(src) {
-  const attrs = {};
+/** Every attribute of a tag as [name, decoded value], in order (a repeated attribute appears twice). */
+function attrList(src) {
+  const attrs = [];
   const re = /([^\s=/>"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
   let m;
   while ((m = re.exec(src))) {
-    attrs[m[1].toLowerCase()] = decodeEntities(m[2] ?? m[3] ?? m[4] ?? "");
+    attrs.push([m[1].toLowerCase(), decodeEntities(m[2] ?? m[3] ?? m[4] ?? "")]);
   }
   return attrs;
 }
 
-const ALLOWED_INLINE_HANDLER = /^\s*return\s+false\s*;?\s*$/;
-const FORBIDDEN_TAGS = /<\s*(link|meta|base|iframe|frame|frameset|object|embed|applet|title|template|portal)\b/i;
-const URL_ATTRS = /\s(href|src|action|formaction|poster|srcset|cite|background)\s*=\s*("([^"]*)"|'([^']*)')/gi;
-
-function checkUrlAttrs(html, where) {
-  let m;
-  URL_ATTRS.lastIndex = 0;
-  while ((m = URL_ATTRS.exec(html))) {
-    const value = (m[3] ?? m[4] ?? "").trim();
-    if (value === "" && m[1].toLowerCase() === "href") throw new ConvertError(`${where}: empty href`);
-    if (/^(?:#|\/(?!\/)|https:\/\/|mailto:|tel:)/i.test(value)) continue;
-    if (/^\$\{/.test(value)) continue; // inside a JS template literal, checked as script
-    throw new ConvertError(`${where}: unsupported ${m[1]}="${value}"`);
-  }
+export function parseAttrs(src) {
+  return Object.fromEntries(attrList(src));
 }
 
-function checkBodyHtml(html, where) {
-  const tag = FORBIDDEN_TAGS.exec(html);
-  if (tag) throw new ConvertError(`${where}: <${tag[1]}> in the page body`);
-  if (/<\/?script\b|<\/?style\b/i.test(html)) throw new ConvertError(`${where}: a <script> or <style> survived extraction`);
-  for (const m of html.matchAll(/\s(on[a-z]+)\s*=\s*("([^"]*)"|'([^']*)'|[^\s>]+)/gi)) {
-    const code = m[3] ?? m[4] ?? m[2];
-    if (!ALLOWED_INLINE_HANDLER.test(code)) {
-      throw new ConvertError(`${where}: inline handler ${m[1]}="${code}" (only "return false" is carried over)`);
+const ALLOWED_INLINE_HANDLER = /^\s*return\s+false\s*;?\s*$/;
+const FORBIDDEN_TAGS = /<\s*(link|meta|base|iframe|frame|frameset|object|embed|applet|title|template|portal|svg|math|textarea|xmp|plaintext|listing|noembed|noframes)\b/i;
+const URL_ATTRS = new Set(["href", "xlink:href", "src", "action", "formaction", "poster", "srcset", "cite", "background", "data", "ping"]);
+const TAG_RE = /<([a-z][^\s/>]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
+
+function checkAttr(name, value, where) {
+  // "</noscript>" inside an attribute ends a <noscript> early, and what follows becomes live markup.
+  if (value.includes("</")) throw new ConvertError(`${where}: a closing tag inside the ${name} attribute`);
+  if (name.startsWith("on")) {
+    if (!ALLOWED_INLINE_HANDLER.test(value)) {
+      throw new ConvertError(`${where}: inline handler ${name}="${value}" (only "return false" is carried over)`);
     }
+    return;
   }
-  if (/javascript:/i.test(html)) throw new ConvertError(`${where}: a javascript: URL`);
-  checkUrlAttrs(html, where);
+  // The browser drops whitespace and control characters inside a scheme, so test the value without them.
+  const bare = [...value].filter((c) => c > " ").join("");
+  if (/^(?:javascript|vbscript|data):/i.test(bare)) throw new ConvertError(`${where}: a javascript: or data: URL in ${name}`);
+  if (name === "srcdoc") throw new ConvertError(`${where}: a srcdoc attribute`);
+  if (!URL_ATTRS.has(name)) return;
+  if (bare === "" && name === "href") throw new ConvertError(`${where}: empty href`);
+  if (/^(?:#|\/(?![/\\])|https:\/\/|mailto:|tel:)/i.test(bare)) return;
+  throw new ConvertError(`${where}: unsupported ${name}="${value}"`);
+}
+
+/**
+ * The markup without its comments. What is checked is what ships: browsers end a comment in
+ * more ways than "-->" ("<!-->", "--!>"), so none is left for the two to disagree about.
+ */
+function stripComments(html, where) {
+  const out = html.replace(/<!--[\s\S]*?-->/g, "");
+  if (/<[!?]|--!?>/.test(out)) throw new ConvertError(`${where}: a comment or declaration the converter can't remove`);
+  return out;
+}
+
+function checkBodyHtml(markup, where) {
+  const tag = FORBIDDEN_TAGS.exec(markup);
+  if (tag) throw new ConvertError(`${where}: <${tag[1]}> in the page body`);
+  if (/<\/?script\b|<\/?style\b/i.test(markup)) throw new ConvertError(`${where}: a <script> or <style> survived extraction`);
+  let read = 0;
+  for (const m of markup.matchAll(TAG_RE)) {
+    read++;
+    for (const [name, value] of attrList(m[2])) checkAttr(name, value, where);
+  }
+  // A tag the reader above can't parse would go unchecked.
+  const opened = (markup.match(/<[a-z]/gi) || []).length;
+  if (read !== opened) throw new ConvertError(`${where}: ${opened - read} tag(s) that can't be read (an unclosed quote or a stray "<")`);
 }
 
 function collectIds(html) {
@@ -734,7 +774,7 @@ export function convertToolPage(html, slug, slugs) {
     throw new ConvertError(`${where}: the script updates #faq-ld but the page has no FAQPage JSON-LD`);
   }
 
-  let bodyHtml = bodyNoStyles.trim().replace(/\n{3,}/g, "\n\n");
+  let bodyHtml = stripComments(bodyNoStyles, where).trim().replace(/\n{3,}/g, "\n\n");
   bodyHtml = rewriteSiteUrls(bodyHtml);
   bodyHtml = rewritePageLinks(bodyHtml, slugs, where);
   checkBodyHtml(bodyHtml, where);
@@ -792,7 +832,7 @@ export function convertHub(html, slugs) {
   const css = scopeCss([...extractStyles(head).styles, ...extractStyles(rest).styles].join("\n"));
   const header = /<header\b[^>]*>[\s\S]*?<\/header\s*>/i.exec(rest);
   if (!header) throw new ConvertError(`${where}: no <header> (the hub's title block)`);
-  let headerHtml = rewriteSiteUrls(header[0].trim());
+  let headerHtml = rewriteSiteUrls(stripComments(header[0], where).trim());
   headerHtml = rewritePageLinks(headerHtml, slugs, where);
   checkBodyHtml(headerHtml, where);
   if ((headerHtml.match(/<h1\b/gi) || []).length !== 1) throw new ConvertError(`${where}: the header needs exactly one <h1>`);
@@ -840,7 +880,7 @@ function tsValue(v, indent) {
 function header(sourceLabel) {
   return [
     `${GENERATED_MARKER} from ${sourceLabel}.`,
-    "// Do not edit: change the source page and re-run `node scripts/tool-pages/convert.mjs <sourceDir>`.",
+    "// Do not edit: change the source page and re-run `node scripts/tool-pages/convert.mjs`.",
   ].join("\n");
 }
 
@@ -909,7 +949,7 @@ function renderIndexModule(summaries) {
   return `${header("the source folder")}
 import type { ToolPage, ToolSummary } from "@/lib/tools/types";
 
-/** Every tool page, in the hub's order. The single list routes, the sitemap and llms.txt read. */
+/** Every tool page, in the hub's order. The hub and the tool routes read this list. */
 export const TOOLS: readonly ToolSummary[] = [
 ${rows}
 ];
@@ -919,6 +959,21 @@ export const TOOL_LOADERS: Readonly<Record<string, () => Promise<{ default: Tool
 ${loaders}
 };
 `;
+}
+
+/** Line endings depend on the checkout, so they are evened out: the same source gives the same output everywhere. */
+function readSource(file) {
+  return fs.readFileSync(file, "utf8").replace(/\r\n?/g, "\n");
+}
+
+/** The generated files in outDir that differ from `files`: changed, missing, or left over from a deleted page. */
+export function staleOutput(outDir, files) {
+  const onDisk = fs.existsSync(outDir) ? fs.readdirSync(outDir).filter((f) => f.endsWith(".ts")) : [];
+  const stale = onDisk.filter((f) => !files.has(f) && readSource(path.join(outDir, f)).startsWith(GENERATED_MARKER));
+  for (const [name, text] of files) {
+    if (!onDisk.includes(name) || readSource(path.join(outDir, name)) !== text) stale.push(name);
+  }
+  return stale.sort();
 }
 
 /** Convert a source folder. Pure: returns the files to write, throws ConvertError on any refusal. */
@@ -936,7 +991,7 @@ export function convertFolder(sourceDir) {
   const tools = [];
   for (const f of pageFiles) {
     const slug = f.replace(/\.html$/i, "");
-    const html = fs.readFileSync(path.join(sourceDir, f), "utf8");
+    const html = readSource(path.join(sourceDir, f));
     try {
       tools.push({ tool: convertToolPage(html, slug, slugs), label: `${f} (sha256 ${sha(html)})` });
     } catch (e) {
@@ -945,7 +1000,7 @@ export function convertFolder(sourceDir) {
     }
   }
   let hub = null;
-  const hubHtml = fs.readFileSync(path.join(sourceDir, "index.html"), "utf8");
+  const hubHtml = readSource(path.join(sourceDir, "index.html"));
   try {
     hub = convertHub(hubHtml, slugs);
   } catch (e) {
@@ -995,12 +1050,11 @@ function writeOutput(outDir, files) {
 }
 
 function main() {
-  const sourceDir = process.argv[2];
-  if (!sourceDir) {
-    console.error("usage: node scripts/tool-pages/convert.mjs <sourceDir>");
-    process.exit(2);
-  }
-  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+  const args = process.argv.slice(2);
+  const check = args.includes("--check");
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const sourceDir = args.find((a) => !a.startsWith("--")) ?? path.join(here, "source");
+  const repoRoot = path.resolve(here, "..", "..");
   const outDir = path.join(repoRoot, "src", "data", "tools");
   let result;
   try {
@@ -1012,6 +1066,15 @@ function main() {
     }
     throw e;
   }
+  if (check) {
+    const stale = staleOutput(outDir, result.files);
+    if (stale.length) {
+      console.error(`src/data/tools is not what the sources produce: ${stale.join(", ")}\nRe-run node scripts/tool-pages/convert.mjs`);
+      process.exit(1);
+    }
+    console.log(`${result.tools.length} tools match their sources`);
+    return;
+  }
   const removed = writeOutput(outDir, result.files);
   for (const t of result.tools) {
     const bytes = Buffer.byteLength(result.files.get(`${t.slug}.ts`));
@@ -1022,4 +1085,5 @@ function main() {
   console.log(`Wrote ${result.tools.length} tools + hub.ts + index.ts to src/data/tools/`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) main();
+// realpath: run through a junction or symlink, --check must not silently do nothing.
+if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) main();

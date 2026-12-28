@@ -38,9 +38,17 @@ function makeEnv() {
   const container = { innerHTML: "<p>server-rendered</p>" };
   const context = vm.createContext({ window: win, document, hits, container });
   const inserted: ToolScriptBlock[] = [];
+  /** What a browser would hand to window.onerror. */
+  const escaped: unknown[] = [];
   const insertScript = (block: ToolScriptBlock) => {
     inserted.push(block);
-    if (!block.type) vm.runInContext(block.text, context);
+    if (!block.type) {
+      try {
+        vm.runInContext(block.text, context);
+      } catch (e) {
+        escaped.push(e);
+      }
+    }
     return () => {
       inserted.splice(inserted.indexOf(block), 1);
     };
@@ -53,7 +61,7 @@ function makeEnv() {
   };
   const mount = (script: string, data: readonly ToolDataBlock[] = []) =>
     mountTool({ win, insertScript, container, script, data });
-  return { win, document, hits, pending, container, context, inserted, runTimers, mount };
+  return { win, document, hits, pending, container, context, inserted, escaped, runTimers, mount };
 }
 
 // The page's own code, as the source page has it; the converter rewrites it.
@@ -115,6 +123,27 @@ describe("mountTool", () => {
     dispose();
     dispose(); // twice is harmless
     expect(env.inserted).toEqual([]);
+  });
+
+  it("a script that throws reaches the caller, and the page is put back", () => {
+    // A browser reports an inline script's error to window.onerror, never to the code that inserted it.
+    // The fake does the same, so this fails if the wrapper stops passing the error on.
+    const env = makeEnv();
+    const script = rewriteGlobalListeners(
+      "{ document.addEventListener('click', () => hits.push('x')); container.innerHTML = 'half done'; throw new Error('broken tool'); }",
+    );
+    expect(() => env.mount(script)).toThrow("broken tool");
+    expect(env.escaped).toEqual([]);
+    expect(env.container.innerHTML).toBe("<p>server-rendered</p>");
+    env.document.dispatchEvent(new Event("click"));
+    expect(env.hits).toEqual([]);
+    expect(env.inserted).toEqual([]);
+  });
+
+  it("a script that never ran (blocked, or it doesn't parse) is a failure too", () => {
+    const env = makeEnv();
+    expect(() => env.mount("{ this is not javascript }")).toThrow("did not run");
+    expect(env.escaped).toHaveLength(1);
   });
 
   it("hands the arguments over only for the insert, even when the script throws", () => {

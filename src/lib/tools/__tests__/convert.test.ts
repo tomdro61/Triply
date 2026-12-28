@@ -3,15 +3,20 @@
  * safe to mount inside the site (scoped CSS, site-relative links, removable
  * listeners) and the refusals that stop a bad page before anything is written.
  */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   ConvertError,
   SCOPE_PARAMS,
+  convertFolder,
   convertToolPage,
   rewriteGlobalListeners,
   rewritePageLinks,
   rewriteSiteUrls,
   scopeCss,
+  staleOutput,
 } from "../../../../scripts/tool-pages/convert.mjs";
 import { TOOL_SCOPE_PARAMS } from "../runtime";
 
@@ -123,6 +128,17 @@ describe("rewriteGlobalListeners", () => {
     );
   });
 
+  it("also moves window.document, optional chaining and body listeners", () => {
+    expect(rewriteGlobalListeners("window.document.addEventListener('a', f)")).toBe("__tp.listen(document, 'a', f)");
+    expect(rewriteGlobalListeners("document?.addEventListener('a', f)")).toBe("__tp.listen(document, 'a', f)");
+    expect(rewriteGlobalListeners("window.document.body.addEventListener?.('a', f)")).toBe("__tp.listen(document.body, 'a', f)");
+  });
+
+  it.each(["document['addEventListener']('a', f)", "window.top.addEventListener('a', f)", "document.querySelector('a').x; window[`addEventListener`]('a', f)"])(
+    "refuses a page-wide listener it can't move: %s",
+    (js) => expect(() => rewriteGlobalListeners(js)).toThrow(ConvertError),
+  );
+
   it("refuses a script that declares its own addEventListener", () => {
     expect(() => rewriteGlobalListeners("function addEventListener(){} addEventListener('x', f)")).toThrow(ConvertError);
   });
@@ -190,6 +206,41 @@ describe("convertToolPage", () => {
     expect(() => convertToolPage(bad, "parking-cost", SLUGS)).toThrow(ConvertError);
   });
 
+  it.each(["const d = document; d.addEventListener('click', f);", "((w) => w.addEventListener('resize', f))(window);", "const o = { w: window };"])(
+    "refuses document or window under another name: %s",
+    (js) => expect(() => convertToolPage(page({ scripts: `<script>{ ${js} }</script>` }), "parking-cost", SLUGS)).toThrow(/another name/),
+  );
+
+  it.each([
+    "[window, document].forEach((t) => t.addEventListener('click', f));",
+    "onscroll = f;",
+    "window['onscroll'] = f;",
+    "document.onclick ||= f;",
+    "document.querySelector('body').addEventListener('click', f);",
+    "el.ownerDocument.addEventListener('click', f);",
+    "const m = matchMedia('(min-width: 1px)'); m.addEventListener('change', f);",
+    "document/**/.addEventListener('click', f);",
+    "window?.setTimeout(f, 1);",
+    "self.setInterval(f, 1);",
+  ])("refuses a listener or timer that would outlive the page: %s", (js) => {
+    expect(() => convertToolPage(page({ scripts: `<script>{ ${js} }</script>` }), "parking-cost", SLUGS)).toThrow(ConvertError);
+  });
+
+  it.each([
+    "<!--><img src=/x onerror=alert(1)>-->",
+    "<!-- --!><img src=/x onerror=alert(1)> -->",
+    '<p title="<!--"></p><img src=/x onerror=alert(1)><p title="-->"></p>',
+    "<noscript><!-- </noscript><img src=/x onerror=alert(1)> --></noscript>",
+  ])("markup hidden in a comment is refused or dropped, never shipped: %s", (html) => {
+    let shipped = "";
+    try {
+      shipped = convertToolPage(page({ body: `<main><article><h1>Parking cost</h1>${html}</article></main>` }), "parking-cost", SLUGS).bodyHtml;
+    } catch (e) {
+      expect(e).toBeInstanceOf(ConvertError);
+    }
+    expect(shipped).not.toContain("onerror");
+  });
+
   it("refuses an external script and eval", () => {
     expect(() => convertToolPage(page({ scripts: '<script src="x.js"></script>' }), "parking-cost", SLUGS)).toThrow(
       ConvertError
@@ -197,5 +248,56 @@ describe("convertToolPage", () => {
     expect(() => convertToolPage(page({ scripts: "<script>eval('1')</script>" }), "parking-cost", SLUGS)).toThrow(
       ConvertError
     );
+  });
+
+  it.each([
+    ["an unquoted handler after a slash", "<img/onerror=alert(1) src=https://x.test/a.png>"],
+    ["a handler on a tag that isn't on the refused list", "<details ontoggle='x()'>t</details>"],
+    ["an <svg>", "<svg/onload=alert(1)></svg>"],
+    ["a <math>", "<math><mtext>x</mtext></math>"],
+    ["an unquoted javascript: link", "<a href=javascript:alert(1)>x</a>"],
+    ["an entity-encoded javascript: link", '<a href="&#106;avascript:alert(1)">x</a>'],
+    ["a javascript: link split by a tab", '<a href="java&#9;script:alert(1)">x</a>'],
+    ["a data: link", '<a href="data:text/html,x">x</a>'],
+    ["a link left as a template", '<a href="${url}">x</a>'],
+    ["a protocol-relative link", '<a href="//evil.test/">x</a>'],
+    ["a backslash link", '<a href="/\\evil.test/">x</a>'],
+    ["a tag that never closes its quote", '<p title="x>y</p>'],
+    ["a closing tag hidden in an attribute", '<noscript><p title="</noscript><img src=x onerror=alert(1)>"></p></noscript>'],
+    ["the id of the tool's own wrapper", '<div id="tool-root"></div>'],
+    ["the id of the tool's own script", '<div id="tool-script"></div>'],
+  ])("refuses %s", (_what, markup) => {
+    const body = `<main><article><h1>Parking cost</h1>${markup}</article></main>`;
+    expect(() => convertToolPage(page({ body }), "parking-cost", SLUGS)).toThrow(ConvertError);
+  });
+
+  it("keeps ordinary links, with or without quotes", () => {
+    const body = "<main><article><h1>Parking cost</h1><a href=#faq>a</a><a href='mailto:x@example.com'>b</a><a href=\"https://atl.com/\">c</a></article></main>";
+    expect(() => convertToolPage(page({ body }), "parking-cost", SLUGS)).not.toThrow();
+  });
+});
+
+describe("the committed tool pages", () => {
+  it("are exactly what the committed sources produce", () => {
+    const root = path.resolve(__dirname, "../../../..");
+    const { files } = convertFolder(path.join(root, "scripts/tool-pages/source"));
+    expect(staleOutput(path.join(root, "src/data/tools"), files)).toEqual([]);
+  }, 60_000);
+
+  it("a stale, missing or leftover file is named; line endings alone are not stale", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tools-stale-"));
+    try {
+      const files = new Map([["a.ts", "one\ntwo\n"], ["b.ts", "b\n"], ["c.ts", "c\n"]]);
+      fs.writeFileSync(path.join(dir, "a.ts"), "one\r\ntwo\r\n");
+      fs.writeFileSync(path.join(dir, "b.ts"), "edited\n");
+      fs.writeFileSync(path.join(dir, "old.ts"), "// GENERATED by scripts/tool-pages/convert.mjs x\n");
+      fs.writeFileSync(path.join(dir, "hand-written.ts"), "x\n");
+      const stale = staleOutput(dir, files).join(" ");
+      expect(stale).not.toContain("a.ts");
+      expect(stale).not.toContain("hand-written.ts");
+      for (const f of ["b.ts", "c.ts", "old.ts"]) expect(stale).toContain(f);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

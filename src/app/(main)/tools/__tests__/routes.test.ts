@@ -26,6 +26,13 @@ describe("/tools routes", () => {
     }
   });
 
+  it("the hub and every tool are noindex, follow", async () => {
+    expect(hubMetadata.robots).toEqual({ index: false, follow: true });
+    for (const t of TOOLS) {
+      expect((await generateMetadata(params(t.slug))).robots, t.slug).toEqual({ index: false, follow: true });
+    }
+  });
+
   it("an unknown slug gets no tool metadata", async () => {
     expect(await generateMetadata(params("not-a-tool"))).toEqual({});
   });

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GET, generateStaticParams } from "../[slug]/data.json/route";
+import { toolDataVersion } from "@/lib/tools/data-version";
 import { TOOLS, loadTool } from "@/lib/tools/registry";
 
 const call = (slug: string) => GET(new Request("https://www.triplypro.com/x"), { params: Promise.resolve({ slug }) });
@@ -15,7 +16,12 @@ describe("/tools/[slug]/data.json", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("x-robots-tag")).toBe("noindex");
     const tool = await loadTool(slug);
-    expect(await res.json()).toEqual(tool?.data);
+    expect(await res.json()).toEqual({ version: toolDataVersion(tool?.data ?? []), data: tool?.data });
+  });
+
+  it("the version changes with the data", () => {
+    const block = { id: "d", type: "application/json" as const, text: "[1]" };
+    expect(toolDataVersion([block])).not.toBe(toolDataVersion([{ ...block, text: "[2]" }]));
   });
 
   it("404s an unknown slug", async () => {

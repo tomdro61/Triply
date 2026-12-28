@@ -338,8 +338,10 @@ export interface SearchParkingParams {
   sort?: SortOption;
   /**
    * Which surface asked. Recorded with the sold-out signal so an airport-page
-   * render (a fixed +1d/+8d window, hit on every ISR revalidation) can be told
-   * apart from a real customer search. Defaults to "search". Also the
+   * render (a fixed +1d/+8d window, hit on every ISR revalidation, and by the
+   * blog price card, which calls the same loader and so is tagged
+   * "airport-page" too) can be told apart from a real customer search.
+   * Defaults to "search". Also the
    * search_events call-site tag unless `searchEventSource` overrides it.
    */
   source?: AvailabilitySource;

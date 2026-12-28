@@ -6,12 +6,13 @@ import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
 import { TOOL_HUB } from "@/data/tools/hub";
 import { ToolPageStyle } from "@/components/tools/tool-page-style";
-import { TOOLS, TOOLS_PATH, toolPath } from "@/lib/tools/registry";
+import { TOOLS, TOOLS_PATH, TOOLS_ROBOTS, toolPath } from "@/lib/tools/registry";
 
 export const metadata: Metadata = {
   title: TOOL_HUB.title,
   description: TOOL_HUB.description,
   alternates: { canonical: TOOLS_PATH },
+  robots: TOOLS_ROBOTS,
   openGraph: {
     title: `${TOOL_HUB.title} | Triply`,
     description: TOOL_HUB.description,

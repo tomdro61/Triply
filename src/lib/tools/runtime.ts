@@ -24,8 +24,8 @@ export const TOOL_GLOBAL = "__TRIPLY_TOOL__";
 
 /**
  * The wrapper function's parameters, in order. scripts/tool-pages/convert.mjs
- * (SCOPE_PARAMS) compiles every script inside the same wrapper; a test keeps
- * the two lists equal.
+ * (SCOPE_PARAMS) compiles every script inside a function with the same
+ * parameters; a test keeps the two lists equal.
  */
 export const TOOL_SCOPE_PARAMS = [
   "__tp",
@@ -65,16 +65,23 @@ export interface MountToolOptions {
   data: readonly ToolDataBlock[];
 }
 
-/** The page script inside a function whose parameters shadow the globals it must not reach directly. */
+/**
+ * The page script inside a function whose parameters shadow the globals it must not reach directly.
+ * An error in an inserted <script> never reaches the code that inserted it (the browser reports it to
+ * window.onerror), so the wrapper catches it and hands it to mountTool through __tp.
+ */
 export function wrapToolScript(script: string): string {
-  return `(function (${TOOL_SCOPE_PARAMS.join(", ")}) {\n${script}\n}).apply(undefined, window.${TOOL_GLOBAL});`;
+  return `(function (${TOOL_SCOPE_PARAMS.join(", ")}) {\ntry {\n${script}\n__tp.done();\n} catch (e) { __tp.fail(e); }\n}).apply(undefined, window.${TOOL_GLOBAL});`;
 }
 
 function callHandler(handler: unknown, args: readonly unknown[]): void {
   if (typeof handler === "function") Reflect.apply(handler, undefined, args);
 }
 
-/** Mount one tool: insert its data blocks, run its script. Returns dispose (safe to call twice). */
+/**
+ * Mount one tool: insert its data blocks, run its script. Returns dispose (safe to call twice).
+ * Throws when the script threw or never ran, after putting the page back as the server sent it.
+ */
 export function mountTool({ win, insertScript, container, script, data }: MountToolOptions): () => void {
   const controller = new AbortController();
   const timeouts = new Set<number>();
@@ -83,8 +90,16 @@ export function mountTool({ win, insertScript, container, script, data }: MountT
   const removers: Array<() => void> = [];
   const pristine = container ? container.innerHTML : null;
   let disposed = false;
+  let finished = false;
+  let failure: { error: unknown } | null = null;
 
   const handle = {
+    done(): void {
+      finished = true;
+    },
+    fail(error: unknown): void {
+      failure = { error };
+    },
     listen(
       target: EventTarget,
       type: string,
@@ -157,19 +172,29 @@ export function mountTool({ win, insertScript, container, script, data }: MountT
 
   for (const block of data) removers.push(insertScript({ type: block.type, id: block.id, text: block.text }));
 
-  win[TOOL_GLOBAL] = [
-    handle,
-    setTimeoutTracked,
-    clearTimeoutTracked,
-    setIntervalTracked,
-    clearIntervalTracked,
-    requestFrameTracked,
-    cancelFrameTracked,
-  ];
+  // Keyed by parameter name, so the order can only come from TOOL_SCOPE_PARAMS.
+  const scope: Record<(typeof TOOL_SCOPE_PARAMS)[number], unknown> = {
+    __tp: handle,
+    setTimeout: setTimeoutTracked,
+    clearTimeout: clearTimeoutTracked,
+    setInterval: setIntervalTracked,
+    clearInterval: clearIntervalTracked,
+    requestAnimationFrame: requestFrameTracked,
+    cancelAnimationFrame: cancelFrameTracked,
+  };
+  win[TOOL_GLOBAL] = TOOL_SCOPE_PARAMS.map((name) => scope[name]);
   try {
     removers.push(insertScript({ text: wrapToolScript(script) }));
+  } catch (error) {
+    failure = { error };
   } finally {
     delete win[TOOL_GLOBAL];
+  }
+  if (!finished) {
+    dispose();
+    // `failure` is set inside a callback, which TypeScript's narrowing doesn't see.
+    const failed = failure as { error: unknown } | null;
+    throw failed ? failed.error : new Error("the tool's script did not run");
   }
   return dispose;
 }
