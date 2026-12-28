@@ -4,8 +4,9 @@ import Image from "next/image";
 import { Calendar, MapPin, Star, Shield, Clock, Wallet } from "lucide-react";
 import { UnifiedLot } from "@/types/lot";
 import { PriceBreakdown } from "@/types/checkout";
-import { PromoCode, type ApplyPromoResult } from "./promo-code";
+import { PromoCode, type ApplyPromoResult, type PromoLock } from "./promo-code";
 import { formatDate } from "@/lib/utils";
+import { currencySign } from "@/lib/fx/usd-label";
 
 interface OrderSummaryProps {
   lot: UnifiedLot;
@@ -16,15 +17,17 @@ interface OrderSummaryProps {
   checkOutTime: string;
   priceBreakdown: PriceBreakdown;
   promoCode: string | null;
+  /** The applied code's percent (shown beside the amount); null for a fixed code or none. */
+  promoPercent: number | null;
   onApplyPromo: (code: string) => Promise<ApplyPromoResult>;
   onRemovePromo: () => void;
   /**
-   * When true, the PromoCode widget is locked. Used on the payment step
-   * because the Stripe PaymentIntent amount is frozen at vehicle→payment
-   * transition; applying or removing a promo afterward would change the
-   * displayed total but NOT the amount Stripe charges.
+   * Locks the PromoCode widget while the PaymentIntent is being created and
+   * once it exists: its amount is fixed at the vehicle→payment transition, so
+   * applying or removing a promo then would change the displayed total but NOT
+   * the amount Stripe charges.
    */
-  promoLocked?: boolean;
+  promoLocked?: PromoLock;
   /**
    * DIRECT lots: the declared vehicle and the ESTIMATED amount due at the lot
    * (vehicle-surcharge plan R1/R10). Display only and never added to `Total`,
@@ -43,6 +46,9 @@ interface OrderSummaryProps {
   showFreeCancellation: boolean;
   /** Shown instead when the badge is hidden (checkout-form `shortNoticeCancelText`). */
   shortNoticeCancelText: string;
+  /** The lot's price is converted from Canadian dollars: every amount reads
+   *  "US$" and the total row "Total (USD)". Required: no default. */
+  usdLabel: boolean;
 }
 
 export function OrderSummary({
@@ -53,13 +59,16 @@ export function OrderSummary({
   checkOutTime,
   priceBreakdown,
   promoCode,
+  promoPercent,
   onApplyPromo,
   onRemovePromo,
-  promoLocked = false,
+  promoLocked = null,
   vehicleEstimate = null,
   showFreeCancellation,
   shortNoticeCancelText,
+  usdLabel,
 }: OrderSummaryProps) {
+  const sign = currencySign(usdLabel);
   const mainImage = lot.photos[0]?.url || "/placeholder-lot.jpg";
 
   const formatCheckoutDate = (dateStr: string) => {
@@ -145,9 +154,11 @@ export function OrderSummary({
         <PromoCode
           appliedCode={promoCode}
           discount={priceBreakdown.discount}
+          percent={promoPercent}
           onApply={onApplyPromo}
           onRemove={onRemovePromo}
           locked={promoLocked}
+          usdLabel={usdLabel}
         />
       </div>
 
@@ -157,24 +168,24 @@ export function OrderSummary({
         <div className="space-y-2">
           <div className="flex justify-between text-sm">
             <span className="text-gray-600">
-              ${priceBreakdown.dailyRate.toFixed(2)} x {priceBreakdown.days}{" "}
+              {sign}{priceBreakdown.dailyRate.toFixed(2)} x {priceBreakdown.days}{" "}
               {priceBreakdown.days === 1 ? "day" : "days"}
             </span>
             <span className="text-gray-900">
-              ${priceBreakdown.subtotal.toFixed(2)}
+              {sign}{priceBreakdown.subtotal.toFixed(2)}
             </span>
           </div>
           {priceBreakdown.discount > 0 && (
             <div className="flex justify-between text-sm text-green-600">
-              <span>Promo Discount</span>
-              <span>-${priceBreakdown.discount.toFixed(2)}</span>
+              <span>Promo Discount{promoCode && ` (${promoCode})`}</span>
+              <span>-{sign}{priceBreakdown.discount.toFixed(2)}</span>
             </div>
           )}
           {priceBreakdown.fees > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Fees</span>
               <span className="text-gray-900">
-                ${priceBreakdown.fees.toFixed(2)}
+                {sign}{priceBreakdown.fees.toFixed(2)}
               </span>
             </div>
           )}
@@ -182,7 +193,7 @@ export function OrderSummary({
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Service Fee</span>
               <span className="text-gray-900">
-                ${priceBreakdown.serviceFee.toFixed(2)}
+                {sign}{priceBreakdown.serviceFee.toFixed(2)}
               </span>
             </div>
           )}
@@ -190,14 +201,14 @@ export function OrderSummary({
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Parking Protection</span>
               <span className="text-gray-900">
-                ${priceBreakdown.protectionPlan.toFixed(2)}
+                {sign}{priceBreakdown.protectionPlan.toFixed(2)}
               </span>
             </div>
           )}
           <div className="flex justify-between text-sm">
             <span className="text-gray-600">Taxes</span>
             <span className="text-gray-900">
-              ${priceBreakdown.taxes.toFixed(2)}
+              {sign}{priceBreakdown.taxes.toFixed(2)}
             </span>
           </div>
           {vehicleEstimate && vehicleEstimate.atLotCents > 0 ? (
@@ -209,7 +220,7 @@ export function OrderSummary({
                 <div className="flex justify-between">
                   <span className="font-bold text-gray-900">Charged today</span>
                   <span className="font-bold text-gray-900 text-xl">
-                    ${priceBreakdown.total.toFixed(2)}
+                    {sign}{priceBreakdown.total.toFixed(2)}
                   </span>
                 </div>
                 <p className="text-xs text-gray-500">Paid by card now</p>
@@ -220,25 +231,25 @@ export function OrderSummary({
                     <Wallet size={14} />
                     Due at the lot (est.)
                   </span>
-                  <span className="font-semibold text-amber-700">${(vehicleEstimate.atLotCents / 100).toFixed(2)}</span>
+                  <span className="font-semibold text-amber-700">{sign}{(vehicleEstimate.atLotCents / 100).toFixed(2)}</span>
                 </div>
                 <p className="text-xs text-gray-500">
-                  {vehicleEstimate.label}: ${(vehicleEstimate.surchargeCents / 100).toFixed(2)} + $
+                  {vehicleEstimate.label}: {sign}{(vehicleEstimate.surchargeCents / 100).toFixed(2)} + {sign}
                   {(vehicleEstimate.surchargeTaxCents / 100).toFixed(2)} tax, paid at drop-off
                 </p>
               </div>
               <div className="mt-3 pt-3 border-t border-gray-200 flex justify-between text-sm">
                 <span className="font-medium text-gray-900">Trip total (est.)</span>
-                <span className="font-semibold text-gray-900">${(vehicleEstimate.tripTotalCents / 100).toFixed(2)}</span>
+                <span className="font-semibold text-gray-900">{sign}{(vehicleEstimate.tripTotalCents / 100).toFixed(2)}</span>
               </div>
             </>
           ) : (
             <>
               <div className="border-t border-gray-200 pt-2 mt-2">
                 <div className="flex justify-between">
-                  <span className="font-bold text-gray-900">Total</span>
+                  <span className="font-bold text-gray-900">{usdLabel ? "Total (USD)" : "Total"}</span>
                   <span className="font-bold text-gray-900 text-xl">
-                    ${priceBreakdown.total.toFixed(2)}
+                    {sign}{priceBreakdown.total.toFixed(2)}
                   </span>
                 </div>
               </div>
@@ -255,7 +266,7 @@ export function OrderSummary({
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">Due Now</span>
                 <span className="font-medium text-gray-900">
-                  ${priceBreakdown.dueNow.toFixed(2)}
+                  {sign}{priceBreakdown.dueNow.toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between text-sm mt-1">
@@ -264,7 +275,7 @@ export function OrderSummary({
                   Due at Location
                 </span>
                 <span className="font-medium text-amber-700">
-                  ${priceBreakdown.dueAtLocation.toFixed(2)}
+                  {sign}{priceBreakdown.dueAtLocation.toFixed(2)}
                 </span>
               </div>
             </div>

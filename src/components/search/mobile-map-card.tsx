@@ -10,6 +10,7 @@ import { ShuttleChip } from "@/components/shared/shuttle-chip";
 import { unmetMinimumStay } from "@/lib/lots/min-stay";
 import { amenitiesBesideShuttle, shuttleLabel, shuttleStatus } from "@/lib/lots/shuttle-status";
 import { LotBadges } from "./lot-badges";
+import { currencySign, isUsdLabelled } from "@/lib/fx/usd-label";
 
 interface MobileMapCardProps {
   lot: UnifiedLot;
@@ -41,6 +42,8 @@ export function MobileMapCard({ lot, onSelect, extraBadge }: MobileMapCardProps)
   const topAmenities = amenitiesBesideShuttle(lot.amenities, lot.shuttleInfo?.summary).slice(0, 3);
   const minStay = unmetMinimumStay(lot);
   const showsShuttle = shuttleLabel(shuttleStatus(lot.shuttleInfo?.summary)) !== null;
+  // "US$" on a lot whose price we convert from Canadian dollars; "$" otherwise.
+  const sign = currencySign(isUsdLabelled(lot));
 
   return (
     <div
@@ -83,10 +86,10 @@ export function MobileMapCard({ lot, onSelect, extraBadge }: MobileMapCardProps)
             <div className="mt-1">
               <div className="flex items-baseline gap-1.5">
                 <span className="text-xl font-bold text-gray-900">
-                  ${grandTotal.toFixed(2)}
+                  {sign}{grandTotal.toFixed(2)}
                 </span>
                 {perDay !== null && (
-                  <span className="text-xs text-gray-500">${perDay.toFixed(2)}/day</span>
+                  <span className="text-xs text-gray-500">{sign}{perDay.toFixed(2)}/day</span>
                 )}
               </div>
               <TaxesAndFeesIncluded className="text-[11px]" />
@@ -94,7 +97,7 @@ export function MobileMapCard({ lot, onSelect, extraBadge }: MobileMapCardProps)
           ) : (
             <div className="flex items-baseline gap-1 mt-1">
               <span className="text-xl font-bold text-gray-900">
-                ${price.toFixed(2)}
+                {sign}{price.toFixed(2)}
               </span>
               <span className="text-xs text-gray-500">/day</span>
             </div>

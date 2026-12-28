@@ -30,10 +30,13 @@ const response = (
     total?: number | null;
     commission?: number | null;
     fee?: number | null;
+    promo?: number | null;
     cash?: number | null;
     fees?: number | null;
     pgMargin?: number;
     missing?: string[];
+    canadianEstimated?: number;
+    canadianLeftOut?: number;
   } = {}
 ) => ({
   counts: { confirmed: 41, refunded: 3 },
@@ -45,10 +48,13 @@ const response = (
     pgMargin: over.pgMargin ?? 41.93,
     parkingChannelCommission: "commission" in over ? over.commission : 612.4,
     reslabChannelFee: "fee" in over ? over.fee : 151.1,
+    promoDiscounts: "promo" in over ? over.promo : 0,
     total: "total" in over ? over.total : 847.75,
     cashTotal: "cash" in over ? over.cash : 690.25,
     stripeProcessingFees: "fees" in over ? over.fees : 157.5,
     totalReason: null as string | null,
+    canadianEstimated: over.canadianEstimated ?? 0,
+    canadianLeftOut: over.canadianLeftOut ?? 0,
   },
   direct: { confirmed: 2 },
   pgWholesaleMissingReservations: over.missing ?? [],
@@ -57,6 +63,33 @@ const response = (
 const mixOf = (over?: Parameters<typeof response>[0]) => mixFromAccounting(accountingMixSchema.parse(response(over)));
 
 describe("mixFromAccounting", () => {
+  it("carries the Canadian-lot caveat; neither kind stops a month being kept (it does not change between loads)", () => {
+    expect(mixOf().canadian).toEqual({ estimated: 0, leftOut: 0 });
+    const estimated = mixOf({ canadianEstimated: 3 });
+    expect(estimated.canadian).toEqual({ estimated: 3, leftOut: 0 });
+    // An estimate does not change between loads: it may be kept.
+    expect(isDefinitive(estimated)).toBe(true);
+    const leftOut = mixOf({ canadianLeftOut: 2 });
+    expect(leftOut.canadian).toEqual({ estimated: 0, leftOut: 2 });
+    // The old bookings stay left out for good: re-asking every time would re-run the whole month.
+    expect(isDefinitive(leftOut)).toBe(true);
+    // A currency problem leaves no kept figures at all, which is what blocks the cache.
+    expect(isDefinitive(mixOf({ total: null, canadianLeftOut: 1 }))).toBe(false);
+  });
+
+  it("a response from before accounting knew about Canadian dollars does not parse (a cache miss)", () => {
+    const net = response().triplyNet;
+    const without = (key: "canadianEstimated" | "canadianLeftOut") => {
+      const copy: Record<string, unknown> = { ...net };
+      delete copy[key];
+      return accountingMixSchema.safeParse({ ...response(), triplyNet: copy }).success;
+    };
+    // Each one on its own is required.
+    expect(without("canadianEstimated")).toBe(false);
+    expect(without("canadianLeftOut")).toBe(false);
+    expect(accountingMixSchema.safeParse(response()).success).toBe(true);
+  });
+
   it("maps paid from the confirmed figures and kept from triplyNet", () => {
     const m = mixOf();
     expect(m.paid).toEqual({
@@ -70,6 +103,7 @@ describe("mixFromAccounting", () => {
     expect(m.kept).toEqual({
       parkingCommission: 612.4,
       reslabFee: 151.1,
+      promoDiscounts: 0,
       serviceFee: 344.52,
       pgMargin: 41.93,
       total: 847.75,
@@ -142,6 +176,18 @@ describe("mixFromAccounting", () => {
 });
 
 describe("kept slices", () => {
+  it("promo discounts Triply funded come off the commission slice — the three slices still add up to the reconciler's total (D3)", () => {
+    // The reconciler's total is already net of the $55.90 of discounts.
+    const k = mixOf({ promo: 55.9, total: 847.75 - 55.9, cash: 690.25 - 55.9 }).kept!;
+    expect(k.promoDiscounts).toBe(55.9);
+    expect(netCommission(k)).toBeCloseTo(612.4 - 151.1 - 55.9, 10);
+    const s = keptSlices(k);
+    expect(s.commission + s.serviceFee + s.pgMargin).toBeCloseTo(k.total, 10);
+  });
+  it("an unknown promo total (ResLab cross-check off) → no kept figures, like an unknown fee", () => {
+    expect(mixOf({ promo: null }).kept).toBeNull();
+  });
+
   it("commission after ResLab's fee; the three slices add up to the reconciler's total", () => {
     const k = mixOf().kept!;
     expect(netCommission(k)).toBeCloseTo(461.3, 10);

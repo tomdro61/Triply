@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { freeCancelText, freeCancelWindow } from "../free-cancel-window";
+import { freeCancelText, freeCancelWindow, showFreeCancelBadge } from "../free-cancel-window";
 
 // 2026-11-06 14:00 in New York (EST, UTC-5) = 19:00Z.
 const NOW = new Date("2026-11-06T19:00:00Z");
@@ -80,5 +80,25 @@ describe("freeCancelWindow", () => {
     expect(freeCancelWindow("", "9:00 AM", NY, NOW)).toEqual({ kind: "unknown" });
     expect(freeCancelWindow("11/20/2026", "9:00 AM", NY, NOW)).toEqual({ kind: "unknown" });
     expect(freeCancelWindow("2026-11-20", "25:00 PM", NY, NOW)).toEqual({ kind: "open", until: null });
+  });
+});
+
+describe("showFreeCancelBadge", () => {
+  it("two calendar days out and still open: shown", () => {
+    expect(showFreeCancelBadge(2, freeCancelWindow("2026-11-08", "9:00 AM", NY, NOW))).toBe(true);
+    // No time zone: the server refuses online cancellation, so checkout promises nothing.
+    expect(showFreeCancelBadge(2, { kind: "unknown" })).toBe(false);
+  });
+
+  it("two days out in Hawaii, 20 hours out at the lot: hidden", () => {
+    // 11:30 PM Fri Nov 6 in Honolulu = 4:30 AM Sat in New York; check-in Sun 12:30 AM.
+    const w = freeCancelWindow("2026-11-08", "12:30 AM", NY, new Date("2026-11-07T09:30:00Z"));
+    expect(w).toEqual({ kind: "closed" });
+    expect(showFreeCancelBadge(2, w)).toBe(false);
+  });
+
+  it("under two days, or no date: hidden", () => {
+    expect(showFreeCancelBadge(1, { kind: "open", until: null })).toBe(false);
+    expect(showFreeCancelBadge(null, { kind: "unknown" })).toBe(false);
   });
 });

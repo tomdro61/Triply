@@ -98,6 +98,7 @@ export function MoneyBreakdown({
   kept,
   directConfirmed,
   pgWholesaleMissing,
+  canadian,
   paidNote,
 }: {
   /** null when the paid figures failed to load. */
@@ -111,6 +112,8 @@ export function MoneyBreakdown({
   directConfirmed: number | null;
   /** PG opt-ins whose missing wholesale overstates margin and profit (accounting's warning). */
   pgWholesaleMissing: number;
+  /** Confirmed Canadian-lot bookings in the kept figures as an estimate, or left out of them (accounting's note). */
+  canadian?: { estimated: number; leftOut: number };
   /** Where the revenue figures came from, when it isn't the reconciler. */
   paidNote?: string;
 }) {
@@ -173,11 +176,24 @@ export function MoneyBreakdown({
         </p>
       )}
 
+      {canadian && (canadian.estimated > 0 || canadian.leftOut > 0) && (
+        <p className="mb-5 text-sm text-amber-700 flex items-start gap-1.5">
+          <AlertTriangle size={14} className="mt-0.5 flex-shrink-0" />
+          <span>
+            {canadian.estimated > 0 &&
+              `Includes ${canadian.estimated} Canadian-lot booking${canadian.estimated === 1 ? "" : "s"} at an estimated exchange rate, until ResLab invoices ${canadian.estimated === 1 ? "it" : "them"}. `}
+            {canadian.leftOut > 0 &&
+              `The parking commission on ${canadian.leftOut} Canadian-lot booking${canadian.leftOut === 1 ? " is" : "s is"} not in what we kept. `}
+            See Accounting.
+          </span>
+        </p>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-8">
         {/* --- What customers paid --- */}
         <section>
           <h3 className="font-semibold text-gray-900">Where the money came from</h3>
-          <p className="text-xs text-gray-500 mb-4">What customers paid, confirmed bookings</p>
+          <p className="text-xs text-gray-500 mb-4">What customers paid, confirmed bookings — before promo discounts</p>
           {paid ? (
             <>
               <Row
@@ -234,7 +250,9 @@ export function MoneyBreakdown({
                 amount={slices.commission}
                 ratio={share(slices.commission, keptMix.total)}
                 color={SERIES.commission.color}
-                note={`${formatPrice(keptMix.parkingCommission)} commission less ResLab's ${formatPrice(keptMix.reslabFee)} channel fee`}
+                note={`${formatPrice(keptMix.parkingCommission)} commission less ResLab's ${formatPrice(keptMix.reslabFee)} channel fee${
+                  keptMix.promoDiscounts > 0.005 ? ` and ${formatPrice(keptMix.promoDiscounts)} of promo discounts` : ""
+                }`}
               />
               <Row
                 label={SERIES.serviceFee.label}
@@ -275,8 +293,8 @@ export function MoneyBreakdown({
       {paidNote && <p className="mt-5 text-xs text-gray-500">{paidNote}</p>}
       {directConfirmed !== null && directConfirmed > 0 && (
         <p className="mt-5 text-xs text-gray-500">
-          {directConfirmed} direct-lot booking{directConfirmed === 1 ? " is" : "s are"} not in these figures yet —
-          their payouts are tracked on Accounting.
+          {directConfirmed} direct-lot booking{directConfirmed === 1 ? " is" : "s are"} not in these figures. Their
+          profit is in the All lots table on Accounting.
         </p>
       )}
     </div>

@@ -68,6 +68,18 @@ export function freeCancelWindow(
   return { kind: "open", until: label(wall.date, wall.secondsOfDay) };
 }
 
+/**
+ * Whether checkout may show the plain "free cancellation up to 24 hours before
+ * check-in" badge: two or more days out by the visitor's calendar, and the lot's
+ * own clock agrees the cutoff hasn't passed. With no usable time zone the server
+ * refuses online cancellation, so the badge is hidden and the rule itself is shown. The calendar alone isn't enough: a
+ * visitor in Hawaii late at night is "two days" from an East Coast check-in that
+ * is 20 hours away.
+ */
+export function showFreeCancelBadge(leadDays: number | null, w: FreeCancelWindow): boolean {
+  return (leadDays ?? 0) >= 2 && w.kind === "open";
+}
+
 /** The one line shown next to the price: same words on slider, lot page and checkout. */
 export function freeCancelText(w: FreeCancelWindow): string {
   if (w.kind === "closed") return "Not cancellable online (check-in is under 24 hours away)";

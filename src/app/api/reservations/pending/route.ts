@@ -45,9 +45,12 @@ import {
   captureRequiredFieldCheck,
 } from "@/lib/sentry";
 import { readProtectionMetadata, STALE_CHECKOUT_MESSAGE } from "@/lib/parkguard/client";
+import { chargedServiceFeeCents, checkStampAgainstCharge, readStampedDiscount } from "@/lib/promo/stamped-discount";
 import { readAttributionFromRequest } from "@/lib/attribution/read-request";
 import { sessionIdentityFromRequest } from "@/lib/booking/customer-link";
 import { reslab, ReslabError } from "@/lib/reslab/client";
+import { lotCurrency, stampedCurrencyProblem, type LotCurrency } from "@/lib/reslab/currency";
+import { readFxStamp } from "@/lib/fx/cad-usd";
 import {
   declaredExtraFieldsSchema,
   missingRequiredExtraFields,
@@ -213,6 +216,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // A promo discount stamped in cents (`discountCents`, promo plan Part 1)
+    // must be usable BEFORE the card is confirmed — refusing here costs the
+    // customer nothing; at fulfilment the card is already held. Metadata only,
+    // no ResLab: the stamp's own form, and that checkout's figures (required
+    // beside it) add up to the charge. The direct branch gets this from
+    // readDirectMetadataMoney. Absent → nothing changes.
+    const stamped = readStampedDiscount(meta);
+    if (stamped.kind !== "absent") {
+      const stampCheck = checkStampAgainstCharge(meta, stamped, {
+        premiumCents: metaProtection.kind === "tier" ? Math.round(metaProtection.premium * 100) : 0,
+        piAmountCents: pi.amount,
+      });
+      if (!stampCheck.ok) {
+        capturePaymentError(
+          new Error(
+            `Pending-booking staging rejected — promo discount stamp refused (${stampCheck.cause}): ${stampCheck.detail}`
+          ),
+          { stripePaymentIntentId: piId, amount: pi.amount / 100, fingerprint: ["promo-discount-stamp", "pending", stampCheck.cause] }
+        );
+        return NextResponse.json(
+          {
+            error:
+              "We couldn't verify the promo discount on this payment — please go back and start checkout again. You have not been charged.",
+          },
+          { status: 400 }
+        );
+      }
+    }
+
     // Marketing attribution from the first-party cookie — read AFTER the body
     // and PaymentIntent checks above, never from the client body. Absent/
     // invalid resolve to null / an "invalid" marker; it never blocks staging.
@@ -285,6 +317,44 @@ export async function POST(request: NextRequest) {
         },
         { status: 400 }
       );
+    }
+    // --- The lot's currency against the PaymentIntent's stamp ----------------
+    // The same fresh ResLab read says which currency the lot is priced in. If
+    // that is not what the PaymentIntent was priced (and stamped) for, the
+    // amount about to be authorised is not known to be right: stop here,
+    // before the card is confirmed. This is also the off switch: with no
+    // exchange rate set, a Canadian-dollar PaymentIntent still open stops here.
+    //
+    // When the read did not succeed (timeout, ResLab error) the currency is
+    // unknown. A US-dollar or unstamped PaymentIntent goes on exactly as
+    // before (fulfilment's before-capture check is its backstop). A
+    // PaymentIntent stamped for a converted lot does NOT: fulfilment books at
+    // the stamped rate and never asks whether the lot is still on sale, so
+    // the off switch would not hold. It is asked to try again instead.
+    const stamp = readFxStamp(meta);
+    const currencyProblem =
+      lookup.currency !== null
+        ? stampedCurrencyProblem(stamp, lookup.currency)
+        : stamp.kind === "cad" || stamp.kind === "invalid"
+          ? "the lot's currency could not be read for a PaymentIntent stamped for a converted lot"
+          : null;
+    if (currencyProblem) {
+      capturePaymentError(
+        new Error(`Pending-booking staging refused: ${currencyProblem}`),
+        { stripePaymentIntentId: piId, amount: pi.amount / 100 }
+      );
+      return lookup.currency !== null
+        ? NextResponse.json(
+            {
+              error:
+                "This lot's price has been updated. Please reload the page and try again — you have not been charged.",
+            },
+            { status: 400 }
+          )
+        : NextResponse.json(
+            { error: "We couldn't confirm this lot's price right now. Please try again in a moment — you have not been charged." },
+            { status: 503, headers: { "Cache-Control": "no-store" } }
+          );
     }
     if (lookup.kind === "declared") {
       const sentValues = reslabExtraFieldValues(payload.vehicle, payload.extraFields);
@@ -368,7 +438,12 @@ export async function POST(request: NextRequest) {
         tax_total: payload.taxTotal ?? null,
         fees_total: payload.feesTotal ?? null,
         grand_total: payload.grandTotal ?? null,
-        triply_service_fee: payload.triplyServiceFee ?? null,
+        // On a stamped payment, the fee it CHARGED, not the page's. Fulfilment
+        // applies the same (withChargedServiceFee, whichever path finishes);
+        // the row carries it too so an engine from before that — a rolled-back
+        // deploy finishing this booking by webhook or sweep — records the
+        // right fee (Codex, PR 2 round 2).
+        triply_service_fee: stagedServiceFee(meta, payload.triplyServiceFee),
         user_id: sessionUserId,
         // Written in lockstep: the boolean predates the tier column and is
         // still read by the legacy-row rule in create-booking.ts.
@@ -430,10 +505,11 @@ export async function POST(request: NextRequest) {
   }
 }
 
+/** `currency`: the lot's currency from the same read; null only when the read itself did not succeed. */
 type DeclaredFieldLookup =
-  | { kind: "declared"; fields: DeclaredExtraField[] }
+  | { kind: "declared"; fields: DeclaredExtraField[]; currency: LotCurrency }
   | { kind: "lot_not_found" }
-  | { kind: "skipped" };
+  | { kind: "skipped"; currency: LotCurrency | null };
 
 const LOOKUP_TIMED_OUT = Symbol("required-field-lookup-timeout");
 
@@ -449,6 +525,11 @@ const RESLAB_REQUEST_FAILED_PREFIX = "API request failed";
  * still runs, and blocking every checkout during a ResLab blip would lose more
  * sales than it saves. It is never silent: every skip is captured with its
  * reason. A 404 is not a blip — the lot is gone — and is refused.
+ *
+ * The lot's currency rides along from the same read (the caller's check
+ * against the PaymentIntent's stamp). It is null only when the read did not
+ * succeed; the caller then lets a US-dollar PaymentIntent through and asks a
+ * converted-lot one to try again.
  */
 async function declaredExtraFieldsFor(
   locationId: number,
@@ -456,6 +537,9 @@ async function declaredExtraFieldsFor(
 ): Promise<DeclaredFieldLookup> {
   const context = { stripePaymentIntentId: piId, locationId };
   let raw: unknown;
+  // Read as soon as the location is in hand: a skip for the extra fields'
+  // shape must not also skip the caller's currency check.
+  let currency: LotCurrency;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     // When the deadline wins, the ResLab call is still in flight and settles
@@ -472,8 +556,9 @@ async function declaredExtraFieldsFor(
         "Pending-booking required-field check skipped: ResLab lookup timed out",
         { ...context, detail: { reason: "timeout", timeoutMs: REQUIRED_FIELD_LOOKUP_TIMEOUT_MS } }
       );
-      return { kind: "skipped" };
+      return { kind: "skipped", currency: null };
     }
+    currency = lotCurrency(result);
     if (!("extra_fields" in result)) {
       // An explicit null or [] is a lot that declares nothing. NO key at all is
       // a response we do not recognise: the gate must not switch itself off
@@ -483,7 +568,7 @@ async function declaredExtraFieldsFor(
         "Pending-booking required-field check skipped: unexpected extra_fields shape",
         { ...context, detail: { issue: "extra_fields key absent from the location" } }
       );
-      return { kind: "skipped" };
+      return { kind: "skipped", currency };
     }
     raw = result.extra_fields ?? [];
   } catch (error) {
@@ -514,7 +599,7 @@ async function declaredExtraFieldsFor(
         },
       }
     );
-    return { kind: "skipped" };
+    return { kind: "skipped", currency: null };
   } finally {
     if (timer) clearTimeout(timer);
   }
@@ -525,9 +610,9 @@ async function declaredExtraFieldsFor(
       "Pending-booking required-field check skipped: unexpected extra_fields shape",
       { ...context, detail: { issue: parsed.error.issues[0]?.message ?? "unknown" } }
     );
-    return { kind: "skipped" };
+    return { kind: "skipped", currency };
   }
-  return { kind: "declared", fields: parsed.data };
+  return { kind: "declared", fields: parsed.data, currency };
 }
 
 /** Customer-facing suffix on every refusal: staging runs BEFORE the card is confirmed. */
@@ -920,4 +1005,10 @@ async function stageDirect(body: unknown, request: NextRequest): Promise<NextRes
   }
 
   return NextResponse.json({ staged: true });
+}
+
+/** The service fee to stage: a stamped payment's CHARGED fee, else the page's (see the insert). */
+function stagedServiceFee(meta: Readonly<Record<string, string | undefined>>, pageFee: number | undefined): number | null {
+  const charged = chargedServiceFeeCents(meta);
+  return charged !== null ? charged / 100 : (pageFee ?? null);
 }

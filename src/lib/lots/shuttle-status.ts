@@ -14,6 +14,7 @@
  * wrong "24/7" is worse than saying nothing.
  */
 
+import { shuttleStatus as airportPageStatus } from "@/lib/airport-page/shuttle";
 import { parseTime12Strict } from "@/lib/utils/time";
 
 /** Minutes after midnight, 0–1440. */
@@ -117,7 +118,24 @@ function clockTimes(text: string): number[] {
   return out;
 }
 
+/**
+ * What the card says about the shuttle. Wording this file can't place is given to the
+ * airport pages' parser, which knows more ways a lot says it has none ("No Shuttle
+ * Service. You must arrange…", "shuttle is down until further notice"), so a card and
+ * its airport page agree. It is asked only for that: a shuttle's hours are read here.
+ */
 export function shuttleStatus(summary: string | null | undefined): ShuttleStatus {
+  const own = readSummary(summary);
+  // Not when it states hours: "6 AM - 11 PM: Shuttle runs … 11 PM - 6 AM: Shuttle suspended" has a shuttle.
+  if (own.kind !== "unknown" || clockTimes(summary ?? "").length > 0) return own;
+  if (airportPageStatus(summary) !== "none") return own;
+  // The clause that says "none" must be about the shuttle: "Airport shuttle provided. Wheelchair lift not available."
+  const clauses = (summary ?? "").split(/[.;,]/);
+  const aboutShuttle = clauses.length === 1 || clauses.some((c) => /shuttle/i.test(c) && airportPageStatus(c) === "none");
+  return aboutShuttle ? { kind: "none" } : own;
+}
+
+function readSummary(summary: string | null | undefined): ShuttleStatus {
   const text = (summary ?? "").replace(/\s+/g, " ").trim();
   if (!text) return { kind: "unknown" };
 
@@ -155,6 +173,8 @@ export function shuttleStatus(summary: string | null | undefined): ShuttleStatus
   if (ALL_DAY.test(text)) {
     // A stated range next to "24/7" contradicts it: say nothing.
     if (found.length > 0) return { kind: "unknown" };
+    // So does a stated exception: "Shuttle runs 24/7. No shuttle on Sundays."
+    if (/no (?:shuttle|service|pick)|except|suspend|closed|unavailable|not available/i.test(text)) return { kind: "unknown" };
     // The "24/7" must describe the shuttle, in its own sentence, and not be
     // negated: "Lot open 24 hours. Shuttle every 30 minutes from 6 AM." and
     // "Shuttle does not run 24/7." are not 24/7 service; nor are "24/7
@@ -233,19 +253,6 @@ export function amenitiesBesideShuttle<T extends { displayName: string }>(
 ): T[] {
   if (shuttleLabel(shuttleStatus(summary)) === null) return [...amenities];
   return amenities.filter((a) => !/shuttle/i.test(a.displayName));
-}
-
-/**
- * True when more than half the lots read as running a shuttle (24/7 or set
- * hours). Backs the hub copy "Most lots run a shuttle…": a lot whose summary
- * says "No shuttle" or can't be read never counts.
- */
-export function mostLotsRunShuttle(lots: readonly { shuttleInfo?: { summary?: string } }[]): boolean {
-  const running = lots.filter((l) => {
-    const kind = shuttleStatus(l.shuttleInfo?.summary).kind;
-    return kind === "all_day" || kind === "hours";
-  }).length;
-  return lots.length > 0 && running * 2 > lots.length;
 }
 
 /** True for the statuses a customer must notice before paying. */

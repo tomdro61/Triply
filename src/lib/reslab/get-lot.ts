@@ -11,14 +11,16 @@ import type { PricingWindow } from "@/lib/reslab/pricing-window";
 import { calculateDistance } from "@/lib/utils/geo";
 import { generateSlug } from "@/lib/utils/slug";
 import { deriveAvailability } from "./availability";
+import { isSellableLocation, lotCurrency, lotFxFields, minPriceInUsd, pricingCurrencyFields, unconvertiblePriceFingerprint, type LotCurrency } from "./currency";
+import { captureAPIError } from "@/lib/sentry";
 // One-way dependency: search.ts does NOT import get-lot.ts, so no cycle.
 import {
   getChannelLocationsCached,
   isHiddenReslabLocation,
-  isUsdPricedLocation,
 } from "./search";
 import { cache } from "react";
 import { getAirportByCode } from "@/config/airports";
+import { pickSameNameLot } from "./same-name-lot";
 import { isDirectLotsEnabled, DIRECT_BOOKING_OPEN } from "@/lib/direct/flag";
 import {
   fetchDirectLots,
@@ -45,7 +47,9 @@ interface AirportCoords {
 function transformLocationToLot(
   location: ReslabLocation,
   minPriceData: ReslabMinPriceResponse | null,
-  airportCoords?: AirportCoords
+  airportCoords: AirportCoords | undefined,
+  // Required: the caller converts `minPriceData` with this same value.
+  currency: LotCurrency
 ): UnifiedLot {
   const lat = parseFloat(location.latitude);
   const lng = parseFloat(location.longitude);
@@ -73,9 +77,6 @@ function transformLocationToLot(
     icon: a.icon,
   }));
 
-  // Get currency code
-  const currencyCode = location.currency?.code || "USD";
-
   // Get parking type info from minPriceData rates
   // The rates array contains location_parking_type_id
   const parkingTypeId = minPriceData?.rates?.[0]?.location_parking_type_id || 0;
@@ -100,6 +101,7 @@ function transformLocationToLot(
     source: "reslab",
     sourceId: String(location.id),
     reslabLocationId: location.id,
+    ...lotFxFields(currency),
 
     name: location.name,
     slug: generateSlug(location.name),
@@ -143,8 +145,7 @@ function transformLocationToLot(
     pricing: minPriceData
       ? {
           minPrice: dailyRate,
-          currency: currencyCode === "USD" ? "$" : currencyCode,
-          currencyCode,
+          ...pricingCurrencyFields(location, currency),
           parkingTypes: pricingParkingTypes,
           grandTotal: minPriceData.reservation.grand_total,
           subtotal: minPriceData.reservation.sub_total,
@@ -194,6 +195,25 @@ function transformLocationToLot(
  */
 export type ReslabPricingWindowFn = (location: ReslabLocation) => PricingWindow | null;
 
+// One event per lot and reason per warm instance every 5 minutes (the key
+// of its Sentry issue: unconvertiblePriceFingerprint): a lot whose price
+// will not convert fails the same way on every render, the lot page renders
+// it twice per view (page + metadata), and crawlers visit these pages.
+const UNCONVERTIBLE_REPORT_EVERY_MS = 5 * 60_000;
+const lastUnconvertibleReportAt = new Map<string, number>();
+function reportUnconvertiblePrice(locationId: number, reason: string) {
+  const now = Date.now();
+  const key = `${locationId}:${reason}`;
+  const last = lastUnconvertibleReportAt.get(key);
+  if (last !== undefined && now - last < UNCONVERTIBLE_REPORT_EVERY_MS) return;
+  lastUnconvertibleReportAt.set(key, now);
+  captureAPIError(new Error(`ResLab price for lot ${locationId} could not be converted (${reason})`), {
+    endpoint: "getLotFromReslab",
+    method: "GET",
+    fingerprint: unconvertiblePriceFingerprint(locationId, reason),
+  });
+}
+
 /**
  * Fetch lot details from ResLab API
  * Uses getMinPrice instead of getLocationTypes (which has API issues)
@@ -213,9 +233,10 @@ export async function getLotFromReslab(
   try {
     // Get location details
     const location = await reslab.getLocation(locationId);
-    // Not priced in USD (our Canadian lots): not sold until checkout converts
-    // — not found, like a blocked lot (isUsdPricedLocation).
-    if (!isUsdPricedLocation(location)) return null;
+    // A lot we cannot sell in US dollars (a third currency, or Canadian
+    // dollars while no exchange rate is set) is not found, like a blocked lot.
+    const currency = lotCurrency(location);
+    if (currency.kind === "hidden") return null;
 
     // Get minimum price (which also returns parking type info)
     let minPriceData: ReslabMinPriceResponse | null = null;
@@ -234,8 +255,14 @@ export async function getLotFromReslab(
         // Continue without pricing - we can still show the lot
       }
     }
+    // Priced in Canadian dollars: every figure from here on is US dollars. A
+    // price that cannot be converted shows the lot without a price, like a
+    // failed min-price call.
+    const inUsd = minPriceInUsd(minPriceData, currency);
+    if (inUsd.unusable !== null) reportUnconvertiblePrice(locationId, inUsd.unusable);
+    minPriceData = inUsd.data;
 
-    return transformLocationToLot(location, minPriceData, airportCoords);
+    return transformLocationToLot(location, minPriceData, airportCoords, currency);
   } catch (error) {
     // `null` from this function means "this lot does not exist" — the page turns
     // it into notFound() and /api/checkout/lot into a 404. ONLY a genuine 404
@@ -281,7 +308,7 @@ export async function findLotBySlug(
   slug: string,
   fromDate: string,
   toDate: string,
-  airportCoords?: AirportCoords,
+  airportCoords?: AirportCoords & { code?: string },
   pricingWindowFor?: ReslabPricingWindowFn
 ): Promise<UnifiedLot | null> {
   // Deliberately NOT wrapped in try/catch. A ResLab failure (or an open
@@ -303,16 +330,9 @@ export async function findLotBySlug(
   // a deliberately hidden lot must stay a 404, never a retryable 503, during
   // exactly the degraded windows where a thin list would otherwise 503 it.
   const allMatches = locations.filter((loc) => generateSlug(loc.name) === slug);
-  const matches = allMatches.filter((loc) => !isHiddenReslabLocation(loc.id) && isUsdPricedLocation(loc));
+  const matches = allMatches.filter((loc) => !isHiddenReslabLocation(loc.id) && isSellableLocation(loc));
   if (allMatches.length > 0 && matches.length === 0) return null;
-  let match = matches[0];
-  if (matches.length > 1 && airportCoords) {
-    const dist = (loc: ReslabLocation) => {
-      const d = calculateDistance(airportCoords.latitude, airportCoords.longitude, parseFloat(loc.latitude), parseFloat(loc.longitude), false);
-      return Number.isNaN(d) ? Infinity : d; // unparseable coordinates never win
-    };
-    match = matches.reduce((best, loc) => (dist(loc) < dist(best) ? loc : best), matches[0]);
-  }
+  const match = airportCoords ? pickSameNameLot(matches, airportCoords) : matches[0];
   if (!match) {
     if (incomplete) {
       // The list is KNOWN thin — the cache deliberately retains a partial sweep
@@ -366,6 +386,114 @@ function directToUnified(lot: DirectLot, fromDate: string, toDate: string): Unif
   const airport = getAirportByCode(lot.airportCode);
   if (!airport) throw new Error(`direct lot ${lot.id}: airport ${lot.airportCode} vanished from config`);
   return directLotToUnified(lot, airport, { fromDate, toDate });
+}
+
+/**
+ * Does a lot page URL name a lot — answered WITHOUT pricing, from the same
+ * lists getLotById reads (the shared channel list, the direct-lot read), so
+ * the lot page can decide before it starts streaming. A `notFound()` inside
+ * the page's Suspense boundary is sent after the 200 status line, so a dead
+ * lot URL used to be a soft 404: 200, "Parking Not Found", noindex (66 such
+ * URLs in Search Console's noindex report, 10 Nov 2026).
+ *
+ *   "exists"  — a sellable lot has this slug. `reslab` lists the visible
+ *               ResLab locations with that name (any airport: the slug match
+ *               is name-only, as findLotBySlug); empty for a direct lot.
+ *   "missing" — the lists are complete and readable and no lot has it, or
+ *               every ResLab match is hidden (a firm 404, as findLotBySlug)
+ *   "unknown" — cannot tell (thin list, failed/broken direct read, list read
+ *               threw) or an id form this check does not decide
+ *               (`direct-<id>`; numeric ids go to lotIdLookup): the caller
+ *               falls through to getLotById, which surfaces the error state
+ *               itself. Never a 404 on a guess.
+ */
+export type LotLookup =
+  /** `incomplete`: the channel list is known thin, so a lot absent from `reslab` may still exist. */
+  | { status: "exists"; reslab: readonly ReslabLocation[]; incomplete: boolean }
+  | { status: "missing" }
+  | { status: "unknown" };
+
+const UNKNOWN: LotLookup = { status: "unknown" };
+const MISSING: LotLookup = { status: "missing" };
+
+/** The shared channel list, or null when it cannot be read (logged, never swallowed: the body re-reads it). */
+async function channelForPrecheck(
+  what: string,
+): Promise<{ data: readonly ReslabLocation[]; incomplete: boolean; stale: boolean } | null> {
+  try {
+    return await getChannelLocationsCached();
+  } catch (error) {
+    console.warn(`[lot-page] pre-check could not read the location list for ${what}:`, error);
+    return null;
+  }
+}
+
+const isVisible = (loc: ReslabLocation) => !isHiddenReslabLocation(loc.id) && isSellableLocation(loc);
+
+export async function lotSlugLookup(slug: string, airportCode: string): Promise<LotLookup> {
+  if (/^(reslab-)?\d+$/.test(slug)) return UNKNOWN;
+  const directEnabled = isDirectLotsEnabled();
+  if (directEnabled && parseDirectLotUnifiedId(slug) !== null) return UNKNOWN;
+
+  if (directEnabled) {
+    const direct = await loadSellableDirectLots(airportCode);
+    if (!direct.ok) return UNKNOWN;
+    if (direct.lots.some((l) => l.slug === slug && l.airportCode === airportCode)) return { status: "exists", reslab: [], incomplete: false };
+    const maybeThis = direct.droppedKeys.some(
+      (k) => (k.airportCode === null || k.airportCode === airportCode) && (k.slug === null || k.slug === slug),
+    );
+    if (maybeThis) return UNKNOWN;
+  }
+
+  const channel = await channelForPrecheck(`"${slug}"`);
+  if (!channel) return UNKNOWN;
+  const allMatches = channel.data.filter((loc) => generateSlug(loc.name) === slug);
+  const visible = allMatches.filter(isVisible);
+  if (visible.length > 0) return { status: "exists", reslab: visible, incomplete: channel.incomplete };
+  if (allMatches.length > 0) return MISSING;
+  return channel.incomplete ? UNKNOWN : MISSING;
+}
+
+/**
+ * A numeric lot URL (`/<airport>/airport-parking/466`, `reslab-466`): hubs
+ * once linked ids, and Google still crawls them — 10 live duplicates of the
+ * slug pages (it picked the id URL as canonical on 4) and 4 dead ones that
+ * were soft 404s (audit, 10 Nov 2026). "exists" carries the one location so
+ * the caller can 308 to its slug URL. An id with a direct-lot twin is left
+ * "unknown" while direct booking is open (getLotById renders the direct lot
+ * there), as is any id when the direct read fails. "missing" only for an id
+ * the list holds as a hidden lot. An id ABSENT from the list stays "unknown"
+ * even on a complete, non-stale list: "fresh" still means up to 10 h
+ * (snapshot) or 24 h (sweep) old, and getLotById reads an id straight from
+ * ResLab, so a lot added since is live there. Only that read may call it
+ * gone (a dead id stays a soft 404, as before this check existed).
+ */
+export async function lotIdLookup(id: string): Promise<LotLookup> {
+  const m = /^(?:reslab-)?(\d+)$/.exec(id);
+  if (!m) return UNKNOWN;
+  const reslabId = Number(m[1]);
+  if (isDirectLotsEnabled() && DIRECT_BOOKING_OPEN) {
+    const direct = await loadSellableDirectLots(null);
+    if (!direct.ok || direct.lots.some((l) => l.reslabLocationId === reslabId)) return UNKNOWN;
+  }
+  const channel = await channelForPrecheck(`id ${id}`);
+  if (!channel) return UNKNOWN;
+  const loc = channel.data.find((l) => l.id === reslabId);
+  if (loc) return isVisible(loc) ? { status: "exists", reslab: [loc], incomplete: channel.incomplete } : MISSING;
+  return UNKNOWN;
+}
+
+/**
+ * Whether a lot page for this ResLab location under `airportCode` may show a
+ * direct lot instead: getLotById swaps in a direct twin (same
+ * reslabLocationId, same airport) while direct booking is open, and that page
+ * then canonicals to the direct lot's own slug. True too when the direct read
+ * fails (can't tell). resolveLotUrl sends no 308 in either case.
+ */
+export async function mayRenderDirectTwin(reslabId: number, airportCode: string): Promise<boolean> {
+  if (!isDirectLotsEnabled() || !DIRECT_BOOKING_OPEN) return false;
+  const direct = await loadSellableDirectLots(airportCode);
+  return !direct.ok || direct.lots.some((l) => l.airportCode === airportCode && l.reslabLocationId === reslabId);
 }
 
 /**

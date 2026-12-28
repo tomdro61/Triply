@@ -114,7 +114,7 @@ function parseOr(expr: string): (row: Row) => boolean {
 
 /**
  * CHECK constraints the direct-lots engine must respect (migrations 034, 036,
- * 038), evaluated on INSERT only, against the row WITH its column defaults
+ * 038) and promo_codes' kind rules (002, 049), evaluated on INSERT only, against the row WITH its column defaults
  * applied (the stored row is left as the caller wrote it, so recorded snapshots
  * don't change). Returns the violated constraint's name, or null.
  *
@@ -162,6 +162,18 @@ function violatedCheck(table: string, row: Row): string | null {
     if (!Array.isArray(recipients) || recipients.length < 1 || recipients.some((r) => isNull(r))) {
       return "direct_booking_terms_lot_recipients_check";
     }
+  }
+  if (table === "promo_codes") {
+    // 002 + 049: a code is a percent OR a dollar amount, never both or neither.
+    // Without these, a mint that wrote both kinds passed every test and would
+    // have 503'd every real newsletter signup (Nov 2026 plan review).
+    if (typeof v.code !== "string" || v.code !== v.code.trim().toUpperCase()) return "promo_codes_code_normalised";
+    const pct = v.discount_percent;
+    const amt = v.discount_amount;
+    if ([pct, amt].filter((x) => !isNull(x)).length !== 1) return "promo_codes_one_kind";
+    if (!isNull(pct) && !(Number(pct) > 0 && Number(pct) <= 100)) return "promo_codes_discount_percent_check";
+    if (!isNull(amt) && !(Number(amt) > 0 && Number(amt) <= 20)) return "promo_codes_discount_amount_range";
+    if (!isNull(v.min_subtotal) && !(Number(v.min_subtotal) >= 0)) return "promo_codes_min_subtotal_nonneg";
   }
   return null;
 }
@@ -218,12 +230,29 @@ function violatedUnique(table: string, row: Row, rows: Row[]): string | null {
       return rows.some((r) => r.booking_id === row.booking_id && r.kind === row.kind)
         ? "review_emails_booking_kind_unique"
         : null;
+    case "trip_emails":
+      // 053: UNIQUE (booking_id, kind), the trip-email claim-before-send lock.
+      return rows.some((r) => r.booking_id === row.booking_id && r.kind === row.kind) ? "trip_emails_booking_kind_unique" : null;
+    case "trip_email_optouts":
+      // 053: email is the PRIMARY KEY.
+      return rows.some((r) => r.email === row.email) ? "trip_email_optouts_pkey" : null;
     case "booking_reviews":
       // 037: UNIQUE (booking_id), one review per booking.
       return rows.some((r) => r.booking_id === row.booking_id) ? "booking_reviews_booking_unique" : null;
     case "review_email_optouts":
       // 037: the opt-out table's PK.
       return rows.some((r) => r.email === row.email) ? "review_email_optouts_pkey" : null;
+    case "trip_emails":
+      // 053: UNIQUE (booking_id, kind), the pre-trip / next-trip claim-before-send lock.
+      return rows.some((r) => r.booking_id === row.booking_id && r.kind === row.kind)
+        ? "trip_emails_booking_kind_unique"
+        : null;
+    case "trip_email_optouts":
+      // 053: the opt-out table's PK.
+      return rows.some((r) => r.email === row.email) ? "trip_email_optouts_pkey" : null;
+    case "resend_contact_syncs":
+      // 053: booking_id is the PRIMARY KEY.
+      return rows.some((r) => r.booking_id === row.booking_id) ? "resend_contact_syncs_pkey" : null;
     default:
       return null;
   }
@@ -276,6 +305,11 @@ export class FakeSupabase {
    *  change must not churn it. Use this to assert a query never reads a column
    *  (e.g. a customer-facing read touching partner terms). */
   selects: Array<{ table: string; select: string }> = [];
+  /** `.select(...)` strings asked for on an insert / update / delete. */
+  mutationSelects: Array<{ table: string; op: string; select: string }> = [];
+  /** Every query that carried `.abortSignal(...)`, with its write payload. The
+   *  fake never hangs, so this is how a test proves a write is bounded at all. */
+  signalled: Array<{ table: string; op: string; payload: Row | null }> = [];
 
   seed(table: string, rows: Row[]) {
     this.tables[table] = rows.map((r) => ({ ...r }));
@@ -357,6 +391,49 @@ export class FakeSupabase {
     return new FakeQuery(this, table);
   }
 
+  /** Read-only views, computed from the tables the way their SQL does. */
+  views: Partial<Record<string, (db: FakeSupabase) => Row[]>> = {
+    // Migration 053: every opted-out address, lower(btrim(email)), by source.
+    email_optouts: (db) => {
+      const norm = (e: unknown) => String(e ?? "").trim().toLowerCase();
+      const out: Row[] = [];
+      const lists: Array<[string, string, boolean]> = [
+        ["trip_email_optouts", "trip", false],
+        ["review_email_optouts", "review", false],
+        ["checkout_recovery_optouts", "recovery", false],
+        ["newsletter_subscribers", "newsletter", true],
+        ["booking_waitlist", "waitlist", true],
+      ];
+      for (const [t, source, needsUnsub] of lists) {
+        for (const r of db.tables[t] ?? []) if (!needsUnsub || r.unsubscribed_at != null) out.push({ email: norm(r.email), source });
+      }
+      for (const d of db.tables.disputes ?? []) {
+        const b = d.booking_id ? (db.tables.bookings ?? []).find((x) => x.id === d.booking_id) : undefined;
+        const pi = d.payment_intent_id ?? b?.stripe_payment_intent_id;
+        const pb = pi ? (db.tables.pending_bookings ?? []).find((x) => x.stripe_payment_intent_id === pi) : undefined;
+        const guest = (pb?.customer as { email?: unknown } | undefined)?.email;
+        if (guest != null) out.push({ email: norm(guest), source: "dispute" });
+        const c = b ? (db.tables.customers ?? []).find((x) => x.id === b.customer_id) : undefined;
+        if (c?.email != null) out.push({ email: norm(c.email), source: "dispute" });
+      }
+      return out;
+    },
+    // Migration 053: contact-sync rows (any status), not yet pushed nor parked,
+    // whose address is in email_optouts.
+    resend_contact_sync_optout_pending: (db) => {
+      const opted = new Set((db.views.email_optouts?.(db) ?? []).map((r) => String(r.email)));
+      return (db.tables.resend_contact_syncs ?? [])
+        .filter((r) => r.unsubscribe_pushed_at == null && r.cleanup_failed_at == null && opted.has(String(r.email)))
+        .map((r) => ({
+          booking_id: r.booking_id,
+          email: r.email,
+          segment_id: r.segment_id ?? null,
+          unsubscribe_pushed_at: r.unsubscribe_pushed_at ?? null,
+          withdrawn_at: r.withdrawn_at ?? null,
+        }));
+    },
+  };
+
   /** Postgres functions a test provides by name; an unknown name is a
    *  PGRST202 error, as PostgREST returns for a function it cannot find. */
   rpcHandlers: Record<string, (args: Record<string, unknown>) => { data: unknown; error: unknown }> = {};
@@ -401,6 +478,9 @@ export class FakeSupabase {
   }
 }
 
+/** Tables whose selects return only the named columns (see FakeQuery.project). */
+const PROJECTED_TABLES = new Set(["promo_codes"]);
+
 class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: number }> {
   private filters: Filter[] = [];
   private op: "select" | "insert" | "update" | "delete" = "select";
@@ -409,6 +489,7 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
   /** `.select()` called AFTER insert/update/delete — PostgREST only returns
    *  the affected rows when it is. */
   private selectOnMutation = false;
+  private mutationSelectStr = "";
   private singleRow = false;
   private requireOne = false;
   private orOnMutation = false;
@@ -435,6 +516,7 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
       if (opts?.head) this.headOnly = true;
     } else {
       this.selectOnMutation = true;
+      this.mutationSelectStr = str;
     }
     return this;
   }
@@ -454,12 +536,23 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
    *  `resolution=merge-duplicates`, so PostgREST would merge on the primary
    *  key) — a caller that relies on the implicit PK merge gets a duplicate row
    *  here, never a false pass. Callers in this codebase pass the key column. */
-  upsert(payload: Row, opts?: { onConflict?: string }) {
+  upsert(payload: Row | Row[], opts?: { onConflict?: string; ignoreDuplicates?: boolean }) {
     this.op = "insert";
-    this.payload = payload;
     this.upsertOn = opts?.onConflict ?? null;
+    // A multi-row `ON CONFLICT DO NOTHING` (ignoreDuplicates): modelled as one
+    // statement — rows whose key exists are skipped, the rest inserted, and
+    // only the inserted rows come back.
+    if (Array.isArray(payload)) {
+      this.payload = {};
+      this.batchPayload = payload;
+      this.ignoreDuplicates = opts?.ignoreDuplicates === true;
+    } else {
+      this.payload = payload;
+    }
     return this;
   }
+  private batchPayload: Row[] | null = null;
+  private ignoreDuplicates = false;
   delete() {
     this.op = "delete";
     return this;
@@ -531,10 +624,11 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
     this.limitN = to - from + 1;
     return this;
   }
-  /** Accepted and ignored: the fake never hangs, so a deadline has nothing to
-   *  cut short. Its presence in a call chain is what lets a bounded query run
-   *  under this fake at all. */
+  /** Accepted, never fired: the fake never hangs, so a deadline has nothing to
+   *  cut short. Recorded in `db.signalled` so a test can check a query is
+   *  bounded. Call it after the operation (as the code does). */
   abortSignal(_signal: AbortSignal) {
+    this.db.signalled.push({ table: this.table, op: this.op, payload: this.payload });
     return this;
   }
   /** Type-only in supabase-js. */
@@ -554,6 +648,18 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
     return this;
   }
 
+  private embed(row: Row): Row {
+    return this.embeddedBooking(this.embeddedCustomer(row));
+  }
+
+  /** `bookings!inner(status)` from resend_contact_syncs (the contact sync's
+   *  withdrawn-booking join): the booking's status, by booking_id. */
+  private embeddedBooking(row: Row): Row {
+    if (this.table !== "resend_contact_syncs" || !this.selectStr.includes("bookings!inner(")) return row;
+    const b = this.db.tables.bookings?.find((x) => x.id === row.booking_id);
+    return { ...row, bookings: b ? { status: b.status ?? null, created_at: b.created_at ?? null } : null };
+  }
+
   private embeddedCustomer(row: Row): Row {
     // `customers!inner(...)` and the plain left-join embed `customers(...)`.
     if (!this.selectStr.includes("customers!inner") && !this.selectStr.includes("customers(")) return row;
@@ -567,8 +673,23 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
     return { ...row, customers: embed };
   }
 
+  /**
+   * PostgREST returns only the columns a select names. Modelled for the tables
+   * in PROJECTED_TABLES only (other suites lean on whole rows): a select that
+   * forgets a column hands back a row without it, so a reader that needs the
+   * column fails its test instead of passing on the fake's whole row
+   * (newsletter welcome code, Nov 2026 review). A named column the seeded row
+   * lacks comes back null: in Postgres every row has every column.
+   */
+  private project(row: Row, select: string): Row {
+    if (!PROJECTED_TABLES.has(this.table)) return row;
+    const cols = select.split(",").map((c) => c.trim()).filter(Boolean);
+    if (cols.length === 0 || cols.some((c) => !/^[a-z_][a-z0-9_]*$/.test(c))) return row;
+    return Object.fromEntries(cols.map((c) => [c, row[c] ?? null]));
+  }
+
   private matches(row: Row): boolean {
-    const withEmbed = this.embeddedCustomer(row);
+    const withEmbed = this.embed(row);
     return this.filters.every((f) => {
       if (f.op === "or") return parseOr(String(f.val))(withEmbed);
       if (f.op === "not") return leaf(String(f.val))(withEmbed);
@@ -620,6 +741,7 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
   private run(): { data: unknown; error: unknown; count?: number } {
     this.db.log.push({ table: this.table, op: this.op });
     if (this.op === "select") this.db.selects.push({ table: this.table, select: this.selectStr });
+    else if (this.selectOnMutation) this.db.mutationSelects.push({ table: this.table, op: this.op, select: this.mutationSelectStr });
 
     // Real PostgREST rejects `.or()` on a mutating request. Reproduce it so a
     // regression to `.update(...).or(...)` fails a test instead of silently
@@ -654,8 +776,28 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
       return { data: null, error: injected };
     }
 
-    const rows = (this.db.tables[this.table] ??= []);
+    const view = this.db.views[this.table];
+    if (view && this.op !== "select") return { data: null, error: { message: `cannot change view ${this.table}`, code: "55000" } };
+    const rows = view ? view(this.db) : (this.db.tables[this.table] ??= []);
 
+    if (this.op === "insert" && this.batchPayload) {
+      if (!this.upsertOn || !this.ignoreDuplicates) {
+        throw new Error("FakeSupabase: a multi-row write is modelled only as upsert(rows, { onConflict, ignoreDuplicates: true })");
+      }
+      const key = this.upsertOn;
+      const inserted: Row[] = [];
+      for (const p of this.batchPayload) {
+        const row = { ...p } as Row;
+        if (rows.some((r) => String(r[key]) === String(row[key]))) continue;
+        if (!row.id) row.id = `row_${rows.length + 1}`;
+        if (!row.created_at) row.created_at = new Date().toISOString();
+        row.updated_at = new Date().toISOString();
+        rows.push(row);
+        inserted.push(row);
+      }
+      if (!this.selectOnMutation) return { data: null, error: null };
+      return { data: inserted.map((r) => this.project(r, this.mutationSelectStr)), error: null };
+    }
     if (this.op === "insert") {
       const row = { ...this.payload } as Row;
       if (this.upsertOn) {
@@ -692,7 +834,8 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
       row.updated_at = new Date().toISOString();
       rows.push(row);
       if (!this.selectOnMutation) return { data: null, error: null };
-      return { data: this.singleRow ? row : [row], error: null };
+      const shown = this.project(row, this.mutationSelectStr);
+      return { data: this.singleRow ? shown : [shown], error: null };
     }
 
     const hit = rows.filter((r) => this.matches(r));
@@ -715,7 +858,7 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
         r.updated_at = new Date().toISOString();
       }
       if (!this.selectOnMutation) return { data: null, error: null };
-      const out = hit.map((r) => ({ ...r }));
+      const out = hit.map((r) => this.project({ ...r }, this.mutationSelectStr));
       return { data: this.singleRow ? out[0] ?? null : out, error: null };
     }
 
@@ -728,7 +871,8 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
       // would bless exactly the bug the orphan-cleanup `.select("id")` in
       // /api/newsletter exists to catch.
       if (!this.selectOnMutation) return { data: null, error: null };
-      return { data: this.singleRow ? out[0] ?? null : out, error: null };
+      const shown = out.map((r) => this.project(r, this.mutationSelectStr));
+      return { data: this.singleRow ? shown[0] ?? null : shown, error: null };
     }
 
     const ordered = this.orders.length
@@ -756,12 +900,12 @@ class FakeQuery implements PromiseLike<{ data: unknown; error: unknown; count?: 
     const limited = this.db.maxRows != null ? asked.slice(0, this.db.maxRows) : asked;
     if (this.countMode || this.headOnly) {
       return {
-        data: this.headOnly ? null : limited.map((r) => this.embeddedCustomer({ ...r })),
+        data: this.headOnly ? null : limited.map((r) => this.embed({ ...r })),
         count: hit.length,
         error: null,
       };
     }
-    const out = limited.map((r) => this.embeddedCustomer({ ...r }));
+    const out = limited.map((r) => this.project(this.embed({ ...r }), this.selectStr));
     // Real PostgREST returns a PGRST116 error for .single() on EITHER zero OR
     // multiple matches — the multiple case matters because customers.email is
     // not UNIQUE in prod, so a duplicate-email lookup errors rather than

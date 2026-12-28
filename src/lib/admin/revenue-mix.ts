@@ -35,11 +35,16 @@ export interface KeptMix {
   parkingCommission: number;
   /** ResLab's channel fee ("RL Fee"), a cost against the commission. */
   reslabFee: number;
+  /**
+   * Promo discounts on ResLab bookings — funded by Triply (ResLab invoices the
+   * lot's full share), so another cost against the commission (promo plan D3).
+   */
+  promoDiscounts: number;
   /** Includes the service fee kept on refunded bookings. */
   serviceFee: number;
   /** Premiums − Park Guard wholesale, refunded opt-ins included; can be negative. */
   pgMargin: number;
-  /** = commission − ResLab fee + service fee + PG margin. Accounting's "Triply revenue (gross)". */
+  /** = commission − ResLab fee − promo discounts + service fee + PG margin. Accounting's "Triply revenue (gross)". */
   total: number;
   /** null when Stripe fee data is incomplete for the period. */
   stripeFees: number | null;
@@ -57,6 +62,13 @@ interface MoneyMixBase {
    * repaired. Accounting warns about the same rows.
    */
   pgWholesaleMissing: number;
+  /**
+   * Confirmed bookings at Canadian lots. `estimated`: in the kept figures at
+   * each booking's own exchange rate, until ResLab invoices them. `leftOut`:
+   * their channel commission is NOT in the kept figures (old bookings charged
+   * before conversion, or a currency problem). Accounting shows both.
+   */
+  canadian: { estimated: number; leftOut: number };
 }
 export type MoneyMix = MoneyMixBase &
   ({ kept: KeptMix; keptReason: null } | { kept: null; keptReason: string });
@@ -70,6 +82,9 @@ export const keptStateOf = (mix: MoneyMix): KeptState => mix.kept ?? { unavailab
  * A result safe to keep for later: profit known, no Park Guard rows known to
  * overstate it. Anything else is usually a transient ResLab/Stripe miss or a
  * data repair in progress — ask again rather than serve it from a cache.
+ * Canadian-lot bookings do not block it: an estimate is the same on every
+ * load, the old bookings whose commission is left out stay left out, and a
+ * currency PROBLEM already leaves `kept` null.
  */
 export const isDefinitive = (mix: MoneyMix): boolean => mix.kept !== null && mix.pgWholesaleMissing === 0;
 
@@ -92,10 +107,17 @@ export const accountingMixSchema = z.object({
     pgMargin: z.number(),
     parkingChannelCommission: z.number().nullable(),
     reslabChannelFee: z.number().nullable(),
+    // Required: a cached or older response without it is a miss, never a
+    // breakdown whose slices stop summing to `total`.
+    promoDiscounts: z.number().nullable(),
     total: z.number().nullable(),
     cashTotal: z.number().nullable(),
     stripeProcessingFees: z.number().nullable(),
     totalReason: z.string().nullable(),
+    // Required: a response cached before accounting knew about Canadian
+    // dollars is a miss (it counted them as US dollars), never served.
+    canadianEstimated: z.number(),
+    canadianLeftOut: z.number(),
   }),
   direct: z.object({ confirmed: z.number() }),
   pgWholesaleMissingReservations: z.array(z.string()),
@@ -121,9 +143,10 @@ export function mixFromAccounting(a: AccountingMix): MoneyMix {
     },
     directConfirmed: a.direct.confirmed,
     pgWholesaleMissing: a.pgWholesaleMissingReservations.length,
+    canadian: { estimated: a.triplyNet.canadianEstimated, leftOut: a.triplyNet.canadianLeftOut },
   };
   const t = a.triplyNet;
-  if (t.total === null || t.parkingChannelCommission === null || t.reslabChannelFee === null) {
+  if (t.total === null || t.parkingChannelCommission === null || t.reslabChannelFee === null || t.promoDiscounts === null) {
     return { ...base, kept: null, keptReason: t.totalReason ?? "the reconciler returned no total" };
   }
   return {
@@ -131,6 +154,7 @@ export function mixFromAccounting(a: AccountingMix): MoneyMix {
     kept: {
       parkingCommission: t.parkingChannelCommission,
       reslabFee: t.reslabChannelFee,
+      promoDiscounts: t.promoDiscounts,
       serviceFee: t.serviceFee,
       pgMargin: t.pgMargin,
       total: t.total,
@@ -146,8 +170,8 @@ export function share(part: number, whole: number): number | null {
   return whole > 0 ? part / whole : null;
 }
 
-/** The parking slice of what we kept: commission after ResLab's fee. Negative when the fee is bigger. */
-export const netCommission = (k: KeptMix) => k.parkingCommission - k.reslabFee;
+/** The parking slice of what we kept: commission after ResLab's fee and the promo discounts Triply funded. Can be negative. */
+export const netCommission = (k: KeptMix) => k.parkingCommission - k.reslabFee - k.promoDiscounts;
 
 /** What we finally keep: net cash when Stripe fees are known, else the pre-Stripe total. */
 export const bottomLine = (k: KeptMix) => k.net ?? k.total;

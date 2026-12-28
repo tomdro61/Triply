@@ -5,12 +5,25 @@ import { ReslabError } from "@/lib/reslab/client";
 import { UnifiedLot } from "@/types/lot";
 import { captureAPIError } from "@/lib/sentry";
 import { fetchLotReviewSummaries, withReviews } from "@/lib/reviews/summary";
-import { mostLotsRunShuttle } from "@/lib/lots/shuttle-status";
-
 
 // Throttles the failure report below to one event per window per instance.
 const AIRPORT_PAGE_REPORT_INTERVAL_MS = 10 * 60 * 1000;
 let lastAirportPageReportAt: number | null = null;
+
+/**
+ * The high-volume circuit-breaker failures this file reports at most once per
+ * window (see the throttle in fetchAirportPageData). Callers that catch its
+ * errors (the blog price card) skip these too, or they would undo the throttle.
+ */
+export function isSelfReportingAirportPageError(err: unknown): boolean {
+  return (
+    isLocationBackoffError(err) ||
+    (err instanceof ReslabError &&
+      typeof err.details === "object" &&
+      err.details !== null &&
+      ("reslabUnavailableDirectServed" in err.details || "directLotsReadFailed" in err.details))
+  );
+}
 
 // After an airport's render fails at runtime, later requests for it within
 // this window rethrow the same error without calling ResLab again. Airport
@@ -39,7 +52,6 @@ export interface AirportPageData {
   closestLot: UnifiedLot | null;
   totalLots: number;
   priceRange: { min: number; max: number } | null;
-  hasShuttle: boolean;
   commonAmenities: string[];
   distanceRange: { min: number; max: number } | null;
   /**
@@ -177,13 +189,7 @@ export const fetchAirportPageData = cache(async function fetchAirportPageData(
     // Requests the previous (expired) memo entry answered without reaching
     // ResLab — invisible in Sentry otherwise.
     const memoSuppressed = recentFailures.get(airport.code)?.suppressed ?? 0;
-    const isSelfReporting =
-      isLocationBackoffError(err) ||
-      (err instanceof ReslabError &&
-        typeof err.details === "object" &&
-        err.details !== null &&
-        ("reslabUnavailableDirectServed" in err.details ||
-          "directLotsReadFailed" in err.details));
+    const isSelfReporting = isSelfReportingAirportPageError(err);
     const capture =
       !isSelfReporting ||
       lastAirportPageReportAt === null ||
@@ -232,7 +238,6 @@ export const fetchAirportPageData = cache(async function fetchAirportPageData(
       closestLot: null,
       totalLots: 0,
       priceRange: null,
-      hasShuttle: false,
       commonAmenities: [],
       distanceRange: null,
       locationsConsidered,
@@ -266,10 +271,6 @@ export const fetchAirportPageData = cache(async function fetchAirportPageData(
     return best;
   }, null);
 
-  // Drives "Most lots offer complimentary shuttle service": true only when
-  // most lots' summaries read as a running shuttle (lib/lots/shuttle-status),
-  // never because a lot merely has a summary that says "No shuttle".
-  const hasShuttle = mostLotsRunShuttle(lots);
 
   // Count amenity frequency across all lots
   const amenityCounts = new Map<string, number>();
@@ -297,7 +298,6 @@ export const fetchAirportPageData = cache(async function fetchAirportPageData(
       prices.length > 0
         ? { min: Math.min(...prices), max: Math.max(...prices) }
         : null,
-    hasShuttle,
     commonAmenities,
     distanceRange:
       distances.length > 0

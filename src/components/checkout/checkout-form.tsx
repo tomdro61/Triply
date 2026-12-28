@@ -22,9 +22,11 @@ import { VehicleDetailsStep } from "./vehicle-details-step";
 import { StripeProvider } from "./stripe-provider";
 import { StripePaymentForm } from "./stripe-payment-form";
 import { OrderSummary } from "./order-summary";
+import type { ApplyPromoResult } from "./promo-code";
+import { PROMO_PRICING_HEADER, PROMO_PRICING_VERSION, promoDiscountCents, promoRefusalMessage, type PromoRule } from "@/lib/promo/discount";
+import { cartFromCostData, createLatestGate, decideCheckoutPromo, ruleFromValidateResponse } from "@/lib/promo/checkout-promo";
 import { confirmationHandOff } from "@/lib/confirmation/guest-email";
 import {
-  trackBeginCheckout,
   trackAddPaymentInfo,
   trackCheckoutBack,
   trackCheckoutFirstField,
@@ -33,10 +35,10 @@ import {
   trackCheckoutValidationError,
 } from "@/lib/analytics/gtag";
 import { bucketCheckoutFailure, deviceToday, fieldList, leadDays } from "@/lib/analytics/checkout-funnel";
-import { freeCancelText, freeCancelWindow } from "@/lib/cancellation/free-cancel-window";
+import { freeCancelText, freeCancelWindow, showFreeCancelBadge } from "@/lib/cancellation/free-cancel-window";
 import { getAirportByCode } from "@/config/airports";
 import { markPurchaseToTrack } from "@/lib/analytics/purchase-once";
-import { postAuthActionFor } from "@/lib/checkout/post-auth-outcome";
+import { postAuthActionFor, reservationRequestHeaders } from "@/lib/checkout/post-auth-outcome";
 import { saveRecoveryMarker } from "@/lib/checkout/recovery-marker";
 import { StageUnreachableError } from "@/lib/checkout/submit-report";
 import {
@@ -51,6 +53,9 @@ import { isVehicleFieldName } from "@/lib/booking/vehicle-field-aliases";
 import { checkoutExtraFields, extraFieldStepErrors } from "@/lib/booking/required-extra-fields";
 import { VehicleSizeSelector } from "./vehicle-size-selector";
 import { TERMS_VERSION } from "@/lib/checkout/terms-acceptance";
+import { PARK_GUARD_ON_CONVERTED_LOTS } from "@/lib/fx/cad-usd";
+import { CURRENCY_NOTICE_VERSION, isConvertedCheckout, money } from "@/lib/fx/usd-label";
+import { CONVERTED_DRIFT_FIELDS, DIRECT_DRIFT_FIELDS, pricedDifferently } from "@/lib/checkout/price-drift";
 import {
   atLotEstimate,
   initialVehicleChoice,
@@ -98,19 +103,35 @@ export function CheckoutForm({
   const router = useRouter();
   const supabase = createClient();
   const [currentStep, setCurrentStep] = useState<CheckoutStep>("details");
-  // Two or more calendar days out (the visitor's date — display only; the
-  // 24 h cancellation gate is enforced server-side in the lot's time zone).
-  const [showFreeCancellation] = useState(() => (leadDays(checkIn, deviceToday()) ?? 0) >= 2);
-  // Under two days out the badge is hidden; say what applies instead, so the
-  // promise made on the search slider never just disappears (audit item 4).
-  // Display only: the 24 h gate stays server-side (lib/cancellation).
-  const [shortNoticeCancelText] = useState(() => {
+  // Display only: the 24 h cancellation gate is enforced server-side in the lot's
+  // time zone (lib/cancellation). When the badge is hidden, the short-notice text
+  // says what applies instead, so the promise made on the search slider never just
+  // disappears (audit item 4).
+  const readCancelTerms = () => {
     const w = freeCancelWindow(checkIn, checkInTime, getAirportByCode(lot.airportCode ?? "")?.timezone, new Date());
-    // Same caveat the full badge carries whenever cancellation is still open.
-    return w.kind !== "closed"
-      ? `${freeCancelText(w)}. Park Guard protection plans are partly non-refundable.`
-      : freeCancelText(w);
-  });
+    return {
+      showFreeCancellation: showFreeCancelBadge(leadDays(checkIn, deviceToday()), w),
+      // Same caveat the full badge carries whenever cancellation is still open.
+      shortNoticeCancelText:
+        w.kind !== "closed"
+          ? `${freeCancelText(w)}. Park Guard protection plans are partly non-refundable.`
+          : freeCancelText(w),
+    };
+  };
+  const [{ showFreeCancellation, shortNoticeCancelText }, setCancelTerms] = useState(readCancelTerms);
+  // Checkout can stay open past the lot's cutoff: re-read the clock each minute, re-render only on a change.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const next = readCancelTerms();
+      setCancelTerms((prev) =>
+        prev.showFreeCancellation === next.showFreeCancellation && prev.shortNoticeCancelText === next.shortNoticeCancelText
+          ? prev
+          : next
+      );
+    }, 60_000);
+    return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- readCancelTerms reads only these
+  }, [checkIn, checkInTime, lot.airportCode]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
@@ -129,6 +150,12 @@ export function CheckoutForm({
   // surcharge is paid AT THE LOT: nothing here ever changes an online amount
   // or the PaymentIntent, so a change needs no network call.
   const isDirect = lot.source === "direct";
+  // Park Guard is not offered on a lot whose price we convert (Canada).
+  // The lot's price is converted from Canadian dollars (the server's figures
+  // say so, or the lot itself): amounts read "US$", the Pay step says the
+  // charge is in US dollars, and no protection plan is offered.
+  const converted = isConvertedCheckout(lot, costData);
+  const protectionHidden = !PARK_GUARD_ON_CONVERTED_LOTS && converted;
   const [directTerms, setDirectTerms] = useState<DirectCheckoutTerms | null>(
     isDirect ? (costData?.direct ?? null) : null
   );
@@ -183,8 +210,37 @@ export function CheckoutForm({
   // Dynamic extra fields from API
   const [extraFieldValues, setExtraFieldValues] = useState<Record<string, string>>({});
 
-  const [promoCode, setPromoCode] = useState<string | null>(null);
-  const [promoDiscountPercent, setPromoDiscountPercent] = useState<number>(0);
+  // --- Promo code (promo plan Part 2; /sketch-flow Nov 7) ---
+  // The applied code's rule (percent OR fixed amount, plus its minimum), from
+  // /api/promo/validate. The discount shown is that rule on the page's prices
+  // until a PaymentIntent exists; then the server's applied amount wins.
+  const [promoRule, setPromoRule] = useState<PromoRule | null>(null);
+  const promoCode = promoRule?.code ?? null;
+  // The same rule as of NOW: state lags a render behind, and Continue must
+  // send exactly the code the page will show. Written only by setAppliedPromo.
+  const promoRuleRef = useRef<PromoRule | null>(null);
+  const setAppliedPromo = (rule: PromoRule | null) => {
+    promoRuleRef.current = rule;
+    setPromoRule(rule);
+  };
+  // The discount the CURRENT PaymentIntent was created with, in cents (from
+  // the POST); null when there is no PaymentIntent or no code on it.
+  const [serverPromoCents, setServerPromoCents] = useState<number | null>(null);
+  // Why the code was dropped when the PaymentIntent was created (the server
+  // refused it). Its own slot, never submitError: it is not a payment error.
+  const [promoNotice, setPromoNotice] = useState<string | null>(null);
+  // Apply's validate request is overtaken by Remove and by Continue: a late
+  // answer must never add a discount the PaymentIntent doesn't carry.
+  const [promoGate] = useState(createLatestGate);
+  const pageCart = useMemo(() => cartFromCostData(costData), [costData]);
+  // A rule's discount on the page's prices. It was checked against pageCart
+  // at Apply and costData never changes after load, so a set rule always
+  // gives a discount here.
+  const promoCentsOnPage = (rule: PromoRule): number => {
+    const result = pageCart ? promoDiscountCents(rule, pageCart) : null;
+    return result && "cents" in result ? result.cents : 0;
+  };
+  const promoDiscountDollars = (serverPromoCents ?? (promoRule ? promoCentsOnPage(promoRule) : 0)) / 100;
   const [serverCostsToken, setServerCostsToken] = useState<string | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   // null = no decision yet. Nothing is pre-selected (2026-11-02, reverses the
@@ -322,8 +378,9 @@ export function CheckoutForm({
       const baseWithFees = costData.subtotal + costData.feesTotal;
       const dailyRate = baseWithFees / days;
 
-      // Apply promo discount using server-validated percentage
-      const discount = costData.subtotal * (promoDiscountPercent / 100);
+      // The promo rule's discount (the server's once a PaymentIntent exists),
+      // never more than the parking paid online — so never out of the fee.
+      const discount = promoDiscountDollars;
 
       const serviceFee = costData.serviceFee || 0;
 
@@ -348,8 +405,8 @@ export function CheckoutForm({
     const dailyRate = lot.pricing?.minPrice ?? 0;
     const subtotal = dailyRate * calculatedDays;
 
-    // Apply promo discount using server-validated percentage
-    const discount = subtotal * (promoDiscountPercent / 100);
+    // No page prices, so handleApplyPromo refuses every code: this is 0.
+    const discount = promoDiscountDollars;
 
     const afterDiscount = subtotal - discount;
     const taxes = Math.round(afterDiscount * 0.08 * 100) / 100; // 8% tax
@@ -368,7 +425,7 @@ export function CheckoutForm({
       dueNow: total,
       dueAtLocation: 0,
     };
-  }, [checkIn, checkOut, lot.pricing?.minPrice, promoDiscountPercent, costData, selectedPlan]);
+  }, [checkIn, checkOut, lot.pricing?.minPrice, promoDiscountDollars, costData, selectedPlan]);
 
   // Validation functions
   const validateCustomerDetails = (): boolean => {
@@ -443,6 +500,15 @@ export function CheckoutForm({
       setSubmitError(DIRECT_PRICE_STALE_MESSAGE);
       return;
     }
+    // An Apply still in flight must not land after this point: the
+    // PaymentIntent is created with the code applied NOW (or none).
+    promoGate.invalidate();
+    setPromoNotice(null);
+    // A message from an earlier Continue (e.g. "couldn't check your promo
+    // code") must not outlive it: every failure below sets its own.
+    setSubmitError(null);
+    const sentPromo = promoRuleRef.current;
+    const sentPromoPageCents = sentPromo ? promoCentsOnPage(sentPromo) : 0;
 
     // In dev mode, skip payment intent creation. The dev button has no
     // protection selector, so it books with "none" unless a choice exists
@@ -482,7 +548,7 @@ export function CheckoutForm({
           protectionPlanCode: protectionPlanCodeForPI,
           // The checkbox version this bundle renders (dispute evidence quotes it).
           termsVersion: TERMS_VERSION,
-          ...(promoCode && { promoCode }),
+          ...(sentPromo && { promoCode: sentPromo.code }),
         };
       } else {
         const parkingTypeId = costData?.parkingTypeId || lot.pricing?.parkingTypes?.[0]?.id;
@@ -501,12 +567,19 @@ export function CheckoutForm({
           protectionPlanCode: protectionPlanCodeForPI,
           // The checkbox version this bundle renders (dispute evidence quotes it).
           termsVersion: TERMS_VERSION,
-          ...(promoCode && { promoCode }),
+          ...(sentPromo && { promoCode: sentPromo.code }),
+          // A lot priced in Canadian dollars: the rate this page's figures
+          // were converted with. The server refuses a different current rate.
+          // ...and the wording of the "charged in US dollars" sentence this
+          // bundle's Pay step shows (stamped on the payment, like termsVersion).
+          ...(costData?.fxRateId && { fxRateId: costData.fxRateId, currencyNotice: CURRENCY_NOTICE_VERSION }),
         };
       }
       const response = await fetch("/api/checkout/lot", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        // The promo pricing this page speaks: without it the server refuses
+        // a code as from a stale page (a header, which older servers ignore).
+        headers: { "Content-Type": "application/json", [PROMO_PRICING_HEADER]: String(PROMO_PRICING_VERSION) },
         body: JSON.stringify(requestBody),
       });
       initStatus = response.status;
@@ -517,10 +590,11 @@ export function CheckoutForm({
         throw new Error(data.error || "Failed to initialize payment");
       }
 
+      let terms: DirectCheckoutTerms | undefined;
       if (isDirect) {
         // The terms just stamped on the PaymentIntent are the ones the server
         // will compute the at-lot estimate from (R5) — show exactly those.
-        const terms: DirectCheckoutTerms | undefined = data.direct;
+        terms = data.direct;
         if (!terms || !costData) {
           captureAPIError(new Error("Direct checkout could not show the PaymentIntent's terms"), {
             endpoint: "/api/checkout/lot",
@@ -532,43 +606,75 @@ export function CheckoutForm({
         }
         // The summary and the Pay button show the checkout GET's prices; the
         // PaymentIntent was priced from a fresh lot read. If the lot's rate or
-        // tax changed in between — or the server did not apply the promo the
-        // summary shows — stop here, before the card is confirmed, rather than
-        // charge an amount the customer was never shown. Parking, tax and the
-        // service fee are computed before any discount, so a promo cannot move
-        // them; the discount is compared on its own.
-        const toCents = (n: unknown): number => (typeof n === "number" ? Math.round(n * 100) : NaN);
-        const serverDiscountPercent = typeof data.discountPercent === "number" ? data.discountPercent : 0;
-        const priceDrift =
-          toCents(data.subtotal) !== toCents(costData.subtotal) ||
-          toCents(data.taxTotal) !== toCents(costData.taxTotal) ||
-          toCents(data.serviceFee) !== toCents(costData.serviceFee);
-        const promoDrift = serverDiscountPercent !== promoDiscountPercent;
-        if (priceDrift || promoDrift) {
+        // tax changed in between, stop here, before the card is confirmed,
+        // rather than charge an amount the customer was never shown. Parking,
+        // tax and the service fee are computed before any discount, so a
+        // promo cannot move them; the promo is checked below, for both paths.
+        if (pricedDifferently(costData, data, DIRECT_DRIFT_FIELDS)) {
           captureAPIError(new Error("Direct checkout PaymentIntent priced differently from the checkout page"), {
             endpoint: "/api/checkout/lot",
             method: "POST",
-            stage: priceDrift ? "direct_price_drift" : "direct_promo_drift",
+            stage: "direct_price_drift",
             extra: {
               lotId: lot.id,
               paymentIntentId: data.paymentIntentId,
-              page: { subtotal: costData.subtotal, taxTotal: costData.taxTotal, serviceFee: costData.serviceFee, discountPercent: promoDiscountPercent },
-              paymentIntent: { subtotal: data.subtotal, taxTotal: data.taxTotal, serviceFee: data.serviceFee, discountPercent: serverDiscountPercent },
+              page: { subtotal: costData.subtotal, taxTotal: costData.taxTotal, serviceFee: costData.serviceFee },
+              paymentIntent: { subtotal: data.subtotal, taxTotal: data.taxTotal, serviceFee: data.serviceFee },
             },
           });
-          if (priceDrift) {
-            // The page's prices are from load and never refresh: only a reload fixes it.
-            setDirectPriceStale(true);
-            throw new Error(DIRECT_PRICE_STALE_MESSAGE);
-          }
-          // Only the promo stopped applying (expired / used up since Apply). Drop
-          // it so the summary shows the real total; the next Continue creates a
-          // PaymentIntent that matches it.
-          handleRemovePromo();
-          throw new Error("Your promo code could no longer be applied, so your total has been updated. Please review it and continue — you have not been charged.");
+          // The page's prices are from load and never refresh: only a reload fixes it.
+          setDirectPriceStale(true);
+          throw new Error(DIRECT_PRICE_STALE_MESSAGE);
         }
-        setDirectTerms(terms);
-        setVehicleChoice((prev) => refreshVehicleChoice(prev, terms));
+      } else if (costData?.fxRateId) {
+        // A converted (Canadian-dollar) lot: the same rule as a direct lot.
+        // The Pay button shows this page's figures; if the PaymentIntent was
+        // priced differently (the lot's price moved since the page loaded),
+        // stop before the card is confirmed. Every part AND the total: a
+        // changed long-stay discount moves only the total.
+        if (pricedDifferently(costData, data, CONVERTED_DRIFT_FIELDS)) {
+          captureAPIError(new Error("Converted-lot PaymentIntent priced differently from the checkout page"), {
+            endpoint: "/api/checkout/lot",
+            method: "POST",
+            stage: "fx_price_drift",
+            extra: { lotId: lot.id, paymentIntentId: data.paymentIntentId, fxRateId: costData.fxRateId },
+          });
+          setDirectPriceStale(true);
+          throw new Error(DIRECT_PRICE_STALE_MESSAGE);
+        }
+      }
+
+      // The promo the PaymentIntent was created with (both paths). The server
+      // priced it, so its figure is the one shown. A code it refused is
+      // dropped and the customer stays here: the summary updates and the next
+      // Continue creates a PaymentIntent without it. This one is never
+      // confirmed, so nothing is charged. Not a payment error, so not
+      // submitError.
+      let appliedPromoCents: number | null = null;
+      if (sentPromo) {
+        const decision = decideCheckoutPromo(sentPromo, sentPromoPageCents, data.promo);
+        if (decision.report) {
+          captureAPIError(new Error(decision.report.message), {
+            endpoint: "/api/checkout/lot",
+            method: "POST",
+            stage: decision.action === "keep" ? "promo_amount_differs" : decision.report.level === "warning" ? "promo_cart_refused" : "promo_verdict_unusable",
+            ...(decision.report.level === "warning" && { level: "warning" as const }),
+            extra: { lotId: lot.id, paymentIntentId: data.paymentIntentId, pageCart },
+          });
+        }
+        if (decision.action === "drop") {
+          setAppliedPromo(null);
+          setServerPromoCents(null);
+          setPromoNotice(decision.notice);
+          return;
+        }
+        appliedPromoCents = decision.appliedCents;
+      }
+      setServerPromoCents(appliedPromoCents);
+      if (terms) {
+        const stampedTerms = terms;
+        setDirectTerms(stampedTerms);
+        setVehicleChoice((prev) => refreshVehicleChoice(prev, stampedTerms));
       }
       setClientSecret(data.clientSecret);
       setPaymentIntentId(data.paymentIntentId);
@@ -577,12 +683,14 @@ export function CheckoutForm({
       }
       // No pre-selection: an undecided customer stays undecided (Pay Now is
       // gated on a pick), and the PI above is parking-only until they choose.
+      // A converted lot offers no protection plan (the selector is hidden and
+      // the server refuses one), so its answer is "none".
+      if (protectionHidden) setProtectionPlanChoice("none");
       setCurrentStep("payment");
       // Report the SERVER-verified total (it includes any premium a returning
       // customer already chose).
       const trackedTotal =
         typeof data.verifiedTotal === "number" ? data.verifiedTotal : priceBreakdown.total;
-      trackBeginCheckout({ lotId: lot.id, lotName: lot.name, total: trackedTotal });
       trackAddPaymentInfo({ lotId: lot.id, lotName: lot.name, total: trackedTotal });
     } catch (error) {
       console.error("PaymentIntent creation error:", error);
@@ -623,6 +731,9 @@ export function CheckoutForm({
     // A fresh PaymentIntent means a fresh Element that reads the amount on
     // mount; no catch-up sync is owed on re-entry.
     setPriceVersion(0);
+    // The promo stays applied; the next PaymentIntent's POST prices it again.
+    setServerPromoCents(null);
+    setPromoNotice(null);
     // The choice is deliberately KEPT: re-entering the payment step creates a
     // fresh PI from it, so the customer doesn't have to choose again. Stale-
     // toggle protection is the sequence-ID bump above, not a reset.
@@ -774,19 +885,23 @@ export function CheckoutForm({
     setProtectionPlanUpdating(false);
   };
 
-  // Promo code handlers — validates server-side. Returns a discriminated
-  // result so the PromoCode widget can show distinct messages for "invalid
-  // code" vs "couldn't reach server" — the latter is misleading if shown as
+  // Promo code handlers. Apply asks /api/promo/validate for the code's RULE,
+  // then applies it to the page's prices with the same function the server
+  // charges from (promoDiscountCents), so a refusal ("needs $25 of parking",
+  // "not for pay-at-the-lot") shows at Apply, not at Pay. Returns a
+  // discriminated result so the widget can tell "this code gives no discount"
+  // from "couldn't reach the server" — the latter is misleading if shown as
   // "invalid promo code".
-  const handleApplyPromo = async (
-    code: string
-  ): Promise<{ ok: true } | { ok: false; reason: "invalid" | "network" }> => {
+  const handleApplyPromo = async (code: string): Promise<ApplyPromoResult> => {
+    // Overtaken by Remove or Continue → the answer is ignored.
+    const isCurrent = promoGate.begin();
     try {
       const response = await fetch("/api/promo/validate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),
       });
+      if (!isCurrent()) return { ok: false, reason: "superseded" };
       if (!response.ok) {
         // 4xx — server rejected the code (validation, rate limit, auth).
         // Customer should see "invalid", not "retry".
@@ -805,25 +920,46 @@ export function CheckoutForm({
         return { ok: false, reason: "invalid" };
       }
       const data = await response.json();
-      if (data.valid) {
-        setPromoCode(code);
-        setPromoDiscountPercent(data.discountPercent);
-        return { ok: true };
+      if (!isCurrent()) return { ok: false, reason: "superseded" };
+      if (!data.valid) {
+        return { ok: false, reason: "invalid", message: typeof data.error === "string" ? data.error : undefined };
       }
-      return { ok: false, reason: "invalid" };
+      const rule = ruleFromValidateResponse(data);
+      if (!rule) {
+        captureAPIError(new Error("/api/promo/validate returned a valid code with an unreadable rule"), {
+          endpoint: "/api/promo/validate",
+          method: "POST",
+          stage: "rule_unreadable",
+          extra: { code },
+        });
+        return { ok: false, reason: "network", message: "We couldn't check that code right now. Please try again in a moment." };
+      }
+      if (!pageCart) {
+        return { ok: false, reason: "invalid", message: "We couldn't price this booking to check your code. Please reload the page and try again." };
+      }
+      const discount = promoDiscountCents(rule, pageCart);
+      if ("refused" in discount) {
+        return { ok: false, reason: "invalid", message: promoRefusalMessage(discount.refused, rule, converted) };
+      }
+      setAppliedPromo(rule);
+      setServerPromoCents(null);
+      setPromoNotice(null);
+      return { ok: true };
     } catch (err) {
       // True fetch rejection — network failure, offline, CORS, abort.
       captureAPIError(err instanceof Error ? err : new Error(String(err)), {
         endpoint: "/api/promo/validate",
         method: "POST",
       });
-      return { ok: false, reason: "network" };
+      return { ok: false, reason: isCurrent() ? "network" : "superseded" };
     }
   };
 
   const handleRemovePromo = () => {
-    setPromoCode(null);
-    setPromoDiscountPercent(0);
+    promoGate.invalidate();
+    setAppliedPromo(null);
+    setServerPromoCents(null);
+    setPromoNotice(null);
   };
 
   /**
@@ -848,15 +984,16 @@ export function CheckoutForm({
   };
 
   /**
-   * Go to the confirmation page for a finished booking. The guest's email is
-   * handed over in sessionStorage, not the URL — GA4, Clarity and Sentry
-   * record page URLs (see lib/confirmation/guest-email.ts). Only when storage
-   * is unavailable does it ride in ?email=, and then by a FULL page load so
-   * the layout's guards run before anything records the URL.
+   * Go to the confirmation page for a finished booking. The signed booking key
+   * (when the route sent one) and the guest's email are handed over in
+   * sessionStorage, not the URL — GA4, Clarity and Sentry record page URLs
+   * (see lib/confirmation/guest-email.ts). Only when storage is unavailable do
+   * they ride in the URL, and then by a FULL page load so the layout's guards
+   * run before anything records it.
    */
-  const goToConfirmation = (reservationNumber: string) => {
+  const goToConfirmation = (reservationNumber: string, bookingKey?: string) => {
     const path = `/confirmation/${reservationNumber}?lot=${lot.id}&checkin=${checkIn}&checkout=${checkOut}&checkinTime=${encodeURIComponent(checkInTime)}&checkoutTime=${encodeURIComponent(checkOutTime)}&serviceFee=${priceBreakdown.serviceFee}`;
-    const { url, fullLoad } = confirmationHandOff(path, reservationNumber, customerDetails.email);
+    const { url, fullLoad } = confirmationHandOff(path, reservationNumber, customerDetails.email, bookingKey);
     if (fullLoad) window.location.assign(url);
     else router.push(url);
   };
@@ -1093,7 +1230,8 @@ export function CheckoutForm({
     try {
       const response = await fetch("/api/reservations", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        // With the client secret, so the answer can carry the booking key.
+        headers: reservationRequestHeaders(clientSecret),
         body: JSON.stringify(
           isDirect
             ? buildDirectBookingBody(stripePaymentIntentId, requireProtectionChoice(stripePaymentIntentId))
@@ -1120,7 +1258,7 @@ export function CheckoutForm({
         markPurchaseToTrack(action.reservationNumber);
 
         // Redirect to confirmation page
-        goToConfirmation(action.reservationNumber);
+        goToConfirmation(action.reservationNumber, action.bookingKey);
         return;
       }
       case "handoff":
@@ -1302,6 +1440,11 @@ export function CheckoutForm({
                 }}
                 isLoading={isCreatingPaymentIntent}
               />
+              {promoNotice && (
+                <div role="status" className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                  <p className="text-amber-800 text-sm">{promoNotice}</p>
+                </div>
+              )}
               {submitError && (
                 <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
                   <p className="text-red-700 text-sm">{submitError}</p>
@@ -1342,7 +1485,7 @@ export function CheckoutForm({
                     disabled={isSubmitting}
                     className="flex-1 bg-brand-orange text-white font-bold py-3.5 rounded-lg hover:bg-orange-600 transition-all shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
                   >
-                    {isSubmitting ? "Creating Reservation..." : `Complete Booking (Dev) - $${priceBreakdown.total.toFixed(2)}`}
+                    {isSubmitting ? "Creating Reservation..." : `Complete Booking (Dev) - ${money(priceBreakdown.total, converted)}`}
                   </button>
                 </div>
               </div>
@@ -1363,6 +1506,8 @@ export function CheckoutForm({
                   submitError={submitError}
                   dueAtLocation={lot.dueAtLocation}
                   protectionPlanChoice={protectionPlanChoice}
+                  protectionHidden={protectionHidden}
+                  usdLabel={converted}
                   onProtectionPlanChange={handleProtectionPlanChange}
                   protectionPlanUpdating={protectionPlanUpdating}
                   protectionChoiceError={protectionChoiceError}
@@ -1398,18 +1543,20 @@ export function CheckoutForm({
       <div className="lg:col-span-1">
         <OrderSummary
           lot={lot}
+          usdLabel={converted}
           checkIn={checkIn}
           checkOut={checkOut}
           checkInTime={checkInTime}
           checkOutTime={checkOutTime}
           priceBreakdown={priceBreakdown}
           promoCode={promoCode}
+          promoPercent={promoRule?.percent ?? null}
           onApplyPromo={handleApplyPromo}
           onRemovePromo={handleRemovePromo}
-          // Lock promo once the PaymentIntent exists. Promos applied on the
-          // payment step would update the displayed total but NOT the
-          // already-frozen PI amount, so Stripe would charge the wrong total.
-          promoLocked={clientSecret !== null}
+          // Lock promo while the PaymentIntent is being created and once it
+          // exists. A promo applied then would update the displayed total but
+          // NOT the PI amount, so Stripe would charge the wrong total.
+          promoLocked={clientSecret !== null ? "payment" : isCreatingPaymentIntent ? "creating" : null}
           vehicleEstimate={vehicleEstimate}
           showFreeCancellation={showFreeCancellation}
           shortNoticeCancelText={shortNoticeCancelText}

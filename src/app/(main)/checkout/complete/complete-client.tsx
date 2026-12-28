@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { markPurchaseToTrack } from "@/lib/analytics/purchase-once";
 import { confirmationHandOff } from "@/lib/confirmation/guest-email";
+import { bookingKeyFromAnswer } from "@/lib/checkout/post-auth-outcome";
 import { captureBookingError, capturePaymentError } from "@/lib/sentry";
 import {
   clearRecoveryMarker,
@@ -25,6 +26,8 @@ interface MoneyOnCard {
   amountCents: number;
   currency: string;
   charge: "hold" | "captured";
+  /** A Canadian-dollar lot's payment, charged in US dollars: the amount reads "US$". */
+  usdLabel: boolean;
 }
 
 type ViewState =
@@ -48,16 +51,18 @@ function moneyFromAnswer(data: Record<string, unknown>): MoneyOnCard | null {
     typeof currency === "string" &&
     (charge === "hold" || charge === "captured")
   ) {
-    return { amountCents, currency, charge };
+    return { amountCents, currency, charge, usdLabel: data.usdLabel === true };
   }
   return null;
 }
 
 function formatMoney(money: MoneyOnCard): string {
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency: money.currency.toUpperCase() }).format(
+    const text = new Intl.NumberFormat("en-US", { style: "currency", currency: money.currency.toUpperCase() }).format(
       money.amountCents / 100
     );
+    // en-US writes US dollars as a bare "$".
+    return money.usdLabel && text.startsWith("$") ? `US${text}` : text;
   } catch {
     return `${(money.amountCents / 100).toFixed(2)} ${money.currency.toUpperCase()}`;
   }
@@ -152,9 +157,10 @@ export default function CheckoutCompleteClient() {
               // Storage blocked → the URL carries it and the page is a FULL
               // load (replace, so Back never returns to this finishing page).
               const guestEmail = typeof data.guestEmail === "string" ? data.guestEmail : "";
+              const bookingKey = bookingKeyFromAnswer(data);
               const { url, fullLoad } =
                 typeof data.reservationNumber === "string"
-                  ? confirmationHandOff(data.confirmationUrl, data.reservationNumber, guestEmail)
+                  ? confirmationHandOff(data.confirmationUrl, data.reservationNumber, guestEmail, bookingKey)
                   : { url: data.confirmationUrl, fullLoad: false };
               if (fullLoad) window.location.replace(url);
               else router.replace(url);

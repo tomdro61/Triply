@@ -25,7 +25,7 @@ and **Vin** (blog engine + CMS content).
 | Project | Triply — airport parking aggregator |
 | Domain | triplypro.com · staging: staging.triplypro.com |
 | What it does | Aggregates third-party parking lots; earns commission on bookings |
-| MVP scope | New York (JFK + LGA), Reservations Lab inventory |
+| Scope | 85 airports; Reservations Lab inventory plus direct lots |
 | Stack | Next.js 16 (App Router), TypeScript **strict**, Supabase, Stripe, Payload CMS |
 
 ## The two repos
@@ -69,9 +69,46 @@ investigation.)
 7. **Merge the PR** → Vercel deploys to production.
 8. **Delete the branch** (`git branch -d feat/<name>` + `git push origin --delete feat/<name>`).
 
-> **Not set up yet:** CI (tests/typecheck on every PR) + `main` branch
-> protection. Until those exist, the local `build` + `test` + review in steps
-> 2–4 **are** the gate — don't skip them.
+### CI is the merge gate (since November 2026)
+
+Every PR runs `.github/workflows/ci.yml`. `main` is protected: a PR can merge only when
+the required checks are green and the branch includes the latest `main`. This applies to
+everyone, admins included.
+
+| Check | What it runs |
+|---|---|
+| `app (typecheck, test, build)` | `npm run typecheck`, `npm test`, `npm run build` |
+| `blog-engine (typecheck, test)` | in `scripts/blog-engine/`: `tsc --noEmit`, `tsx --test src/*.test.ts` |
+| `lint` | `npm run lint`, which fails on any new ESLint error. The errors that already existed are listed in `eslint-suppressions.json`; on a PR a second step fails if a file's count there goes up. Fixed an old one? Run `npx eslint --prune-suppressions` and commit the file. Renamed a file that has entries? Rename its key in that file. Never run `--suppress-all` or `--suppress-rule`: they record new errors as known. A change to `eslint.config.mjs`, or a new `eslint-disable` comment, also gets past this check, so say so in the PR. |
+
+**`checkout-smoke` (advisory, not required yet).** On every same-repo PR a browser opens checkout on
+that PR's own preview with a ResLab test lot, fills both steps, reaches the payment form and checks
+that the pay button, the server and Stripe agree on the amount. It **stops before Pay**: no card, no
+booking, no database row (a preview writes to the production database).
+- A red is labelled **APP** (ours: fix it), **UPSTREAM** (staging ResLab or Stripe, or the test lot
+  sold out: re-run later) or **CONFIG** (the job could not test): in the job summary, or, when the
+  run stopped before the tests, in the failing step's error.
+- The test may only make the requests listed in `e2e/lib/guard.ts`. Never widen that list to get a
+  green. `pre-pay-no-writes.test.ts` runs `/api/checkout/lot` (GET and POST),
+  `/api/checkout/lot/update-pi` and `/api/attribution` on the paths the smoke test takes, and fails
+  on a database write, an email or a `fetch` there. If you add one, move it to the Pay step, or take
+  the route off the smoke test in the same PR. The job runs only after the `app` check passes.
+- A change under `e2e/` runs in CI with the preview credential before anyone reviews it. Read a
+  PR's `e2e/` and `.github/` diff before pushing to its branch or re-running its checks.
+- It reaches protected previews with a GitHub OIDC token (a Vercel "Trusted Sources" rule for this
+  repo, Preview only). No secret is stored. Never upload a Playwright trace, HAR or HTML report from
+  it: this repo is public and those files record the token.
+- It does not replace `/verify-flow checkout`: payment, the reservation, the confirmation page and
+  emails are still walked by hand.
+
+- **Run the same checks locally before pushing**; CI is the backstop, not the first try.
+- **A red check:** open it on the PR, read the failing step, fix on the branch, push again.
+- **"Branch is out of date":** `git merge origin/main` into your branch and push. The checks re-run.
+- **A check stuck on "Expected":** push an empty commit (`git commit --allow-empty -m "ci: re-run"`).
+- **Red `main` = stop the line.** Fix or roll back before merging anything else.
+- **Production rollback is Vercel Instant Rollback** (promote the previous deployment), then a revert PR. Never a direct push to `main`.
+- **The job names are load-bearing:** branch protection names them. To rename or remove one, change protection first.
+- **CI needs no secrets.** The build uses dummy keys and `.invalid` hosts; `checkout-smoke` uses a short-lived OIDC token, not a stored key. Never add a real key to the workflow.
 
 ---
 
@@ -117,7 +154,7 @@ live in two different places and are governed differently:
 
 Before opening a PR:
 
-- `npm run build` + `npm test` (app) — must pass.
+- `npm run typecheck` + `npm test` + `npm run build` + `npm run lint` (app) — must pass. CI runs the same four.
 - **Check the diff against [`docs/review-lessons.md`](docs/review-lessons.md)** and list the lessons
   you checked in the PR body. Every lesson there is a mistake our reviews keep finding; most PRs
   needed 2–8 review rounds for them.
@@ -127,36 +164,54 @@ Before opening a PR:
 - When a review of your PR finds something, add one line to the **Log** in
   `docs/review-lessons.md` (the reviewer adds it when they fix it on your branch).
 
-### Codex (OpenAI) is part of review — since October 12, 2026
+### When each check is required
 
-`/scoped-review` also runs an **adversarial review from OpenAI's Codex** — a
-second model, not primed by Claude's reasoning — on merge sweeps and on any
-diff touching money, checkout, reservations, webhooks, auth, migrations, or
-what an AI is told to say (rules in Step 4.5 of the skill). Codex findings are
-**verified against the code like any other reviewer's** — never applied blind.
+| When | Run | Applies to |
+|---|---|---|
+| **Before writing code** | `/sketch-flow` | A new async handler in `src/components/checkout/**`, `src/lib/checkout/**`, `src/app/api/{checkout,reservations,webhooks}/**`, or any UI handler that calls Stripe / ResLab / Park Guard / Resend / Supabase. A new `useState` in **any** file with a multi-step state machine. Any async work tied to PaymentIntent state, **anywhere**. Removing ANY safety check (`disabled`, an early `return`, a lock, a validation gate, a try/catch on a money path). |
+| **Before a PR** | `/scoped-review` | Any change under `src/app/api/`, `src/lib/{reslab,stripe,resend,validation}/`, `src/lib/utils/time.ts`, `src/components/{checkout,confirmation,lot,search}/`, the checkout / confirmation / admin pages, `supabase/migrations/`, or the hooks (`.githooks/`, `.claude/hooks/`, `.claude/settings*.json`). Any change over ~50 lines or 3 files. Any new or changed Zod schema, server action or API route. Not for typos, docs or changes under ~10 lines. |
+| **Before calling it done** | `/verify-flow <flow>` | Any change to a customer-facing flow: checkout, payment, confirmation, the emailed links, lot and search pages, a UI state machine, or what the customer sees of money math. Always after fixing a customer-reported bug: walk the exact customer flow. |
+| **After merging to `main`** | `/post-deploy-check` | Every merge. |
 
-One-time setup per machine (each dev, in Claude Code):
+- **`/scoped-review` decides the size; this file doesn't repeat its rules.** The skill counts
+  the diff first and runs its full sweep when the change is over 200 lines or touches money,
+  checkout, reservations, webhooks, auth or a migration. If you think a lighter review is
+  enough, say so before running it.
+- **After review:**
+  - Fix every Critical before merge; triage High/Medium (with Tom).
+  - Re-run the silent-failure reviewer on the fixes (fixes introduce bugs).
+  - Add a Log line in `docs/review-lessons.md`.
+  - If you have the wrapper repo, add a `REVIEW-FINDINGS.md` entry for a Critical or High.
+- **Plans get reviewed too:** plan → review (two Opus agents) → build. Never plan → build.
+- A type-clean, test-green change can still be wrong in the browser. CI does not replace the walk.
 
-```
-/plugin marketplace add openai/codex-plugin-cc
-/plugin install codex@openai-codex
-/codex:setup              # offers to npm-install the Codex CLI
-! codex login             # sign in with your ChatGPT account
-```
+### Codex (OpenAI) is part of review
 
-- **Windows:** also put `[windows]` / `sandbox = "unelevated"` in
-  `~/.codex/config.toml`. Without it Codex can't run any command, reads
-  nothing, and returns "No material findings" — an empty review that looks
-  clean. Add `model_reasoning_effort = "high"` (top level) for reviews.
-- **Model:** reviews use **`gpt-6.1-sol`** at high effort (ChatGPT Plus) —
-  `model = "gpt-6.1-sol"` at the top of `~/.codex/config.toml`. Not `gpt-6-astra`:
-  it drained the Plus weekly allowance in a day (all models share it). List what your
-  account can use with `codex debug models`; confirm with
-  `codex exec "Reply OK" < /dev/null` (the header shows `model:`).
-- No plugin? `/scoped-review` still runs, and says plainly that Codex was skipped.
-- Leave the plugin's **review gate OFF** (it loops and drains usage limits).
-- Reviews spend the signed-in ChatGPT account's Codex allowance.
-- Codex reads `AGENTS.md` (repo root) for our review guidelines.
+`/scoped-review` also runs an adversarial review from OpenAI's Codex (a second model) on full
+sweeps and on any diff touching money, checkout, reservations, webhooks, auth, migrations, or
+what an AI is told to say (Step 4.5 of the skill). Verify every Codex finding against the code.
+A run that never read the code is a FAILED review, not a clean one. No plugin → the review says
+"Codex SKIPPED". **Machine setup: [`docs/codex-setup.md`](docs/codex-setup.md).**
+
+## Hooks (checks that run by themselves)
+
+Two hooks are committed to this repo. Both have unit tests that CI runs.
+
+| Hook | When it runs | What it does |
+|---|---|---|
+| **Pre-commit gate** (`.githooks/`) | Every `git commit` made by Claude Code. A commit you type yourself skips it. | Refuses a commit on `main` or `staging`. Runs what the staged files can break: typegen + typecheck + tests for app files, the engine's typecheck + tests for `scripts/blog-engine/`. A docs-only commit runs nothing. Then prints which review the staged paths call for. |
+| **Guard** (`.claude/hooks/guard.mjs`, registered in `.claude/settings.json`) | Before Claude runs a shell command or a Vercel deploy tool | Asks a person to approve, including in auto mode: skipping the gate (`git commit --no-verify`, a change to `core.hooksPath`, setting or clearing `CLAUDECODE` next to a git command); merging (`gh pr merge`, the API merge routes); changing what production serves (`vercel --prod` / `--target production` / `promote` / `rollback` / `alias` / `redeploy`, and the matching Vercel tools). |
+
+- **Install:** `npm install` sets `core.hooksPath` to `.githooks` and prints what it did. It won't replace a hooks path you already set. Check with `git config core.hooksPath`.
+- **A branch cut before the hooks has none** until `main` is merged in: git finds no `.githooks/` folder there and runs nothing, without a warning.
+- **A full app commit takes about a minute.** `.claude/settings.json` raises the Bash tool's default timeout to 5 minutes so the commit isn't killed half-way; a session started in a parent folder should pass a timeout of 300000 on commits.
+- **The gate tests the working tree, not the exact staged content.** Unrelated half-done work can fail a good commit. If the failure isn't caused by your commit, `git commit --no-verify` asks a person to approve skipping it. CI still tests the exact commit.
+- **`git merge`, `cherry-pick` and `revert` don't run the gate** (git doesn't call pre-commit for them). CI checks those commits.
+- **A checkout with no `node_modules` skips the checks** and says so. The branch rule still applies.
+- **The guard is a guardrail, not a lock.** A git alias or an edited hook file gets past it. Required CI checks and branch protection are the real gate.
+- **A session started in a parent folder** doesn't load this repo's `.claude/settings.json`; register the guard in that folder's settings too. The pre-commit gate needs nothing extra.
+- **Hook code runs from whatever branch is checked out.** Before checking out someone else's branch, read its diff for `.githooks/`, `.claude/hooks/` and `.claude/settings*.json` (`gh pr diff <n>`). Never check out a fork's branch that changes them.
+- The hooks can't check that a review was run. The rules in **Code review** still apply.
 
 ## Skills (in `.claude/skills/`)
 
@@ -166,7 +221,7 @@ Custom skills committed to this repo — invoke by name (`/<name>`). **Caveat:**
 |---|---|
 | `/scoped-review` | Multi-agent code review scoped to what changed, plus a Codex (OpenAI) second opinion on risky diffs. Before declaring a feature done / before a PR. |
 | `/sketch-flow` | Required state-machine sketch **before** writing any new async handler touching Stripe / ResLab / Supabase / Park Guard from a UI handler. |
-| `/verify-flow <flow>` | End-to-end verification of a customer flow (checkout, confirmation) via local dev + Playwright — after a customer-facing change. |
+| `/verify-flow <flow>` | End-to-end verification of a customer flow (emailed link, checkout, confirmation, admin) in a real browser on the PR's preview, never localhost — after a customer-facing change. |
 | `/post-deploy-check` | Verify a prod deploy actually landed (Vercel Ready, URL 200, Sentry quiet, migrations applied) — after merging to `main`. |
 | `/code-audit` | Senior-dev health audit of the whole repo or a folder: dead code, unused exports/deps, duplication, oversized files, type holes, slow patterns. Report only by default; `fix` ships the top batch as one small behaviour-preserving PR. Monthly, or when a folder feels messy. |
 | `/end-session` | Session-wrap ritual: update docs/notes + post a team digest to Discord. |
@@ -180,6 +235,11 @@ Custom skills committed to this repo — invoke by name (`/<name>`). **Caveat:**
 - **No `any`; no casts through `unknown`.** TypeScript strict. Zod schemas at API boundaries.
 - **Don't remove a safety check** (a `disabled` prop, an early `if (!x) return`, a validation gate, a try/catch around a money path) without understanding what it protected.
 - **Booking times are literal airport-local strings** — never apply `toISOString()` / `new Date()` math / timezone conversion to them. (Checkout/payment code — mostly Tom's area, but know the rule.)
+- **Wall-clock times are stored in `TIMESTAMP`, never `TIMESTAMPTZ`.** A date-only `"YYYY-MM-DD"` parses as UTC midnight: use `parseDateSafe()`.
+- **The one allowed default:** a pricing-only fallback (search "from $X" at the default 10 AM–2 PM window) is on purpose; don't "fix" it. It must carry an inline comment saying why it never reaches a booking. Time props on booking emails and components are required parameters: no `?`, no default value.
+- **Forward auth params end to end.** If a link carries something the API needs, the page's fetch must send it. Trace link → page → fetch → API → render.
+- **Gate the UI on the fetch status before other state**, or stale cached data renders a happy page on a failed request. Unexpected errors go to Sentry (`captureBookingError`, `captureAPIError`, `capturePaymentError`).
+- **Commits:** conventional prefixes (`feat:`, `fix:`, `chore:`, `docs:`, `ci:`), one concern per commit, and the message must match what the commit contains.
 
 ---
 
@@ -187,6 +247,7 @@ Custom skills committed to this repo — invoke by name (`/<name>`). **Caveat:**
 
 - **Never commit secrets.** `.env` files are — and must stay — gitignored. The blog engine's `scripts/blog-engine/.env` holds **real API keys** (Anthropic, Payload). `.env.example` is the only env file that's committed.
 - If you add a new config file that holds a key, add it to `.gitignore` **before** the first commit, and double-check `git status` doesn't show it.
+- **A security fix in a public repo:** apply the database half before the branch is pushed, and ship privacy guards before the secret they protect.
 
 ---
 
@@ -195,7 +256,8 @@ Custom skills committed to this repo — invoke by name (`/<name>`). **Caveat:**
 ```bash
 # Main app (triply/)
 npm run dev              # dev server on :3000
-npm run build            # production build (Vercel typechecks the whole project)
+npm run build            # production build (it does NOT type-check test files)
+npm run typecheck        # tsc over everything, test files included
 npm test                 # Vitest unit tests
 
 # CMS (triply-cms/)
@@ -211,4 +273,4 @@ npm run publish          # promote draft/review posts to published
 
 *Shared team CLAUDE.md — committed to the `triply` repo so every contributor's
 Claude Code reads the same rules. Personal/ops notes stay in each dev's own
-environment, not here. Last updated: November 6, 2026 — `docs/review-lessons.md`: check every PR against it (Code review). October 12, 2026 — Codex reviews moved to `gpt-6.1-sol` (Astra drained the Plus allowance).*
+environment, not here. Last updated: November 11, 2026 — "When each check is required" table (moved from the wrapper file); `/scoped-review` owns review sizing; Codex machine setup moved to `docs/codex-setup.md`; CI is the merge gate (`.github/workflows/ci.yml`, `npm run typecheck`); rollback = Vercel Instant Rollback. November 6, 2026 — `docs/review-lessons.md`: check every PR against it (Code review). October 12, 2026 — Codex reviews moved to `gpt-6.1-sol` (Astra drained the Plus allowance).*

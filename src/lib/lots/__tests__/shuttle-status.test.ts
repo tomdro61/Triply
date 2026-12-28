@@ -1,7 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
   amenitiesBesideShuttle,
-  mostLotsRunShuttle,
   formatMinutes,
   outsideShuttleHours,
   shuttleHoursText,
@@ -185,20 +184,13 @@ describe("shuttleStatus — review pass 2 regressions", () => {
     // 24/7 that isn't about the shuttle, or is negated
     "Lot open 24 hours. Shuttle every 30 minutes from 6 AM.",
     "Shuttle does not run 24/7.",
+    // 24/7 with a stated exception
+    "Shuttle runs 24/7. No shuttle on Sundays.",
+    "24/7 shuttle except holidays",
   ])("%s → unknown", (s) => {
     expect(shuttleStatus(s).kind).toBe("unknown");
   });
 
-  it("mostLotsRunShuttle: more than half must really run one", () => {
-    const run = { shuttleInfo: { summary: "24/7 every 15 minutes" } };
-    const none = { shuttleInfo: { summary: "No shuttle" } };
-    const unread = { shuttleInfo: { summary: "Shuttle to the terminal (about 10 min)" } };
-    expect(mostLotsRunShuttle([none])).toBe(false); // SAV, BUR
-    expect(mostLotsRunShuttle([run, none])).toBe(false); // FAT, OKC: half is not most
-    expect(mostLotsRunShuttle([run, run, unread])).toBe(true);
-    expect(mostLotsRunShuttle([run, unread, unread])).toBe(false);
-    expect(mostLotsRunShuttle([])).toBe(false);
-  });
 });
 
 describe("shuttleStatus — unknown (say nothing)", () => {
@@ -311,5 +303,20 @@ describe("amenitiesBesideShuttle", () => {
   it("keeps it when the summary can't be read (no chip shows)", () => {
     expect(amenitiesBesideShuttle(amenities, "Shuttle to the terminal (about 10 min)")).toEqual(amenities);
     expect(amenitiesBesideShuttle(amenities, undefined)).toEqual(amenities);
+  });
+});
+
+describe("a negative about something else is not a missing shuttle", () => {
+  it.each([
+    "Airport shuttle provided. Wheelchair lift not available.",
+    "Shuttle on request. Covered parking not available",
+    "Shuttle to terminal; car wash temporarily unavailable",
+  ])("%s", (summary) => {
+    expect(["none", "suspended"]).not.toContain(shuttleStatus(summary).kind);
+  });
+
+  it("24/7 with closed days is not all day", () => {
+    expect(shuttleStatus("Shuttle runs 24/7, closed Sundays").kind).toBe("unknown");
+    expect(shuttleStatus("Shuttle runs 24/7. No service on Sundays.").kind).toBe("unknown");
   });
 });

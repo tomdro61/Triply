@@ -2,8 +2,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { Airport } from "@/config/airports";
 import { UnifiedLot } from "@/types/lot";
-import { MapPin, ArrowRight, Star } from "lucide-react";
-import { ShuttleChip } from "@/components/shared/shuttle-chip";
+import { MapPin, Bus, ArrowRight, Star } from "lucide-react";
+import { currencySign, isUsdLabelled } from "@/lib/fx/usd-label";
+import { lotRunsShuttle } from "@/lib/airport-page/shuttle";
 
 interface LotGridProps {
   airport: Airport;
@@ -56,8 +57,12 @@ function LotCard({ lot, airportSlug }: { lot: UnifiedLot; airportSlug: string })
               {distance.toFixed(1)} mi
             </span>
           )}
-          {/* Read from the shuttle summary: a lot with no shuttle says so. */}
-          <ShuttleChip shuttleInfo={lot.shuttleInfo} className="flex items-center gap-1" />
+          {lotRunsShuttle(lot) && (
+            <span className="flex items-center gap-1">
+              <Bus className="w-3 h-3" />
+              Shuttle
+            </span>
+          )}
         </div>
 
         {topAmenities.length > 0 && (
@@ -77,7 +82,7 @@ function LotCard({ lot, airportSlug }: { lot: UnifiedLot; airportSlug: string })
           <div className="mt-3 flex items-center justify-between">
             <div>
               <span className="text-lg font-bold text-brand-orange">
-                ${price.toFixed(2)}
+                {currencySign(isUsdLabelled(lot))}{price.toFixed(2)}
               </span>
               <span className="text-xs text-gray-400">/day</span>
             </div>

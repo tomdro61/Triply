@@ -10,6 +10,10 @@ type BookingErrorContext = {
   inventorySource?: "reslab" | "direct";
   /** Group events by this instead of the stack trace (one Sentry issue per key). */
   fingerprint?: string[];
+  /** Below `error` for something worth seeing that is not a fault (e.g. the
+   *  lot's price dropped after checkout; the customer pays what they
+   *  authorized). Omitted = Sentry's default. */
+  level?: "warning" | "info";
 };
 
 export function captureBookingError(
@@ -32,6 +36,7 @@ export function captureBookingError(
       });
     }
     if (context.userId) scope.setUser({ id: context.userId });
+    if (context.level) scope.setLevel(context.level);
     Sentry.captureException(error);
   });
 }
@@ -47,9 +52,19 @@ export function capturePaymentError(
     fingerprint?: string[];
     /** Tag `inventory_source` (direct lots, 4b plan §9.3). */
     inventorySource?: "reslab" | "direct";
+    /** Send only what this call sets (onlyOwnData): no incoming request body,
+     *  breadcrumbs or user. For a report that can fire from the Stripe webhook
+     *  (the event's metadata holds the customer's email) or a booking POST
+     *  (the body is the customer's details). The amount moves to `detail`. */
+    ownDataOnly?: boolean;
   }
 ) {
   Sentry.withScope((scope) => {
+    if (context.ownDataOnly) {
+      scope.addEventProcessor((event) =>
+        onlyOwnData(event, context.amount !== undefined ? { "payment.amount": context.amount } : undefined)
+      );
+    }
     scope.setTag("payment.error", "true");
     if (context.inventorySource) scope.setTag("inventory_source", context.inventorySource);
     if (context.fingerprint) scope.setFingerprint(context.fingerprint);
@@ -87,9 +102,12 @@ export function captureAPIError(
     /** Opt-in severity for an expected degradation (e.g. a time budget ran
      *  out). Omitted = Sentry's default for an exception, as before. */
     level?: "warning" | "info";
+    /** Group events by this instead of the stack trace (one Sentry issue per key). */
+    fingerprint?: string[];
   }
 ) {
   Sentry.withScope((scope) => {
+    if (context.fingerprint) scope.setFingerprint(context.fingerprint);
     scope.setTag("api.endpoint", context.endpoint);
     scope.setTag("api.method", context.method);
     if (context.statusCode) {
@@ -136,45 +154,6 @@ export function captureParkGuardError(
     }
     scope.setLevel("error");
     Sentry.captureException(error);
-  });
-}
-
-/**
- * /api/contact dropped a submission because its honeypot field was filled.
- * Info level, one fingerprint: the point is that a drop is never SILENT — a
- * real lead caught by a password manager's identity fill can be found, and
- * the false-positive rate can be read off the event count. No message body,
- * no full address: subject, the address's domain and the IP key only.
- */
-// Throttled per instance: a bot hammering the honeypot must not mint one
-// Sentry event per request (the TRIPLY-13 flood class). One event per
-// HONEYPOT_CAPTURE_INTERVAL_MS, carrying how many drops it stands for.
-const HONEYPOT_CAPTURE_INTERVAL_MS = 10 * 60 * 1000;
-let lastHoneypotCaptureAt = 0;
-let honeypotSuppressed = 0;
-/** Tests only. */
-export function __resetHoneypotCaptureForTests(): void {
-  lastHoneypotCaptureAt = 0;
-  honeypotSuppressed = 0;
-}
-export function captureContactHoneypotDrop(context: { subject: string; emailDomain: string; ipKey: string }) {
-  const now = Date.now();
-  if (now - lastHoneypotCaptureAt < HONEYPOT_CAPTURE_INTERVAL_MS) {
-    honeypotSuppressed++;
-    return;
-  }
-  lastHoneypotCaptureAt = now;
-  const suppressedSinceLastCapture = honeypotSuppressed;
-  honeypotSuppressed = 0;
-  const emailDomain = context.emailDomain.slice(0, 100); // caller text; keep the title bounded
-  Sentry.withScope((scope) => {
-    scope.setLevel("info");
-    scope.setTag("contact.honeypot", "true");
-    scope.setFingerprint(["contact", "honeypot-drop"]);
-    scope.setContext("contact", { ...context, emailDomain, suppressedSinceLastCapture });
-    Sentry.captureMessage(
-      `Contact form submission dropped by honeypot (${context.subject || "no subject"}, @${emailDomain || "?"}; +${suppressedSinceLastCapture} suppressed)`
-    );
   });
 }
 
@@ -270,6 +249,74 @@ export function captureRequiredFieldCheck(
     );
     if (context.detail) scope.setContext("detail", context.detail);
     Sentry.captureException(new Error(message));
+  });
+}
+
+/** Which comparison, and the outcomes each can report (payment-compare.ts). */
+export type PaymentCompareOutcome = {
+  request: "match" | "differs" | "row_differs" | "fee_differs" | "fee_unknown" | "payment_record_unusable";
+  unstaged: "no_staged_row";
+  price_check: "match" | "payment_fee_over" | "payment_fee_within" | "fee_unreadable" | "unverified";
+  reservation: "match" | "differs";
+};
+export type PaymentCompareSite = keyof PaymentCompareOutcome;
+
+/**
+ * Reduces an event to what the comparison itself put on it: its message,
+ * level, tags, fingerprint and `detail` (plus the trace ids). Everything the
+ * SDK adds from its surroundings goes: the incoming request, breadcrumbs
+ * (console output and outgoing URLs from earlier in the same invocation),
+ * the user, `extra` and every other context.
+ */
+export function onlyOwnData<T extends { request?: unknown; breadcrumbs?: unknown; user?: unknown; extra?: unknown; contexts?: Record<string, unknown> }>(
+  event: T,
+  /** The caller's own detail: a `detail` context inherited from the surroundings is never kept. */
+  detail?: Record<string, unknown>
+): T {
+  delete event.request;
+  delete event.breadcrumbs;
+  delete event.user;
+  delete event.extra;
+  const trace = event.contexts?.trace;
+  event.contexts = { ...(detail !== undefined && { detail }), ...(trace !== undefined && { trace }) };
+  return event;
+}
+
+/**
+ * A report-only comparison at fulfilment (src/lib/booking/payment-compare.ts).
+ * Never a payment error: nothing was decided, nothing failed. `info` for a
+ * match, `warning` for every other outcome; one issue per site and outcome,
+ * so a level never changes inside an issue.
+ *
+ * The event is cut down to its own data (onlyOwnData). These fire on every
+ * path into the booking engine: POST /api/reservations (the body is the
+ * customer's details), /api/reservations/complete, the Stripe webhook (the
+ * body is the event, whose metadata holds the customer's email) and the sweep
+ * cron (several bookings in one invocation, so breadcrumbs from one would
+ * ride on the next).
+ */
+export function capturePaymentCompare<S extends PaymentCompareSite>(
+  site: S,
+  outcome: PaymentCompareOutcome[S] | "crashed",
+  context: {
+    stripePaymentIntentId: string;
+    livemode: boolean;
+    tags?: Record<string, string>;
+    /** Field names, ids and cents. Never customer details. */
+    detail?: Record<string, string | number | boolean | null | readonly string[]>;
+  }
+) {
+  Sentry.withScope((scope) => {
+    scope.setLevel(outcome === "match" ? "info" : "warning");
+    scope.setTag("check", "payment_compare");
+    scope.setTag("check.site", site);
+    scope.setTag("check.outcome", outcome);
+    scope.setTag("payment.intentId", context.stripePaymentIntentId);
+    scope.setTag("payment.livemode", context.livemode ? "live" : "test");
+    for (const [key, value] of Object.entries(context.tags ?? {})) scope.setTag(key, value);
+    scope.setFingerprint(["payment-compare", site, outcome]);
+    scope.addEventProcessor((event) => onlyOwnData(event, context.detail));
+    Sentry.captureMessage(`payment compare: ${site} ${outcome}`);
   });
 }
 

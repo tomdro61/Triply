@@ -14,6 +14,7 @@ import {
   ReslabMinPriceResponse,
   stripHtml,
   getFeaturedPhoto,
+  isReslabSignInFailure,
 } from "@/lib/reslab/client";
 import { UnifiedLot, SortOption, type LotBadge } from "@/types/lot";
 import { calculateDistance } from "@/lib/utils/geo";
@@ -41,6 +42,17 @@ import {
 } from "@/lib/availability/log";
 import { logSearchEvent, type SearchEventSource } from "@/lib/search-events/log";
 import { deriveAvailability } from "@/lib/reslab/availability";
+import {
+  isLotPriceRefusal,
+  isSellableLocation,
+  lotCurrency,
+  lotFxFields,
+  minPriceInUsd,
+  pricingCurrencyFields,
+  unconvertiblePriceFingerprint,
+  type LotCurrency,
+} from "@/lib/reslab/currency";
+import { minimumStayDays, minimumStayRefusal } from "@/lib/reslab/refusal";
 import { DIRECT_BOOKING_OPEN, isDirectLotsEnabled } from "@/lib/direct/flag";
 import { fetchListableDirectLots, type DirectLot, type DirectLotsResult } from "@/lib/direct/store";
 import { directLotToUnified } from "@/lib/direct/adapter";
@@ -70,7 +82,16 @@ export { generateSlug };
 // out and the lot detail page 404s them. Remove the ID to restore the lot.
 //   416 — Parking 4 Airport (JFK): repeatedly refused Triply customers on
 //         arrival (2026-09-15). Ask ResLab to unlink it from our channel too.
-export const BLOCKED_RESLAB_LOCATION_IDS: ReadonlySet<number> = new Set([416]);
+//   242 — Toronto (YYZ), production ResLab id: its Canadian-dollar price lists
+//         tax outside the total (95.70 + 4.79 fees = 100.49, tax 12.44 not in
+//         the sum), so the converter refuses it (fx_parts_do_not_add_up). Left
+//         in the search it was never shown, but counted as a pricing failure
+//         on nearly every YYZ search: no CDN cache and a Sentry event each
+//         (2026-11-18). Remove the id once a tax-included lot can be converted
+//         or ResLab's figures for it add up.
+// (274, ARB Parking Philadelphia, was hidden Dec 3–10, 2026 while ResLab could
+// not create its reservations: #224, restored after ResLab confirmed it is back.)
+export const BLOCKED_RESLAB_LOCATION_IDS: ReadonlySet<number> = new Set([416, 242]);
 
 // ResLab's TEST locations (194–197, see TEST_RESLAB_LOCATION_IDS) are real,
 // bookable listings in the production channel: "TEST - Due at location with
@@ -94,25 +115,16 @@ export function isHiddenReslabLocation(locationId: number): boolean {
 }
 
 /**
- * Only lots priced in US dollars are sold. ResLab prices our Canadian lots
- * (YYZ, YUL, YYC, YOW) in CAD, and checkout charges in USD with no conversion,
- * so a C$100 stay was shown as "$100" and charged US$100 (5 bookings,
- * Oct 18 – Nov 2, 2026). Hidden like a blocked lot — out of search, lot page
- * and checkout not found — until checkout converts. A location with no
- * currency is USD, as transformLocation reads it.
- */
-export function isUsdPricedLocation(location: { currency?: { code?: string } | null }): boolean {
-  return (location.currency?.code || "USD").toUpperCase() === "USD";
-}
-
-/**
  * Transform ResLab location to UnifiedLot format
  */
 export function transformLocation(
   location: ReslabLocation,
   minPriceData: ReslabMinPriceResponse | null,
   airportLat: number,
-  airportLng: number
+  airportLng: number,
+  // Required: the caller converts `minPriceData` with this same value, so the
+  // figures and the currency they are labelled with cannot disagree.
+  currency: LotCurrency
 ): UnifiedLot {
   const lat = parseFloat(location.latitude);
   const lng = parseFloat(location.longitude);
@@ -140,14 +152,12 @@ export function transformLocation(
   // Shared with the lot detail page (get-lot.ts) so the two can't drift.
   const availability = deriveAvailability(minPriceData?.reservation);
 
-  // Get currency code
-  const currencyCode = location.currency?.code || "USD";
-
   return {
     id: `reslab-${location.id}`,
     source: "reslab",
     sourceId: String(location.id),
     reslabLocationId: location.id,
+    ...lotFxFields(currency),
 
     name: location.name,
     slug: generateSlug(location.name),
@@ -196,8 +206,7 @@ export function transformLocation(
           minPrice:
             (minPriceData.reservation.sub_total + minPriceData.reservation.fees_total) /
             (minPriceData.reservation.totals?.parking?.number_of_days || 1),
-          currency: currencyCode === "USD" ? "$" : currencyCode,
-          currencyCode,
+          ...pricingCurrencyFields(location, currency),
           parkingTypes: [],
           grandTotal: minPriceData.reservation.grand_total,
           subtotal: minPriceData.reservation.sub_total,
@@ -331,8 +340,10 @@ export interface SearchParkingParams {
   sort?: SortOption;
   /**
    * Which surface asked. Recorded with the sold-out signal so an airport-page
-   * render (a fixed +1d/+8d window, hit on every ISR revalidation) can be told
-   * apart from a real customer search. Defaults to "search". Also the
+   * render (a fixed +1d/+8d window, hit on every ISR revalidation, and by the
+   * blog price card, which calls the same loader and so is tagged
+   * "airport-page" too) can be told apart from a real customer search.
+   * Defaults to "search". Also the
    * search_events call-site tag unless `searchEventSource` overrides it.
    */
   source?: AvailabilitySource;
@@ -575,6 +586,80 @@ const AVAILABILITY_REPORT_INTERVAL_MS = 10 * 60 * 1000;
 // Per-airport throttle for the own-airport fallback log line (below).
 const lastOwnFallbackLogAt = new Map<string, number>();
 
+// A lot left out of a search because its price will not convert: one event
+// per lot and reason per warm instance every 5 minutes (it refuses the same
+// way on every search). Keys are lot ids from the channel list, so the map
+// stays small.
+const UNCONVERTIBLE_REPORT_EVERY_MS = 5 * 60_000;
+const lastUnconvertibleReportAt = new Map<string, number>();
+
+/**
+ * Reports each lot left out for its price, under the lot's own Sentry issue
+ * (shared with the lot page). Never throws: a reporting defect must not fail
+ * the search it describes.
+ */
+function reportRefusedLots(
+  lots: readonly { id: number; reason: string }[],
+  airportCode: string,
+  source: string
+): void {
+  try {
+    const now = Date.now();
+    for (const { id, reason } of lots) {
+      const key = `${id}:${reason}`;
+      const last = lastUnconvertibleReportAt.get(key);
+      if (last !== undefined && now - last < UNCONVERTIBLE_REPORT_EVERY_MS) continue;
+      lastUnconvertibleReportAt.set(key, now);
+      captureAPIError(new Error(`ResLab price for lot ${id} could not be converted (${reason})`), {
+        endpoint: "searchParking",
+        method: "GET",
+        stage: "price_unconvertible",
+        fingerprint: unconvertiblePriceFingerprint(id, reason),
+        extra: { airport: airportCode, source },
+      });
+    }
+  } catch (err) {
+    console.error("reportRefusedLots failed:", err);
+  }
+}
+
+// A lot left out because the stay is shorter than its minimum (ResLab's 400
+// "Minimum Booking Days is N"): the lot's own rule, nothing to fix, so INFO
+// level, below the one Sentry alert rule (high-priority issues). An airport
+// where every lot refuses still throws the 502, which the route reports as
+// an error. One event per lot and minimum per warm instance every 6 hours:
+// enough to see which lots do it and whether ResLab starts answering it
+// broadly, without one event per short search.
+const MINIMUM_STAY_REPORT_EVERY_MS = 6 * 60 * 60_000;
+const lastMinimumStayReportAt = new Map<string, number>();
+
+/** Never throws: a reporting defect must not fail the search it describes. */
+function reportMinimumStayLots(
+  lots: readonly { id: number; minimumDays: number }[],
+  airportCode: string,
+  source: string
+): void {
+  try {
+    const now = Date.now();
+    for (const { id, minimumDays } of lots) {
+      const key = `${id}:${minimumDays}`;
+      const last = lastMinimumStayReportAt.get(key);
+      if (last !== undefined && now - last < MINIMUM_STAY_REPORT_EVERY_MS) continue;
+      lastMinimumStayReportAt.set(key, now);
+      captureAPIError(new Error(`ResLab lot ${id} refuses stays under ${minimumDays} days`), {
+        endpoint: "searchParking",
+        method: "GET",
+        stage: "below_minimum_stay",
+        level: "info",
+        fingerprint: ["reslab-below-minimum-stay", String(id), String(minimumDays)],
+        extra: { airport: airportCode, source },
+      });
+    }
+  } catch (err) {
+    console.error("reportMinimumStayLots failed:", err);
+  }
+}
+
 /**
  * The own-airport filter fell back to the full radius list (src/lib/search/
  * airport-ownership.ts). Usually a sell-out night — not an error, so no Sentry
@@ -617,6 +702,8 @@ export function __resetLocationListCacheForTests(): void {
   lastBackoffReportAt = null;
   lastAvailabilityReportAt = null;
   lastOwnFallbackLogAt.clear();
+  lastUnconvertibleReportAt.clear();
+  lastMinimumStayReportAt.clear();
   lastAvailabilityDateSkipReportAt = null;
   lastSearchEventReportAt = null;
   buildPhaseSweeps = 0;
@@ -1204,10 +1291,53 @@ export async function getChannelLocationsNoSweep(): Promise<readonly ReslabLocat
   // maybeWarmFromSnapshot catches internally; the .catch is belt-and-braces,
   // as in getChannelLocationsCached — a throw here would fail a build.
   await maybeWarmFromSnapshot().catch(() => {});
+  return peekChannelLocations();
+}
+
+/**
+ * The complete, fresh-enough location list this instance ALREADY holds in
+ * memory, or null. Synchronous: no snapshot read, no ResLab call, no wait.
+ * For a hot path that must not get slower for want of the list (the live
+ * price quote of a US-dollar lot).
+ */
+export function peekChannelLocations(): readonly ReslabLocation[] | null {
   const mem = cachedLocationList;
   if (!mem || !mem.complete) return null;
   if (Date.now() - mem.builtAt > LOCATION_LIST_MAX_AGE_MS) return null;
   return mem.data;
+}
+
+/**
+ * Why one lot's price call failed, for the Sentry message: ResLab's HTTP status
+ * (`http_429` would be a rate limit), our own timeout, a dropped connection, or
+ * the error's name. `auth_` in front when it failed at the sign-in rather than
+ * at the price call. Never the response body.
+ */
+function pricingFailureReason(err: unknown): string {
+  const kind = pricingFailureKind(err);
+  return isReslabSignInFailure(err) ? `auth_${kind}` : kind;
+}
+
+function pricingFailureKind(err: unknown): string {
+  if (err instanceof ReslabError) return `http_${err.statusCode}`;
+  if (err instanceof Error && (err.name === "AbortError" || err.name === "TimeoutError")) {
+    return "timeout";
+  }
+  // fetch's own connection failures are a TypeError carrying a cause; any other
+  // TypeError is a bug or bad config and is named as such below.
+  if (err instanceof TypeError && (err.cause !== undefined || err.message === "fetch failed")) {
+    return "network";
+  }
+  if (err instanceof Error && /^[A-Za-z]{1,40}$/.test(err.name)) return `other_${err.name}`;
+  return "other";
+}
+
+/** "timeout ×3, http_502 ×1", most frequent first. */
+function formatPricingFailureReasons(reasons: ReadonlyMap<string, number>): string {
+  return [...reasons]
+    .sort((a, b) => b[1] - a[1])
+    .map(([reason, n]) => `${reason} ×${n}`)
+    .join(", ");
 }
 
 export async function searchParking(
@@ -1301,8 +1431,9 @@ export async function searchParking(
     /** The lots that will actually be returned, for the cheapest-price floor.
      *  Empty at the zero-location early return. */
     available: readonly UnifiedLot[];
-    /** How many of `priced` failed to price at all. */
-    pricingErrors: number;
+    /** How many of `priced` have no price at all: a failed call, a stay below
+     *  the lot's minimum, or a price that would not convert (whatever the reason). */
+    unpriced: number;
     /** Direct lots merged in (null = flag off). Kept OUT of results_count. */
     directCount: number | null;
     directSkipped: boolean;
@@ -1330,7 +1461,7 @@ export async function searchParking(
       // ResLab pricing call failed): there were no lots to have an opinion
       // about, and a 0 during a total outage reads as "nothing was sold out".
       const nothingPriced =
-        fields.priced.length === 0 || fields.pricingErrors >= fields.priced.length;
+        fields.priced.length === 0 || fields.unpriced >= fields.priced.length;
       const soldOutCount = nothingPriced
         ? null
         : fields.priced.filter((p) => p.minPriceData?.reservation?.sold_out === true)
@@ -1385,7 +1516,7 @@ export async function searchParking(
       stale: false,
       priced: [],
       available: [],
-      pricingErrors: 0,
+      unpriced: 0,
       directCount: null,
       directSkipped: false,
     });
@@ -1542,9 +1673,10 @@ export async function searchParking(
   );
 
   // Drop lots we've deliberately hidden (blocked list + test lots in production — see hiddenReslabLocationIds)
-  // and lots not priced in USD (isUsdPricedLocation).
+  // and lots we cannot sell in US dollars (isSellableLocation: a currency other
+  // than USD, or CAD while no exchange rate is set).
   locations = locations.filter(
-    (loc) => !isHiddenReslabLocation(loc.id) && isUsdPricedLocation(loc) && !suppressedReslabIds.has(loc.id)
+    (loc) => !isHiddenReslabLocation(loc.id) && isSellableLocation(loc) && !suppressedReslabIds.has(loc.id)
   );
   const locationsConsidered = locations.length + directLots.length;
 
@@ -1562,7 +1694,7 @@ export async function searchParking(
       stale: listBuildStale,
       priced: [],
       available: [],
-      pricingErrors: 0,
+      unpriced: 0,
       directCount,
       directSkipped,
     });
@@ -1590,6 +1722,21 @@ export async function searchParking(
   // non-fatal — we still show the others — but count them so we can tell a
   // genuine "everything is sold out" empty from a ResLab degradation (below).
   let pricingErrors = 0;
+  const pricingFailureReasons = new Map<string, number>();
+  // Lots left out because ResLab's price for them is refused for a reason
+  // about the price itself (isLotPriceRefusal). NOT pricing errors: beside a
+  // ResLab lot that can be booked (priced and not sold out), such a lot
+  // neither marks the search degraded nor joins the shared "pricing degraded"
+  // report; it has its own (reportRefusedLots). When NO ResLab lot can be
+  // booked (sold-out lots included) they count with the failures
+  // (`unpricedLots` below), so that search answers as it always has: the
+  // same 502, or the same `reslabUnavailable` beside direct lots.
+  const refusedLots: { id: number; reason: string }[] = [];
+  // Lots ResLab refused to price because the stay is shorter than the lot's
+  // minimum (minimumStayDays: a 400 "Minimum Booking Days is N"). The lot's own
+  // rule, not a failure: treated exactly like `refusedLots` above (left out,
+  // `priceRefused`, counted in `unpricedLots`), with its own info-level report.
+  const belowMinimumStayLots: { id: number; minimumDays: number }[] = [];
   // Keep the raw minPriceData alongside each transformed lot: transformLocation
   // collapses sold_out/available_spots into one `availability` string and the
   // filter below then drops the sold-out lots entirely, so this is the only
@@ -1597,19 +1744,25 @@ export async function searchParking(
   const allPricedLots = await Promise.all(
     locations.map(async (location) => {
       let minPriceData: ReslabMinPriceResponse | null = null;
+      // Read once per lot: the conversion and the label below use this value.
+      const currency = lotCurrency(location);
       const window = pricingWindowFor(location);
       if (window === null) {
         // Can't take a booking today in the lot's own zone (notice period, or
         // the date has already passed there). No ResLab call and no pricing
         // error; removed before the results and the telemetry below.
         return {
-          lot: transformLocation(location, null, airportInfo.latitude, airportInfo.longitude),
+          lot: transformLocation(location, null, airportInfo.latitude, airportInfo.longitude, currency),
           location,
           minPriceData,
           closedToday: true,
+          priceRefused: false,
         };
       }
 
+      // Declared before the price call: a minimum-stay refusal sets it in the
+      // catch, and nothing below may reset it.
+      let priceRefused = false;
       try {
         minPriceData = await reslab.getMinPrice(location.id, {
           type: "parking",
@@ -1618,26 +1771,62 @@ export async function searchParking(
           to_date: window.toDate,
           number_of_spots: 1,
         });
-      } catch {
-        // Price unavailable for this location (transient ResLab error or
-        // genuinely no price). Counted so an all-error result doesn't get
-        // served as a cacheable empty success.
-        pricingErrors++;
+      } catch (err) {
+        const minimumDays = minimumStayRefusal(err, window);
+        if (minimumDays !== null) {
+          // The window is shorter than this lot allows: the lot's own rule.
+          // On its own it does not mark the search degraded; when nothing at
+          // all can be booked it counts in `unpricedLots` (below).
+          priceRefused = true;
+          belowMinimumStayLots.push({ id: location.id, minimumDays });
+        } else {
+          // Price unavailable for this location (transient ResLab error or
+          // genuinely no price). Counted so an all-error result doesn't get
+          // served as a cacheable empty success, with the reason for Sentry.
+          // A minimum-stay answer that the window already meets contradicts
+          // ResLab's own rule: a failure, under its own reason.
+          pricingErrors++;
+          const reason = minimumStayDays(err) !== null ? "min_stay_mismatch" : pricingFailureReason(err);
+          pricingFailureReasons.set(reason, (pricingFailureReasons.get(reason) ?? 0) + 1);
+        }
       }
+      // A lot priced in Canadian dollars: every figure below this line is US
+      // dollars. A price that cannot be converted is an unpriced lot. When
+      // the reason is the lot's own price (its parts do not add up, a
+      // pay-at-lot share) the lot is left out and reported on its own; a
+      // malformed answer or a bad rate is counted like a pricing failure.
+      // (No price at all, as after a minimum-stay refusal above, converts to
+      // nothing: `unusable` is null, so a Canadian lot below its minimum stay
+      // is counted once, not again as a conversion refusal.)
+      const inUsd = minPriceInUsd(minPriceData, currency);
+      if (inUsd.unusable !== null) {
+        if (isLotPriceRefusal(inUsd.unusable)) {
+          priceRefused = true;
+          refusedLots.push({ id: location.id, reason: inUsd.unusable });
+        } else {
+          pricingErrors++;
+          pricingFailureReasons.set(inUsd.unusable, (pricingFailureReasons.get(inUsd.unusable) ?? 0) + 1);
+        }
+      }
+      minPriceData = inUsd.data;
 
       return {
         lot: transformLocation(
           location,
           minPriceData,
           airportInfo.latitude,
-          airportInfo.longitude
+          airportInfo.longitude,
+          currency
         ),
         location,
         minPriceData,
         closedToday: false,
+        priceRefused,
       };
     })
   );
+  reportRefusedLots(refusedLots, airportInfo.code, source);
+  reportMinimumStayLots(belowMinimumStayLots, airportInfo.code, source);
   // Telemetry (availability_log, search_events) records only lots we asked
   // ResLab about; a lot closed for today was never an observation.
   const pricedLots = allPricedLots.filter((p) => !p.closedToday);
@@ -1756,9 +1945,18 @@ export async function searchParking(
     ? availableLots.filter((lot) => lotBelongsToAirport(lot, airportInfo))
     : availableLots;
   const ownPriced = ownFilter ? pricedLots.filter((p) => belongsHere(p.location)) : pricedLots;
-  // In pricedLots, a null minPriceData means exactly "getMinPrice threw"
-  // (closed-for-today lots were removed above).
-  const ownPricingErrors = ownPriced.filter((p) => p.minPriceData === null).length;
+  // In pricedLots (closed-for-today lots were removed above) a null
+  // minPriceData is one of four things:
+  //   - getMinPrice threw for any reason but the next: a pricing error;
+  //   - getMinPrice was refused because the window is shorter than the lot's
+  //     minimum stay (minimumStayRefusal): `priceRefused`, NOT a pricing error;
+  //   - the answer would not convert because it is malformed or the rate is
+  //     bad (fx_bad_amount, fx_bad_rate): a pricing error;
+  //   - the price was refused for a reason about the lot's own price
+  //     (isLotPriceRefusal): `priceRefused`, NOT a pricing error.
+  const isPricingError = (p: { minPriceData: ReslabMinPriceResponse | null; priceRefused: boolean }) =>
+    p.minPriceData === null && !p.priceRefused;
+  const ownPricingErrors = ownPriced.filter(isPricingError).length;
   const bookableDirect = DIRECT_BOOKING_OPEN ? directUnified.length : 0;
   // A bookable direct lot stands in for sold-out own lots, but not for own
   // lots that FAILED to price — that is an outage, and the other airport's
@@ -1772,7 +1970,9 @@ export async function searchParking(
   // The pricing pass for the lots shown, so search_events' results_count and
   // sold_out_count describe the same set (the digest divides one by the other).
   const shownPriced = ownAirportFallback ? pricedLots : ownPriced;
-  const shownPricingErrors = shownPriced.filter((p) => p.minPriceData === null).length;
+  const shownPricingErrors = shownPriced.filter(isPricingError).length;
+  // Every shown lot with no price, whatever the reason: "was anything priced?"
+  const shownUnpriced = shownPriced.filter((p) => p.minPriceData === null).length;
   if (ownAirportFallback) reportOwnAirportFallback(airportInfo.code, ownPriced, ownPricingErrors);
   // The "Most booked" leader is ALWAYS chosen from this airport's own lots —
   // with the filter switched off and on the fallback too — so another airport's
@@ -1786,16 +1986,27 @@ export async function searchParking(
   // (complete, past-TTL) list is NOT degraded: the result is full, so it's
   // cacheable, just on a shorter TTL.
   //
-  // `reslabUnavailable` = ResLab contributed NOTHING for a non-data reason:
-  // the list fetch threw, OR every lot it listed failed to price (the
-  // recurring TRIPLY-13 "pricing unavailable for all N" degradation). Both
+  // `reslabUnavailable` = ResLab contributed NOTHING: the list fetch threw, OR
+  // no lot it listed could be priced (failures, refused prices and stays below
+  // a lot's minimum all count; the recurring TRIPLY-13 "pricing unavailable
+  // for all N" degradation). Both
   // used to be a throw; with direct lots to show they are a 200 — and the
   // airport ISR pages / chat key on this flag to treat that 200 as the outage
   // it is (review H1). Only ever set with the flag on, because without direct
   // lots both cases still throw.
+  // "Nothing priced" counts a lot whose price would not convert, or that
+  // refused a stay below its minimum, together with the failures, so that
+  // case gives the same answer as before (the 502, or `reslabUnavailable`
+  // beside direct lots). One difference: beside direct lots, an airport whose
+  // lots all refuse a short stay no longer sends the error-level "pricing
+  // degraded" event, only the lots' info events.
+  const unpricedLots = pricingErrors + refusedLots.length + belowMinimumStayLots.length;
   const reslabUnavailable =
     reslabFailure !== null ||
-    (directUnified.length > 0 && locations.length > 0 && availableLots.length === 0 && pricingErrors > 0);
+    (directUnified.length > 0 && locations.length > 0 && availableLots.length === 0 && unpricedLots > 0);
+  // The throw below, decided here so the search_events row can be written
+  // before it exactly as it always was.
+  const nothingPricedThrow = availableLots.length === 0 && unpricedLots > 0 && directUnified.length === 0;
   const isDegraded = pricingErrors > 0 || listBuildIncomplete || reslabUnavailable;
   // The same judgement for the lots the customer is SHOWN: a hidden other-
   // airport lot failing to price does not make this airport's list partial.
@@ -1812,24 +2023,36 @@ export async function searchParking(
     // sold-out count and the cheapest floor all describe the page they saw.
     // availability_log above still records every lot priced.
     results_count: shownReslabLots.length,
-    degraded: shownDegraded,
+    // On the nothing-priced throw the row keeps the value it has always had:
+    // degraded when a SHOWN lot has no price, whatever the reason (a refused
+    // price included). Deliberately not "every 502": with the own-airport
+    // filter on, a failure at another airport's lot still leaves this false.
+    degraded: shownDegraded || (nothingPricedThrow && shownUnpriced > 0),
     stale: listBuildStale,
     priced: shownPriced,
     available: shownReslabLots,
-    pricingErrors: shownPricingErrors,
+    unpriced: shownUnpriced,
     directCount,
     directSkipped,
   });
 
-  // Found locations but priced none of them while pricing calls were erroring:
-  // ResLab is degraded, not genuinely empty. Throw so the route returns an
+  // Found locations but priced none of them while pricing calls were erroring
+  // or prices were being refused (a refusal alone is enough): not genuinely
+  // empty. Throw so the route returns an
   // uncacheable 5xx rather than caching a misleading "no parking" result —
   // unless direct lots can still be shown, in which case the result goes out
   // degraded (no-store) with the partial-pricing capture below.
-  if (availableLots.length === 0 && pricingErrors > 0 && directUnified.length === 0) {
+  if (nothingPricedThrow) {
+    const allReasons = new Map(pricingFailureReasons);
+    for (const { reason } of refusedLots) allReasons.set(reason, (allReasons.get(reason) ?? 0) + 1);
+    if (belowMinimumStayLots.length > 0) {
+      allReasons.set("below_minimum_stay", (allReasons.get("below_minimum_stay") ?? 0) + belowMinimumStayLots.length);
+    }
     throw new ReslabError(
       502,
-      `ResLab pricing unavailable for all ${pricedLots.length} ${airportCode} location(s)`
+      // The rest of the lots were sold out; the failures and the refused
+      // prices carry a reason.
+      `ResLab pricing unavailable for all ${pricedLots.length} ${airportCode} location(s); ${unpricedLots} failed (${formatPricingFailureReasons(allReasons)})`
     );
   }
 
@@ -1841,9 +2064,14 @@ export async function searchParking(
   if (pricingErrors > 0) {
     captureAPIError(
       new Error(
-        `ResLab pricing degraded: ${pricingErrors}/${pricedLots.length} ${airportCode} location(s) failed to price`
+        `ResLab pricing degraded: ${pricingErrors}/${pricedLots.length} ${airportCode} location(s) failed to price (${formatPricingFailureReasons(pricingFailureReasons)})`
       ),
-      { endpoint: "/api/search", method: "GET", statusCode: 502 }
+      {
+        endpoint: "/api/search",
+        method: "GET",
+        statusCode: 502,
+        extra: { pricingFailureReasons: Object.fromEntries(pricingFailureReasons) },
+      }
     );
   }
 

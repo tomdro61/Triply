@@ -59,8 +59,19 @@ const querySchema = z
       .regex(/^-?\d+(\.\d+)?$/, "must be a decimal number")
       .transform((s) => parseFloat(s))
       .optional(),
+    // The US-dollar value of one Canadian dollar ResLab used on the invoice
+    // (above 0.5 and below 1, like the booking rates; reconcileRevenue checks
+    // it again): only moves the invoice comparison.
+    cadrate: z
+      .string()
+      .regex(/^0\.\d{1,6}$/, "must be a rate like 0.7215")
+      .transform((s) => parseFloat(s))
+      .refine((r) => r > 0.5 && r < 1, "must be between 0.5 and 1")
+      .optional(),
     reslab: z.enum(["0", "1"]).optional(),
     stripe: z.enum(["0", "1"]).optional(),
+    // Per-booking direct-lot profit. Only the accounting page asks for it.
+    direct: z.enum(["0", "1"]).optional(),
   })
   .refine((q) => q.from <= q.to, { message: "from must be ≤ to" });
 
@@ -77,8 +88,10 @@ export async function GET(request: NextRequest) {
     // invoice — invoices group by trip-completion month.
     by: params.get("by") ?? "created",
     invoice: params.get("invoice") ?? undefined,
+    cadrate: params.get("cadrate") ?? undefined,
     reslab: params.get("reslab") ?? undefined,
     stripe: params.get("stripe") ?? undefined,
+    direct: params.get("direct") ?? undefined,
   });
 
   if (!parsed.success) {
@@ -88,7 +101,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const { from, to, by, invoice, reslab, stripe } = parsed.data;
+  const { from, to, by, invoice, cadrate, reslab, stripe, direct } = parsed.data;
   const includeReslab = reslab !== "0";
   const includeStripe = stripe !== "0";
   const invoiceAmount = invoice ?? 0;
@@ -108,8 +121,10 @@ export async function GET(request: NextRequest) {
       to,
       by,
       invoiceAmount,
+      ...(cadrate !== undefined && { invoiceCadRate: cadrate }),
       includeReslab,
       includeStripe,
+      includeDirectDetail: direct === "1",
     });
 
     return NextResponse.json(result);
@@ -117,7 +132,7 @@ export async function GET(request: NextRequest) {
     const e = err instanceof Error ? err : new Error(String(err));
     // Tag the query so Sentry triage doesn't require log spelunking.
     Sentry.withScope((scope) => {
-      scope.setContext("accounting_query", { from, to, by, invoiceAmount, includeReslab, includeStripe });
+      scope.setContext("accounting_query", { from, to, by, invoiceAmount, invoiceCadRate: cadrate ?? null, includeReslab, includeStripe });
       captureAPIError(e, { endpoint: "/api/admin/accounting", method: "GET" });
     });
     // Don't leak internal infra error messages to the client. Sentry has the detail.

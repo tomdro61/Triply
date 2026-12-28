@@ -1,7 +1,22 @@
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import withPWAInit from "@ducanh2912/next-pwa";
 import blogRedirectMap from "./src/config/blog-redirects.json" with { type: "json" };
-import { buildBlogRedirects } from "./src/lib/blog/blog-redirects.mjs";
+import { assertBlogRedirectMap } from "./src/lib/blog/blog-redirects.mjs";
+import { HTML_LIMITED_BOTS } from "./src/config/html-limited-bots.mjs";
+
+// A Vercel build refuses to start without BOOKING_LINK_SIGNING_SECRET: every
+// guest view of a booking (the signed key and the capped email path) needs
+// it, so a forgotten variable would make all of them answer 503. Production
+// and Preview each need their own value. Local builds (no VERCEL_ENV) and
+// tests are unaffected.
+if (
+  (process.env.VERCEL_ENV === "production" || process.env.VERCEL_ENV === "preview") &&
+  !process.env.BOOKING_LINK_SIGNING_SECRET
+) {
+  throw new Error(
+    `BOOKING_LINK_SIGNING_SECRET is not set for this Vercel ${process.env.VERCEL_ENV} build. Add it in the project's Environment Variables (a different value per environment).`
+  );
+}
 
 const withPWA = withPWAInit({
   dest: "public",
@@ -40,8 +55,8 @@ const withPWA = withPWAInit({
       },
       // Booking answers stay cacheable (as with the default `apis` rule) so a
       // customer can reopen their confirmation with no signal at the lot. The
-      // route sends `Vary: x-booking-email`: a guest's cached booking is never
-      // served for another email or for none. (A signed-in answer has no
+      // route sends `Vary: x-booking-key, x-booking-email`: a guest's cached
+      // booking is never served for another proof or for none. (A signed-in answer has no
       // header, so a later header-less request on the same browser can still
       // get it offline — as on main.) Expiry must ignore Vary, or its
       // delete-by-URL never matches a guest entry and they are kept forever.
@@ -64,6 +79,14 @@ const withPWA = withPWAInit({
 const nextConfig = {
   // Use webpack for PWA support (PWA library uses webpack plugins)
   turbopack: {},
+
+  // `next dev` (16.3+) writes a managed block into AGENTS.md when it detects a
+  // coding agent. Our agent rules live in CLAUDE.md; keep Next out of the repo's files.
+  agentRules: false,
+
+  // Googlebot gets title/robots/canonical in <head>, not streamed into <body>
+  // (src/config/html-limited-bots.mjs).
+  htmlLimitedBots: HTML_LIMITED_BOTS,
 
   // Image optimization
   images: {
@@ -133,14 +156,16 @@ const nextConfig = {
   // "coverage" — which our Park Guard compliance memo forbids in
   // consumer-facing copy.
   async redirects() {
+    // Merged blog posts (src/config/blog-redirects.json, /blog/<old> -> /blog/<new>, 308) are
+    // answered by the blog post page itself, not here: the Dec 2026 consolidation holds thousands
+    // of merges, past Vercel's route limit. The map is still checked at build time.
+    assertBlogRedirectMap(blogRedirectMap);
     return [
       {
         source: "/claims",
         destination: "https://www.parkguardcoveragehub.com/triplyproclaims",
         permanent: false,
       },
-      // Merged blog posts (W2): /blog/<old> -> /blog/<new>, 308. Map is empty until the merge test.
-      ...buildBlogRedirects(blogRedirectMap),
     ];
   },
 
