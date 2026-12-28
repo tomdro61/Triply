@@ -16,6 +16,12 @@ export type CookieConsent = {
 
 const CONSENT_COOKIE = "triply_cookie_consent";
 
+/**
+ * Sent on window by the cookie banner when the reader closes it, so a bottom
+ * bar that waits for the banner (the blog's price bar) can show without a reload.
+ */
+export const COOKIE_BANNER_CLOSED_EVENT = "triply:cookie-banner-closed";
+
 export function getConsent(): CookieConsent | null {
   const consent = Cookies.get(CONSENT_COOKIE);
   if (!consent) return null;

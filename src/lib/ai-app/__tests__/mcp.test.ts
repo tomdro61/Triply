@@ -211,6 +211,18 @@ describe("search_parking", () => {
     expect(r.content[0].text).not.toContain("airport-parking");
   });
 
+  it("never gives a booking link for a stay under the lot's minimum", async () => {
+    const short = async (minimumBookingDays: number) => {
+      const r = result(await handleMcpMessage(call(GOOD), "chatgpt", deps(okSearch([lot({ source: "direct", checkoutOpen: true, minimumBookingDays })]))));
+      return (r.structuredContent as { lots: Record<string, unknown>[] }).lots[0];
+    };
+    const l = await short(8); // the search is 7 days
+    expect(l.bookable).toBe(false);
+    expect(l).not.toHaveProperty("bookingUrl");
+    expect(l.note).toContain("8 days or more");
+    expect((await short(7)).bookable).toBe(true);
+  });
+
   it("drops lots with no price and caps the list", async () => {
     const many = Array.from({ length: MAX_LOTS + 4 }, (_, i) => lot({ name: `L${i}`, slug: `l${i}` }));
     const r = result(
@@ -314,6 +326,15 @@ describe("search budget", () => {
     expect(search).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("search budget hit"));
     warn.mockRestore();
+  });
+
+  it("an airport we don't sell never spends the budget", async () => {
+    const allowed = vi.fn(() => true);
+    const search = okSearch([]);
+    const r = result(await handleMcpMessage(call({ ...GOOD, airport: "XXX" }), "chatgpt", deps(search, allowed)));
+    expect(r.content[0].text).toContain("doesn't sell parking at XXX");
+    expect(allowed).not.toHaveBeenCalled();
+    expect(search).not.toHaveBeenCalled();
   });
 
   it("a bad request never spends the budget", async () => {

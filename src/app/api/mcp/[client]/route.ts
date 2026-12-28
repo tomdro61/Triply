@@ -47,10 +47,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     });
   }
 
+  const tooLarge = () => rpcResponse(rpcError(null, RPC.INVALID_REQUEST, "Request too large"), 413);
+  // Refuse by the declared size before reading; a body without one is still measured in bytes below.
+  if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return tooLarge();
   const text = await request.text();
-  if (text.length > MAX_BODY_BYTES) {
-    return rpcResponse(rpcError(null, RPC.INVALID_REQUEST, "Request too large"), 413);
-  }
+  if (Buffer.byteLength(text) > MAX_BODY_BYTES) return tooLarge();
   let body: unknown;
   try {
     body = JSON.parse(text);

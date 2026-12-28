@@ -252,12 +252,17 @@ function lotSummary(lot: UnifiedLot, url: string) {
   const perDay = customerPerDayFromPricing(lot.pricing);
   // A direct lot is listed before its online checkout opens (lot.checkoutOpen,
   // set server-side); never send a customer to a Reserve button that is off.
-  const bookable = !(lot.source === "direct" && !lot.checkoutOpen);
+  const checkoutClosed = lot.source === "direct" && !lot.checkoutOpen;
+  // Reserve is also off for a stay under the lot's minimum (booking-widget.tsx).
+  const days = lot.pricing?.numberOfDays ?? null;
+  const minDays = lot.minimumBookingDays ?? 0;
+  const tooShort = days !== null && days < minDays;
+  const bookable = !checkoutClosed && !tooShort;
   return {
     name: lot.name,
     totalPrice: money(total, usd),
     ...(perDay !== null ? { perDay: money(perDay, usd) } : {}),
-    days: lot.pricing?.numberOfDays ?? null,
+    days,
     distanceMiles: lot.distanceFromAirport !== undefined ? Number(lot.distanceFromAirport.toFixed(1)) : null,
     shuttle: lot.shuttleInfo?.summary ?? null,
     amenities: lot.amenities.slice(0, 5).map((a) => a.displayName),
@@ -265,7 +270,12 @@ function lotSummary(lot: UnifiedLot, url: string) {
     bookable,
     // The site shows these lots as "Pay at Location" (lot-card.tsx).
     payAtLot: lot.dueAtLocation === true,
-    ...(bookable ? { bookingUrl: url } : { note: "Online booking for this lot opens soon; it cannot be reserved yet." }),
+    ...(bookable ? { bookingUrl: url }
+      : {
+          note: checkoutClosed
+            ? "Online booking for this lot opens soon; it cannot be reserved yet."
+            : `This lot takes stays of ${minDays} days or more; these dates are too short to reserve.`,
+        }),
   };
 }
 
@@ -279,15 +289,16 @@ async function searchTool(args: unknown, client: AiAppClient, deps: AiAppDeps) {
     );
   }
   const q = parsed.data;
+  // Before the budget: an airport we don't sell costs no search, and must not use up a shared IP's allowance.
+  const airport = enabledAirports.find((a) => a.code === q.airport);
+  if (!airport) {
+    return toolText(`Triply doesn't sell parking at ${q.airport}. Call list_airports for the airports we cover.`, undefined, true);
+  }
   if (!deps.searchAllowed()) {
     // Visible in the logs: the assistants call from shared server IPs, so a
     // limit hit here may be real customers being turned away.
     console.warn(`ai-app: search budget hit (${client})`);
     return toolText("Triply's search is busy right now. Please try again in a minute.", undefined, true);
-  }
-  const airport = enabledAirports.find((a) => a.code === q.airport);
-  if (!airport) {
-    return toolText(`Triply doesn't sell parking at ${q.airport}. Call list_airports for the airports we cover.`, undefined, true);
   }
 
   try {

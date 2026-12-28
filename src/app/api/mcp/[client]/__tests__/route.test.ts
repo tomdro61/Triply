@@ -54,7 +54,17 @@ describe("POST /api/mcp/[client]", () => {
     expect((await POST(req("{not json"), ctx("chatgpt"))).status).toBe(400);
     expect((await POST(req([ping, ping]), ctx("chatgpt"))).status).toBe(400);
     expect((await POST(req("x".repeat(70_000)), ctx("chatgpt"))).status).toBe(413);
+    // Counted in bytes: 30,000 three-byte characters.
+    expect((await POST(req("€".repeat(30_000)), ctx("chatgpt"))).status).toBe(413);
     expect(searchParkingMock).not.toHaveBeenCalled();
+  });
+
+  it("refuses a declared oversize without reading the body", async () => {
+    const big = req(ping);
+    big.headers.set("content-length", "5000000");
+    const read = vi.spyOn(big, "text");
+    expect((await POST(big, ctx("chatgpt"))).status).toBe(413);
+    expect(read).not.toHaveBeenCalled();
   });
 
   it("is off with its own switch, and the chat's switch leaves it on", async () => {
