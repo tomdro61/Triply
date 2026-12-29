@@ -545,6 +545,10 @@ One entry per reviewed PR: what the review found, by lesson number. Newest first
     tested); lesson 5, an error after a tool had loaded left its last result on screen with no word to
     the reader; lesson 14, the tipping method text still said skycap bags after the shuttle-driver tip
     switched to the bags you check.
+  - Our own after-load fix (lessons 12 and 13): it recognised the tool's errors by the page address. Its
+    tests passed, but on the preview Sentry's wrapper rethrows every handler's error from its own file,
+    so it never matched. The browser walk caught it, not the tests. Now `//# sourceURL` (Chrome,
+    Firefox; Safari keeps the page address and is left out on purpose).
 - **#152 hub copy (Nov 5):**
   - Lesson 1: off-airport-is-cheaper claims contradicted live.
   - Lesson 2: BWI Clarion described wrongly.
