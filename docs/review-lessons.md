@@ -328,6 +328,7 @@ One entry per reviewed PR: what the review found, by lesson number. Newest first
     - Lesson 13: no test compared the strip's total with the summary's (every fixture had total = due now), and the strip printed its own sign and ignored the label it was given. Fixtures now make total, due now and at the lot differ; the strip prints `money()` text; a mutation run caught 4 of 5 (the survivor needs a converted direct lot, which can't exist).
     - The US$ guard didn't scan `src/lib/checkout`, so the strip was the one price surface it never saw. It scans it now, renders the strip for a converted lot and pins the form's wiring.
     - The chip "Free cancellation (24h)" read as 24 hours after booking: now "up to 24h before check-in".
+    - Measured on the preview (Dec 29), first field's top on a 360×640 phone: 486px on `main`, 676px with this PR (the 644px above was an estimate), 694px on a lot with an at-the-lot line. Phone-only spacing (page and card padding, heading, step and form gaps) brings it to 596px; on 375×667 the whole field is on the first screen. Measure on the preview at the smallest common phone, not in a sketch.
 
 - **Live prices + sticky "Check prices" bar on blog posts (Nov 18, feat/blog-price-bar):** five reviewers (Codex not installed on this machine: SKIPPED), then four narrow passes on the fixes. No Critical.
   - Lesson 1: a card printed "No shuttle" whenever shuttle data was missing. Missing data is not a negative fact; show only the claim the data supports (as lot-grid does).

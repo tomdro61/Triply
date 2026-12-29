@@ -37,7 +37,7 @@ export function CustomerDetailsStep({
   return (
     // data-clarity-mask: Clarity session recordings never capture what the
     // customer types here (name, email, phone, plate) — see /privacy §6.
-    <form onSubmit={handleSubmit} className="space-y-5" data-clarity-mask="true">
+    <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5" data-clarity-mask="true">
       <div>
         <h2 className="text-xl font-bold text-gray-900 mb-1">Your Details</h2>
         <p className="text-gray-500 text-sm">
