@@ -1,7 +1,7 @@
 {
   "code": "MIA",
   "fullName": "Miami International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Unincorporated Miami-Dade County, Florida — 8 miles west of downtown Miami",
     "iataCode": "MIA",
@@ -38,25 +38,82 @@
   },
   "terminals": [
     {
-      "name": "North Terminal — Concourse D",
-      "status": "Active — 51 gates. American Airlines' global hub operations. $1B Concourse D60 expansion (17 new gates) breaking ground 2027.",
-      "airlines": ["American Airlines", "American Eagle", "British Airways", "Finnair", "Iberia", "JetBlue Airways", "Qatar Airways"],
+      "name": "North Terminal, Concourse D",
+      "status": "Active. 51 gates. American Airlines' global hub operations. $1B Concourse D60 expansion (17 new gates) breaking ground 2027. American also checks in at area E.",
+      "airlines": [
+        "American Airlines",
+        "American Eagle",
+        "British Airways",
+        "GOL"
+      ],
       "gates": "D1-D60",
       "notes": "American Airlines' largest hub terminal worldwide. Home to 3 Admirals Club lounges (at D15 and D30), American Airlines Flagship Lounge + Flagship Dining, and American Express Centurion Lounge (near D12). Concourse D60 expansion will add 17 new full-size gates replacing regional jet gates. Dolphin Garage serves Concourse D."
     },
     {
-      "name": "Central Terminal — Concourses E, F, G",
-      "status": "Active — mixed international/domestic. Total redevelopment planned as part of $12B capital program.",
-      "airlines": ["Air Canada", "Air France", "Avianca", "Bahamasair", "Caribbean Airlines", "Copa Airlines", "Delta Air Lines", "Frontier Airlines", "KLM", "LATAM Airlines", "Lufthansa", "Spirit Airlines", "Swiss International", "Turkish Airlines", "United Airlines", "Virgin Atlantic"],
+      "name": "Central Terminal, Concourses E, F, G",
+      "status": "Active. Mixed international/domestic. Total redevelopment planned as part of $12B capital program.",
+      "airlines": [
+        "Aer Lingus",
+        "Alaska Airlines",
+        "Avelo Airlines",
+        "Finnair",
+        "GlobalX",
+        "Iberia",
+        "LEVEL",
+        "Qatar Airways",
+        "Royal Air Maroc",
+        "Surinam Airways",
+        "Arajet",
+        "Boliviana de Aviacion",
+        "Cayman Airways",
+        "Eastern Air Express",
+        "French Bee",
+        "Frontier Airlines",
+        "LOT Polish Airlines",
+        "Sky Airline Peru",
+        "Sky High",
+        "Sun Country Airlines",
+        "Viva Aerobus",
+        "Volaris",
+        "Bahamasair",
+        "Porter Airlines",
+        "Scandinavian Airlines",
+        "Southwest Airlines"
+      ],
       "gates": "E gates, F gates, G gates",
       "notes": "Central Terminal handles most international carriers not on American Airlines. Turkish Airlines Lounges (2 locations). Corridor for international arrivals between Concourses F and H groundbreaking Fall 2026. Flamingo Garage serves Central Terminal."
     },
     {
-      "name": "South Terminal — Concourses H, J",
-      "status": "Active — international focus. New Concourse K (6 gates) under construction, completion ~2029.",
-      "airlines": ["Aeromexico", "Air Europa", "Azul", "El Al", "Emirates", "GOL", "ITA Airways", "Scandinavian Airlines", "TAP Air Portugal", "TAME"],
+      "name": "South Terminal, Concourses H, J",
+      "status": "Active. International focus. New Concourse K (6 gates) under construction, completion ~2029.",
+      "airlines": [
+        "Aeromexico",
+        "Condor",
+        "Delta Air Lines",
+        "IBC Airways",
+        "Icelandair",
+        "ITA Airways",
+        "KLM",
+        "Turkish Airlines",
+        "United Airlines",
+        "Aerolineas Argentinas",
+        "Air Canada",
+        "Air Europa",
+        "Air France",
+        "Avianca",
+        "Caribbean Airlines",
+        "Copa Airlines",
+        "El Al",
+        "Emirates",
+        "LATAM",
+        "Lufthansa",
+        "SWISS",
+        "TAP Air Portugal",
+        "Virgin Atlantic",
+        "World Atlantic Airlines"
+      ],
       "gates": "H gates, J gates",
-      "notes": "South Terminal focuses on international carriers, especially Latin American and European airlines. Delta Sky Club located in H-J connector. New Concourse K broke ground 2025 — 6 domestic gates with future international capability. Ibis Garage serves South Terminal."
+      "notes": "South Terminal focuses on international carriers, especially Latin American and European airlines. Delta Sky Club located in H-J connector. New Concourse K broke ground 2025-6 domestic gates with future international capability. Ibis Garage serves South Terminal."
     }
   ],
   "roads": ["SR-836 (Dolphin Expressway)", "SR-112 (Airport Expressway)", "Interstate 95 (via SR-836 or SR-112)", "US-27 (Okeechobee Road)", "LeJeune Road (NW 42nd Ave)", "NW 36th Street", "Palmetto Expressway (SR-826)"],
@@ -151,9 +208,11 @@
     },
     "hotelShuttles": "Many nearby hotels offer complimentary shuttle service — check with your hotel before booking. Most airport-area hotels in Doral, Miami Springs, and along LeJeune Road provide shuttle service."
   },
-  "parkingRates": "On-airport: Dolphin/Flamingo/Ibis Garages $25/day ($2 per 20 min), Valet $39/day, Economy Park & Ride $12/day. Off-site: from ~$6.95/day with shuttle. Pre-booking at booking.mia-parking.com for guaranteed space.",
+  "parkingRates": "On-airport (miami-airport.com, checked 2026-11-10): Dolphin/Flamingo/Ibis Garages $2 per 20 min, $25/day max (max applies after 4 hours); Valet $25 for 0-3 hours, $39/day max; Economy Park & Ride $2 per 20 min, $12/day max + $0.35 convenience fee per transaction. Off-site: from ~$6.95/day with shuttle. Pre-booking at booking.mia-parking.com for guaranteed space.",
   "onAirportParking": {
     "dolphinGarage": {
+      "lastVerified": "2026-11-10",
+      "source": "https://miami-airport.com/airport-parking.asp",
       "name": "Dolphin Garage",
       "rate": "$2.00 per 20 minutes",
       "dailyMax": 25,
@@ -166,6 +225,8 @@
       "preBookingUrl": "https://booking.mia-parking.com/"
     },
     "flamingoGarage": {
+      "lastVerified": "2026-11-10",
+      "source": "https://miami-airport.com/airport-parking.asp",
       "name": "Flamingo Garage",
       "rate": "$2.00 per 20 minutes",
       "dailyMax": 25,
@@ -178,6 +239,8 @@
       "preBookingUrl": "https://booking.mia-parking.com/"
     },
     "ibisGarage": {
+      "lastVerified": "2026-11-10",
+      "source": "https://miami-airport.com/airport-parking.asp",
       "name": "Ibis Garage",
       "rate": "$2.00 per 20 minutes",
       "dailyMax": 25,
@@ -188,8 +251,10 @@
       "preBookingUrl": "https://booking.mia-parking.com/"
     },
     "economyParkAndRide": {
+      "lastVerified": "2026-11-10",
+      "source": "https://miami-airport.com/airport-parking.asp",
       "name": "Economy Park & Ride",
-      "rate": "$2.00 per 20 minutes (max $12/day + $0.27 fee)",
+      "rate": "$2.00 per 20 minutes (max $12/day + $0.35 convenience fee per transaction)",
       "dailyMax": 12,
       "capacity": 350,
       "address": "1350 NW 45 Ave",
@@ -199,6 +264,8 @@
       "note": "Limited capacity (350 spaces). Can fill up during peak travel periods. Consider off-site alternatives if Economy is full."
     },
     "valetParking": {
+      "lastVerified": "2026-11-10",
+      "source": "https://miami-airport.com/airport-parking.asp",
       "name": "Valet Parking",
       "rate": "$25 (0-3 hours), $39/day max",
       "maxStay": "20 days",
@@ -211,12 +278,11 @@
       "location": "LeJeune Road & NW 31st Street",
       "cost": "FREE",
       "capacity": 60,
-      "rules": "For passenger pickup only. Driver must remain with vehicle."
+      "source": "https://www.miami-airport.com/airport-parking.asp"
     },
     "evCharging": {
       "locations": [
-        "Arrivals 1st level (inner loop, Terminals E-G)",
-        "Departures 2nd level (valet areas)",
+        "Departures 2nd level, valet parking at the Dolphin Garage",
         "Ibis Garage Levels 1-5 (50 ChargePoint ports, $0.38/kWh)"
       ],
       "totalPorts": "50+ EV charging ports",
@@ -243,7 +309,7 @@
       "freeCancellation": true,
       "notes": "24/7 shuttle is a strong advantage. Valet option at $6.95/day is one of the cheapest in the market.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Green Airport Parking (MIA)",
@@ -259,7 +325,7 @@
       "freeCancellation": true,
       "notes": "WARNING: No shuttle outside 8 AM - 8 PM. Not suitable for early morning or late night flights. Closest off-site lot by distance.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "EVEN Hotel Miami",
@@ -275,9 +341,9 @@
       "freeCancellation": true,
       "notes": "Best covered off-site option. 24/7 shuttle + covered parking at $7.99/day is excellent value. Good for travelers worried about Florida sun/rain.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 436
     },
     {
@@ -295,7 +361,7 @@
       "rating": "4.5/5",
       "notes": "Furthest off-site lot but 24/7 shuttle. Good for budget-conscious long-term parkers.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "La Quinta Inn & Suites Miami Airport East",
@@ -311,9 +377,9 @@
       "freeCancellation": true,
       "notes": "Shuttle only runs 5 AM - 10 PM hourly. Not ideal for late night flights but covers most departure times.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 409
     },
     {
@@ -331,7 +397,7 @@
       "rating": "4.8/5",
       "notes": "4:30 AM first shuttle covers early morning flights. On-demand pickup from airport is nice. Limited handicap spaces.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Courtyard by Marriott Miami Airport West/Doral",
@@ -344,9 +410,9 @@
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 8.01,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -360,9 +426,9 @@
       "amenities": ["24/7 Front Desk", "Covered/Garage", "Wheelchair Access"],
       "paymentMethod": "Pay Online",
       "dailyRate": 8.4,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
       "notes": "Added by lot-sync: looks like a cruise-port/downtown lot, not an airport-shuttle lot — do not use in CTAs until a human confirms it serves the airport."
     },
@@ -376,12 +442,11 @@
       "shuttleInfo": "24/7 On demand",
       "amenities": ["Security", "24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 12.14,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 9.76,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
-      "rateSpreadPct": 26.94
+      "sellableCheckedOn": "2026-12-14",
+      "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
       "name": "Hilton Miami Airport Blue Lagoon",
@@ -394,9 +459,9 @@
       "amenities": ["24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
       "dailyRate": 12.11,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -411,9 +476,9 @@
       "minimumBookingDays": 3,
       "paymentMethod": "Pay Online",
       "dailyRate": 15.41,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
       "notes": "Added by lot-sync: looks like a cruise-port/downtown lot, not an airport-shuttle lot — do not use in CTAs until a human confirms it serves the airport."
     },
@@ -428,10 +493,10 @@
       "amenities": ["Wheelchair Access", "Security", "Covered/Garage"],
       "minimumBookingDays": 3,
       "paymentMethod": "Pay at Location",
-      "dailyRate": 16.92,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 15.42,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled",
       "notes": "Added by lot-sync: looks like a cruise-port/downtown lot, not an airport-shuttle lot — do not use in CTAs until a human confirms it serves the airport."
     }
@@ -457,47 +522,48 @@
     "competitiveAdvantage": "MIA's Metrorail connection provides cheap ($2.25) direct transit to downtown Miami and Brickell in 12-15 minutes. For South Beach, the $35 flat-rate taxi is reliable and avoids surge pricing. MIA's unique advantage is Brightline high-speed rail connectivity — you can reach Fort Lauderdale in 30 min or Orlando in 3.5 hours by train from nearby MiamiCentral station."
   },
   "construction2026": {
-    "status": "Massive $12 billion capital improvement program underway — largest in airport's history.",
+    "status": "$14 billion Modernization in Action capital program underway, including the new Concourse K, the Concourse D West Extension at Gate D60 and the Central Terminal redevelopment.",
     "projects": [
-      "Concourse D60 Expansion ($1B) — 17 new full-size gates replacing regional jet gates. Breaking ground 2027. Three-level extension for larger aircraft.",
-      "Concourse K (South Terminal, 6 gates) — Broke ground 2025. Completion ~2029. Domestic gates with future international capability.",
-      "Central Terminal Total Redevelopment — Complete rebuild of space between Concourses E and G. Part of $12B program.",
-      "Restroom Modernization Phase 2 — 50 restrooms across Concourses D, E, F, G, H, J. Completion Fall 2026.",
-      "International Arrivals Corridor (F-H) — Groundbreaking Fall 2026. Connecting corridor for international arrivals.",
-      "New Four-Star Hotel — Hotel with business center and conference space within airport complex. Part of $12B plan.",
+      "Concourse D West Extension (D60, about $1.07B): three-level expansion at Gate D60 with 17 new contact gates for regional jets, able to take up to 11 narrow-body jets. Design-build procurement in 2026; groundbreaking planned fall 2027, completion 2033.",
+      "Concourse K (South Terminal Expansion, 6 gates): three-level expansion east of Concourse J with six domestic narrow-body gates and more shops and restaurants ($746M). Construction started August 2025; completion expected April 2029.",
+      "Central Terminal Redevelopment: two-phase expansion between Concourses E and F with a post-security corridor, more shops and restaurants, larger queuing areas and new TSA checkpoints. In design; construction 2028 to 2031.",
+      "Restroom Modernization: 192 public restrooms being renovated in phases. Phase 2 (50 restrooms in Concourses D, E, F, G, H and J) is due fall 2026; 54 restrooms in the program were finished as of October 2026. Phase 3 runs to 2031.",
+      "Concourse F to H Sterile Connector: third-level corridor for international arrivals between Concourses F and H ($100M project). Construction contract awarded July 2026; groundbreaking planned fall 2026, completion 2029.",
+      "New Airport Hotel: a new privately funded hotel is part of the capital plan.",
       "American Airlines Lounge Expansion — Nearly doubling lounge space at MIA. New Flagship Lounge + expanded Admirals Club.",
-      "Elevator/Escalator/Moving Walkway Upgrades — All vertical transportation being modernized across all terminals."
+      "Elevator, Escalator and Moving Walkway Upgrades: 616 units being renovated in phases over five to seven years; 97 finished as of October 2026."
     ],
-    "travelImpact": "Construction is ongoing but airport remains fully operational. Some concourse areas may have temporary detours. No parking closures expected in 2026.",
+    "travelImpact": "Construction is ongoing but the airport remains fully operational; some concourse areas may have temporary detours. The new seven-level Ibis Garage (2,240 spaces, 50 EV charging spaces) opened in December 2025, and the Dolphin Garage skybridge reopened with new moving walkways on 8 June 2026.",
     "timeline": {
-      "restroomPhase2": "Fall 2026 completion",
-      "internationalCorridor": "Fall 2026 groundbreaking",
-      "concourseD60": "2027 groundbreaking",
-      "concourseK": "~2029 completion",
-      "centralTerminal": "Multi-year phased redevelopment"
+      "restroomPhase2": "Fall 2026 target (54 of 192 restrooms done as of October 2026)",
+      "internationalCorridor": "Contract awarded July 2026; groundbreaking planned fall 2026, completion 2029",
+      "concourseD60": "Fall 2027 groundbreaking, 2033 completion",
+      "concourseK": "April 2029 completion",
+      "centralTerminal": "2028 to 2031 (in design)"
     }
   },
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["North Terminal", "Central Terminal", "South Terminal"],
-      "note": "TSA PreCheck available at all terminal security checkpoints"
+      "note": "TSA PreCheck at Checkpoint 1 (North), Checkpoints 5, 6 and 7 (Central) and Checkpoints 8, 9 and 10 (South), during checkpoint hours. Checkpoint 9 is open 24 hours."
     },
     "clear": {
-      "terminals": ["North Terminal", "Central Terminal"],
-      "note": "CLEAR available at select checkpoints"
+      "terminals": [
+        "Central Terminal",
+        "South Terminal"
+      ],
+      "note": "CLEAR+ lanes at Checkpoints E, F, G, H and J, opening 4:15 AM and closing between 7:00 PM and 9:00 PM depending on the checkpoint."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in arrivals for international passengers. MPC (Mobile Passport Control) also available."
     },
     "standardWaitTimes": {
-      "average": "15-30 minutes",
-      "peakHours": "5:00-8:00 AM (Latin America departures), 3:00-6:00 PM, 8:00-11:00 PM (Europe/South America departures)",
       "tips": "MIA has high international passenger volume — allow extra time for security, especially during Latin American peak departure banks."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours for Thanksgiving, Christmas, spring break, cruise embarkation days"
+      "holidays": "TSA advises at least 2 hours before domestic and 3 hours before international flights; MIA says times vary by airline and day, so check with your airline"
     }
   },
   "lounges": {
@@ -505,14 +571,14 @@
       {
         "name": "American Airlines Admirals Club (D15)",
         "location": "Concourse D, third floor above Gate D15",
-        "hours": "5:30 AM - 10:30 PM daily",
+        "hours": "5:00 AM to 11:00 PM daily",
         "access": "Admirals Club membership, Oneworld Emerald/Sapphire, AAdvantage Executive Platinum/Platinum Pro, Citi/AAdvantage Executive card",
         "amenities": "Complimentary food, drinks, bar, WiFi, workspaces."
       },
       {
         "name": "American Airlines Admirals Club + Flagship Lounge (D30)",
         "location": "Concourse D, across from Gate D30",
-        "hours": "5:00 AM - 10:30 PM daily",
+        "hours": "Flagship Lounge 5:00 AM to 11:00 PM daily; Admirals Club 6:00 AM to 8:30 PM daily",
         "access": "Admirals Club for general access; Flagship Lounge for First/Business Class on qualifying long-haul flights",
         "amenities": "Flagship Lounge includes: à la carte Flagship Dining, premium bar, shower suites, day beds. Admirals Club: standard food, drinks, WiFi."
       },
@@ -527,96 +593,94 @@
     "centralTerminal": [
       {
         "name": "Turkish Airlines Lounge (2 locations)",
-        "location": "Central Terminal",
+        "location": "Central Terminal E, Level 2, after security. A second Turkish Airlines lounge is in South Terminal H, Level 3, after security.",
         "access": "Turkish Airlines Business Class, Star Alliance Gold, Priority Pass",
         "amenities": "Full buffet, shower facilities, WiFi."
       },
       {
-        "name": "Avianca and TAP Portugal Lounge",
-        "location": "Central Terminal",
-        "access": "Avianca/TAP Business Class, Star Alliance Gold",
-        "amenities": "Food, drinks, WiFi."
-      },
-      {
-        "name": "LATAM VIP Lounge",
-        "location": "Central Terminal",
-        "access": "LATAM Business Class, Oneworld Emerald/Sapphire",
-        "amenities": "Food, drinks, WiFi, workspaces."
+        "name": "British Airways Lounge",
+        "location": "Central Terminal E Satellite, Level 4, after security",
+        "hours": "1:00 PM to 10:30 PM daily"
       }
     ],
     "southTerminal": [
       {
         "name": "Delta Sky Club",
-        "location": "Concourse H-J connector",
-        "hours": "4:45 AM - 8:45 PM daily",
+        "location": "South Terminal H, Level 2, after security",
+        "hours": "4:15 AM to 9:30 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
         "amenities": "Full-service bar, shower facilities, food, WiFi, workspaces."
+      },
+      {
+        "name": "Avianca and TAP Portugal Lounge",
+        "location": "South Terminal J, after security, across from Gate J6",
+        "hours": "Open 24 hours daily",
+        "access": "Avianca/TAP Business Class, Star Alliance Gold",
+        "amenities": "Food, drinks, WiFi."
+      },
+      {
+        "name": "LATAM VIP Lounge",
+        "location": "South Terminal J, after security, near Gate J6",
+        "access": "LATAM Business Class, Oneworld Emerald/Sapphire",
+        "amenities": "Food, drinks, WiFi, workspaces."
       }
     ],
     "other": [
       {
         "name": "Military Hospitality Lounge",
-        "location": "MIA terminal",
+        "location": "Concourse E, 2nd level, before security (temporary access through Concourse D, level 2)",
         "access": "Active-duty military and families. FREE.",
         "amenities": "Refreshments, charging stations, WiFi."
       },
       {
         "name": "XpresSpa",
-        "location": "MIA terminal",
+        "location": "North Terminal, Concourse D, 2nd level departures, near Gate D11",
         "access": "Priority Pass members + paid walk-ins",
         "amenities": "Spa treatments, massage, manicure."
       }
     ]
   },
   "wifi": {
-    "networkName": "MIA Free WiFi",
-    "cost": "Free",
-    "coverage": "All terminals and concourses"
+    "networkName": "MIA-WiFi",
+    "cost": "Free with ads, or paid uninterrupted service at $4.95 (standard) or $7.95 (premium)",
+    "coverage": "All indoor public areas, including the main terminal, gates, baggage claim and the airport hotel"
   },
   "evCharging": {
     "ibisGarage": {
       "chargers": 50,
       "location": "Levels 1-5",
-      "type": "ChargePoint Level 2",
       "cost": "$0.38/kWh (NOT free)"
     },
     "otherLocations": [
-      "Arrivals 1st level (inner loop, Terminals E-G)",
-      "Departures 2nd level (valet areas)"
+      "Departures 2nd level, valet parking at the Dolphin Garage"
     ],
     "totalPorts": "50+ EV charging ports",
-    "note": "Unlike BOS and IAD, MIA charges for EV charging ($0.38/kWh via ChargePoint). Ibis Garage has the most ports."
+    "source": "https://www.miami-airport.com/airport-parking.asp"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at MIA.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Miami, Brickell, South Beach" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Miami locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Brickell, Downtown Miami, Miami Beach" }
-    ]
+    "onSite": "Available: Communitel baggage checkroom on the 2nd level of Central Terminal E, open daily 5 a.m. to 9 p.m. The airport has no lockers."
   },
   "petFacilities": {
-    "total": "Pet relief areas available in terminal",
-    "note": "Check MIA airport maps for current pet relief area locations."
+    "total": "7 pet relief areas (4 indoor after security, 3 outdoor near parking, 1 of the outdoor ones temporarily closed for construction)",
+    "note": "Indoor, after security: North Terminal D near Gate D34, Concourse F near Gate F7, Concourse G near Gate G11, and the H-J connector across from the InMotion store. Outdoor, near parking: west of the Dolphin garage (Door 5), west of the South short-term lot (Door 15), and south of the Flamingo garage (Door 28, temporarily closed for construction)."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (Latin America morning departures)", "11:00 AM-2:00 PM", "8:00-11:00 PM (Europe/South America evening departures)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday"],
     "seasonalPeak": "December-April is peak season (snowbird season + Latin American holidays + cruise season). Art Basel (December), Ultra Music Festival (March), spring break (March-April), and cruise ship turnaround days at Port of Miami create significant spikes.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours during peak season"
+      "holidays": "TSA advises at least 2 hours before domestic and 3 hours before international flights; MIA says times vary by airline and day, so check with your airline"
     }
   },
   "weatherPatterns": {
-    "climate": "Tropical monsoon climate. Hot and humid year-round. Wet season June-November. Hurricane season June-November.",
+    "climate": "Tropical monsoon climate. Hot and humid year-round. Wet season May 15 to October 15. Hurricane season June-November.",
     "commonDisruptions": "Hurricane season (June-November) is the primary disruption risk — tropical storms and hurricanes can close the airport entirely. Afternoon thunderstorms year-round but especially June-September. Heavy rain can cause temporary ground stops.",
     "bestMonths": "November through April — dry season, comfortable temperatures, peak tourist season (but busier airport)",
     "worstMonths": "August-October (peak hurricane risk + extreme humidity + afternoon thunderstorms daily)",
-    "hurricaneNote": "MIA is in a major hurricane zone. Tropical storms and hurricanes can shut down the airport for 1-3 days. Travel insurance strongly recommended for June-November travel. Airport has robust recovery procedures but cancellations are inevitable during named storms.",
-    "summerThunderstorms": "June-September: daily afternoon thunderstorms are nearly guaranteed. Typically 2-4 PM. Usually clear by evening. Can cause 1-2 hour delays but rarely last all day.",
+    "hurricaneNote": "MIA is in a major hurricane zone. Tropical storms and hurricanes can shut down the airport. Travel insurance strongly recommended for June-November travel. Airport has robust recovery procedures but cancellations are inevitable during named storms.",
+    "summerThunderstorms": "June-September: daily afternoon thunderstorms are nearly guaranteed. Typically 2-4 PM. Usually clear by evening. Can cause delays but rarely last all day.",
     "note": "MIA's tropical location means weather disruptions are common but usually brief (except hurricanes). Morning flights are most reliable year-round."
   },
   "parkSleepFly": {
@@ -651,11 +715,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "book2park.com", "airportparkingreservations.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -764,6 +828,64 @@
       "miamiHerald": "https://www.miamiherald.com/",
       "localTenNews": "https://www.local10.com/",
       "nbcMiami": "https://www.nbcmiami.com/"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://www.miamidade.gov/global/transportation/transit-pass.page",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.miami-airport.com/airline-information.asp",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://miami-airport.com/airport-parking.asp",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.miami-airport.com/CIP_terminal_projects.asp",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.miami-airport.com/wi-fi.asp",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.miami-airport.com/services-and-amenities.asp",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.miami-airport.com/map-animal-relief-areas.asp",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.miami-airport.com/clubs-and-lounges.asp",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.miami-airport.com/airport-parking.asp",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.miami-airport.com/airport-parking.asp",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://miami-airport.com/airport-security.asp",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://miami-airport.com/airport-security.asp",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.weather.gov/media/mfl/news/RainySeasonOutlook2025.pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

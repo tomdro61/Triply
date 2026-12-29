@@ -1,7 +1,7 @@
 {
   "code": "MSY",
   "fullName": "Louis Armstrong New Orleans International Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "City of Kenner, Jefferson Parish, Louisiana — about 11 miles west of downtown New Orleans, off I-10. Address: 1 Terminal Drive, Kenner, LA 70062. The current terminal (north side of the airfield) opened in November 2019; the old south terminal is no longer used by passengers.",
     "iataCode": "MSY",
@@ -34,8 +34,25 @@
   "terminals": [
     {
       "name": "Main Terminal (opened November 2019)",
-      "status": "Active",
-      "airlines": ["Air Canada", "Alaska Airlines", "Allegiant Air", "American Airlines", "Breeze Airways", "British Airways", "Delta Air Lines", "Frontier Airlines", "JetBlue", "Southwest Airlines", "Sun Country Airlines", "United Airlines"],
+      "status": "Active.",
+      "airlines": [
+        "Aeromexico",
+        "Air Canada",
+        "Alaska Airlines",
+        "Allegiant Air",
+        "American Airlines",
+        "Avelo Airlines",
+        "BermudAir",
+        "Breeze Airways",
+        "British Airways",
+        "Caesars Rewards Air",
+        "Delta Air Lines",
+        "Frontier Airlines",
+        "JetBlue",
+        "Southwest Airlines",
+        "Sun Country Airlines",
+        "United Airlines"
+      ],
       "gates": "35 gates across Concourses A, B and C",
       "notes": "One consolidated security checkpoint on Level 2 opens at 3:30 AM. International arrivals and customs are in Concourse A. Level 1 is Baggage Claim and all ground transportation."
     }
@@ -62,7 +79,7 @@
     },
     "publicBus": {
       "routes": ["JET Veterans-Airport (E1): airport to City Park Avenue", "RTA Airport Express (202): airport to downtown (Elk Place at Cleveland, or Union Passenger Terminal Bus Bay 2)"],
-      "fare": "E1: $1.50 within Jefferson Parish, $2.00 into New Orleans. 202: $1.25. Only the Le Pass Regional Ride day pass works on both systems.",
+      "fare": "$1.25 one-way on the RTA 202 Airport Express.",
       "accessFromTerminal": "Level 1 Baggage Claim outside Door 2, Zones B4 and B5",
       "note": "Schedules on jptransit.org and norta.com.",
       "source": "https://flymsy.com/public-transportation/"
@@ -161,9 +178,9 @@
       "phone": "504-443-5100",
       "notes": "Lowest grand total at MSY on 2026-10-16: $78.76 for a 7-night Nov 2-9 stay (8 billed days; $71.60 subtotal + fees/tax); same on Nov 9-16 and 16-23. Shuttle gaps 11 AM-5 PM and 11 PM-6 AM — midday and red-eye travelers need a backup plan (rideshare) or the Hilton.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 451
     },
     {
@@ -181,9 +198,9 @@
       "phone": "504-467-3111",
       "notes": "$81.22 grand total for Nov 2-9 (8 billed days; $72.00 subtotal + fees/tax), same on all three test weeks. No shuttle — add two rideshare trips to the real cost. No in/out privileges: once you exit, you cannot re-enter on the same reservation. Listing description says 2.2 miles; the search API says 1.5 mi.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 429
     },
     {
@@ -200,9 +217,9 @@
       "phone": "504-469-5000",
       "notes": "$83.77 grand total for Nov 2-9 (8 billed days; $71.60 subtotal + $12.17 fees), same on all three test weeks. Minimum booking 2 days. The only Triply MSY lot with a 24/7 shuttle. Listing description says 'three miles' from the airport; the search API says 0.8 mi — it sits next to the Economy Garage (900 Airline Dr).",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 292
     },
     {
@@ -212,7 +229,10 @@
       "address": "1601 Airline Dr, Kenner, LA 70062",
       "notes": "Independent off-site lot with its own airport shuttle. Not sold on Triply — mention only as a comparison, never as a CTA.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14",
+      "dailyRate": 15.22,
+      "paymentMethod": "Pay Online",
+      "rateVerified": "2026-11-30"
     },
     {
       "name": "Days Inn / Ramada New Orleans Airport",
@@ -221,7 +241,7 @@
       "address": "1021 Airline Dr, Kenner, LA 70062",
       "notes": "Hotel park-and-fly on Airline Drive. Not sold on Triply — mention only as a comparison, never as a CTA.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     }
   ],
   "shuttleInfo": "On-airport: Economy Garage shuttle runs 24/7 to the far curb outside Door 9 with a 15-minute ride guarantee. Off-site via Triply: Hilton New Orleans Airport runs a 24/7 shuttle every 15 minutes; Comfort Inn New Orleans Airport South runs on demand only 6-11 AM and 5-11 PM (none 11 AM-5 PM or 11 PM-6 AM); DoubleTree New Orleans Airport has NO shuttle — use Uber/Lyft. Hotel shuttles pick up at the Ground Transportation Center, Baggage Claim Doors 1-5 (B5).",
@@ -235,13 +255,13 @@
     "competitiveAdvantage": "All three Triply MSY lots are within ~2 miles and cost $78.76-$83.77 for a 7-night trip — less than the $96 Economy Garage and roughly half the $160-$208 terminal lots. Hilton is the round-the-clock pick (24/7 shuttle every 15 min)."
   },
   "construction2026": {
-    "status": "No parking facility closures identified on flymsy.com as of 2026-10-16. The I-10 flyover ramp at Loyola Drive opened September 29, 2023. Airport officials said in July 2025 that growth will require ~15 more gates and a new parking garage by around 2031 (planning stage).",
+    "status": "No parking closures announced on flymsy.com as of 11 December 2026. Under way: a checked-baggage screening expansion (to May 2027), an express shuttle road linking the north and south campuses, two new surface lots with about 380 spaces (due April 2027) and demolition of the former South Terminal concourses starting early 2027. Runway 2/20 rehabilitation finished in November 2026.",
     "projects": [
-      "Baggage explosive-detection system upgrade (~$45 million), late-2026 target",
-      "Shuttle-only road linking the north (current) terminal and the old south terminal area (first phase, ~$52 million)",
-      "Long-range expansion planning: ~15 new gates, new parking garage, expanded ticketing/security/baggage claim"
+      "Checked Baggage Screening Expansion: a fifth explosive detection machine and new outbound bag conveyors ($65 million). Under construction, October 2024 to May 2027.",
+      "Express Shuttle Connector Road (Phase 1): shuttle-only road on airport property linking the north and south campuses ($26.8 million). Under construction since June 2025; planned finish October 2026, still listed as under construction in December 2026.",
+      "Airport Master Plan: 20-year plan whose preferred concept has 60+ gates, two terminals, three parking garages and 5+ concourses. In final documentation, pending FAA acceptance."
     ],
-    "travelImpact": "No traveler-facing parking impact announced — tell readers to check flymsy.com for current alerts."
+    "travelImpact": "Two new surface lots east of the Short-Term and Long-Term Garages (about 380 spaces) are under construction until April 2027; the airport says current parking is not reduced during the work."
   },
   "securityAndScreening": {
     "checkpointHours": "3:30 AM until 30 minutes before the last scheduled departure",
@@ -263,15 +283,30 @@
     "source": "https://flymsy.com/security-checkpoint/"
   },
   "lounges": {
-    "other": "A Delta Sky Club and a Priority Pass lounge (The Club MSY) are reported at MSY — lounge locations and hours are not published on flymsy.com; tell readers to check the lounge operator's site."
+    "other": "The airport lists its lounges but not their hours, so check the lounge operator's site before you go.",
+    "terminal": [
+      {
+        "name": "Club MSY",
+        "location": "Next to the entrance to Concourse B",
+        "access": "Walk-ins welcome"
+      },
+      {
+        "name": "Delta Sky Club",
+        "location": "Next to the entrance to Concourse C"
+      },
+      {
+        "name": "United Lounge",
+        "location": "Concourse C, Gate C5"
+      }
+    ]
   },
   "luggageStorage": {
-    "onSite": "None — MSY says lockers are not available for storage.",
+    "onSite": "None. MSY says lockers are not available for storage. Perq Soleil, a paid meet-and-greet service listed by the airport, offers bag storage and delivery.",
     "offSiteAlternatives": []
   },
   "petFacilities": {
     "total": 2,
-    "locations": ["Pre-security near the Short Term Parking Garage", "Post-security near Shake Shack"],
+    "locations": ["Outside, Level 1 between the short-term parking garage and the terminal (exit Door 5 and go right)", "Post-security near Shake Shack"],
     "source": "https://flymsy.com/faqs/"
   },
   "peakTravelTimes": {
@@ -282,7 +317,7 @@
     "arrivalRecommendation": {
       "domestic": "At least 2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during festival and holiday peaks"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights; add time around Mardi Gras, Jazz Fest and holiday weekends"
     }
   },
   "weatherPatterns": {
@@ -304,11 +339,11 @@
     "bookingSites": ["triplypro.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-night trip (Nov 2-9, 2026, 10 AM drop-off / 2 PM pickup — Triply bills 8 days), quoted 2026-10-16. On-airport figures assume 8 days at the official daily max.",
@@ -396,5 +431,68 @@
       "wwltv": "https://www.wwltv.com/",
       "wwno": "https://www.wwno.org/"
     }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://www.norta.com/getmedia/414d85cc-9d14-4b20-a446-12b736a3af94/202-AirportExpress.pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://flymsy.com/airlines/",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://flymsy.com/parking/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://flymsy.com/business/capital-improvements/projects",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://flymsy.com/amenities/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://flymsy.com/faqs/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://flymsy.com/amenities/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://flymsy.com/amenities/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://flymsy.com/parking-amenities/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://flymsy.com/faqs/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://flymsy.com/security-checkpoint/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://flymsy.com/faqs/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00012916&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
+    }
+  },
+  "wifi": {
+    "networkName": "#MSY-FI",
+    "cost": "Free and unlimited at up to 5 Mbps. Faster paid plans from Boingo",
+    "coverage": "Throughout the terminal"
   }
 }

@@ -1,7 +1,7 @@
 {
   "code": "MSP",
   "fullName": "Minneapolis-Saint Paul International Airport",
-  "lastVerified": "2026-11-01",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Unincorporated Hennepin County, Minnesota — between Minneapolis and Saint Paul, adjacent to the cities of Richfield, Bloomington, Eagan, and Mendota Heights",
     "iataCode": "MSP",
@@ -37,18 +37,35 @@
   },
   "terminals": [
     {
-      "name": "Terminal 1 — Lindbergh",
-      "status": "Active — 117 gates across 7 concourses (A-G). Major $242M renovation completed 2025 — modernized all 6 original concourses and 75 gates. Concourse G expansion adding new gates.",
-      "airlines": ["Aer Lingus", "Air Canada", "Air France", "Alaska Airlines", "American Airlines", "Delta Air Lines", "Denver Air Connection", "KLM Royal Dutch Airlines", "Lufthansa", "Spirit Airlines", "United Airlines", "WestJet"],
-      "gates": "Concourses A, B, C, D, E, F, G — A1-A17, B1-B7, C1-C26, D1-D10, E1-E18, F1-F18, G1-G24",
-      "notes": "Delta Air Lines dominates Terminal 1 with approximately 70% of all flights. Three Delta Sky Club lounges (Concourse C near C12, Concourse F/G, and the newest/largest on the upper level of Concourse G — 21,000+ sq ft with 450+ seats and outdoor Sky Deck). Escape Lounge (Centurion Studio Partner) in Concourse E. PGA Lounge adjacent to Escape Lounge. Rental car counters on ground level of Silver Parking Ramp. Tram connects terminal to parking ramps. Completed $242M renovation in 2025 — largest concourse modernization in airport history. The iconic folded plate roof restoration is ongoing."
+      "name": "Terminal 1, Lindbergh",
+      "status": "Active. 117 gates across 7 concourses (A-G). Major $242M renovation completed 2025. Modernized all 6 original concourses and 75 gates. Concourse G expansion adding new gates.",
+      "airlines": [
+        "Air Canada",
+        "Air France",
+        "Alaska Airlines",
+        "American Airlines",
+        "Delta Air Lines",
+        "Denver Air Connection",
+        "Discover Airlines",
+        "KLM",
+        "Lufthansa",
+        "United Airlines",
+        "WestJet"
+      ],
+      "gates": "Concourses A, B, C, D, E, F, G, A1-A17, B1-B7, C1-C26, D1-D10, E1-E18, F1-F18, G1-G24",
+      "notes": "Delta Air Lines dominates Terminal 1 with approximately 70% of all flights. Three Delta Sky Club lounges (Concourse C near C12, Concourse F/G, and the newest/largest on the upper level of Concourse G, 21,000+ sq ft with 450+ seats and outdoor Sky Deck). Escape Lounge (Centurion Studio Partner) in Concourse E. PGA Lounge adjacent to Escape Lounge. Rental car counters on ground level of Silver Parking Ramp. Tram connects terminal to parking ramps. Completed $242M renovation in 2025, largest concourse modernization in airport history. The iconic folded plate roof restoration is ongoing."
     },
     {
-      "name": "Terminal 2 — Humphrey",
-      "status": "Active — 14 gates on Concourse H. $263M North Expansion underway — adding 2 gates + 168,000 sq ft. South Expansion also adding 2 gates (opening late 2025).",
-      "airlines": ["Allegiant Air", "Condor", "Frontier Airlines", "Icelandair", "JetBlue Airways", "Southwest Airlines", "Sun Country Airlines"],
-      "gates": "Concourse H — H1-H14",
-      "notes": "Terminal 2 serves budget and leisure carriers plus Icelandair and Condor for transatlantic service. Sun Country Airlines is headquartered here. $263M North Expansion underway — adding 168,000 sq ft with 2 new gates, expanded seating, restrooms, and concessions. Completion expected early 2027. South Expansion adding 2 gates adjacent to H1 (opening late 2025). Rental car counters in Ground Transportation Center on ground level of Purple Ramp. Free METRO Blue Line connects Terminal 2 to Terminal 1 in ~10 minutes."
+      "name": "Terminal 2, Humphrey",
+      "status": "Active. 14 gates on Concourse H. North Expansion under construction, due early 2027.",
+      "airlines": [
+        "Frontier Airlines",
+        "Icelandair",
+        "Southwest Airlines",
+        "Sun Country Airlines"
+      ],
+      "gates": "Concourse H, H1-H14",
+      "notes": "Terminal 2 serves budget and leisure carriers plus Icelandair and Condor for transatlantic service. Sun Country Airlines is headquartered here. $263M North Expansion underway, adding 168,000 sq ft with 2 new gates, expanded seating, restrooms, and concessions. Completion expected early 2027. South Expansion adding 2 gates adjacent to H1 (opening late 2025). Rental car counters in Ground Transportation Center on ground level of Purple Ramp. Free METRO Blue Line connects Terminal 2 to Terminal 1 in ~10 minutes."
     }
   ],
   "roads": ["Interstate 494 (south side of airport)", "MN-5 (north side of airport, connects to I-35W and I-35E)", "MN-77 (Cedar Avenue, east side)", "Post Road (between terminals)", "34th Avenue South (west access)", "I-35W (via MN-5 or I-494)", "I-35E (via MN-5 or I-494)", "I-94 (via I-35W or I-35E)"],
@@ -157,7 +174,7 @@
       "name": "Cell Phone Waiting Lots (East and West)",
       "location": "South side of Post Road, between Terminal 1 and Terminal 2",
       "cost": "FREE",
-      "rules": "For passenger pickup only. Driver must remain with vehicle. Two lots available — conveniently positioned between both terminals."
+      "source": "https://www.mspairport.com/directions/pick-drop/cell-phone-waiting-lot"
     },
     "evCharging": {
       "locations": [
@@ -187,7 +204,7 @@
       "freeCancellation": true,
       "notes": "Long-running MSP off-site parking operator with strong reputation. 1 free day per 7 days is excellent for week-long trips. 24/7 shuttle is reliable.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Shepard Road Airport Parking",
@@ -204,7 +221,7 @@
       "coveredRate": 16.00,
       "notes": "Only off-site lot with a covered ramp option — important for Minnesota winters. Shuttle frequency (every 5-10 min peak) is among the best. $16/day covered is still nearly half the on-airport rate.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Park 'N Go (MSP)",
@@ -221,7 +238,7 @@
       "address": "7901 International Drive, Bloomington, MN 55425",
       "notes": "Premium off-site option — shuttle every 5-10 min is fast and reliable. Attendant-assisted parking. Pre-book online for $16/day vs $20 walk-up.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Comfort Inn Minneapolis Airport (Park & Fly)",
@@ -237,7 +254,7 @@
       "freeCancellation": true,
       "notes": "Budget-friendly option. Park-sleep-fly packages available if you need a hotel night before early flights. Verify shuttle hours for late arrivals.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "InterContinental MSP Airport (Garage Parking)",
@@ -253,7 +270,7 @@
       "freeCancellation": true,
       "notes": "Most convenient off-site option — skyway-connected to Terminal 1, no shuttle or outdoor walk needed. Premium pricing but worth it for winter travel. Park-stay-fly packages include 1-night hotel + up to 15 nights parking.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Fairfield Inn & Suites Minneapolis Airport (Park & Fly)",
@@ -269,7 +286,7 @@
       "freeCancellation": true,
       "notes": "Marriott-brand reliability with 24/7 shuttle. Good mid-range option between budget lots and premium covered parking.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-01"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Hyatt Regency Bloomington",
@@ -287,9 +304,9 @@
       "phone": "952-243-5598",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-01",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 225
     }
   ],
@@ -315,27 +332,25 @@
     "status": "$1.9 billion capital improvement program approved for 2026-2028 — $501 million in 2026 alone. Multiple major projects active.",
     "projects": [
       "Terminal 2 North Expansion ($263M) — 168,000 sq ft addition with 2 new gates, expanded seating, restrooms, and concessions. Completion expected early 2027.",
-      "Terminal 2 South Expansion — 2 additional gates adjacent to H1. Gates opening late 2025.",
-      "Concourse G Expansion (Terminal 1) — Additional gates and concessions space.",
+      "Concourse G Expansion (Terminal 1): 157,000 sq ft expansion between Gates G8 and G13 with 52% more gate seating, new restrooms, a wider corridor and a two-story atrium ($305M). Completion expected 2028; the corridor between G8 and G13 currently follows a U-shaped route with several turns.",
       "Terminal 1 Folded Plate Roof Restoration — Iconic mid-century modern roof structure being restored and waterproofed.",
       "Runway Pavement Reconstruction Phase 2 — Ongoing runway surface improvements.",
       "New Boarding Bridges — Replacing aging jet bridges across Terminal 1.",
       "Ground Service Equipment Maintenance Facility — New facility for ground equipment servicing.",
-      "Terminal 1 Concourse Modernization Complete — $242M project completed 2025, modernizing all 6 concourses and 75 gates with brighter spaces, new technology, and refreshed gate areas."
+      "Terminal 1 Concourse Modernization: $242M renovation of 6 of Terminal 1's 7 concourses and about 75 Delta gate areas, with new flooring, lighting, seating and flight screens. Completed December 2025."
     ],
-    "travelImpact": "Terminal 2 North Expansion construction is active but terminal remains fully operational. Terminal 1 concourse renovation is complete. Runway work may cause occasional delays. No parking closures expected in 2026.",
+    "travelImpact": "Terminal 2 North Expansion (Gates H15 and H16, due early 2027) is under construction but Terminal 2 stays open. A fifth lane is being added in front of Terminal 2 in 2026 to 2027 with at least three lanes kept open, and Terminal 2 rideshare pickup is on Level 2 of the Purple Ramp. Post Road, the link between the terminals and to the cell phone lots, is being rebuilt in 2026 with westbound traffic detoured to Highway 5. In Terminal 1, follow signs through the Concourse G work between Gates G8 and G13.",
     "timeline": {
-      "terminal2SouthGates": "Late 2025 opening",
-      "terminal1ConcourseRenovation": "Completed 2025",
+      "terminal1ConcourseRenovation": "Completed December 2025",
       "terminal2NorthExpansion": "Early 2027 completion",
-      "concourseGExpansion": "2026-2027",
+      "concourseGExpansion": "2023 to 2029 (main expansion due 2028)",
       "capitalProgram2026to2028": "$1.9 billion total"
     }
   },
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["Terminal 1 — Lindbergh", "Terminal 2 — Humphrey"],
-      "note": "TSA PreCheck available at all security checkpoints in both terminals"
+      "note": "Terminal 1: TSA PreCheck at the North and South checkpoints, 4:00 AM to 8:00 PM. Terminal 2: Checkpoint 2 (4:00 AM to 5:15 PM) is only for TSA PreCheck, MSP RESERVE and Priority passengers."
     },
     "clear": {
       "terminals": ["Terminal 1"],
@@ -345,14 +360,12 @@
       "note": "Global Entry kiosks available in the Federal Inspection Station for international arrivals. Mobile Passport Control (MPC) also available."
     },
     "standardWaitTimes": {
-      "average": "10-25 minutes",
-      "peakHours": "5:00-7:00 AM (business travelers), 11:00 AM-1:00 PM, 3:00-5:00 PM",
-      "tips": "MSP is known for efficient security screening. Terminal 1 has multiple checkpoint options. Check MyTSA app or MSP website for real-time wait times."
+      "tips": "Terminal 1 has North and South checkpoints on the Ticketing level, and one is open 24 hours. Live wait times are on mspairport.com."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours for Thanksgiving, Christmas, spring break, State Fair week"
+      "holidays": "2 hours before domestic and 3 hours before international flights (MSP advice)"
     }
   },
   "lounges": {
@@ -360,36 +373,49 @@
       {
         "name": "Delta Sky Club (Concourse C)",
         "location": "Concourse C, near Gate C12",
-        "hours": "4:45 AM - 9:30 PM daily",
+        "hours": "6:00 AM to 10:00 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
         "amenities": "Full-service bar, food, WiFi, workspaces, power outlets."
       },
       {
-        "name": "Delta Sky Club (Concourse F/G)",
+        "name": "Delta Sky Club (Entrance to Concourse F)",
         "location": "Entrance to Concourse F",
-        "hours": "4:45 AM - 9:30 PM daily",
+        "hours": "4:45 AM to 10:15 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
         "amenities": "Full-service bar, food, WiFi, workspaces."
       },
       {
-        "name": "Delta Sky Club (Concourse G — Newest & Largest)",
-        "location": "Upper level of Concourse G",
-        "hours": "4:45 AM - 9:30 PM daily",
+        "name": "Delta Sky Club (Concourse G)",
+        "location": "Concourse G, near Gate G17",
+        "hours": "6:00 AM to 10:00 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
         "amenities": "MSP's largest Sky Club at 21,000+ sq ft. Seating for 450+ indoors. First-of-its-kind all-weather Sky Deck with 110 seats. Menu by Top Chef alum Justin Sutherland. Premium bar, shower suites, workspaces, power outlets. Nature-inspired design."
       },
       {
-        "name": "Escape Lounge — The Centurion Studio Partner",
-        "location": "Terminal 1, Concourse E",
+        "name": "Escape Lounge",
+        "location": "Terminal 1, above the entrance to Concourse E",
         "hours": "4:00 AM - 9:00 PM daily",
-        "access": "American Express Platinum, Centurion, Business Platinum cardholders (up to 2 guests). Day passes available for purchase.",
+        "access": "Priority Pass, American Express Platinum and Delta SkyMiles Reserve cardholders, or a day pass",
         "amenities": "Complimentary food, cocktails, premium spirits, WiFi, workspaces, power outlets."
       },
       {
-        "name": "PGA MSP Lounge",
-        "location": "Terminal 1, adjacent to Escape Lounge in Concourse E",
-        "access": "Priority Pass members ($15 food/beverage credit per guest, max 2 guests). Paid walk-ins.",
-        "amenities": "Food and beverage credit, WiFi, comfortable seating, golf-themed decor."
+        "name": "PGA Lounge",
+        "location": "Terminal 1, between Concourses D and E",
+        "access": "PGA membership, Priority Pass, select Mastercard benefits, or a day pass",
+        "amenities": "Food and beverage credit, WiFi, comfortable seating, golf-themed decor.",
+        "hours": "5:00 AM to 8:00 PM daily"
+      },
+      {
+        "name": "Portal Lounge",
+        "location": "Terminal 1, near the entrances to Concourses C and D",
+        "hours": "4:00 AM to 9:00 PM daily",
+        "access": "Priority Pass, Chase, American Express and Capital One cards, or a day pass"
+      },
+      {
+        "name": "United Club",
+        "location": "Terminal 1, near Gate E6",
+        "hours": "5:00 AM to 6:00 PM daily, closes 5:15 PM Saturdays",
+        "access": "United Club membership, premium ticket holders, or a day pass"
       }
     ],
     "terminal2": [
@@ -402,51 +428,43 @@
     ]
   },
   "wifi": {
-    "networkName": "MSP Free WiFi",
-    "cost": "Free",
-    "coverage": "All terminals, concourses, and parking ramps"
+    "networkName": "MSP Airport WiFi",
+    "cost": "Free, in 4-hour sessions you can restart as often as you like",
+    "coverage": "All public areas of Terminal 1 and Terminal 2"
   },
   "evCharging": {
     "terminal1": {
-      "chargers": "30+",
+      "chargers": "50+ (50 in the Silver Ramp alone)",
       "location": "Level 8 of Blue, Red, and Silver Ramps",
-      "type": "Level 2",
       "cost": "FREE (complimentary)"
     },
     "terminal2": {
-      "chargers": "20+",
       "location": "Level 7 of Orange Ramp",
-      "type": "Level 2",
       "cost": "FREE (complimentary)"
     },
     "totalPorts": "50+ EV charging stations",
-    "note": "MSP provides FREE EV charging — a significant perk compared to airports like MIA ($0.38/kWh) and others that charge for the service. No time limit on charging. First-come, first-served basis."
+    "note": "MSP provides FREE EV charging — a significant perk compared to airports like MIA ($0.38/kWh) and others that charge for the service. No time limit on charging. First-come, first-served basis.",
+    "source": "https://www.mspairport.com/parking/parking-frequently-asked-questions"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT widely available on-site at MSP.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Minneapolis, Mall of America area" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Minneapolis and Saint Paul locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Downtown Minneapolis, Bloomington" }
-    ]
+    "onSite": "No. Lockers for luggage storage are unavailable at both Terminal 1 and Terminal 2."
   },
   "petFacilities": {
-    "total": "Pet relief areas available in both terminals — indoor and outdoor options",
+    "total": "8 pet relief areas: 6 in Terminal 1, 2 in Terminal 2",
     "locations": [
-      "Terminal 1: Pet relief areas in multiple concourse locations — check airport maps",
-      "Terminal 2: Pet relief area near Ground Transportation Center"
+      "Terminal 1: before security outside Doors 1 and 4 on the Baggage Claim level and outside the Silver Parking Ramp; after security in the Airport Mall near the entrance to Concourse E, by Gate F6, and on the C/G connector bridge",
+      "Terminal 2: outdoor grassy area outside Door 8 on Level 1 near baggage claim, and an indoor area near Gate H11"
     ],
     "note": "Service animals welcome throughout the airport. Pet relief areas have waste bags and disposal. Indoor options available — important during Minnesota winters."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-7:00 AM (Delta business bank)", "11:00 AM-1:00 PM", "3:00-5:00 PM (afternoon Delta bank)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday morning"],
     "seasonalPeak": "Summer (June-August) is peak season — vacationers heading to lakes and national parks. Thanksgiving week and Christmas/New Year are extremely busy. Minnesota State Fair (late August-Labor Day) drives significant traffic. March-April spring break travel. Major conventions at Minneapolis Convention Center create periodic spikes.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during Thanksgiving, Christmas, spring break, State Fair week"
+      "holidays": "2 hours before domestic and 3 hours before international flights (MSP advice)"
     }
   },
   "weatherPatterns": {
@@ -454,7 +472,7 @@
     "commonDisruptions": "Winter blizzards and ice storms (November-March) are the primary disruption risk — heavy snow can cause widespread cancellations and ground stops. Extreme cold (below -20F/-29C) can cause equipment delays and de-icing backlogs. Summer thunderstorms (June-August) can cause temporary ground stops. Freezing rain in early winter and spring is especially disruptive.",
     "bestMonths": "May through September — warm weather, long days, minimal weather disruptions. June and September are ideal (warm but less busy than July-August).",
     "worstMonths": "January-February (extreme cold, blizzards, de-icing delays). December can be brutal as well.",
-    "winterNote": "MSP is one of the coldest major airports in the United States. Despite this, the airport is exceptionally well-prepared for winter operations — MSP maintains one of the best on-time records among cold-weather airports. The airport has a massive snow removal fleet and efficient de-icing procedures. However, 2-3 major blizzards per winter can still cause significant disruptions. Allow extra time for parking lot shuttles in winter conditions. Covered parking (Shepard Road ramp, InterContinental garage, on-airport ramps) is highly recommended to avoid snow-buried vehicles.",
+    "winterNote": "MSP has long, very cold winters, with a January average high of 24F (1991-2020 normal). The airport is well prepared for winter operations, with a large snow removal fleet and efficient de-icing procedures, but major blizzards can still cause significant disruptions. Allow extra time for parking lot shuttles in winter conditions. Covered parking (Shepard Road ramp, InterContinental garage, on-airport ramps) is highly recommended to avoid snow-buried vehicles.",
     "extremeCold": "Temperatures can drop below -30F/-34C with wind chill. Exposed parking lots mean your car battery may die during extended trips — consider covered parking or ask off-site lots about battery jump service. Plug-in engine block heaters are common in Minnesota — some parking facilities offer electrical outlets.",
     "note": "MSP's winter weather preparedness is a competitive advantage — the airport rarely closes entirely even during major storms. Morning flights are most reliable in winter. Summer weather is generally excellent with occasional thunderstorm delays."
   },
@@ -490,11 +508,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "onestopparking.com", "airportparkingreservations.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -614,6 +632,64 @@
     "macAuthority": {
       "home": "https://metroairports.org/",
       "news": "https://metroairports.org/news"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://www.metrotransit.org/fares",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.mspairport.com/airport/terminal-information",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://www.mspairport.com/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.mspairport.com/about-msp/construction",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.mspairport.com/airport/service-amenities/wi-fi",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.mspairport.com/airport/service-amenities/extended-stay-guide",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.mspairport.com/airport/service-amenities/pet-services",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.mspairport.com/airport/msp-airport-lounges",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.mspairport.com/parking/parking-frequently-asked-questions",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.mspairport.com/directions/pick-drop/cell-phone-waiting-lot",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.mspairport.com/airport/security-screening",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.mspairport.com/airport/security-screening/security-wait-times",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00014922&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

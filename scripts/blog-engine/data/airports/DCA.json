@@ -1,7 +1,7 @@
 {
   "code": "DCA",
   "fullName": "Ronald Reagan Washington National Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Arlington County, Virginia — directly across the Potomac River from Washington, D.C., 5 miles south of the White House",
     "iataCode": "DCA",
@@ -186,7 +186,6 @@
       "dailyMax": 35,
       "terminals": "Terminal 1 (Gates A1-A9)",
       "heightClearance": "7 ft",
-      "evCharging": "EV charging stations on Level 1, complimentary for parking customers",
       "features": "Closest garage to Terminal 1. First 60 minutes free for pickups/drop-offs. On-airport rental car counters on first floor.",
       "preBookingUrl": "https://reserve.flyreagan.com"
     },
@@ -196,30 +195,27 @@
       "dailyMax": 35,
       "terminals": "Terminal 2 (Concourses B, C, D, E)",
       "heightClearance": "8 ft 2 in",
-      "evCharging": "101 EV charging stations (72 on the ground level, 29 on Level 2), first come first served, complimentary for parking customers",
+      "evCharging": "103 EV charging spaces (73 on the ground level, 30 on Level 2), first come first served, no extra fee to charge, regular parking rates apply",
       "features": "Adjacent to Terminal 2 and Metro station. First 60 minutes free. Largest garage at DCA.",
       "preBookingUrl": "https://reserve.flyreagan.com"
     },
     "economyParking": {
       "name": "Economy Lot",
-      "rate": "$25/day (rate increase effective March 1, 2025)",
+      "rate": "$7 per hour, $25 daily maximum",
       "connection": "Free shuttle to both terminals",
-      "capacity": "2,680 total spaces (currently reduced ~40% due to new parking deck construction)",
-      "construction": "New 3-story parking deck being built on top of Economy Lot. Phase 1: 939 spaces opening February 2026. Phase 2: additional 1,230 spaces opening May 2026. Contractor: Kiwi Newton. Cost: ~$40 million.",
-      "features": "Budget-friendly long-term option. Reserve in advance — capacity significantly reduced during construction.",
+      "capacity": "3,635 spaces",
+      "features": "Budget-friendly long-term option. Free shuttle to all terminals every 10 minutes. Reserve in advance for a guaranteed space.",
       "preBookingUrl": "https://reserve.flyreagan.com"
     },
     "cellPhoneLot": {
-      "location": "2401 Smith Blvd, Arlington, VA 22202",
-      "cost": "Free",
       "status": "TEMPORARILY CLOSED due to Project Journey construction",
       "alternative": "Use Parking 1 or Parking 2 garages — first 60 minutes free for passenger pickup",
-      "rules": "When open: driver must remain with vehicle. For drivers waiting to pick up arriving passengers only."
+      "source": "https://www.flyreagan.com/parking-transportation/parking-information/cell-phone-lot-closed"
     },
     "valetParking": {
       "status": "NOT AVAILABLE — DCA does not offer on-site valet parking"
     },
-    "totalCapacity": "8,500 vehicles across all DCA parking facilities",
+    "totalCapacity": "About 9,600 spaces across Parking 1 (1,080), Parking 2 (4,889) and the Economy Lot (3,635)",
     "preBookingUrl": "https://reserve.flyreagan.com",
     "paymentMethods": "Cash (attended lanes), Visa, Mastercard, Amex, Discover. Pre-booking available online at reserve.flyreagan.com.",
     "freePickupDropoff": "First 60 minutes FREE in Parking 1 and Parking 2 garages — use for passenger pickup/drop-off instead of cell phone lot during construction."
@@ -242,7 +238,7 @@
       "knownCoupons": ["Online discounts available through theparkingspot.com"],
       "notes": "Garage parking (covered). Shuttle NOT 24/7 (5 AM - 11:30 PM). Not suitable for very early/late flights.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Sheraton Pentagon City Hotel",
@@ -261,7 +257,7 @@
       "knownCoupons": ["Pre-book via airportparkingreservations.com from $9/day"],
       "notes": "Shuttle runs once per hour only. NOT 24/7 (6 AM - 11:15 PM). Allow extra time for shuttle wait.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Crystal Gateway Marriott",
@@ -281,7 +277,7 @@
       "knownCoupons": ["Book via cheapairportparking.org from $10/day", "Book via parkon.com for competitive rates"],
       "notes": "Covered garage parking. Convenient Crystal City location near Metro. Shuttle every 30 min. One of the best value DCA off-site options.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Renaissance Arlington Capital View",
@@ -300,7 +296,7 @@
       "knownCoupons": ["Book via parkon.com from $10/day"],
       "notes": "Newer hotel with good amenities. Free shuttle included.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Hyatt Regency Crystal City",
@@ -320,7 +316,7 @@
       "knownCoupons": ["Pre-book online for $12/day valet parking"],
       "notes": "Covered valet parking — your car stays in a garage. Higher rate but premium service. Close to Metro if you prefer train to shuttle.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Westin Crystal City (DCA)",
@@ -340,9 +336,9 @@
       "notes": "Closest off-site option. Covered parking is a differentiator — most DCA off-site lots are uncovered. $12.90/day is competitive for covered.",
       "taxesFor8Days": 0,
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 49
     },
     {
@@ -364,9 +360,9 @@
       "notes": "Budget option but limited availability — often sells out. Furthest off-site lot at 2.6 mi but cheapest at $8.50/day.",
       "taxesFor8Days": 0,
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 167
     },
     {
@@ -386,7 +382,7 @@
       "knownCoupons": ["Book via cheapairportparking.org from $8.50/day"],
       "notes": "Best budget option for DCA off-site parking. Pre-book to secure lowest rate.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Hilton Crystal City at Washington Reagan National Airport",
@@ -405,7 +401,7 @@
       "knownCoupons": ["Park-Sleep-Fly packages available via parksleepfly.com"],
       "notes": "Good balance of price and amenities. Walking distance to Crystal City Metro for downtown DC access.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     }
   ],
   "shuttleInfo": "Most off-site hotel lots include free shuttle to DCA. Frequency varies: Crystal Gateway Marriott (every 30 min, 5:30 AM-midnight), Sheraton Pentagon (hourly, 6 AM-11:15 PM), Hyatt Regency (on schedule), Westin (on demand). Economy Lot has its own shuttle. NOTE: Most hotel shuttles are NOT 24/7 — check hours for early morning/late night flights. Metro is the backup: Crystal City station is walking distance from most hotels, Yellow/Blue Line direct to airport.",
@@ -428,35 +424,33 @@
     "competitiveAdvantage": "DCA is the closest airport to downtown DC (5 miles). Metro Yellow Line reaches L'Enfant Plaza in 10 minutes for $2.25-$6.75. For solo travelers, a round-trip Metro fare ($4.50-$13.50) costs less than one hour of garage parking. DCA's direct Metro connection is unmatched — IAD (Dulles) requires a 60+ minute Metro ride, and BWI requires MARC Train or Amtrak."
   },
   "construction2026": {
-    "status": "Project Journey complete (April 2021). DCA Reimagined in progress. Economy Lot parking deck under construction.",
+    "status": "Project Journey complete (2021). DCA Reimagined upgrades in Terminal 2 are in progress. The new Economy parking garage is fully open for the 2026 holiday season.",
     "projects": [
-      "Project Journey ($1B+) — COMPLETE (April 2021). New Concourse E (14 gates replacing Gate 35X bus boarding), two new 50,000 sq ft security checkpoint buildings, National Hall expansion for post-security dining/shopping.",
+      "Project Journey ($1B+): New 14-gate concourse replacing Gate 35X bus boarding (opened April 2021), two new security checkpoint buildings (opened November 2021) and a National Hall expansion for post-security dining and shopping. Completed November 2021.",
       "DCA Reimagined — IN PROGRESS (multi-year). New concessions, restroom upgrades, new amenities throughout Terminal 2. Goal: modernize passenger experience.",
-      "Economy Lot Parking Deck ($40M) — UNDER CONSTRUCTION. New 3-story parking deck built on top of Economy Lot. Phase 1: 939 spaces (February 2026). Phase 2: 1,230 additional spaces (May 2026). Contractor: Kiwi Newton. Up to 1,100 of 2,680 Economy Lot spaces unavailable during peak construction.",
-      "Cell Phone Lot — TEMPORARILY CLOSED during construction. Use Parking 1/2 garages (first 60 min free) for pickups."
+      "Economy Lot Parking Garage: New parking garage built in the Economy Lot adds hundreds of covered spaces; Economy now has about 3,635 spaces with shuttles to all terminals every 10 to 15 minutes. Opened in phases during 2026 and fully open for the 2026 holiday travel season.",
+      "Cell Phone Lot: Closed during terminal roadway construction, and the airport says it does not currently have one. For pickups, use Terminal Garages Parking 1 and 2, free for up to 60 minutes."
     ],
-    "travelImpact": "Economy Lot capacity reduced ~40% during parking deck construction. Reserve parking in advance. Cell phone lot closed — use garage first-60-minutes-free option instead.",
+    "travelImpact": "The new Economy garage is fully open, raising Economy parking to about 3,635 spaces, and reservations are honored even when a lot shows full. There is no cell phone lot: use Terminal Garages Parking 1 and 2 (free up to 60 minutes) or Kiss and Fly. DCA Reimagined work in Terminal 2 may close some shops and restrooms, and construction near Terminal 2 can slow pickups and drop-offs.",
     "timeline": {
-      "projectJourney": "April 2021 (COMPLETE) — Concourse E, security checkpoints",
-      "economyDeckPhase1": "February 2026 — 939 new spaces",
-      "economyDeckPhase2": "May 2026 — 1,230 additional spaces (total ~2,169 new structured spaces)",
+      "projectJourney": "Completed November 2021 (new concourse April 2021, security checkpoints November 2021)",
+      "economyDeckPhase2": "Opened November 2026, garage fully open in time for holiday travel",
       "dcaReimagined": "Multi-year — ongoing concession and amenity upgrades"
     }
   },
   "securityAndScreening": {
     "tsaPreCheck": {
-      "terminals": ["Terminal 1", "Terminal 2"],
-      "avgWaitTime": "About 10 minutes — roughly half the standard line"
+      "terminals": ["Terminal 1", "Terminal 2"]
     },
     "clear": {
-      "terminals": ["Terminal 2"],
-      "note": "CLEAR available at Terminal 2 security checkpoints"
+      "terminals": [
+        "Terminal 1",
+        "Terminal 2"
+      ],
+      "note": "CLEAR is available at all three security checkpoints: Terminal 1, Terminal 2 North and Terminal 2 South."
     },
     "standardWaitTimes": {
-      "average": "15-25 minutes",
-      "peakHours": "5:00-8:00 AM, 11:00 AM-2:00 PM, 4:00-7:00 PM",
-      "peakWait": "30-45+ minutes during peak hours, especially Monday mornings and Friday afternoons (congressional travel patterns)",
-      "tips": "Use MyTSA app for real-time wait times. Monday mornings and Friday afternoons are busiest due to congressional and government commuter traffic."
+      "tips": "Check live checkpoint wait times on flyreagan.com before you leave. TSA PreCheck and CLEAR are offered at the checkpoints."
     },
     "securityCheckpoints": {
       "terminal1": "Security checkpoint at Terminal 1 (Gates A1-A9) — NOT connected post-security to Terminal 2",
@@ -464,15 +458,15 @@
       "terminal2South": "South Security Checkpoint serving Gates B10-E59 (Centurion Lounge past this checkpoint)"
     },
     "arrivalRecommendation": {
-      "domestic": "2 hours before departure (DCA is exclusively domestic/short-haul — no customs/immigration)",
-      "holidays": "2.5-3 hours for Thanksgiving, Christmas, spring break, inauguration events"
+      "domestic": "At least 2 hours before domestic departures; 3 hours for international departures such as Air Canada from Terminal 1 (MWAA guidance)",
+      "holidays": "At least 2 hours before domestic and 3 hours before international departures (MWAA holiday guidance)"
     }
   },
   "lounges": {
     "terminal1": [
       {
         "name": "USO Lounge",
-        "location": "Terminal 1, pre-security, across from Lost and Found",
+        "location": "Terminal 1, pre-security, next to the Lost and Found office",
         "hours": "Mon-Fri: 6:00 AM - 6:00 PM, Sat-Sun: 8:00 AM - 4:00 PM",
         "access": "Active-duty, Guard, Reserve, retired military, and their dependents. Free.",
         "amenities": "Air conditioning, coffee, tea, snack bar, TV, playing cards, charging stations, computers, printers, WiFi, library, desks/work areas."
@@ -487,15 +481,15 @@
         "amenities": "Complimentary food, drinks, full-service bar, WiFi, workspaces, power outlets."
       },
       {
-        "name": "American Airlines Admirals Club (Concourse D)",
+        "name": "American Airlines Admirals Club (Concourse D, temporarily closed for renovations)",
         "location": "Concourse D, Terminal 2",
-        "hours": "Sun-Fri: 4:45 AM - 10:15 PM, Sat: 4:45 AM - 9:15 PM",
+        "hours": "Temporarily closed for renovations",
         "access": "Same as Concourse C Admirals Club.",
         "amenities": "Complimentary food, drinks, bar, WiFi."
       },
       {
         "name": "American Airlines Admirals Club (Concourse E)",
-        "location": "Concourse E, Terminal 2 (newest location, opened 2021)",
+        "location": "Terminal 2, near Gates E46 to E48",
         "hours": "Sun-Fri: 4:45 AM - 10:15 PM, Sat: 4:45 AM - 9:15 PM",
         "access": "Same as other Admirals Clubs.",
         "amenities": "Newest Admirals Club at DCA. Complimentary food, drinks, bar, WiFi, workspaces."
@@ -531,43 +525,38 @@
     ]
   },
   "wifi": {
-    "networkName": "DCA Free WiFi",
-    "cost": "Free — no registration required",
+    "networkName": "#DCA Free WiFi",
+    "cost": "Free, sign in with an email address and zip code (international visitors can skip the zip code)",
     "coverage": "All terminals and concourses"
   },
   "evCharging": {
     "parking1": {
-      "chargers": "Available on Level 1",
-      "type": "EV charging stations",
-      "cost": "Complimentary for parking customers"
+      
     },
     "parking2": {
-      "chargers": 101,
-      "location": "Ground level (72) and Level 2 (29)",
-      "type": "EV charging stations",
+      "chargers": 103,
+      "location": "Ground level (73) and Level 2 (30)",
+      "type": "240V J-1772 chargers; Level 2 chargers need the ChargePoint app, ground level chargers need no app",
       "cost": "Complimentary for parking customers"
     },
-    "totalPorts": "100+ EV charging stations across Parking 1 and Parking 2",
-    "recommendation": "Parking 2 has the most EV chargers (101 stations). Arrive early for charging spots."
+    "totalPorts": "103 EV charging spaces, all in Parking 2",
+    "recommendation": "All EV chargers are in Parking 2 (103 spaces), first come, first served, with no time limit. EV spaces cannot be reserved, so arrive early.",
+    "source": "https://www.flyreagan.com/parking-transportation/parking-information/electric-vehicle-charging-stations"
   },
   "luggageStorage": {
-    "onSite": "Baggage storage is NOT available at Reagan National Airport.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Multiple locations in Crystal City, downtown DC, Union Station" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "note": "Flexible hourly or daily. Locations near Metro stations." },
-      { "provider": "Radical Storage", "rate": "From $5.50/day", "locations": "Downtown DC, Capitol Hill, Georgetown" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "note": "Near Crystal City and downtown DC" }
-    ]
+    "onSite": "Baggage storage is NOT available at Reagan National Airport."
   },
   "petFacilities": {
-    "total": "6 pet relief areas across Terminal 1 and Terminal 2",
+    "total": "8 pet relief areas (4 before security, 4 after security)",
     "preSecurity": [
       "Terminal 1 — Outdoor pet relief areas at north and south ends of Terminal 1 roadway curb",
       "Terminal 2 — Pre-security locations adjacent to North and South Metrorail Station Entrances"
     ],
     "postSecurity": [
-      "Terminal 1 (Gates A1-A9) — Post-security pet relief area at north end of National Hall",
-      "Terminal 2 (Concourse E) — Indoor pet relief area near Gates E46-E59"
+      "Terminal 1, post-security, near Gates A1 to A9",
+      "Terminal 2 (Concourse E), Indoor pet relief area near Gates E46-E59",
+      "Terminal 2, post-security, north end of National Hall",
+      "Terminal 2, post-security, south end of National Hall"
     ],
     "features": "Waste bags, receptacles, and clearly marked signage at all locations."
   },
@@ -577,25 +566,28 @@
     "features": "Private rooms with seating, power outlets, changing tables. Look for 'Mother's Care Room' or 'Lactation Room' signage."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM", "11:00 AM-2:00 PM", "4:00-7:00 PM"],
-    "busiestDays": ["Monday (congressional arrivals)", "Friday (congressional departures)", "Sunday"],
+    "busiestDays": [
+      "Friday",
+      "Sunday",
+      "Monday"
+    ],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "congressionalPattern": "DCA sees unique weekday traffic spikes from members of Congress, government officials, and lobbyists commuting between DC and their districts. Monday AM and Friday PM are notably busier than peer airports.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
-      "holidays": "2.5-3 hours for Thanksgiving, Christmas/New Year, spring break, Cherry Blossom Festival (late March/early April), Inauguration Day"
+      "holidays": "At least 2 hours before domestic and 3 hours before international departures (MWAA holiday guidance)"
     }
   },
   "weatherPatterns": {
-    "onTimeRate": "Departures: ~77% on time, Arrivals: ~81% on time",
+    "onTimeRate": "Arrivals: 69% on time, departures: 71% on time in 2025 (U.S. DOT, domestic flights). October 2025 to September 2026: arrivals 68%, departures 69%, ranking 28th and 26th of 30 major U.S. airports.",
     "climate": "Humid subtropical climate with four distinct seasons. Hot, humid summers. Cold winters with occasional snow/ice. Spring cherry blossom season (late March-early April).",
     "commonDisruptions": "Summer thunderstorms (June-August), winter snow/ice storms (December-March), Potomac River fog (morning, spring/fall), wind shear from river valley",
-    "singleRunwayNote": "While DCA has 3 runways, Runway 01/19 handles ~57% of operations. Capacity hard-capped at 67 operations/hour by federal regulation — any weather disruption causes cascading delays with no recovery buffer.",
-    "riverVisualApproach": "River Visual Approach to Runway 19 is one of the most challenging in commercial aviation — pilots must follow the Potomac River, banking sharply near the National Mall. This approach can be suspended during low visibility/fog.",
+    "singleRunwayNote": "While DCA has 3 runways, the main runway (1/19) handles more than 90% of flights, according to the airport authority. Federal slot rules cap DCA at 60 takeoffs and landings an hour (6 a.m. to midnight), so any weather disruption causes cascading delays with no recovery buffer.",
+    "riverVisualApproach": "The River Visual Approach to Runway 19 follows the Potomac River and needs at least a 3,500-foot cloud ceiling and 3 miles of visibility (FAA chart). In lower clouds or fog, flights use instrument approaches instead.",
     "bestMonths": "September through November — mild weather, lower tourist crowds, fewer thunderstorms",
     "worstMonths": "January-February (winter storms, ice), July-August (afternoon thunderstorms)",
-    "summerThunderstorms": "June-August: late afternoon/evening thunderstorms can cause 1-3 hour ground stops. Very common in DC area. Book morning flights for best reliability.",
-    "winterWeather": "December-March: snow and ice storms can shut down airport for hours. Taxi surcharge of 125% during declared Snow Emergency. Carry overnight bag in winter.",
+    "summerThunderstorms": "June-August: late afternoon/evening thunderstorms can cause ground stops. Very common in DC area. Averaged over 2023-2025, July had DCA's highest share of delayed departures (U.S. DOT). Book morning flights for best reliability.",
+    "winterWeather": "December-March: snow and ice storms can shut down airport for hours. Carry overnight bag in winter.",
     "springFog": "March-May: morning fog from Potomac River can delay early departures. Usually clears by mid-morning."
   },
   "parkSleepFly": {
@@ -656,10 +648,10 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "stayparktravel.com", "parkingaccess.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag"
   },
   "savingsComparison": {
     "scenario": "5-day trip for 2 travelers",
@@ -808,6 +800,60 @@
       "dcnewsnow": "https://www.dcnewsnow.com/",
       "nbcwashington": "https://www.nbcwashington.com/",
       "wjla": "https://wjla.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.flyreagan.com/parking-transportation/parking-information",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.flyreagan.com/enhanced-signage-dca",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.mwaa.com/news/ready-takeoff-washingtons-airports-gear-busy-holiday-travel-season",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.flyreagan.com/travel-information/services-amenities/free-wifi-internet-service",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.flyreagan.com/travel-information/services-amenities/baggage-storage",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.flyreagan.com/travel-information/services-amenities/pet-relief-areas",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.flyreagan.com/travel-information/services-amenities/airport-lounges",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flyreagan.com/parking-transportation/parking-information/electric-vehicle-charging-stations",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flyreagan.com/parking-transportation/parking-information/cell-phone-lot-closed",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.flyreagan.com/travel-information/security-information",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.mwaa.com/news/ready-takeoff-washingtons-airports-gear-busy-holiday-travel-season",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.transtats.bts.gov/airports.asp?20=E&Nv42146=QPN&Nv42146_anzr=jn5uv0t610,%20QP:%20e10nyq%20erntn0%20jn5uv0t610%20an6v10ny&pn44vr4=SNPgf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

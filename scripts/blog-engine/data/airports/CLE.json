@@ -1,7 +1,7 @@
 {
   "code": "CLE",
   "fullName": "Cleveland Hopkins International Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "5300 Riverside Dr, Cleveland, Ohio 44135 — on the city's southwest side next to Brook Park, about 10 miles southwest of downtown Cleveland (verify mileage).",
     "iataCode": "CLE",
@@ -113,8 +113,7 @@
         "Uber",
         "Lyft"
       ],
-      "pickupLocation": "verify — not confirmed from clevelandairport.com",
-      "note": "Third-party sources say drivers stage in the cell phone lot off Jackson Road; confirm the current pickup spot in the app."
+      "pickupLocation": "verify — not confirmed from clevelandairport.com"
     },
     "rentalCars": {
       "location": "verify — CLE uses an off-terminal consolidated rental car facility reached by shuttle (verify address and pickup)",
@@ -134,7 +133,7 @@
       "dailyMax": 15,
       "reservedDailyRate": 13,
       "lastVerified": "2026-10-16",
-      "source": "https://www.clevelandairport.com/parking-transportation/parking",
+      "source": "https://www.clevelandairport.com/parking-transportation/parking-map-locations",
       "location": "4960 Rocky River Drive, north of the I-480 underpass at Rocky River Drive and Brookpark Road",
       "capacity": "599 spaces, 6 bus shelters",
       "connection": "Shuttle every ~15 minutes to/from the Ground Transportation Center",
@@ -145,7 +144,7 @@
       "rate": "$21/day",
       "dailyMax": 21,
       "lastVerified": "2026-10-16",
-      "source": "https://www.clevelandairport.com/parking-transportation/parking",
+      "source": "https://www.clevelandairport.com/parking-transportation/parking-map-locations",
       "location": "Across Park Road from the Smart Garage (turn left from Inner Drive onto Park Road before the baggage deck)",
       "connection": "Skywalk to the Smart Garage; covered access to the terminal",
       "features": "Credit card only."
@@ -155,7 +154,7 @@
       "rate": "$24/day",
       "dailyMax": 24,
       "lastVerified": "2026-10-16",
-      "source": "https://www.clevelandairport.com/parking-transportation/parking",
+      "source": "https://www.clevelandairport.com/parking-transportation/parking-map-locations",
       "location": "Airport property just north of the terminal (Inner Drive to Park Road before the arrivals deck)",
       "features": "Covered parking. Credit card only. Showed \"Full\" on 2026-10-16."
     },
@@ -164,7 +163,7 @@
       "rate": "$26/day",
       "dailyMax": 26,
       "lastVerified": "2026-10-16",
-      "source": "https://www.clevelandairport.com/parking-transportation/parking",
+      "source": "https://www.clevelandairport.com/parking-transportation/parking-map-locations",
       "serves": "Main terminal (walk via Level 3 skywalk or Level 1 walkway)",
       "features": "Space-availability signage and LED guidance; 24/7 security patrols; Smarte Cartes $6 in Level 1 and 3 elevator lobbies; reservations open 24 hours in advance.",
       "hourlyRates": "$7/hour"
@@ -174,7 +173,7 @@
       "rate": "$29/day",
       "dailyMax": 29,
       "lastVerified": "2026-10-16",
-      "source": "https://www.clevelandairport.com/parking-transportation/parking",
+      "source": "https://www.clevelandairport.com/parking-transportation/parking-map-locations",
       "features": "Reservation only. Covered parking with covered walkway to the terminal, directly north of the terminal across from the Blue Lot. Showed \"Full\" on 2026-10-16.",
       "preBookingUrl": "https://parking.clevelandairport.com/book/CLE/Parking?parkingCmd=collectParkingDetails"
     },
@@ -183,29 +182,24 @@
       "rate": "$37/day",
       "dailyMax": 37,
       "lastVerified": "2026-10-16",
-      "source": "https://www.clevelandairport.com/parking-transportation/parking",
+      "source": "https://www.clevelandairport.com/parking-transportation/parking-map-locations",
       "location": "Upper (departures) roadway by Door 1",
       "features": "Available 24/7, concierge services. (216) 862-2738."
     },
     "cellPhoneLot": {
       "name": "Cell Phone Lot",
-      "location": "verify — third-party sources place it off Jackson Road east of the airport",
-      "cost": "FREE (verify)",
-      "rules": "verify",
-      "source": "not confirmed on clevelandairport.com"
+      "source": "https://www.clevelandairport.com/parking-transportation/pick-drop"
     },
     "evCharging": {
       "locations": [
-        "verify — not listed on clevelandairport.com parking pages"
+        
       ],
-      "totalPorts": "verify",
-      "cost": "verify",
-      "source": "https://www.clevelandairport.com/parking-transportation/parking"
+      "source": "https://www.clevelandairport.com/parking-transportation/parking-map-locations"
     },
     "parkingAdvantageProgram": {
       "name": "none found",
       "status": "No loyalty/discount program listed on clevelandairport.com parking pages (2026-10-16)",
-      "source": "https://www.clevelandairport.com/parking-transportation/parking"
+      "source": "https://www.clevelandairport.com/parking-transportation/parking-map-locations"
     },
     "accessibleParking": "Not described on clevelandairport.com parking pages — verify with the parking operator.",
     "paymentMethods": "Credit cards only at all airport lots. Brown Lot, Smart Garage and Red Lot can be reserved online.",
@@ -230,16 +224,17 @@
       "phone": "216-905-3680",
       "notes": "Minimum booking 4 days. Free shuttle covers max 3 people per reservation; extra riders $25 payable at the lot (drop the party at the terminal first to avoid it). Arrive before the 2-hour pre-flight window.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
-      "reslabLocationId": 134
+      "rateVerified": "2026-12-14",
+      "reslabLocationId": 134,
+      "rateSpreadPct": 16.78
     },
     {
       "name": "Crowne Plaza Airport Hotel",
       "slug": "crowne-plaza-airport-hotel",
-      "dailyRate": 10.11,
-      "reservationRate": 10.11,
+      "dailyRate": 9.06,
+      "reservationRate": 9.06,
       "sampleQuote": "$79.97 total for Nov 2-9 and Nov 9-16, 2026 (8 billing days); $83.13 for Nov 16-23",
       "parkingType": "Self-park hotel lot",
       "amenities": [
@@ -255,9 +250,9 @@
       "phone": "440-243-4040",
       "notes": "Check in at the front desk before parking. Return pickup is Ground Transportation Bay #7 only. No overnight shuttle (12-4 AM).",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 457
     },
     {
@@ -279,9 +274,9 @@
       "phone": "216-212-2727",
       "notes": "Minimum booking 5 days. Daily rate is close to the Brown Lot's $13 reserved / $15 drive-up rate — sell on the 24/7 return shuttle and oversize-vehicle policy, not on price vs Brown Lot.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 174
     },
     {
@@ -301,9 +296,9 @@
       "phone": "216-870-4100",
       "notes": "Minimum booking 5 days. Not the airport's own lot despite the name. Daily rate is close to the Brown Lot's $13-15 — sell on the 24/7 return shuttle, not on price vs Brown Lot.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 258
     }
   ],
@@ -318,60 +313,74 @@
     "competitiveAdvantage": "All four Triply CLE lots are 1.4-3.1 miles from the terminal; two run return shuttles 24/7. The two cheapest (2 Birds ~$7.61/day, Crowne Plaza ~$9.29/day) undercut even the $13-15 Brown Lot."
   },
   "construction2026": {
-    "status": "verify — CLE has a multi-year terminal modernization program (CLEvolution); scope and 2026 timeline not confirmed on clevelandairport.com as of 2026-10-16.",
+    "status": "CLEvolution, CLE's multi-phase terminal modernization program, is underway. Construction of the new Gold Lot (about 1,600 spaces, next to Concourse D) began in July 2026, and the expanded Central Security Checkpoint (four screening lanes) was completed in May 2026.",
     "projects": [
-      "Terminal modernization program (CLEvolution) — verify phase, cost and dates"
+      "CLEvolution Terminal Modernization: Phase 1 (landside, about $1.6 billion) starts with the Gold Lot next to Concourse D (about 1,600 spaces, due late 2026 or early 2027). Next, a new garage on the Orange Lot site will raise garage parking from 4,000 to 6,000 spaces and include a new Ground Transportation Center and relocated RTA station, opening in 2029. A new terminal front door on the Smart Parking Garage site is expected in 2032."
     ],
-    "travelImpact": "Blue Lot and Premium Reserved Red Lot showed \"Full\" on clevelandairport.com on 2026-10-16 — check lot status before driving.",
+    "travelImpact": "All CLE parking (Smart Parking Garage, Brown, Blue, Premium Reserved Red and Orange lots) is open with no construction closures posted. The Gold Lot is being built next to Concourse D, and the new garage will later be built on the Orange Lot site once the Gold Lot opens.",
     "timeline": {}
   },
   "securityAndScreening": {
-    "checkpointHours": "verify — Triply lot listings say TSA opens at 4:15 AM",
+    "checkpointHours": "South Checkpoint 3:15 AM to 7:45 PM; Central Checkpoint 3:45 AM to 10:00 PM; North Checkpoint 3:45 AM to 7:00 PM",
     "tsaPreCheck": {
-      "note": "TSA PreCheck — verify availability per checkpoint at tsa.gov"
+      "note": "The Central Checkpoint is TSA PreCheck only; the South Checkpoint adds a PreCheck lane during peak hours."
     },
     "clear": {
-      "note": "verify CLEAR availability at CLE"
+      "note": "CLEAR+ lanes at the Central Checkpoint for TSA PreCheck travelers and at the South Checkpoint for everyone else. CLEAR lists hours of 4:00 AM to 8:00 PM at Central and 4:00 AM to 7:00 PM at South."
     },
     "globalEntry": {
-      "note": "verify"
+      
     },
     "standardWaitTimes": {
-      "average": "verify",
-      "peakHours": "Early-morning bank once TSA opens (~4:15 AM per lot operators) — verify",
-      "tips": "verify"
+      "peakHours": "Early morning, the airport's busiest travel time of the day",
+      "tips": "Live wait times for the North, Central and South checkpoints are posted at clevelandairport.com."
     },
     "arrivalRecommendation": {
-      "domestic": "2 hours before departure (airline guidance cited by lot operators)",
+      "domestic": "No later than 2 hours before departure (airport guidance)",
       "international": "3 hours recommended",
-      "holidays": "2.5-3 hours around Thanksgiving, Christmas and spring break"
+      "holidays": "At least 2 hours before domestic flights during holidays, spring break and summer, and 3 hours before international flights (airport guidance)"
     },
-    "source": "verify on clevelandairport.com"
+    "source": "https://www.clevelandairport.com/airport/tsa-security"
   },
   "lounges": {
-    "other": "verify — lounge list not confirmed from clevelandairport.com on 2026-10-16"
+    "concourseB": [
+      {
+        "name": "The Club CLE",
+        "location": "Near Concourse B, past security (turn right after security)",
+        "hours": "4:00 AM to 8:30 PM daily",
+        "access": "Priority Pass, LoungeKey, or a Club pass ($50 per person), bought online or on arrival. Airline lounge memberships not accepted.",
+        "amenities": "Complimentary food and drinks, high-speed Wi-Fi, seating and workspaces."
+      }
+    ],
+    "concourseC": [
+      {
+        "name": "United Club",
+        "location": "Concourse C, Gate C14"
+      }
+    ]
   },
   "wifi": {
-    "networkName": "verify",
-    "cost": "Free (verify)",
-    "coverage": "Terminal and concourses (verify)"
+    "cost": "Free"
   },
   "evCharging": {
-    "note": "No EV charging listed on clevelandairport.com parking pages (2026-10-16) — verify before writing any EV article.",
-    "source": "https://www.clevelandairport.com/parking-transportation/parking"
+    "note": "No EV charging is listed on clevelandairport.com parking pages (checked 11 Dec 2026).",
+    "source": "https://www.clevelandairport.com/parking-transportation/parking-map-locations"
   },
   "luggageStorage": {
-    "onSite": "verify",
+    "onSite": "No luggage storage or lockers listed by the airport.",
     "offSiteAlternatives": []
   },
   "petFacilities": {
-    "total": "verify",
-    "locations": [],
-    "note": "verify on clevelandairport.com accessibility page"
+    "total": "2 pet relief areas",
+    "locations": [
+      "Main Concourse, between the North and Central security checkpoints (indoor)",
+      "Outside baggage claim near Claim 1, between the parking garage and the terminal entrance"
+    ],
+    "note": "Pets must ride in an airline-approved carrier inside the terminal except at security screening; service animals excepted. Non-travelers may not bring pets into the terminal. Waste bags and a trash can are provided."
   },
   "peakTravelTimes": {
     "busiestHours": [
-      "Early-morning departures (TSA opens ~4:15 AM per lot operators — verify)"
+      "Early morning, the airport's busiest travel time of the day (checkpoints open from 3:15 AM)"
     ],
     "busiestDays": [
       "Friday",
@@ -387,7 +396,7 @@
     "arrivalRecommendation": {
       "domestic": "At least 2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak periods"
+      "holidays": "At least 2 hours before domestic flights during holidays, spring break and summer, and 3 hours before international flights (airport guidance)"
     }
   },
   "weatherPatterns": {
@@ -415,11 +424,11 @@
     ]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-night trip (Nov 2-9, 2026 — billed as 8 days), quoted 2026-10-16",
@@ -505,7 +514,7 @@
     "_description": "Authoritative URLs for article generation. Verified 2026-10-16.",
     "officialAirport": {
       "home": "https://www.clevelandairport.com/",
-      "parking": "https://www.clevelandairport.com/parking-transportation/parking",
+      "parking": "https://www.clevelandairport.com/parking-transportation/parking-map-locations",
       "parkingMap": "https://www.clevelandairport.com/parking-transportation/parking-map-locations",
       "parkingReservations": "https://parking.clevelandairport.com/book/CLE/Parking?parkingCmd=collectParkingDetails",
       "publicTransportation": "https://www.clevelandairport.com/parking-transportation/public-transportation"
@@ -534,6 +543,56 @@
     "newsAndMedia": {
       "cleveland19": "https://www.cleveland19.com/",
       "clevelandCom": "https://www.cleveland.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.clevelandairport.com/parking-transportation/parking-map-locations",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.clevelandairport.com/about-cle/news-press/cleveland-hopkins-international-airport-launch-first-phase-terminal",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.clevelandairport.com/airport/amenities",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.clevelandairport.com/airport/amenities",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.clevelandairport.com/airport/amenities/pet-relief-areas",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.clevelandairport.com/airport/amenities/lounges",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.clevelandairport.com/parking-transportation/parking-map-locations",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.clevelandairport.com/parking-transportation/pick-drop",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.clevelandairport.com/airport/tsa-security",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.clevelandairport.com/airport/tsa-security",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-annualseasonal-1991-2020&stations=USW00014820&format=json",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

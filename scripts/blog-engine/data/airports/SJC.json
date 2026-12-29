@@ -1,7 +1,7 @@
 {
   "code": "SJC",
   "fullName": "San José Mineta International Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "North San José, California — about 3 miles northwest of downtown San José, bounded by US-101, I-880 and SR 87 (Guadalupe Freeway). Renamed for Norman Y. Mineta (former San José mayor, congressman and U.S. Secretary of Commerce and Transportation) in November 2001.",
     "iataCode": "SJC",
@@ -105,12 +105,12 @@
     },
     "hotelShuttles": "Triply's three SJC lots are all 0.8-1.2 mi from the terminals and run free 24/7 on-demand shuttles: Spring Park (Technology Dr, 0.8 mi), Holiday Inn San Jose Airport (E Gish Rd, 1.1 mi) and Joy Park Fly (N 4th St, 1.2 mi). Call the lot after you collect your bags; hotel shuttles pick up at Terminal A Stop 8 and Terminal B Stop 12."
   },
-  "parkingRates": "On-airport (daily rate, full rate accrues at the start of each 24-hour period): Economy Lot 1 $19 (shuttle every 7-10 min, 24/7), Hourly Lot 2 / Terminal A Garage $25 ($4 per 30 min first day), Daily Lot 4 $31, Hourly & Daily Lot 5 $31, Hourly Lot 3 / Terminal B Garage $41 ($5 per 30 min first day); Premium Reserved (Lot 2, 2nd floor) $40/day reservation-only. Off-site via Triply: Joy Park Fly, Spring Park and Holiday Inn San Jose Airport from ~$7.79/day.",
+  "parkingRates": "On-airport (daily rate, full rate accrues at the start of each 24-hour period): Economy Lot 1 $20 (shuttle every 7-10 min, 24/7), Hourly Lot 2 / Terminal A Garage $26 ($4 per 30 min first day), Daily Lot 4 $31, Hourly & Daily Lot 5 $31, Hourly Lot 3 / Terminal B Garage $41 ($5 per 30 min first day); Premium Reserved (Lot 2, 2nd floor) from $30/day, reservation only. Off-site via Triply: Joy Park Fly, Spring Park and Holiday Inn San Jose Airport from ~$7.79/day.",
   "onAirportParking": {
     "economyLot1": {
       "name": "Economy Lot 1 (Lot & Garage)",
-      "rate": "$19/day",
-      "dailyMax": 19,
+      "rate": "$20/day",
+      "dailyMax": 20,
       "lastVerified": "2026-10-16",
       "source": "https://www.flysanjose.com/parking/economy-lot-1-parking-lot-garage",
       "location": "2300 Airport Blvd, San José, CA 95110",
@@ -119,8 +119,8 @@
     },
     "hourlyLot2": {
       "name": "Hourly Lot 2 (Terminal A Garage)",
-      "rate": "$25/day ($4 per 30 minutes, first day only)",
-      "dailyMax": 25,
+      "rate": "$26/day ($4 per 30 minutes, first day only)",
+      "dailyMax": 26,
       "lastVerified": "2026-10-16",
       "source": "https://www.flysanjose.com/parking/hourly-lot-2-terminal-garage",
       "location": "2075 Airport Blvd, San José, CA 95110",
@@ -130,8 +130,8 @@
     },
     "premiumReserved": {
       "name": "Premium Reserved Parking (Hourly Lot 2, 2nd floor)",
-      "rate": "$40/day, reservation only",
-      "dailyMax": 40,
+      "rate": "From $30/day, reservation only (overstays $40 per day)",
+      "dailyMax": 30,
       "lastVerified": "2026-10-16",
       "source": "https://www.flysanjose.com/faq?type=2",
       "location": "Dedicated VIP section on the second floor of the Terminal A Garage, under a one-minute walk to Terminal A",
@@ -213,9 +213,9 @@
       "phone": "408-598-7128",
       "notes": "Lowest sellable rate at SJC on 2026-10-16: $67.07 grand total for a 7-night Nov 2-9 stay (8 billed days; $55.92 subtotal + $6.40 fees + $4.75 tax); identical on Nov 16-23. Minimum booking 1 day.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 71
     },
     {
@@ -232,9 +232,9 @@
       "phone": "408-858-5250",
       "notes": "$75.50 grand total for Nov 2-9 (8 billed days; $55.60 subtotal + $8.78 fees + $11.12 tax); identical on Nov 16-23. Covered vs rooftop assignment depends strictly on the product bought — the $8.05/day Triply minimum may be the rooftop (uncovered) product; do not promise covered parking at that price.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 475
     },
     {
@@ -251,9 +251,9 @@
       "phone": "408-512-3153",
       "notes": "$76.91 grand total for Nov 2-9 (8 billed days; $63.92 subtotal + $6.60 fees + $6.39 tax); identical on Nov 16-23. Minimum booking 1 day.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 302
     },
     {
@@ -263,7 +263,7 @@
       "address": "2300 Airport Blvd, San José, CA 95110",
       "dailyRate": 19,
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "SJC Hourly Lot 2 (Terminal A Garage)",
@@ -272,7 +272,7 @@
       "address": "2075 Airport Blvd, San José, CA 95110",
       "dailyRate": 25,
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "SJC Hourly Lot 3 (Terminal B Garage)",
@@ -281,7 +281,7 @@
       "address": "1659 Airport Blvd, San José, CA 95110",
       "dailyRate": 41,
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "SJC Daily Lot 4",
@@ -290,7 +290,7 @@
       "address": "1639 Airport Blvd, San José, CA 95110",
       "dailyRate": 31,
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "SJC Hourly & Daily Lot 5",
@@ -299,7 +299,7 @@
       "address": "1661 Airport Blvd, San José, CA 95110",
       "dailyRate": 31,
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Sonesta Select San Jose Airport",
@@ -308,7 +308,7 @@
       "address": "1727 Technology Dr, San Jose, CA",
       "distanceFromAirport": "0.8 mi",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     }
   ],
   "shuttleInfo": "On-airport: Economy Lot 1 shuttle every 7-10 minutes, 24/7; free SJC shuttle buses also link Terminal A, Terminal B and the Rental Car Center. Off-site: all three Triply SJC lots run free 24/7 on-demand shuttles — Spring Park (0.8 mi), Holiday Inn San Jose Airport (1.1 mi) and Joy Park Fly (1.2 mi, every 5-15 min, 3-4 minute ride). Call the lot after collecting bags.",
@@ -326,7 +326,7 @@
       "Hourly Lot 2 north garage exit closure (use south exit)",
       "Premium Reserved parking section on Lot 2's second floor (launched July 23, 2026)"
     ],
-    "travelImpact": "No full parking facility closures identified as of 2026-10-16; check flysanjose.com/parking for live availability before you drive.",
+    "travelImpact": "No parking facility closures as of 11 December 2026: all five lots show Available on flysanjose.com/parking, which also shows live space counts. The only construction notice is the closed north exit of Hourly Lot 2 (use the south exit).",
     "source": "https://www.flysanjose.com/parking/hourly-lot-2-terminal-garage"
   },
   "securityAndScreening": {
@@ -347,7 +347,7 @@
     "arrivalRecommendation": {
       "domestic": "At least 2 hours before departure (standard TSA guidance)",
       "international": "3 hours recommended",
-      "holidays": "2.5-3 hours around Thanksgiving, Christmas and spring break"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA advice, per SJC Thanksgiving 2026)"
     },
     "source": "https://www.flysanjose.com/faq"
   },
@@ -355,22 +355,18 @@
     "terminalA": [
       {
         "name": "The Club SJC",
-        "location": "Terminal A, across from Gate A15 (third level)",
-        "access": "Day pass, Priority Pass, LoungeKey; reachable from Terminal B airside"
-      },
-      {
-        "name": "The Club SJC (Gate 8)",
-        "location": "Terminal A, near Gate A8",
-        "access": "Day pass (check lounge site for memberships accepted)"
+        "location": "Between Terminals A and B, near Gate 15",
+        "access": "Priority Pass, LoungeKey, or a day pass ($60, AAA rate available). Airline lounge memberships are not accepted.",
+        "hours": "5 AM to 10 PM daily; closes 8 PM on Thanksgiving, Christmas Eve, Christmas Day and New Year's Day"
       }
     ],
     "terminalB": [],
-    "other": "No airline-branded lounges identified at SJC. Hours and day-pass prices differ between sources — check theclubairportlounges.com before you go.",
+    "other": "No airline lounges at SJC. A Military Lounge for active-duty U.S. military traveling on orders is curbside between Terminals A and B, open 6 AM to 10 PM.",
     "source": "https://www.flysanjose.com/things-do/club-sjc"
   },
   "wifi": {
     "networkName": "sjcfreewifi",
-    "cost": "No password; provided as a courtesy",
+    "cost": "Free, no password required",
     "coverage": "Terminals A and B"
   },
   "evCharging": {
@@ -378,7 +374,7 @@
       "chargers": "3 stations (6 vehicles)",
       "location": "Terminal A Garage",
       "type": "ChargePoint",
-      "cost": "Free to charge plus Lot 2 rate ($25/day)"
+      "cost": "Free to charge plus Lot 2 rate ($26/day)"
     },
     "hourlyDailyLot5": {
       "chargers": "5 stations (9 vehicles)",
@@ -391,7 +387,7 @@
     "source": "https://www.flysanjose.com/faq?type=2"
   },
   "luggageStorage": {
-    "onSite": "None — SJC has no public storage lockers (security restrictions).",
+    "onSite": "None. SJC has no public storage lockers.",
     "offSiteAlternatives": []
   },
   "petFacilities": {
@@ -407,7 +403,7 @@
     "arrivalRecommendation": {
       "domestic": "At least 2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak periods"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA advice, per SJC Thanksgiving 2026)"
     }
   },
   "weatherPatterns": {
@@ -427,11 +423,11 @@
     "bookingSites": ["triplypro.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-night trip (Nov 2-9, 2026, 10 AM drop-off / 2 PM pickup — Triply bills 8 days), quoted 2026-10-16. SJC charges the full daily rate at the start of each 24-hour period, so 7 days 4 hours = 8 daily charges at posted drive-up rates.",
@@ -520,6 +516,60 @@
       "mercuryNews": "https://www.mercurynews.com/",
       "sanJoseSpotlight": "https://sanjosespotlight.com/",
       "nbcBayArea": "https://www.nbcbayarea.com/"
+    }
+  },
+  "sourcesChecked": {
+    "terminals": {
+      "url": "https://www.flysanjose.com/airlines",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://www.flysanjose.com/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.flysanjose.com/parking/hourly-lot-2-terminal-garage",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.flysanjose.com/services-amenities/airport-wi-fi",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.flysanjose.com/faq",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.flysanjose.com/services-amenities/pet-relief-areas",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.flysanjose.com/Services-Amenities/airport-lounge-club-sjc",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flysanjose.com/faq?type=2",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flysanjose.com/parking/cell-phone-waiting-area",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.flysanjose.com/security/security-checkpoints",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.flysanjose.com/news-release/thanksgiving-travel-2026",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00023293&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }
