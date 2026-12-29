@@ -91,8 +91,8 @@ describe("CheckoutTripStrip", () => {
 
   it("prints the label and the text it is given, not its own", () => {
     const html = strip(tripStripPrice({ priced: true, priceBreakdown: { total: 88, dueNow: 88, dueAtLocation: 0 }, vehicleEstimate: { atLotCents: 2150 }, usdLabel: false }));
-    expect(html).toContain("Charged today");
-    expect(html).not.toMatch(/>Total</);
+    expect(html).toContain(">Charged today <span");
+    expect(html).not.toMatch(/>Total\s/);
     expect(html).toContain("+ $21.50 due at the lot (est.)");
     const usd = strip(tripStripPrice({ priced: true, priceBreakdown: split, vehicleEstimate: null, usdLabel: true }));
     expect(usd).toContain("Total (USD)");

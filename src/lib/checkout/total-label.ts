@@ -40,8 +40,9 @@ export interface TripStripPrice {
  * amount the summary shows as due at the lot is shown here too.
  */
 export function tripStripPrice(input: {
-  /** isPricedLoad(costData): a real server price. Not a missing load, and not the display-only fallback the
-   *  checkout GET returns when ResLab's cost call fails (the POST refuses to charge it). */
+  /** isPricedLoad(costData): a real server price. Not a missing load, and not the fallback the checkout GET
+   *  builds from the search estimate when ResLab's cost call fails: the POST re-prices from ResLab, so the
+   *  amount charged can differ from that estimate. */
   priced: boolean;
   priceBreakdown: { total: number; dueNow: number; dueAtLocation: number };
   vehicleEstimate: AtLotEstimate | null;
