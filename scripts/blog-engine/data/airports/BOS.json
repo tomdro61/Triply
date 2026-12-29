@@ -1,7 +1,7 @@
 {
   "code": "BOS",
   "fullName": "Boston Logan International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "East Boston and Winthrop, Massachusetts — 3 miles northeast of downtown Boston",
     "iataCode": "BOS",
@@ -42,29 +42,84 @@
   "terminals": [
     {
       "name": "Terminal A",
-      "status": "Active — 21 gates. First LEED-certified airport terminal in the U.S. (2005).",
-      "airlines": ["Delta Air Lines", "WestJet"],
+      "status": "Active. 21 gates. Delta domestic flights.",
+      "airlines": [
+        "Delta Air Lines (domestic)"
+      ],
       "gates": "A1-A22 (includes satellite building A13-A22)",
       "notes": "Delta Air Lines hub terminal. Terminal A is connected to the satellite building via an underground pedestrian tunnel with moving walkways. Home to Delta Sky Club (near Gate A18) and the new Delta One Lounge. Delta check-in at desks A1-A5. Terminal A-B connector under construction (approved May 2024) will eventually link Terminal A to Terminal B post-security."
     },
     {
       "name": "Terminal B",
-      "status": "Active — 41 gates. Largest terminal at Logan by gate count. Currently undergoing multi-year renovation & expansion.",
-      "airlines": ["American Airlines", "United Airlines", "Southwest Airlines", "Alaska Airlines", "Spirit Airlines", "Air Canada", "Boutique Air"],
-      "gates": "B1-B40 (two piers — North and South)",
+      "status": "Active. 41 gates on two piers. American and United domestic and international departures.",
+      "airlines": [
+        "Air Canada",
+        "Alaska Airlines",
+        "American Airlines",
+        "Boutique Air",
+        "Southwest Airlines",
+        "United Airlines"
+      ],
+      "gates": "B1-B40 (two piers, North and South)",
       "notes": "Terminal B is split into two piers (North and South) which are not connected post-security. American Airlines operates from B201-B206 (west side). Southwest check-in at B17-B19, gates B20-B32. United check-in at B11-B15. Alaska/Spirit/Southwest/Boutique at gates B29-B40. Home to American Airlines Admirals Club (upper level near B4). Terminal B has its own dedicated parking garage separate from Central Parking."
     },
     {
       "name": "Terminal C",
-      "status": "Active — 27 gates. JetBlue Airways' largest operating base nationwide. Currently being upgraded (2026) with larger Gate C10 hold room, modernized security checkpoint, and refreshed restrooms.",
-      "airlines": ["JetBlue Airways", "Aer Lingus", "Etihad Airways", "TAP Air Portugal", "Cape Air"],
+      "status": "Active. JetBlue's main terminal; JetBlue and TAP international departures leave from here.",
+      "airlines": [
+        "Aer Lingus",
+        "Cape Air",
+        "Etihad Airways",
+        "JetBlue Airways",
+        "TAP Air Portugal (departures)"
+      ],
       "gates": "C8-C34",
-      "notes": "JetBlue's largest focus city globally. JetBlue check-in at desks C1-C10. JetBlue 'BlueHouse BOS' lounge opening 2026 near Gate C23 (11,000 sq ft — 40% larger than JetBlue's JFK lounge). United Club located in Terminal C. American Express Centurion Lounge announced for 2029 (two-story lounge with terrace). New Kidport opening early 2026."
+      "notes": "JetBlue's largest focus city globally. JetBlue check-in at desks C1-C10. JetBlue 'BlueHouse BOS' lounge opening 2026 near Gate C23 (11,000 sq ft, 40% larger than JetBlue's JFK lounge). United Club located in Terminal C. American Express Centurion Lounge announced for 2029 (two-story lounge with terrace). New Kidport opening early 2026."
     },
     {
       "name": "Terminal E",
-      "status": "Active — 18 gates. Dedicated international terminal. Completed $680M expansion August 2023 (320,000 sq ft addition with 4 new gates and distinctive red roof).",
-      "airlines": ["British Airways", "Lufthansa", "Emirates", "Qatar Airways", "Air France", "KLM", "Cathay Pacific", "Japan Airlines", "Iberia", "Aeroméxico", "Virgin Atlantic", "Swiss International", "Aer Lingus", "Azores Airlines", "Hainan Airlines", "El Al", "Copa Airlines", "Turkish Airlines", "Icelandair", "TAP Air Portugal"],
+      "status": "Active. 18 gates. International terminal; also Allegiant, Frontier and Sun Country domestic flights, and international arrivals for American, JetBlue and TAP.",
+      "airlines": [
+        "Aeromexico",
+        "Air France",
+        "Allegiant Air",
+        "American Airlines (international arrivals)",
+        "Arajet",
+        "Austrian Airlines",
+        "Avianca",
+        "Azores Airlines",
+        "BermudAir",
+        "British Airways",
+        "Cathay Pacific",
+        "Condor",
+        "Copa Airlines",
+        "Delta Air Lines (international)",
+        "El Al",
+        "Emirates",
+        "Frontier Airlines",
+        "Hainan Airlines",
+        "Iberia",
+        "Icelandair",
+        "ITA Airways",
+        "Japan Airlines",
+        "JetBlue Airways (international arrivals)",
+        "KLM",
+        "Korean Air",
+        "LATAM Airlines",
+        "Level",
+        "Lufthansa",
+        "Porter Airlines",
+        "Qatar Airways",
+        "Scandinavian Airlines",
+        "Sun Country Airlines",
+        "Sunrise Airways",
+        "Swiss",
+        "TAP Air Portugal (arrivals)",
+        "Turkish Airlines",
+        "Virgin Atlantic",
+        "Volaris",
+        "WestJet"
+      ],
       "gates": "E1-E18",
       "notes": "All international arrivals processed through Terminal E customs and immigration. Houses British Airways Galleries Lounge (4th floor opposite Gate E11), Emirates Lounge (opposite E11, daily 7:05 PM-10:05 PM), Lufthansa Lounge (across from E11, daily 12:15 PM-9:30 PM), Air France Lounge, and Delta Sky Club (new 21,000 sq ft lounge for international departures, seats 400+). Terminal E Lot parking currently closed. New 5,000-space Terminal E parking garage under construction (~2028 completion) with solar panels on facade and roof."
     }
@@ -78,7 +133,7 @@
       "routeName": "Silver Line SL1",
       "operator": "MBTA (Massachusetts Bay Transportation Authority)",
       "serviceType": "Bus Rapid Transit (BRT)",
-      "fare": "FREE from airport to downtown Boston. Return trips from South Station to airport: $2.40 with CharlieCard, $2.90 cash",
+      "fare": "FREE from airport to downtown Boston. Return trips from South Station to airport: $2.40 with CharlieCard, CharlieTicket, contactless tap or cash",
       "pickupLocation": "Every terminal curbside — look for 'Silver Line' signs on the departures/arrivals level",
       "hours": "Approximately 5:00 AM - 1:00 AM daily (check MBTA for exact times)",
       "frequency": "Every 6-15 minutes depending on time of day",
@@ -95,7 +150,7 @@
     "blueLine": {
       "stationName": "Airport Station",
       "operator": "MBTA",
-      "fare": "$2.40 with CharlieCard, $2.90 cash (CharlieTicket)",
+      "fare": "$2.40 with CharlieCard, CharlieTicket, contactless tap or cash",
       "accessFromTerminals": "Take FREE Massport On-Airport Shuttle (Routes 22, 33, 55, or 66) from any terminal to Airport Station — runs every ~15 minutes",
       "hours": "Approximately 5:15 AM - 12:45 AM Sun-Thu, 5:15 AM - 1:15 AM Fri-Sat",
       "frequency": "Every 6-10 minutes peak, 10-15 minutes off-peak",
@@ -217,7 +272,6 @@
       "advanceReservationRate": 29,
       "connection": "Direct connection to Terminals A, B, C, and E via pedestrian bridges on Level 4",
       "heightClearance": "9 ft 6 in",
-      "evCharging": "38 EV charging ports (Level 6: 18 ports, Level 6 West: 20 ports)",
       "alternativeFuelSpaces": "81 designated spaces across levels 3 and 6",
       "features": "Closest parking to all terminals. Short-term and long-term parking available. 24/7 attendants. Complimentary jump starts, lockout assistance, tire service. FlyLogan app 'Mark My Car' feature.",
       "preBookingUrl": "https://www.massport.com/logan-airport/getting-to-logan/parking"
@@ -228,7 +282,6 @@
       "dailyMax": 46,
       "connection": "Dedicated to Terminal B passengers",
       "heightClearance": "6 ft 6 in",
-      "evCharging": "10 EV charging ports on Level 3",
       "alternativeFuelSpaces": "19 designated spaces on Level 3",
       "features": "Convenient for American, United, Southwest, Alaska, Spirit passengers flying from Terminal B",
       "note": "Lower height clearance (6'6\") — oversized vehicles should use Central Parking instead"
@@ -240,9 +293,8 @@
       "advanceReservationRate": 29,
       "connection": "FREE shuttle bus to all terminals (A, B, C, E) — runs every 15-20 minutes",
       "heightClearance": "8 ft 2 in",
-      "evCharging": "20 EV charging ports (Levels 2 and 3)",
       "alternativeFuelSpaces": "21 designated spaces",
-      "features": "Budget-friendly option. 24/7 attendants. All major credit cards and cash accepted. Head-in parking encouraged.",
+      "features": "Budget-friendly option. 24/7 attendants. Cashless: credit cards only. Head-in parking encouraged.",
       "preBookingUrl": "https://www.massport.com/logan-airport/getting-to-logan/parking"
     },
     "terminalELots": {
@@ -253,12 +305,12 @@
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lot",
-      "location": "Intersection of Hotel Drive and Service Road, East Boston, MA 02128",
+      "location": "6 Tomahawk Drive, East Boston, MA 02128",
       "cost": "FREE",
       "maxStay": "30 minutes",
-      "directions": "Follow 'Cell Phone Lot' signs from the inbound roadway. Near Airport MBTA Station and Shell gas station.",
-      "rules": "Vehicles must not be left unattended. No restroom facilities. Max 30 minutes stay. Massport occasionally opens overflow lot near Terminal E during holidays/peak periods.",
-      "note": "Popular during holiday weekends, summer vacation, major Boston events (Red Sox home games, Marathon, Fourth of July). Arrive 10-15 minutes after passenger lands, not before."
+      "directions": "Follow airport signs for Cell Phone Lot from Logan roadways. Terminals A, B, C and E are less than five minutes away.",
+      "rules": "30-minute maximum wait. No unattended vehicles, no commercial vehicles and no idling. No restroom facilities in the lot.",
+      "source": "https://www.massport.com/logan-airport/getting-to-logan/pickup-and-drop-off"
     },
     "valetParking": {
       "status": "NOT AVAILABLE — Logan Airport does not offer on-site valet parking"
@@ -268,7 +320,7 @@
     },
     "totalCapacity": "Approximately 18,000 vehicles across all Logan Airport parking facilities",
     "totalEVSpaces": "173 hybrid, electric, and alternative-fuel-only parking spaces across all facilities",
-    "paymentMethods": "Cash, all major credit cards accepted. Advance reservations available online at massport.com.",
+    "paymentMethods": "Cashless: all major credit cards. Advance reservations available online at massport.com.",
     "parkingAssistance": "24/7 call boxes in all garages for jump starts, lockouts, tire service (complimentary)"
   },
   "parkingLots": [
@@ -289,7 +341,7 @@
       "knownCoupons": ["Frequent Parker Rewards Program: $2/day discount for members", "Waived reservation fees for members"],
       "notes": "Closest off-site lot. On-demand shuttle means no waiting. Best for travelers who want savings without giving up convenience.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Park N Boston Logan Airport Parking",
@@ -307,9 +359,9 @@
       "knownCoupons": ["Rewards members: 1 FREE day + 10% off", "Book via parksleepfly.com from $17.99/day"],
       "notes": "Strong rewards program makes this cheapest for repeat travelers. Shuttle runs every 30 minutes, not on-demand.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 352
     },
     {
@@ -328,9 +380,9 @@
       "knownCoupons": ["Preflight Rewards: Earn free days", "Book direct for promo rates"],
       "notes": "Reliable nationwide brand. Real-time shuttle tracking is a nice feature. Slightly more expensive than Park Shuttle & Fly but more amenities.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 481
     },
     {
@@ -350,7 +402,7 @@
       "knownCoupons": ["Park-Sleep-Fly packages available via parksleephotels.com"],
       "notes": "The closest hotel to the airport. Higher rate but unmatched convenience. Popular Park-Sleep-Fly option for travelers with very early morning flights.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Hyatt Regency Boston Harbor",
@@ -369,7 +421,7 @@
       "knownCoupons": ["Park-Sleep-Fly packages via parksleephotels.com"],
       "notes": "Best for travelers who want a nice hotel stay + parking. Harbor views are a differentiator. Shuttle on schedule (not on-demand).",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Embassy Suites by Hilton Boston at Logan Airport",
@@ -388,7 +440,7 @@
       "knownCoupons": ["Park-Sleep-Fly packages include up to 14 days parking"],
       "notes": "24-hour shuttle is a major advantage over most competitors. Free breakfast + evening reception adds significant value. Best for families or longer stays.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Courtyard by Marriott Boston Logan Airport",
@@ -407,7 +459,7 @@
       "knownCoupons": ["Park-Sleep-Fly packages via parksleepfly.com"],
       "notes": "Marriott brand reliability. Shuttle runs on schedule (not 24/7 on-demand). Reasonable rates.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Holiday Inn Express Boston Logan Airport",
@@ -426,7 +478,7 @@
       "knownCoupons": ["Park-Sleep-Fly packages via parksleephotels.com"],
       "notes": "Budget option. Shuttle not 24/7 — verify hours for early/late flights. Free breakfast is a plus.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Homewood Suites by Hilton Boston Logan Airport Chelsea",
@@ -445,7 +497,7 @@
       "knownCoupons": ["Park-Sleep-Fly packages via parksleepfly.com"],
       "notes": "24-hour shuttle is a major advantage. Kitchenettes + free breakfast + longer stays make this great for extended trips. Slightly farther drive but good value.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Broadway Motor Service",
@@ -458,9 +510,9 @@
       "amenities": ["24/7 Front Desk"],
       "paymentMethod": "Pay Online",
       "dailyRate": 12.55,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -473,10 +525,10 @@
       "shuttleInfo": "24/7, every 20 minutes",
       "amenities": ["Valet", "Security", "24/7 Front Desk", "Restaurant"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 19.14,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 16.75,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -491,9 +543,9 @@
       "minimumBookingDays": 5,
       "paymentMethod": "Pay Online",
       "dailyRate": 20.95,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
@@ -543,25 +595,22 @@
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["Terminal A", "Terminal B", "Terminal C", "Terminal E"],
-      "note": "TSA PreCheck available at all major security checkpoints. JetBlue has expedited PreCheck lanes in Terminal C."
+      "note": "TSA PreCheck lanes are available at the security checkpoints in all terminals (A, B, C and E)."
     },
     "clear": {
       "terminals": ["Terminal A", "Terminal B", "Terminal C", "Terminal E"],
-      "note": "CLEAR available at most security checkpoints. Particularly fast in Terminal A."
+      "note": "CLEAR+ lanes in Terminals A, B, C and E. CLEAR lists hours of 4:00 AM to 7:30 PM in A (6:30 PM Saturday), 4:00 AM to 6:00 PM in B (5:30 PM Saturday), 4:00 AM to 8:00 PM in C and 4:30 AM to 8:30 PM in E."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in Terminal E for international arrivals. Mobile Passport Control also available for U.S. citizens."
     },
     "standardWaitTimes": {
-      "average": "10-25 minutes",
-      "peakHours": "5:00-8:00 AM (morning rush), 4:00-7:00 PM (evening departures)",
-      "peakWait": "30-45 minutes during peak hours and holidays",
-      "tips": "Use MyTSA app for real-time wait times. Terminal C (JetBlue) tends to have the longest waits during peak JetBlue departure banks."
+      "tips": "Massport posts live wait times for every checkpoint. Checkpoints normally open two hours before the first departure of the day."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure (Terminal E)",
-      "holidays": "2.5-3 hours for Thanksgiving, Christmas, spring break"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights; Massport suggests coming even earlier at peak times"
     }
   },
   "lounges": {
@@ -569,16 +618,9 @@
       {
         "name": "Delta Sky Club (Terminal A)",
         "location": "Terminal A, near Gate A18",
-        "hours": "4:30 AM - 8:30 PM daily",
+        "hours": "Sunday to Friday 4:30 AM to 8:30 PM, Saturday 4:30 AM to 7:15 PM",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
         "amenities": "Complimentary food, premium bar, WiFi, workspaces, views of airfield."
-      },
-      {
-        "name": "Delta One Lounge",
-        "location": "Terminal A (new dedicated lounge)",
-        "access": "Delta One passengers on qualifying international flights",
-        "amenities": "Seating for 121 guests. Elevated seafood-centric menu with 3-course meals served in under an hour. Exclusive 'living room' area. Access to adjacent Delta Sky Club.",
-        "note": "One of Delta's flagship premium lounges"
       }
     ],
     "terminalB": [
@@ -595,32 +637,27 @@
         "amenities": "Premium food and beverage, full bar, WiFi, workspaces, shower suites."
       },
       {
-        "name": "The Lounge (Terminal B)",
-        "location": "Terminal B",
-        "access": "Day pass $50 (book 24 hours in advance, subject to availability)",
-        "amenities": "Seating, food, drinks, WiFi. Budget-friendly lounge option."
+        "name": "United Club",
+        "location": "Terminal B, after security",
+        "hours": "4:30 AM to 8:45 PM",
+        "access": "United Club membership, United Club Infinite card, Star Alliance Gold, United Polaris",
+        "amenities": "Complimentary food, drinks, WiFi, workspaces."
       }
     ],
     "terminalC": [
       {
         "name": "JetBlue BlueHouse BOS",
         "location": "Terminal C, near Gate C23",
-        "status": "OPENING 2026",
+        "status": "Open",
         "access": "JetBlue Mosaic members, Mint class passengers",
-        "amenities": "11,000 sq ft (40% larger than JetBlue's JFK lounge). Premium food, full bar, workspaces, WiFi. First JetBlue lounge outside NYC."
+        "amenities": "11,000 sq ft (40% larger than JetBlue's JFK lounge). Premium food, full bar, workspaces, WiFi. First JetBlue lounge outside NYC.",
+        "hours": "5 AM to 10 PM"
       },
       {
-        "name": "United Club",
-        "location": "Terminal C",
-        "access": "United Club membership, United Club Infinite card, Star Alliance Gold, United Polaris",
-        "amenities": "Complimentary food, drinks, WiFi, workspaces."
-      },
-      {
-        "name": "American Express Centurion Lounge (planned)",
-        "location": "Terminal C, two-story lounge",
-        "status": "ANNOUNCED for 2029 opening",
-        "access": "Amex Platinum, Centurion, Business Platinum cardholders",
-        "amenities": "Two-story lounge with terrace, artwork by local artists, design reflecting Boston's green spaces, workstations, high-end food/beverage, high-speed WiFi."
+        "name": "The Lounge",
+        "location": "Terminal C, across from Gate C19, after security",
+        "access": "Priority Pass, LoungeKey, or a day pass ($50 per person)",
+        "amenities": "Seating, food, drinks, WiFi. Budget-friendly lounge option."
       }
     ],
     "terminalE": [
@@ -639,14 +676,14 @@
       {
         "name": "Emirates Lounge",
         "location": "Terminal E, opposite Gate E11",
-        "hours": "Daily 7:05 PM - 10:05 PM (aligned with Dubai flight departure)",
+        "hours": "6:15 AM to 10:15 PM",
         "access": "Emirates First/Business class, Emirates Skywards Gold/Platinum",
         "amenities": "Champagne, gourmet buffet, prayer room, showers, premium bar."
       },
       {
         "name": "Lufthansa Business Lounge",
         "location": "Terminal E, across from Gate E11",
-        "hours": "Daily 12:15 PM - 9:30 PM",
+        "hours": "12:30 PM to 9:15 PM",
         "access": "Lufthansa Business/First, Star Alliance Gold, HON Circle members",
         "amenities": "Self-serve buffet, à la carte dining for First Class/HON Circle, full-service bar, WiFi, newspapers, TVs, shower suites."
       },
@@ -655,61 +692,59 @@
         "location": "Terminal E",
         "access": "Air France/KLM Business class, SkyTeam Elite Plus, Priority Pass",
         "amenities": "Food, drinks, WiFi, workspaces."
+      },
+      {
+        "name": "Delta One Lounge",
+        "location": "Terminal E, Level 3, after security",
+        "hours": "2 PM to 10 PM",
+        "access": "Delta One passengers on qualifying international flights"
       }
     ],
     "preSecurity": [
       {
         "name": "USO Lounge",
-        "location": "Logan Airport (pre-security)",
+        "location": "Terminal C, lower level, past the American Airlines Credit Union toward the hallway to Terminal E (before security)",
         "access": "Active-duty, Guard, Reserve, retired military, and their dependents. FREE.",
         "amenities": "Seating, refreshments, WiFi, charging stations, TVs, family area."
       }
     ]
   },
   "wifi": {
-    "networkName": "LoganWiFi",
-    "cost": "Free — no registration required",
+    "networkName": "BOSWifi",
+    "cost": "Free, accept the terms of service to connect",
     "coverage": "All terminals and concourses"
   },
   "evCharging": {
     "centralParking": {
-      "chargers": 38,
       "location": "Level 6: 18 ports, Level 6 West: 20 ports",
       "cost": "Normal parking rates apply; no additional fee for charging"
     },
     "terminalBGarage": {
-      "chargers": 10,
       "location": "Level 3",
       "cost": "Normal parking rates apply; no additional fee"
     },
     "economyParking": {
-      "chargers": 20,
       "location": "Levels 2 and 3",
       "cost": "Normal parking rates apply; no additional fee"
     },
-    "totalPorts": "68 EV charging ports across all airport garages",
+    "totalPorts": "56 publicly available Level 2 charging ports at Logan",
     "totalAltFuelSpaces": "173 hybrid/electric/alternative fuel parking spaces total",
-    "availability": "Real-time availability via ChargePoint.com and FlyLogan app",
-    "note": "EV charging is free with standard parking — no separate electricity fee. Alternative fuel vehicles get dedicated parking spaces."
+    "availability": "Map of charging ports on ChargePoint.com",
+    "note": "EV charging is free with standard parking — no separate electricity fee. Alternative fuel vehicles get dedicated parking spaces.",
+    "source": "https://www.massport.com/environment/roadmap-to-net-zero/electric-vehicle-charging"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at Logan Airport.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Multiple locations in downtown Boston, Back Bay, Seaport District" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "note": "Flexible hourly or daily. Locations near Back Bay, Faneuil Hall." },
-      { "provider": "Radical Storage", "rate": "From $5.50/day", "locations": "Downtown Boston, Back Bay, North End" },
-      { "provider": "Stasher", "rate": "From $6/day", "locations": "Partner shops throughout Boston" }
-    ]
+    "onSite": "Luggage storage is NOT available on-site at Logan Airport."
   },
   "petFacilities": {
-    "total": "Multiple pet relief areas across all terminals",
+    "total": "10 pet relief areas",
     "locations": [
-      "Terminal A — pre-security and post-security pet relief areas",
-      "Terminal B — pre-security pet relief areas at both piers",
-      "Terminal C — post-security pet relief area",
-      "Terminal E — pre-security and post-security pet relief areas"
+      "Terminal A: 1 before security (Arrivals level) and 1 after security",
+      "Terminal B: 2 before security (Arrivals level) and 2 after security",
+      "Terminal C: 1 before security (Arrivals level) and 1 after security",
+      "Terminal E: 1 before security (Level 1 Arrivals) and 1 after security (Level 3 Departures)"
     ],
-    "features": "Indoor relief areas with waste bags, receptacles, and clear signage"
+    "features": "Relief areas after security in every terminal, plus areas on the Arrivals-level curb outside each terminal. Pets must stay crated or in a carrier elsewhere in the terminal."
   },
   "nursingRooms": {
     "available": true,
@@ -722,24 +757,23 @@
     "note": "Historic. Open to travelers of all faiths."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (morning departures)", "10:00 AM-1:00 PM", "4:00-7:00 PM (evening rush)"],
     "busiestDays": ["Thursday", "Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Summer (June-August) is peak season due to New England tourism. Fall foliage season (late Sept-mid Oct) also busy. Marathon weekend (third Monday of April), Head of the Charles Regatta (October), and Red Sox home games create traffic spikes.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours for Thanksgiving, Christmas/New Year, spring break, July 4th, Marathon Monday"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights; Massport suggests coming even earlier at peak times"
     }
   },
   "weatherPatterns": {
     "climate": "Humid continental climate with four distinct seasons. Cold snowy winters. Hot humid summers. Mild springs and falls.",
-    "commonDisruptions": "Winter Nor'easters (December-March) are the single biggest disruption source — can shut down airport for 12-24 hours. Summer thunderstorms (June-August). Coastal fog in spring and fall. Occasional hurricanes (August-October).",
-    "norEastersNote": "Logan is particularly vulnerable to Nor'easters — major winter storms that can dump 1-3 feet of snow and create 60+ mph winds. The airport has sophisticated snow removal but flight cancellations are common during these events. Build in 24-48 hour buffer for winter travel.",
+    "commonDisruptions": "Winter nor'easters (December-March) are a major disruption source and can shut down the airport. Summer thunderstorms (June-August). Coastal fog in spring and fall. Occasional hurricanes (August-October).",
+    "norEastersNote": "Logan is exposed to nor'easters, strong coastal storms that can bring heavy snow and high winds. Boston averages about 49 inches of snow a year (NOAA 1991-2020 normals). The airport has extensive snow removal, but flight cancellations are common during these storms. Build in a 24-48 hour buffer for winter travel.",
     "bestMonths": "September through early November — mild weather, fall foliage, lower tourist crowds. Also May-June for pleasant spring conditions.",
     "worstMonths": "January-February (Nor'easters, ice storms). Late July-August (thunderstorms, humidity).",
-    "summerThunderstorms": "June-August: afternoon/evening thunderstorms can cause 1-2 hour ground stops. Less disruptive than winter storms but can cascade.",
-    "winterWeather": "December-March: Nor'easters are the major risk. Can shut down airport for 12-24 hours. Snow totals over 6 inches typically cause significant delays. Ice storms are particularly disruptive.",
+    "summerThunderstorms": "June-August: afternoon and evening thunderstorms can cause ground stops that cascade into later flights. Averaged over 2023-2025, July, June and August had BOS's highest share of delayed departures (U.S. DOT).",
+    "winterWeather": "December-March: nor'easters are the major risk and can shut down the airport. Heavy snow and ice storms are particularly disruptive.",
     "coastalFog": "Spring and fall mornings can see coastal fog rolling in from the Atlantic, occasionally delaying early departures. Usually clears by mid-morning."
   },
   "parkSleepFly": {
@@ -792,10 +826,10 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "airportparkingreservations.com", "bos.parksleephotels.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
     "waterTaxi": "$2-5 per person"
   },
   "savingsComparison": {
@@ -815,7 +849,7 @@
       "fromSuburbanStation": { "parkingCost": "$35 (5 × $7)", "busFare": "$36 ($9 × 2 × 2)", "total": "$71", "savingsVsCentral": "~$160 saved", "caveat": "Travel time from suburbs, fewer bags convenient" }
     },
     "publicTransit": {
-      "silverLineRoundTrip": { "costPerPersonRoundTrip": "FREE (from airport) / $2.40-$2.90 (to airport)", "total": "$4.80-$5.80 for 2 people roundtrip", "travelTime": "15 min to South Station", "note": "Cheapest option by far. Silver Line is FREE from airport." },
+      "silverLineRoundTrip": { "costPerPersonRoundTrip": "FREE (from airport) / $2.40 (to airport)", "total": "$4.80 for 2 people roundtrip", "travelTime": "15 min to South Station", "note": "Cheapest option by far. Silver Line is FREE from airport." },
       "rideshareRoundTrip": { "costForCouple": "$40-$70 (UberX downtown round trip)", "note": "Cheaper than ANY airport parking for trips of any length" }
     },
     "keyDifference": "BOS offers the best price-to-convenience ratio of any major Northeast airport. The Silver Line SL1 is FREE from airport to downtown — an unbeatable deal. For travelers bringing a car, off-site lots at $17-20/day beat the $46/day Central Parking by 60-65%. Advance reservation at $29/day is a strong middle option for those who want airport-adjacent convenience. Logan Express adds a fourth option that saves suburbs travelers from driving in the city at all."
@@ -940,6 +974,60 @@
       "bostonCom": "https://www.boston.com/",
       "wbur": "https://www.wbur.org/",
       "cbsBoston": "https://www.cbsnews.com/boston/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.massport.com/logan-airport/getting-to-logan/parking",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://www.mbta.com/fares/subway-fares",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.massport.com/logan-airport/flights/airlines",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.massport.com/logan-airport/at-the-airport/passenger-services",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.massport.com/logan-airport/dining-shopping/amenities",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.massport.com/logan-airport/dining-shopping/amenities",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.massport.com/logan-airport/dining-shopping/amenities",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.massport.com/environment/roadmap-to-net-zero/electric-vehicle-charging",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.massport.com/logan-airport/getting-to-logan/pickup-and-drop-off",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.massport.com/logan-airport/at-the-airport/security-wait-times",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.tsa.gov/news/press/releases/2026/11/23/tsa-boston-logan-international-airport-ready-for-busy-thanksgiving",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.transtats.bts.gov/airports.asp?20=E&Nv42146=Obf&Nv42146_anzr=O15610,%20ZN:%20Y1tn0%20V06r40n6v10ny&pn44vr4=SNPgf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

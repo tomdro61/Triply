@@ -1,7 +1,7 @@
 {
   "code": "STL",
   "fullName": "St. Louis Lambert International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Unincorporated St. Louis County, Missouri, between Berkeley and Bridgeton — 14 miles northwest of downtown St. Louis",
     "iataCode": "STL",
@@ -136,7 +136,7 @@
       "source": "https://www.flystl.com/parking-transportation/lot-a-parking/",
       "connection": "Connected to Terminal 1 by an adjoining tunnel; free shuttle 24/7 every 8-15 minutes",
       "accessibleParking": "Row G North",
-      "features": "Closest surface lot to Terminal 1. Airport has historically offered free EV charging here (5 stations) — verify current status."
+      "features": "Closest surface lot to Terminal 1."
     },
     "lotB": {
       "name": "Lot B",
@@ -178,7 +178,7 @@
       "lastVerified": "2026-10-13",
       "source": "https://www.flystl.com/parking-transportation/lot-E-parking/",
       "location": "Directly east of Terminal 2 — short walk to T2; free shuttle 24/7 every 8-15 minutes",
-      "features": "Reservation-only since July 1, 2026; paid at booking. The only on-airport lot you can pre-book. Spots are limited.",
+      "features": "Reservation-only since July 1, 2026; paid at booking. Spots are limited. Lot C uncovered spaces can also be reserved ($5 reservation fee).",
       "preBookingUrl": "https://www.flystl.com/parking-transportation/lot-E-parking/"
     },
     "valetParking": "No airport-operated valet is listed on flystl.com (verify).",
@@ -205,8 +205,8 @@
     {
       "name": "Quality Inn",
       "slug": "quality-inn",
-      "dailyRate": 6.50,
-      "reservationRate": 6.50,
+      "dailyRate": 5,
+      "reservationRate": 5,
       "sampleQuote": "$45.50 total for Nov 2-8, 2026 (7 billing days), $0 lot fees/tax, before Triply service fee",
       "parkingType": "Self-park hotel lot (valet listed as amenity)",
       "amenities": ["Free Airport Shuttle", "Valet", "Restaurant"],
@@ -217,9 +217,9 @@
       "phone": "314-427-5955 or 314-630-6924",
       "notes": "Best price at STL but the most restrictive shuttle: no runs to the airport before 4:30 AM or after 11 PM, and you must call ahead the day before. Bring the email confirmation. Arrive at the lot before the 2-hour pre-flight window.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 154
     },
     {
@@ -237,16 +237,16 @@
       "phone": "314-429-1100",
       "notes": "Check in at the front desk for a validation code, then register your vehicle via the QR code at the desk and park in the area staff assign. Allow extra time for check-in. Good value pick for early flights because the shuttle runs on demand overnight.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 291
     },
     {
       "name": "Hilton St. Louis Airport",
       "slug": "hilton-st-louis-airport",
-      "dailyRate": 15.74,
-      "reservationRate": 15.74,
+      "dailyRate": 19.9,
+      "reservationRate": 19.9,
       "sampleQuote": "$58.73 total for Nov 2-8, 2026 (incl. $2.80 lot fees), before Triply service fee",
       "parkingType": "Uncovered self-park hotel lot",
       "amenities": ["Free 24/7 Shuttle", "24/7 Front Desk", "Restaurant", "EV Charging", "Oversized Vehicles Accepted (full-size vans, pickups, large SUVs at no extra cost)"],
@@ -257,9 +257,9 @@
       "phone": "(314) 426-5500",
       "notes": "Show the reservation on your phone to the attendant. One of the few STL off-site lots that advertises EV charging and accepts full-size trucks/vans at no surcharge. Online booking required for the discounted rate.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 447
     },
     {
@@ -277,9 +277,9 @@
       "phone": "314-428-4204",
       "notes": "Covered parking clearance is 9'6\" — tall vans/lifted trucks should book uncovered. Scan the QR code in your confirmation to enter and exit. Only sellable STL option with covered parking and continuous shuttle.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       
       "reslabLocationId": 514
     },
@@ -298,16 +298,16 @@
       "phone": "(314) 423-9700",
       "notes": "Show reservation to the attendant on arrival; drive out on return with no check-out. Availability was 'limited' on the Nov 2-8 test search — book early.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 446
     },
     {
       "name": "Crowne Plaza Airport",
       "slug": "crowne-plaza-airport",
-      "dailyRate": 10.49,
-      "reservationRate": 10.49,
+      "dailyRate": 5.78,
+      "reservationRate": 5.78,
       "sampleQuote": "$73.43 total for Nov 2-8, 2026 (incl. $3.50 lot fees), before Triply service fee",
       "parkingType": "Uncovered self-park, gated hotel lot",
       "amenities": ["Free 24/7 Shuttle", "Security / On-site Cameras", "24/7 Front Desk", "Restaurant", "Gated Lot"],
@@ -318,9 +318,9 @@
       "phone": "(314) 291-6700",
       "notes": "Online reservation is required to use the lot and shuttle without a hotel room. Only sellable lot on the Bridgeton (west) side of the airport.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 448
     }
   ],
@@ -331,18 +331,15 @@
     "competitiveAdvantage": "STL has direct light rail to downtown and very cheap on-airport surface lots ($11-14/day at Lots D and B), so off-site savings are biggest versus the terminal garages ($31-33/day) and Lot A/E ($20-27/day)."
   },
   "construction2026": {
-    "status": "Single-terminal program in design. ~$3 billion consolidated terminal on the Terminal 1 site with up to 62 gates; latest reporting (April 2026) targets opening in 2032.",
+    "status": "New single terminal still in planning and design: a proposed terminal with up to 62 gates would replace Terminals 1 and 2. The airport has published no construction or opening dates; the project still needs airline agreement, funding approvals and permits.",
     "projects": [
-      "New consolidated terminal — design ~30% complete as of spring 2026; final design and potential groundbreaking targeted for 2027.",
-      "Concourse C extension / new Concourse D — Concourse A in Terminal 1 slated to close around August 2027 when these open.",
-      "Terminals 1 and 2 slated to fully close in November 2031 once the new terminal opens (Terminal 2 to be demolished or repurposed)."
+      "New consolidated terminal: Proposed single terminal with up to 62 gates, new roadways and a ground transportation center with a larger garage. A $30 million FAA grant (May 2026) helps pay for a new facility needed to consolidate the two terminals. No official groundbreaking or opening date yet."
     ],
-    "travelImpact": "No major parking closures announced for 2026. Expect terminal and parking changes from 2027 onward — verify on flystl.com before each trip.",
+    "travelImpact": "No terminal or parking closures announced. Terminals 1 and 2 and their garages work as normal while the new terminal is in design. Lot E, east of Terminal 2, has been reservation only since 1 July 2026 ($27 a day).",
     "timeline": {
-      "concourseAClosure": "~August 2027 (per April 2026 reporting)",
-      "newTerminalOpening": "2032 (per April 2026 reporting)"
+      "newTerminalOpening": "Not announced (proposed, still in design)"
     },
-    "sources": ["https://www.firstalert4.com/2026/04/14/new-details-emerge-lamberts-single-terminal-project-airline-shifts/", "https://www.firstalert4.com/2026/03/25/lambert-airport-moves-closer-new-terminal-design-work-progresses"]
+    "sources": ["https://www.flystl.com/about/planning-department/on-airport-development/", "https://www.flystl.com/newsroom/senator-schmitt-announces-30-million-grant-for-stl/"]
   },
   "securityAndScreening": {
     "checkpoints": [
@@ -355,13 +352,13 @@
       "note": "PreCheck lanes at all three checkpoints. The Terminal 1 PreCheck enrollment center has closed."
     },
     "clear": {
-      "note": "flystl.com references CLEAR enrollment pods outside the security checkpoints; whether CLEAR expedited lanes operate at STL is unconfirmed — verify."
+      "note": "CLEAR+ lanes at Terminal 1 Checkpoints A and C and Terminal 2 Checkpoints E and F, opening 4:00 AM and closing between 4:00 PM and 8:00 PM depending on checkpoint and day. CLEAR enrollment pods sit outside the checkpoints."
     },
     "waitTimes": "flystl.com publishes live estimated wait times (MyTSA historical ranges) on its homepage and TSA page.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "parking": "Add 30 minutes for parking (airport guidance); add shuttle time for off-site lots",
+      "parking": "Allow ample drive time and parking or drop-off time (airport advice); add shuttle time for off-site lots",
       "source": "https://www.flystl.com/faqs/"
     }
   },
@@ -371,31 +368,32 @@
         "name": "American Airlines Admirals Club",
         "location": "Terminal 1, Concourse C (past security)",
         "access": "Admirals Club members, eligible American premium-cabin and elite travelers, day passes per American's terms",
-        "hours": "Verify — third-party sources list early-morning opening"
+        "hours": "4:30 AM to 7 PM daily"
       },
       {
         "name": "USO",
-        "location": "Terminal 1",
+        "location": "Terminal 1, Baggage Claim near Carousel 6",
         "access": "Active-duty military and families"
       }
     ],
     "terminal2": [
       {
         "name": "Wingtips Lounge",
-        "location": "Terminal 2, Concourse E near gate E22 (verify)",
-        "access": "Priority Pass, LoungeKey, Wingtips membership, or day pass (~$45 — verify)",
-        "hours": "Varies by day, with midday closures reported — verify before travel"
+        "location": "Terminal 2, E Gates at E31",
+        "access": "Common-use lounge; memberships and paid passes accepted",
+        "hours": "Mon, Tue, Thu 7 AM to 8 PM; Wed, Fri, Sun 7 AM to 1 PM and 3:30 PM to 8 PM (Lufthansa Business Class only 1 PM to 3 PM); closed Saturday",
+        "amenities": "Complimentary food, drinks and high-speed WiFi"
       }
     ]
   },
   "wifi": {
-    "provider": "Boingo (per third-party guides — verify)",
-    "cost": "Limited free time per day reported; verify current terms on flystl.com",
-    "coverage": "Both terminals"
+    "provider": "Boingo",
+    "cost": "First 4 hours free, then paid plans",
+    "coverage": "Both terminals",
+    "networkName": "Boingo Hotspot"
   },
   "evCharging": {
-    "onAirport": "The airport has offered free EV charging at Super Park Lot A (5 stations, across from Terminal 1, standard parking rate applies) — not listed on the current Lot A page, so verify.",
-    "offSiteSellable": "Hilton St. Louis Airport advertises EV charging for parkers.",
+    "onAirport": "St. Louis Lambert's official parking pages (Lot A, Terminal 1 and 2 garages, Parking and Transportation, FAQs) do not list EV charging at any on-airport garage or lot.",
     "note": "Confirm charger availability before relying on it."
   },
   "luggageStorage": {
@@ -403,9 +401,15 @@
     "source": "https://www.flystl.com/faqs/"
   },
   "petFacilities": {
-    "total": "Indoor service-animal relief area(s) inside security plus outdoor relief areas at both terminals",
-    "locations": ["Terminal 2 post-security near gate E4 (opened 2016)", "Outdoor: Terminal 1 near Door 6 and Terminal 2 near Door 15 (2016 airport announcement — verify current doors)"],
-    "note": "Locations based on a 2016 City of St. Louis announcement; check flystl.com terminal maps for current spots."
+    "total": "6 service animal relief areas",
+    "locations": [
+      "Terminal 2, E Gates near E4",
+      "Outdoor: Terminal 1 near Exit 6 and Terminal 2 near Exit 10",
+      "A Gates near A16",
+      "C Gates near C24",
+      "Terminal 2, E Gates near E40"
+    ],
+    "note": "Locations from the airport's accessibility page and its March 2025 relief area map."
   },
   "peakTravelTimes": {
     "busiestHours": ["Early morning departure bank (checkpoints open 3:30 AM)", "Late afternoon / early evening"],
@@ -434,11 +438,11 @@
     ]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
     "rideshare": "In-app, typically 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip (7 billing days, e.g. Nov 2-8, 2026)",
@@ -546,6 +550,64 @@
       "ksdk": "https://www.ksdk.com/",
       "firstAlert4": "https://www.firstalert4.com/",
       "stlToday": "https://www.stltoday.com/"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://www.metrostlouis.org/fares-and-passes/",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.flystl.com/flights-airlines/",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://www.flystl.com/parking-transportation/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.flystl.com/about/planning-department/on-airport-development/",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.flystl.com/faqs/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.flystl.com/faqs/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.flystl.com/accessibility-accommodations/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.flystl.com/newsroom/group/lounges/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flystl.com/parking-transportation/lot-a-parking/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flystl.com/parking-transportation/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.flystl.com/airport-security/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.flystl.com/faqs/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.weather.gov/lsx/04_22_2011",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

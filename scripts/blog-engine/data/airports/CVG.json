@@ -1,7 +1,7 @@
 {
   "code": "CVG",
   "fullName": "Cincinnati/Northern Kentucky International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Hebron, Boone County, Kentucky — across the Ohio River from Cincinnati, Ohio. Despite the 'Cincinnati' name, CVG is in KENTUCKY, not Ohio (a common traveler mix-up).",
     "iataCode": "CVG",
@@ -188,9 +188,9 @@
       "phone": "(859) 647-1170",
       "notes": "Lowest sellable rate at CVG on 2026-10-13 ($36.03 for a 6-night Nov 2-8 stay, 7 billed days). 24/7 shuttle makes it safe for 5-6 AM departures.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 312
     },
     {
@@ -208,9 +208,9 @@
       "phone": "(859) 746-0300",
       "notes": "Allow at least 30 minutes for check-in before your shuttle. No overnight shuttle (12-5 AM) — late-night arrivals need another ride. Good pick for oversized vehicles.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 130
     },
     {
@@ -228,9 +228,9 @@
       "phone": "(859) 371-2233",
       "notes": "Shuttle return line is (859) 746-5611 (different from the main number). Quoted $38.46 total for Nov 2-8.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 437
     },
     {
@@ -248,9 +248,9 @@
       "phone": "(859) 817-0337",
       "notes": "Allow 30 minutes for check-in. Shuttle does not run 11 PM-6:30 AM, so not ideal for 6 AM departures. Bring your own child car seat — shuttle rides are denied without proper seating.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 88
     },
     {
@@ -268,9 +268,9 @@
       "phone": "(859) 371-4400",
       "notes": "Display the front-desk dashboard sticker or risk towing; do not park in the Rafferty's lot. Shuttle cannot take mobility scooters. 18-wheelers prohibited. Quoted $50.40 total (incl. tax) for Nov 2-8.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 84
     }
   ],
@@ -285,13 +285,13 @@
     "competitiveAdvantage": "Every Triply CVG lot sits 2-3 miles from the terminal in the Erlanger/Florence hotel corridor, so shuttle rides are short; three of five run 24/7."
   },
   "construction2026": {
-    "status": "No major 2026 terminal or parking construction confirmed on cvgairport.com as of 2026-10-13 — verify current traffic alerts before travel.",
+    "status": "CVG's multi-year terminal modernization program (Elevate CVG) is underway, with scaffolding from the Welcome Point level through Baggage Claim and Ticketing. On 8 December 2026 rideshare, executive shuttles, limos and off-airport parking and hotel shuttles moved to the Ground Transportation Center next to the rental car center.",
     "projects": [
       "2050 Master Plan Update (completed March 2021) guides future terminal, parking and cargo development.",
       "Hangar Row development (~$20M, RAISE grant funded) — airside, not passenger-facing.",
-      "Periodic Airport Access Road (KY 212) resurfacing with overnight single-lane closures (8 PM-6 AM) — date unverified."
+      "Elevate CVG Terminal Modernization: Multi-year terminal program led by AECOM Hunt-Skanska, HOK and STV. Current work puts scaffolding from the Welcome Point level through Baggage Claim and Ticketing, and moved most ground transportation to the west side of the terminal on 8 December 2026."
     ],
-    "travelImpact": "No parking facility closures identified. Check cvgairport.com alerts (e.g., Concourse B elevator notices) before travel.",
+    "travelImpact": "Since 8 December 2026, Uber, Lyft, executive shuttles, limos and off-airport parking and hotel shuttles pick up at the Ground Transportation Center next to the rental car center (west side, Islands 1 to 5). TANK buses still stop on the east side at baggage claim. CVG has no taxi service at present. Terminal work brings scaffolding and marked detours from the Welcome Point level through Baggage Claim and Ticketing. No parking closures announced.",
     "timeline": {}
   },
   "securityAndScreening": {
@@ -307,13 +307,13 @@
     },
     "standardWaitTimes": {
       "average": "Airport advises allowing at least 30 minutes for screening",
-      "peakHours": "Early-morning departure bank (checkpoint opens 3:30 AM) — verify",
+      "peakHours": "5:00-7:00 AM, the airport's busiest departure window",
       "tips": "Single central checkpoint feeds both concourses."
     },
     "arrivalRecommendation": {
       "domestic": "At least 2 hours before departure (airport guidance)",
       "international": "3 hours recommended",
-      "holidays": "2.5-3 hours around Thanksgiving, Christmas and spring break"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (airport guidance)"
     },
     "source": "https://www.cvgairport.com/security/"
   },
@@ -322,28 +322,25 @@
       {
         "name": "The Club CVG",
         "location": "Concourse A, between Gates A8 and A10",
-        "access": "Priority Pass and paid entry (verify); Waitwhile queue when at capacity",
-        "hours": "verify"
+        "access": "Priority Pass, LoungeKey, or a day pass ($50 per person)",
+        "hours": "Sunday, Monday, Thursday, Friday and Saturday 5 AM to 9 PM; Tuesday and Wednesday 6 AM to 9 PM"
       }
     ],
     "concourseB": [
       {
         "name": "Delta Sky Club",
         "location": "Concourse B near Gate B14, Level 3",
-        "hours": "Listed 5:00 AM-7:30 PM daily (verify on delta.com)",
         "access": "Delta Sky Club members, eligible Delta/SkyTeam premium passengers and cardholders"
       },
       {
         "name": "Escape Lounge — The Centurion Studio Partner",
-        "location": "Concourse B, upstairs near Gates B8-B12 (relocated to a larger space in 2026)",
-        "hours": "verify",
+        "location": "Concourse B, near Gate B12 (moved to a new, larger space)",
+        "hours": "Daily 5 AM to 9 PM",
         "access": "Amex Platinum / Business Platinum / Centurion; Delta SkyMiles Reserve with same-day Delta flight; paid pre-book or walk-up"
       }
-    ],
-    "other": "USO Center for military members and families (near Gate A11 — verify)."
+    ]
   },
   "wifi": {
-    "networkName": "CVG Free WiFi (per third-party listing — verify on arrival)",
     "cost": "Free",
     "coverage": "Terminal and concourses"
   },
@@ -365,24 +362,30 @@
     "source": "https://www.cvgairport.com/parking-options/"
   },
   "luggageStorage": {
-    "onSite": "verify — no luggage storage service listed on cvgairport.com",
+    "onSite": "No luggage storage service is listed on the airport website. Airlines handle checked bags directly.",
     "offSiteAlternatives": []
   },
   "petFacilities": {
-    "total": "Service animal relief areas (SARA) in both concourses",
-    "locations": ["Concourse A near Gate A18", "Concourse B near Gate B13"],
-    "note": "Source: cvgairport.com/accessibility. A sensory space for neurodivergent travelers is also available.",
-    "source": "https://www.cvgairport.com/accessibility/"
+    "total": "3 service animal relief areas",
+    "locations": [
+      "Concourse A near Gate A18 (indoor, after security)",
+      "Concourse B near Gate B13 (indoor, after security)",
+      "Baggage Claim level near the Ground Transportation Center East (outdoor, before security; you must go back through security to reach your gate)"
+    ],
+    "note": "2 indoor relief areas after security and 1 outdoor area before security. Using the outdoor area means going back through the security checkpoint.",
+    "source": "https://www.cvgairport.com/accessibility/service-animals/"
   },
   "peakTravelTimes": {
-    "busiestHours": ["Early morning departures (checkpoint opens 3:30 AM)", "verify afternoon peaks"],
+    "busiestHours": [
+      "5:00-7:00 AM (busiest departure times; checkpoint opens 3:30 AM)"
+    ],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Summer (June-August), spring break, Thanksgiving and Christmas/New Year. Bengals home games and Cincinnati events add weekend demand.",
     "arrivalRecommendation": {
       "domestic": "At least 2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak periods"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (airport guidance)"
     }
   },
   "weatherPatterns": {
@@ -406,11 +409,11 @@
     "bookingSites": ["triplypro.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "6-night trip (Nov 2-8, 2026 — billed as 7 days), quoted 2026-10-13",
@@ -509,6 +512,56 @@
       "linkNky": "https://linknky.com/",
       "wcpo": "https://www.wcpo.com/news/cvg",
       "spectrumNews": "https://spectrumnews1.com/oh/cincinnati"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.cvgairport.com/parking-options/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.cvgairport.com/business/newsroom/news/item/airport-experience-news-cvg-announces-terminal-modernization-program-team/",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.cvgairport.com/jetwithjay/five-free-faves/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.cvgairport.com/baggage/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.cvgairport.com/accessibility/service-animals/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.cvgairport.com/on-the-horizon/travel-like-a-pro-cvg-insider-tips/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.cvgairport.com/parking-options/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.cvgairport.com/terminal-information/meeting-passengers/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.cvgairport.com/security/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.cvgairport.com/business/newsroom/news/item/cvg-previews-thanksgiving-travel-week/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-annualseasonal-1991-2020&stations=USW00093814&format=json",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }
