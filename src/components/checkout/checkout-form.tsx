@@ -36,7 +36,7 @@ import {
   trackCheckoutStepView,
   trackCheckoutValidationError,
 } from "@/lib/analytics/gtag";
-import { bucketCheckoutFailure, deviceToday, fieldList, leadDays } from "@/lib/analytics/checkout-funnel";
+import { bucketCheckoutFailure, deviceToday, fieldList, isPricedLoad, leadDays } from "@/lib/analytics/checkout-funnel";
 import { markPurchaseToTrack } from "@/lib/analytics/purchase-once";
 import { postAuthActionFor, reservationRequestHeaders } from "@/lib/checkout/post-auth-outcome";
 import { saveRecoveryMarker } from "@/lib/checkout/recovery-marker";
@@ -1385,7 +1385,7 @@ export function CheckoutForm({
               checkIn={checkIn}
               checkOut={checkOut}
               price={tripStripPrice({
-                priced: costData != null,
+                priced: isPricedLoad(costData),
                 priceBreakdown,
                 vehicleEstimate,
                 usdLabel: converted,

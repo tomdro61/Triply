@@ -6,58 +6,59 @@ import { CustomerDetailsStep } from "../customer-details-step";
 import { totalRowLabel, tripStripPrice, type TripStripPrice } from "@/lib/checkout/total-label";
 
 /**
- * What a shopper sees on the details step before typing. 32% left it without
- * touching a field (GA4, 12-17 Nov). Tested here: the trip strip's price
- * (same total, label and split as the order summary), and the details step's
- * order (trust chips before the inputs, email first, phone's reason before
- * its field). Not tested: that checkout-form renders the strip above the step
- * (a JSX position, checked by hand on the preview).
+ * What a shopper sees on the details step before typing. Tested here: the trip
+ * strip's price (the order summary's total, label and split), and the details
+ * step's order (trust chips before the inputs, email first, phone's reason
+ * before its field). Not tested: that checkout-form renders the strip above
+ * the step (a JSX position, checked by hand on the preview); its wiring
+ * (isPricedLoad, the lot's label) is asserted in converted-price-markup.test.ts.
  */
 
-const pb = { total: 123.4, dueNow: 123.4, dueAtLocation: 0 };
+// total, dueNow and dueAtLocation all differ, so a strip that showed the wrong one fails.
+const split = { total: 101.35, dueNow: 81.35, dueAtLocation: 20 };
+const plain = { total: 123.4, dueNow: 123.4, dueAtLocation: 0 };
 
 describe("tripStripPrice", () => {
   it("shows the summary's total and label on a normal lot", () => {
-    expect(tripStripPrice({ priced: true, priceBreakdown: pb, vehicleEstimate: null, usdLabel: false })).toEqual({
+    expect(tripStripPrice({ priced: true, priceBreakdown: plain, vehicleEstimate: null, usdLabel: false })).toEqual({
       totalLabel: "Total",
-      total: 123.4,
+      totalText: "$123.40",
       atLotNote: null,
-      sign: "$",
     });
   });
 
-  it("shows no total before the server price is in (the fallback guesses the tax)", () => {
-    const p = tripStripPrice({ priced: false, priceBreakdown: pb, vehicleEstimate: null, usdLabel: false });
-    expect(p.total).toBeNull();
+  it("shows no total without a priced load (no load, or the display-only fallback)", () => {
+    const p = tripStripPrice({ priced: false, priceBreakdown: split, vehicleEstimate: null, usdLabel: false });
+    expect(p.totalText).toBeNull();
     expect(p.atLotNote).toBeNull();
   });
 
-  it("labels a converted lot in US$", () => {
-    const p = tripStripPrice({ priced: true, priceBreakdown: pb, vehicleEstimate: null, usdLabel: true });
-    expect(p.totalLabel).toBe("Total (USD)");
-    expect(p.sign).toBe("US$");
+  it("labels every amount of a converted lot in US$", () => {
+    expect(tripStripPrice({ priced: true, priceBreakdown: split, vehicleEstimate: null, usdLabel: true })).toEqual({
+      totalLabel: "Total (USD)",
+      totalText: "US$101.35",
+      atLotNote: "US$81.35 due now, US$20.00 at the lot",
+    });
   });
 
-  it("never calls the card charge 'Total' when money is also due at the lot, and says how much", () => {
-    const p = tripStripPrice({
-      priced: true,
-      priceBreakdown: pb,
-      vehicleEstimate: { atLotCents: 2150 },
-      usdLabel: false,
-    });
-    expect(p.totalLabel).toBe("Charged today");
-    expect(p.atLotNote).toBe("+ $21.50 due at the lot (est.)");
+  it("never calls the card charge 'Total' when a vehicle surcharge is due at the lot, and says how much", () => {
+    expect(
+      tripStripPrice({ priced: true, priceBreakdown: { total: 88, dueNow: 88, dueAtLocation: 0 }, vehicleEstimate: { atLotCents: 2150 }, usdLabel: false })
+    ).toEqual({ totalLabel: "Charged today", totalText: "$88.00", atLotNote: "+ $21.50 due at the lot (est.)" });
   });
 
-  it("splits due now and due at the lot when the lot collects part of the price", () => {
-    const p = tripStripPrice({
-      priced: true,
-      priceBreakdown: { total: 100, dueNow: 20, dueAtLocation: 80 },
-      vehicleEstimate: null,
-      usdLabel: false,
+  it("a standard car on a direct lot (a $0 estimate) owes nothing at the lot", () => {
+    expect(
+      tripStripPrice({ priced: true, priceBreakdown: plain, vehicleEstimate: { atLotCents: 0 }, usdLabel: false })
+    ).toEqual({ totalLabel: "Total", totalText: "$123.40", atLotNote: null });
+  });
+
+  it("shows the whole trip as the total and splits due now / at the lot when the lot collects part of the price", () => {
+    expect(tripStripPrice({ priced: true, priceBreakdown: split, vehicleEstimate: null, usdLabel: false })).toEqual({
+      totalLabel: "Total",
+      totalText: "$101.35",
+      atLotNote: "$81.35 due now, $20.00 at the lot",
     });
-    expect(p.totalLabel).toBe("Total");
-    expect(p.atLotNote).toBe("$20.00 due now, $80.00 at the lot");
   });
 
   it("uses the one label rule the order summary uses", () => {
@@ -80,7 +81,7 @@ const strip = (price: TripStripPrice) =>
 
 describe("CheckoutTripStrip", () => {
   it("shows the lot, the literal booking days and the total", () => {
-    const html = strip({ totalLabel: "Total", total: 123.4, atLotNote: null, sign: "$" });
+    const html = strip({ totalLabel: "Total", totalText: "$123.40", atLotNote: null });
     expect(html).toContain("Lot A");
     expect(html).toContain("Thu, Nov 26");
     expect(html).toContain("Mon, Nov 30");
@@ -88,20 +89,24 @@ describe("CheckoutTripStrip", () => {
     expect(html).toContain('href="#order-summary"');
   });
 
+  it("prints the label and the text it is given, not its own", () => {
+    const html = strip(tripStripPrice({ priced: true, priceBreakdown: { total: 88, dueNow: 88, dueAtLocation: 0 }, vehicleEstimate: { atLotCents: 2150 }, usdLabel: false }));
+    expect(html).toContain("Charged today");
+    expect(html).not.toMatch(/>Total</);
+    expect(html).toContain("+ $21.50 due at the lot (est.)");
+    const usd = strip(tripStripPrice({ priced: true, priceBreakdown: split, vehicleEstimate: null, usdLabel: true }));
+    expect(usd).toContain("Total (USD)");
+    expect(usd).toContain("US$101.35");
+  });
+
   it("is hidden on desktop, where the summary sits beside the form", () => {
-    expect(strip({ totalLabel: "Total", total: 1, atLotNote: null, sign: "$" })).toMatch(/class="[^"]*\blg:hidden\b/);
+    expect(strip({ totalLabel: "Total", totalText: "$1.00", atLotNote: null })).toMatch(/class="[^"]*\blg:hidden\b/);
   });
 
   it("shows no price at all without a total", () => {
-    const html = strip({ totalLabel: "Total", total: null, atLotNote: null, sign: "$" });
+    const html = strip({ totalLabel: "Total", totalText: null, atLotNote: null });
     expect(html).not.toContain("$");
     expect(html).not.toContain("Total");
-  });
-
-  it("shows the at-lot amount when there is one", () => {
-    expect(
-      strip({ totalLabel: "Charged today", total: 50, atLotNote: "+ $21.50 due at the lot (est.)", sign: "$" })
-    ).toContain("+ $21.50 due at the lot (est.)");
   });
 });
 
@@ -122,7 +127,8 @@ describe("CustomerDetailsStep first screen", () => {
     const firstInput = html.indexOf("<input");
     expect(html.indexOf("No account needed")).toBeGreaterThan(-1);
     expect(html.indexOf("No account needed")).toBeLessThan(firstInput);
-    expect(html.indexOf("Free cancellation (24h)")).toBeLessThan(firstInput);
+    expect(html.indexOf("Free cancellation up to 24h before check-in")).toBeGreaterThan(-1);
+    expect(html.indexOf("Free cancellation up to 24h before check-in")).toBeLessThan(firstInput);
     expect(html.indexOf("partly non-refundable")).toBeGreaterThan(html.indexOf("Continue to Vehicle Info"));
   });
 

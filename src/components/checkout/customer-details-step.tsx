@@ -45,15 +45,15 @@ export function CustomerDetailsStep({
         </p>
       </div>
 
-      {/* Reassurance before the first field: 32% of visitors left this step
-          without touching a field (GA4, 12-17 Nov), so short chips sit above
-          the form; the cancellation detail stays under the button. Every line
-          must stay true. */}
+      {/* Reassurance before the first field: many visitors left this step
+          without touching a field, so short chips sit above the form; the
+          cancellation detail stays under the button. Every line must stay
+          true, read on its own (a bare "24h" reads as 24 hours after booking). */}
       <ul className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-gray-600">
         {showFreeCancellation && (
           <li className="flex items-start gap-1.5">
             <CalendarX className="w-3.5 h-3.5 mt-px text-green-600 shrink-0" aria-hidden="true" />
-            <span>Free cancellation (24h)</span>
+            <span>Free cancellation up to 24h before check-in</span>
           </li>
         )}
         <li className="flex items-start gap-1.5">

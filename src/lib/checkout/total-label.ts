@@ -1,51 +1,60 @@
-import { currencySign } from "@/lib/fx/usd-label";
+import { money } from "@/lib/fx/usd-label";
 
 /** The part of a direct lot's vehicle estimate these helpers read. */
 interface AtLotEstimate {
   atLotCents: number;
 }
 
+/** A direct lot's oversized-vehicle surcharge, paid at drop-off. */
+function hasAtLotCharge(vehicleEstimate: AtLotEstimate | null): vehicleEstimate is AtLotEstimate {
+  return vehicleEstimate != null && vehicleEstimate.atLotCents > 0;
+}
+
 /**
- * The label on the order summary's total row. An oversized vehicle on a
- * direct lot pays twice (card now, the rest at the lot), so the card charge
- * is never called "Total" there: it reads as the whole trip.
+ * The total-row label for the order summary and the trip strip. When a direct
+ * lot collects a vehicle surcharge at drop-off, `total` is only the card
+ * charge, so it reads "Charged today" (direct lots are never converted, so
+ * that label has no "(USD)"). Elsewhere `total` is the whole trip, including
+ * any part of the price a lot collects itself.
  */
 export function totalRowLabel(vehicleEstimate: AtLotEstimate | null, usdLabel: boolean): string {
-  if (vehicleEstimate && vehicleEstimate.atLotCents > 0) return "Charged today";
+  if (hasAtLotCharge(vehicleEstimate)) return "Charged today";
   return usdLabel ? "Total (USD)" : "Total";
 }
 
 export interface TripStripPrice {
   totalLabel: string;
-  /** null while the page has no server price: the client fallback guesses the tax (8%), so it is never shown here. */
-  total: number | null;
-  /** The money that changes hands at the lot, in the summary's words, or null when it is all paid online. */
+  /** The total as shown ("$123.40" / "US$123.40"); null until the page has a priced load (see isPricedLoad). */
+  totalText: string | null;
+  /**
+   * The at-lot part: "+ $X due at the lot (est.)" (a direct lot's vehicle
+   * surcharge) or "$A due now, $B at the lot" (a ResLab lot that collects part
+   * of the price). null when nothing is due at the lot, or with no total.
+   */
   atLotNote: string | null;
-  sign: ReturnType<typeof currencySign>;
 }
 
 /**
- * What the details step's trip strip shows: the same total, label and split
- * the order summary shows, from the same price breakdown, so the two never
- * disagree. The strip may be the only price a phone shopper sees before
- * typing, so a second payment at the lot is never left out.
+ * What the details step's trip strip shows: the order summary's total, label
+ * and split, from the same price breakdown, so the two never disagree. Any
+ * amount the summary shows as due at the lot is shown here too.
  */
 export function tripStripPrice(input: {
-  /** The page loaded a server price (checkout-form's costData). */
+  /** isPricedLoad(costData): a real server price. Not a missing load, and not the display-only fallback the
+   *  checkout GET returns when ResLab's cost call fails (the POST refuses to charge it). */
   priced: boolean;
   priceBreakdown: { total: number; dueNow: number; dueAtLocation: number };
   vehicleEstimate: AtLotEstimate | null;
   usdLabel: boolean;
 }): TripStripPrice {
   const { priced, priceBreakdown: p, vehicleEstimate, usdLabel } = input;
-  const sign = currencySign(usdLabel);
   const totalLabel = totalRowLabel(vehicleEstimate, usdLabel);
-  if (!priced) return { totalLabel, total: null, atLotNote: null, sign };
+  if (!priced) return { totalLabel, totalText: null, atLotNote: null };
   let atLotNote: string | null = null;
-  if (vehicleEstimate && vehicleEstimate.atLotCents > 0) {
-    atLotNote = `+ ${sign}${(vehicleEstimate.atLotCents / 100).toFixed(2)} due at the lot (est.)`;
+  if (hasAtLotCharge(vehicleEstimate)) {
+    atLotNote = `+ ${money(vehicleEstimate.atLotCents / 100, usdLabel)} due at the lot (est.)`;
   } else if (p.dueAtLocation > 0) {
-    atLotNote = `${sign}${p.dueNow.toFixed(2)} due now, ${sign}${p.dueAtLocation.toFixed(2)} at the lot`;
+    atLotNote = `${money(p.dueNow, usdLabel)} due now, ${money(p.dueAtLocation, usdLabel)} at the lot`;
   }
-  return { totalLabel, total: p.total, atLotNote, sign };
+  return { totalLabel, totalText: money(p.total, usdLabel), atLotNote };
 }
