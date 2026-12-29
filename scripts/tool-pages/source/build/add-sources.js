@@ -79,7 +79,7 @@ for (const [file, wants] of Object.entries(PAGES)) {
     links += items.length;
   }
   let html = fs.readFileSync(p, 'utf8');
-  html = html.replace(/\n?<!--official-sources-->[\s\S]*?<!--\/official-sources-->/, '');
+  html = html.replace(/(?:\r?\n)?<!--official-sources-->[\s\S]*?<!--\/official-sources-->/, ''); // \r?: a Windows checkout has CRLF
   html = stamp(file, html);
   if (rows.length) {
     const block = `\n<!--official-sources--><details class="official-sources"><summary>Official sources by airport (${rows.length})</summary>` +

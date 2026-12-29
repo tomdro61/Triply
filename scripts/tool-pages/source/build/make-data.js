@@ -23,7 +23,8 @@ const src = a => a.sourcesChecked || null;
 // On-airport lots whose daily rate is not a plain numeric `dailyMax`. Each one is named here: either how to read
 // its rate, or why it is left out. A priced lot in neither list stops the build, so a cheap economy lot can't
 // silently drop out and inflate a saving (EWR's P6 did).
-const usd = s => { const m = /^\$(\d+(?:\.\d+)?)/.exec(String(s)); if (!m) throw new Error('no dollar rate in: ' + s); return Number(m[1]); };
+// A plain number is already a rate (#234 stores EWR P6's pre-book rate as 21); text must start with "$<amount>".
+const usd = s => { if (typeof s === 'number' && s > 0) return s; const m = /^\$(\d+(?:\.\d+)?)/.exec(String(s)); if (!m) throw new Error('no dollar rate in: ' + s); return Number(m[1]); };
 const covered = (unc, cov) => (v, name) => [{ name: name + ', uncovered', dailyMax: unc(v) }, { name: name + ', covered', dailyMax: cov(v) }];
 const longTerm = (v, name) => [{ name: name + ' (long-term levels)', dailyMax: v.longTermDailyMax }];
 const READ_RATE = {
@@ -102,11 +103,6 @@ const bundles = {
     return { code: a.code, name: a.fullName, checked: a.lastVerified, cellPhoneLot: o.cellPhoneLot || o.cellPhoneLots || null,
       freePickupDropoff: o.freePickupDropoff || null, curbside: g.curbside || null, rideshare: g.rideshare || null, sources: src(a) }; }),
 };
-
-// SEA's second terminal is approved by the FAA but not by the Port Commission; the file's timeline line reads as if
-// building were certain. Its status note says it right, so the timeline is made to match.
-for (const e of bundles['airport-extras-2.json']) if (e.code === 'SEA' && e.construction2026?.timeline?.secondTerminal)
-  e.construction2026 = { ...e.construction2026, timeline: { ...e.construction2026.timeline, secondTerminal: 'FAA-approved; needs Port Commission approval before work starts' } };
 
 const stale = [...Object.keys(READ_RATE), ...Object.keys(LEFT_OUT)].filter(id => !used.has(id));
 if (stale.length) throw new Error('lots named in make-data.js but gone from the airport files: ' + stale.join(', '));
