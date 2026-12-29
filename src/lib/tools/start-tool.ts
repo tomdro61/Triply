@@ -13,12 +13,39 @@ function isDataBlock(b: unknown): b is ToolDataBlock {
   );
 }
 
+/**
+ * The page and its data.json come from different deploys (a tab left open across one, or the router's
+ * cache). A refresh fixes it, so it is reported as a warning, not an error.
+ */
+export class ToolDataVersionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ToolDataVersionError";
+  }
+}
+
+/**
+ * Whether an error event came from the tool's own script. It runs as an inline <script>, so its errors
+ * carry the page's own address; the site's code comes from /_next/ files and third parties from their own
+ * hosts. Compared without the query or fragment, which a tool may change after it starts.
+ */
+export function isToolScriptError(filename: string, pageHref: string): boolean {
+  try {
+    const from = new URL(filename);
+    const page = new URL(pageHref);
+    return from.origin === page.origin && from.pathname === page.pathname;
+  } catch {
+    // No address (a cross-origin "Script error.") or a malformed one: not the tool's.
+    return false;
+  }
+}
+
 /** The tool's data blocks, or a thrown reason. */
 function readPayload(v: unknown, dataVersion: string): ToolDataBlock[] {
   if (typeof v !== "object" || v === null || !("version" in v) || !("data" in v)) throw new Error("data.json has an unexpected shape");
   if (!Array.isArray(v.data) || !v.data.every(isDataBlock)) throw new Error("data.json has an unexpected shape");
   // A tab left open across a deploy: this page's script may not fit the new build's data.
-  if (v.version !== dataVersion) throw new Error(`data.json is from another build (${String(v.version)}, page ${dataVersion})`);
+  if (v.version !== dataVersion) throw new ToolDataVersionError(`data.json is from another build (${String(v.version)}, page ${dataVersion})`);
   return v.data;
 }
 

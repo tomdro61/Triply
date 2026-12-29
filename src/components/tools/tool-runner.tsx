@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import * as Sentry from "@sentry/nextjs";
 import { mountTool, type ToolScriptBlock } from "@/lib/tools/runtime";
-import { startTool } from "@/lib/tools/start-tool";
+import { isToolScriptError, startTool, ToolDataVersionError } from "@/lib/tools/start-tool";
 
 interface ToolRunnerProps {
   /** The tool's slug; its data is fetched from /tools/<slug>/data.json. */
@@ -18,12 +18,35 @@ interface ToolRunnerProps {
   hasData: boolean;
 }
 
-/** Say so where the visitor is looking: at the top of the tool itself. Returns a function that removes it. */
-function showFailure(container: HTMLElement): () => void {
+const LOAD_FAILED = "This tool didn't load. Please refresh the page to try again.";
+const FAILED_AFTER_LOAD = "This tool hit an error, so the figures here may be out of date. Please refresh the page to try again.";
+const ALERT_STYLE = "color:#b91c1c;font-weight:600";
+
+/**
+ * Say so where the visitor is looking. A result line still saying "Loading…" (the server's text, which
+ * the script replaces) takes the message in its place; otherwise it goes at the top of the tool.
+ * Returns a function that undoes it.
+ */
+function showFailure(container: HTMLElement, message: string): () => void {
+  const headline = container.querySelector<HTMLElement>("#headline");
+  if (headline && /^Loading/.test(headline.textContent?.trim() ?? "")) {
+    const text = headline.textContent;
+    const role = headline.getAttribute("role");
+    const style = headline.style.cssText;
+    headline.textContent = message;
+    headline.setAttribute("role", "alert");
+    headline.style.cssText = `${style};${ALERT_STYLE}`;
+    return () => {
+      headline.textContent = text;
+      if (role === null) headline.removeAttribute("role");
+      else headline.setAttribute("role", role);
+      headline.style.cssText = style;
+    };
+  }
   const note = document.createElement("p");
   note.setAttribute("role", "alert");
-  note.style.cssText = "color:#b91c1c;font-weight:600;margin:0 0 12px";
-  note.textContent = "This tool didn't load. Please refresh the page to try again.";
+  note.style.cssText = `${ALERT_STYLE};margin:0 0 12px`;
+  note.textContent = message;
   (container.querySelector(".tool") ?? container.querySelector("article") ?? container).prepend(note);
   return () => note.remove();
 }
@@ -49,6 +72,28 @@ export function ToolRunner({ slug, rootId, scriptId, dataVersion, hasData }: Too
     }
     const abort = new AbortController();
     let dispose: (() => void) | undefined;
+    let running = false;
+    let shownLate = false;
+    const report = (err: unknown, stage: "start" | "after_load") => {
+      console.error(`[tools] ${slug} ${stage === "start" ? "failed to start" : "threw after it started"}`, err);
+      Sentry.captureException(err, {
+        level: err instanceof ToolDataVersionError ? "warning" : "error",
+        tags: { area: "tools", tool: slug, stage },
+      });
+    };
+    // An error later on, in one of the tool's own handlers or timers, would leave its last result on
+    // screen as if it were current: tell the visitor, once per visit. Capture phase, so this runs before
+    // Sentry's window.onerror and the event Sentry keeps is the tagged one.
+    window.addEventListener(
+      "error",
+      (event: ErrorEvent) => {
+        if (!running || shownLate || !isToolScriptError(event.filename, window.location.href)) return;
+        shownLate = true;
+        report(event.error ?? new Error(event.message), "after_load");
+        showFailure(container, FAILED_AFTER_LOAD);
+      },
+      { capture: true, signal: abort.signal }
+    );
     const insertScript = (block: ToolScriptBlock) => {
       const el = document.createElement("script");
       if (block.type) el.type = block.type;
@@ -64,12 +109,13 @@ export function ToolRunner({ slug, rootId, scriptId, dataVersion, hasData }: Too
       hasData,
       signal: abort.signal,
       fetchData: (url, signal) => fetch(url, { signal }),
-      mount: (data) => mountTool({ win: window, insertScript, container, script, data }),
-      report: (err) => {
-        console.error(`[tools] ${slug} failed to start`, err);
-        Sentry.captureException(err, { tags: { area: "tools", tool: slug } });
+      mount: (data) => {
+        const cleanUp = mountTool({ win: window, insertScript, container, script, data });
+        running = true;
+        return cleanUp;
       },
-      showFailure: () => showFailure(container),
+      report: (err) => report(err, "start"),
+      showFailure: () => showFailure(container, LOAD_FAILED),
     }).then((cleanUp) => {
       // The visitor may have left between the script running and this callback.
       if (abort.signal.aborted) cleanUp?.();
@@ -77,6 +123,8 @@ export function ToolRunner({ slug, rootId, scriptId, dataVersion, hasData }: Too
     });
     return () => {
       abort.abort();
+      running = false;
+      // Putting the markup back also drops a note shown after load.
       dispose?.();
     };
   }, [slug, rootId, scriptId, dataVersion, hasData]);

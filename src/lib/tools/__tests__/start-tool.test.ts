@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { startTool, type StartToolOptions } from "../start-tool";
+import { isToolScriptError, startTool, ToolDataVersionError, type StartToolOptions } from "../start-tool";
 
 const GOOD = { version: "v1", data: [{ id: "d", type: "application/json", text: "[]" }] };
 const fail = (err: Error) => () => {
@@ -53,6 +53,15 @@ describe("startTool", () => {
     expect(t.mount).not.toHaveBeenCalled();
   });
 
+  it("data from another build is its own kind of error (reported as a warning: a refresh fixes it)", async () => {
+    const stale = setup({}, { ...GOOD, version: "v0" });
+    await startTool(stale.o);
+    expect(stale.report.mock.calls[0][0]).toBeInstanceOf(ToolDataVersionError);
+    const missing = setup({}, GOOD, 404);
+    await startTool(missing.o);
+    expect(missing.report.mock.calls[0][0]).not.toBeInstanceOf(ToolDataVersionError);
+  });
+
   it("a request that stalls is reported and shown", async () => {
     vi.useFakeTimers();
     try {
@@ -77,5 +86,21 @@ describe("startTool", () => {
       expect(t.report).not.toHaveBeenCalled();
       expect(t.showFailure).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe("isToolScriptError", () => {
+  // The tool runs as an inline <script>, so its errors carry the page's own address.
+  const page = "https://www.triplypro.com/tools/airport-tipping-calculator?ap=JFK#faq";
+  it.each([
+    ["the page itself", "https://www.triplypro.com/tools/airport-tipping-calculator", true],
+    ["the page with another query and fragment", "https://www.triplypro.com/tools/airport-tipping-calculator?ap=EWR#x", true],
+    ["the site's own code", "https://www.triplypro.com/_next/static/chunks/app.js", false],
+    ["another page", "https://www.triplypro.com/tools/busiest-days-to-fly", false],
+    ["the same path on another host", "https://evil.example/tools/airport-tipping-calculator", false],
+    ["a third party", "https://www.googletagmanager.com/gtag/js?id=G-X", false],
+    ["no address (a cross-origin \"Script error.\")", "", false],
+  ])("%s", (_name, filename, expected) => {
+    expect(isToolScriptError(filename, page)).toBe(expected);
   });
 });
