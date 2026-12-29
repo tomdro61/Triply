@@ -29,10 +29,12 @@ export class ToolDataVersionError extends Error {
  * Whether an error event came from the tool's own script, which runs under the name TOOL_SOURCE_URL.
  * The event's address alone isn't enough: Sentry wraps every listener and timer, catches the error and
  * throws it again from its own file, so the address is Sentry's and only the stack still names the tool.
+ * Safari's stack has the page's address instead of the name, and is not matched: injected scripts in
+ * iOS in-app browsers carry that address too, and a false "out of date" note is worse than none.
  */
-export function isToolScriptError(filename: string, error: unknown): boolean {
+export function isToolScriptError(filename: unknown, error: unknown): boolean {
   const stack = error instanceof Error && typeof error.stack === "string" ? error.stack : "";
-  return filename.includes(TOOL_SOURCE_URL) || stack.includes(TOOL_SOURCE_URL);
+  return (typeof filename === "string" && filename.includes(TOOL_SOURCE_URL)) || stack.includes(TOOL_SOURCE_URL);
 }
 
 /** The tool's data blocks, or a thrown reason. */

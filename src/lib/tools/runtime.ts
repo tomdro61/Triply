@@ -68,7 +68,8 @@ export interface MountToolOptions {
 /**
  * The name the tool's script runs under (a `//# sourceURL` comment). Its stack frames then carry this
  * name instead of "<anonymous>", which is how an error thrown later, in one of its handlers or timers,
- * is told apart from the site's own (isToolScriptError).
+ * is told apart from the site's own (isToolScriptError). Chrome and Firefox name it; Safari (WebKit 27)
+ * keeps the page's address, so there the error goes to Sentry without the note.
  */
 export const TOOL_SOURCE_URL = "triply-tool.js";
 

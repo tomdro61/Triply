@@ -82,13 +82,16 @@ export function ToolRunner({ slug, rootId, scriptId, dataVersion, hasData }: Too
       });
     };
     // Sentry records an error in one of the tool's handlers or timers itself, before this page sees it
-    // (it wraps them), so the tool's name goes on the scope while the tool is on the page.
+    // (it wraps them), so the tool's name goes on the scope while the tool is on the page. The tag means
+    // "on this tool's page": any error there carries it.
     Sentry.setTag("tool", slug);
     // Such an error would leave the tool's last result on screen as if it were current: tell the
-    // visitor, once per visit. report() adds nothing in Sentry when Sentry already has the error.
+    // visitor, once per visit (Chrome and Firefox; see isToolScriptError). report() adds nothing in
+    // Sentry when Sentry already has the error, so don't search Sentry for stage:after_load.
     window.addEventListener(
       "error",
-      (event: ErrorEvent) => {
+      (event: Event) => {
+        if (!(event instanceof ErrorEvent)) return;
         if (!running || shownLate || !isToolScriptError(event.filename, event.error)) return;
         shownLate = true;
         report(event.error ?? new Error(event.message), "after_load");

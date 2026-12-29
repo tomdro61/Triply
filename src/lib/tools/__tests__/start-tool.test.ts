@@ -99,11 +99,14 @@ describe("isToolScriptError", () => {
   it.each([
     ["a tool handler rethrown by Sentry (address = Sentry's chunk)", chunk, thrown(toolStack), true],
     ["the tool's script itself as the address", `https://www.triplypro.com/tools/${TOOL_SOURCE_URL}`, null, true],
-    ["Firefox's frame format", chunk, thrown(`render@${TOOL_SOURCE_URL}:124:19\n`), true],
+    // Firefox 159 and WebKit 27, probed with Playwright under a wrapper that rethrows like Sentry's.
+    ["Firefox's frame format", chunk, thrown(`render@${TOOL_SOURCE_URL}:1:88\n`), true],
+    ["Safari keeps the page's address: not matched (iOS injected scripts carry it too)", chunk, thrown("render@https://www.triplypro.com/tools/x:1:92\n@https://www.triplypro.com/wrapper.js:4:85"), false],
     ["the site's own code", chunk, thrown(siteStack), false],
     ["a third party", "https://www.googletagmanager.com/gtag/js?id=G-X", thrown("Error: y\n    at f (https://www.googletagmanager.com/gtag/js:1:1)"), false],
     ["a cross-origin \"Script error.\" (no address, no error)", "", null, false],
     ["a thrown string", chunk, "boom", false],
+    ["an error event with no address", undefined, null, false],
   ])("%s", (_name, filename, error, expected) => {
     expect(isToolScriptError(filename, error)).toBe(expected);
   });
