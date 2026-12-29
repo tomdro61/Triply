@@ -188,9 +188,9 @@
     "motoristServices": "Free jump-starts, tire air, lock-outs, snow dig-out and lost vehicle location at all airport-operated facilities.",
     "receipts": "Receipts from prior visits: (816) 243-8019",
     "accessibleParking": "Accessible parking in all airport-operated lots; accessible EV spaces in the garage and surface lot.",
-    "oversizedVehicles": "Garage and valet clearance is 8 feet — taller vehicles must use surface or economy lots (verify RV/trailer policy with the airport).",
+    "oversizedVehicles": "Garage and valet clearance is 8 feet — taller vehicles must use surface or economy lots (ask the airport about RVs and trailers).",
     "lostTicket": "Fee not published on flykc.com",
-    "employeeParking": "Old Terminal B/C garages were retained for employee and public parking after the terminals were demolished (verify current employee lot assignments)."
+    "employeeParking": "Old Terminal B/C garages were retained for employee and public parking after the terminals were demolished."
   },
   "parkingLots": [
     {
@@ -505,7 +505,7 @@
       "rideKCRoundTrip": { "costPerPersonRoundTrip": "$4.00", "travelTime": "verify — roughly hourly Route 229 to the Northland", "note": "$2 per ride since June 1, 2026. Slow for downtown." },
       "taxiRoundTrip": { "costForCouple": "verify — ~$90-$100 downtown round trip at $2.50 + $2.10/mile", "note": "Rideshare/taxi beats parking only on short trips." }
     },
-    "keyDifference": "KCI's own Economy Lot at $9/day is the price benchmark — and it's hard to beat by much. Triply's hotel lots save the most against the garage ($30/day) and surface lot ($22/day): $136-$165 on a week vs the garage. Against Economy, Super 8 and Hilton save $12-$18 a week and the Marriott wins on convenience (0.9 mi, shuttle every 15 min). Triply's service fee (max of $4.95 or 6%) applies on top of these lot rates, so lead with garage/surface comparisons and with shuttle convenience — not with 'cheaper than Economy'."
+    "keyDifference": "KCI's own Economy Lot at $9/day is the price benchmark — and it's hard to beat by much. Triply's hotel lots save the most against the garage ($30/day) and surface lot ($22/day): $96-$165 on a week vs the garage. Against Economy, Super 8 and Hilton save $12-$18 a week and the Marriott wins on convenience (0.9 mi, shuttle every 15 min). Triply's service fee (max of $4.95 or 6%) applies on top of these lot rates, so lead with garage/surface comparisons and with shuttle convenience — not with 'cheaper than Economy'."
   },
   "uniqueFeatures": {
     "singleTerminal": "KCI replaced its famous 1972 three-ring 'drive to your gate' layout with one terminal on February 28, 2023 — one curb, one checkpoint, one garage. The $1.5B project was the largest single infrastructure project in Kansas City history.",

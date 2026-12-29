@@ -292,7 +292,7 @@
     }
   ],
   "shuttleInfo": "On-airport: Saver Lot shuttle every 5-10 minutes, 24 hours, 'Trunk to Terminal' pickup at your car. Off-site: Triply's four MKE lots are 0.7-2.2 mi away. ExecPark runs 24/7 on demand; Royle Hotel (no shuttle 1-4 AM), Best Western Plus (4 AM-12 AM) and Crowne Plaza (4 AM-11 PM) do not run overnight. Call the lot after collecting bags.",
-  "distanceFromCity": "About 5.8 miles south of downtown Milwaukee (~15 minutes by car via I-94 — verify drive time).",
+  "distanceFromCity": "About 5.8 miles south of downtown Milwaukee (~15 minutes by car via I-94).",
   "keyDistances": {
     "toDowntownMilwaukee": "~5.8 miles; MCTS GreenLine and Route 80",
     "toHowellAveLots": "0.7-0.8 mi (Triply lots: Royle Hotel, Best Western Plus, ExecPark)",

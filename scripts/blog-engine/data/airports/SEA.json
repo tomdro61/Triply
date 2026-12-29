@@ -705,16 +705,16 @@
       "reservedParking": { "parkingCost": "$364 (7 x $52)", "totalEstimate": "$364" }
     },
     "offSiteWithShuttle": {
-      "dougFoxParking": { "parkingCost": "$83.65 (7 x $11.95 pre-booked)", "savingsVsGarage": "~$138 saved", "caveat": "24/7 shuttle, closest lot" },
-      "wallyParkOutdoor": { "parkingCost": "$69.65 (7 x $9.95 pre-booked)", "savingsVsGarage": "~$152 saved", "caveat": "Shuttle every 15-20 min, WiFi + coffee" },
-      "masterParkLotA": { "parkingCost": "$69.65 (7 x $9.95 pre-booked)", "savingsVsGarage": "~$152 saved", "caveat": "24/7 shuttle, EV charging, rewards" },
-      "jiffyParking": { "parkingCost": "$69.95 (weekly rate)", "savingsVsGarage": "~$152 saved", "caveat": "24/7 shuttle, car-side pickup" }
+      "dougFoxParking": { "parkingCost": "$83.65 (7 x $11.95 pre-booked)", "savingsVsGarage": "~$189 saved", "caveat": "24/7 shuttle, closest lot" },
+      "wallyParkOutdoor": { "parkingCost": "$69.65 (7 x $9.95 pre-booked)", "savingsVsGarage": "~$203 saved", "caveat": "Shuttle every 15-20 min, WiFi + coffee" },
+      "masterParkLotA": { "parkingCost": "$69.65 (7 x $9.95 pre-booked)", "savingsVsGarage": "~$203 saved", "caveat": "24/7 shuttle, EV charging, rewards" },
+      "jiffyParking": { "parkingCost": "$69.95 (weekly rate)", "savingsVsGarage": "~$203 saved", "caveat": "24/7 shuttle, car-side pickup" }
     },
     "publicTransit": {
       "lightRailRoundTrip": { "costPerPersonRoundTrip": "$6.00", "travelTime": "38 min to downtown Seattle", "note": "$3.00 per ride. Cheapest option for downtown-bound travelers. Often faster than driving during rush hour." },
       "rideshareRoundTrip": { "costForCouple": "$60-$100 (UberX downtown round trip)", "note": "Cheaper than 7 days of parking but expensive for a couple compared to off-site lots" }
     },
-    "keyDifference": "SEA's on-airport parking ($42/day General, $52/day Reserved, from January 1, 2027) is expensive, but the off-site lots Triply sells cost about $9-19/day. Pre-booking online saves 20-30% at most lots. Link Light Rail at $3.00 is unbeatable for downtown Seattle travelers — often faster than driving during I-5 rush hour. Off-site lots Triply sells save about $90-155 on a 7-day trip vs. General Parking's $222 weekly rate."
+    "keyDifference": "SEA's on-airport parking ($42/day General, $52/day Reserved, from January 1, 2027) is expensive, but the off-site lots Triply sells cost about $9-26/day. Pre-booking online saves 20-30% at most lots. Link Light Rail at $3.00 is unbeatable for downtown Seattle travelers — often faster than driving during I-5 rush hour. Off-site lots Triply sells save about $90-205 on a 7-day trip vs. General Parking's $273 weekly rate."
   },
   "uniqueFeatures": {
     "alaskaAirlinesHub": "SEA is the primary hub for Alaska Airlines, the dominant carrier in the Pacific Northwest. Alaska operates more flights from SEA than any other airline, with connectivity across the West Coast, Hawaii, Mexico, and select international destinations.",

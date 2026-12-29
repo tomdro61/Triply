@@ -382,7 +382,7 @@
       "notes": "Added by lot-sync: looks like a cruise-port/downtown lot, not an airport-shuttle lot — do not use in CTAs until a human confirms it serves the airport."
     }
   ],
-  "shuttleInfo": "Airport off-site lots include free shuttle to both terminals (Fox Auto Parks and Aladdin Port Parking are cruise-port listings whose shuttles serve the port). Frequency varies: Aladdin (every 5-10 min), SDAP (continuous), Park Shuttle & Fly (24/7 express), hotel lots (every 15-30 min). Hotel lots have limited hours (5-6 AM to midnight). Economy Lot has own shuttle (~3 min). San Diego Flyer provides FREE shuttle between terminals and Old Town Transit Center.",
+  "shuttleInfo": "Airport off-site lots include free shuttle to both terminals (Aladdin Port Parking is a cruise-port listing whose shuttle serves the port). Frequency varies: Aladdin (every 5-10 min), SDAP (continuous), Park Shuttle & Fly (24/7 express), hotel lots (every 15-30 min). Hotel lots have limited hours (5-6 AM to midnight). San Diego Flyer provides FREE shuttle between terminals and Old Town Transit Center.",
   "distanceFromCity": "3 miles northwest of downtown San Diego — one of the closest major airports to a city center in the United States. 7-12 minutes by car. 15 minutes by Route 992 bus.",
   "keyDistances": {
     "toDowntownSanDiego": "3 miles, 7-12 min by car, $10-18 rideshare",
@@ -592,10 +592,10 @@
       "valetParking": { "parkingCost": "$360 (6 x $60)", "totalEstimate": "$360" }
     },
     "offSiteWithShuttle": {
-      "foxAutoParks": { "parkingCost": "$48 (6 x ~$8 pre-booked)", "savingsVsTerminal": "~$192 saved", "caveat": "Free airport shuttle every 10-15 min, 1.9 mi" },
+      "foxAutoParks": { "parkingCost": "$74.88 (6 x $12.48 on Triply)", "savingsVsTerminal": "~$165 saved", "caveat": "Free airport shuttle every 10-15 min, 1.9 mi" },
       "fourPointsSheraton": { "parkingCost": "$54 (6 x ~$9 pre-booked)", "savingsVsTerminal": "~$186 saved", "caveat": "Shuttle 6 AM-12:30 AM only" },
       "sheratonMarina": { "parkingCost": "$72 (6 x $12)", "savingsVsTerminal": "~$168 saved", "caveat": "Shuttle 5 AM-midnight" },
-      "aladdinParking": { "parkingCost": "$78 (6 x ~$13 pre-booked)", "savingsVsTerminal": "~$162 saved" }
+      "aladdinParking": { "parkingCost": "$161.94 (6 x $26.99 on Triply)", "savingsVsTerminal": "~$78 saved" }
     },
     "publicTransit": {
       "route992Bus": { "costPerPersonRoundTrip": 6, "travelTime": "15 min to downtown", "note": "Every 15 min, 5 AM-12:30 AM" },
