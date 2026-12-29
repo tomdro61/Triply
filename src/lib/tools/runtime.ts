@@ -66,12 +66,19 @@ export interface MountToolOptions {
 }
 
 /**
+ * The name the tool's script runs under (a `//# sourceURL` comment). Its stack frames then carry this
+ * name instead of "<anonymous>", which is how an error thrown later, in one of its handlers or timers,
+ * is told apart from the site's own (isToolScriptError).
+ */
+export const TOOL_SOURCE_URL = "triply-tool.js";
+
+/**
  * The page script inside a function whose parameters shadow the globals it must not reach directly.
  * An error in an inserted <script> never reaches the code that inserted it (the browser reports it to
  * window.onerror), so the wrapper catches it and hands it to mountTool through __tp.
  */
 export function wrapToolScript(script: string): string {
-  return `(function (${TOOL_SCOPE_PARAMS.join(", ")}) {\ntry {\n${script}\n__tp.done();\n} catch (e) { __tp.fail(e); }\n}).apply(undefined, window.${TOOL_GLOBAL});`;
+  return `(function (${TOOL_SCOPE_PARAMS.join(", ")}) {\ntry {\n${script}\n__tp.done();\n} catch (e) { __tp.fail(e); }\n}).apply(undefined, window.${TOOL_GLOBAL});\n//# sourceURL=${TOOL_SOURCE_URL}`;
 }
 
 function callHandler(handler: unknown, args: readonly unknown[]): void {

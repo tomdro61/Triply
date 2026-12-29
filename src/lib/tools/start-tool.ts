@@ -1,3 +1,4 @@
+import { TOOL_SOURCE_URL } from "./runtime";
 import type { ToolDataBlock } from "./types";
 
 function isDataBlock(b: unknown): b is ToolDataBlock {
@@ -25,19 +26,13 @@ export class ToolDataVersionError extends Error {
 }
 
 /**
- * Whether an error event came from the tool's own script. It runs as an inline <script>, so its errors
- * carry the page's own address; the site's code comes from /_next/ files and third parties from their own
- * hosts. Compared without the query or fragment, which a tool may change after it starts.
+ * Whether an error event came from the tool's own script, which runs under the name TOOL_SOURCE_URL.
+ * The event's address alone isn't enough: Sentry wraps every listener and timer, catches the error and
+ * throws it again from its own file, so the address is Sentry's and only the stack still names the tool.
  */
-export function isToolScriptError(filename: string, pageHref: string): boolean {
-  try {
-    const from = new URL(filename);
-    const page = new URL(pageHref);
-    return from.origin === page.origin && from.pathname === page.pathname;
-  } catch {
-    // No address (a cross-origin "Script error.") or a malformed one: not the tool's.
-    return false;
-  }
+export function isToolScriptError(filename: string, error: unknown): boolean {
+  const stack = error instanceof Error && typeof error.stack === "string" ? error.stack : "";
+  return filename.includes(TOOL_SOURCE_URL) || stack.includes(TOOL_SOURCE_URL);
 }
 
 /** The tool's data blocks, or a thrown reason. */

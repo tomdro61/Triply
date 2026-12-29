@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { TOOL_SOURCE_URL, wrapToolScript } from "../runtime";
 import { isToolScriptError, startTool, ToolDataVersionError, type StartToolOptions } from "../start-tool";
 
 const GOOD = { version: "v1", data: [{ id: "d", type: "application/json", text: "[]" }] };
@@ -90,17 +91,24 @@ describe("startTool", () => {
 });
 
 describe("isToolScriptError", () => {
-  // The tool runs as an inline <script>, so its errors carry the page's own address.
-  const page = "https://www.triplypro.com/tools/airport-tipping-calculator?ap=JFK#faq";
+  const chunk = "https://www.triplypro.com/_next/static/immutable/chunks/28hdm3qr3e2dk.js";
+  const thrown = (stack: string) => Object.assign(new TypeError("x"), { stack });
+  // As Chrome showed it on a preview: Sentry's listener wrapper rethrows, so the address is its chunk.
+  const toolStack = `TypeError: Cannot set properties of null (setting 'textContent')\n    at render (${TOOL_SOURCE_URL}:124:19)\n    at HTMLInputElement.<anonymous> (${TOOL_SOURCE_URL}:168:84)\n    at HTMLInputElement.n (${chunk}:32:217465)`;
+  const siteStack = `TypeError: x\n    at onClick (${chunk}:1:2)`;
   it.each([
-    ["the page itself", "https://www.triplypro.com/tools/airport-tipping-calculator", true],
-    ["the page with another query and fragment", "https://www.triplypro.com/tools/airport-tipping-calculator?ap=EWR#x", true],
-    ["the site's own code", "https://www.triplypro.com/_next/static/chunks/app.js", false],
-    ["another page", "https://www.triplypro.com/tools/busiest-days-to-fly", false],
-    ["the same path on another host", "https://evil.example/tools/airport-tipping-calculator", false],
-    ["a third party", "https://www.googletagmanager.com/gtag/js?id=G-X", false],
-    ["no address (a cross-origin \"Script error.\")", "", false],
-  ])("%s", (_name, filename, expected) => {
-    expect(isToolScriptError(filename, page)).toBe(expected);
+    ["a tool handler rethrown by Sentry (address = Sentry's chunk)", chunk, thrown(toolStack), true],
+    ["the tool's script itself as the address", `https://www.triplypro.com/tools/${TOOL_SOURCE_URL}`, null, true],
+    ["Firefox's frame format", chunk, thrown(`render@${TOOL_SOURCE_URL}:124:19\n`), true],
+    ["the site's own code", chunk, thrown(siteStack), false],
+    ["a third party", "https://www.googletagmanager.com/gtag/js?id=G-X", thrown("Error: y\n    at f (https://www.googletagmanager.com/gtag/js:1:1)"), false],
+    ["a cross-origin \"Script error.\" (no address, no error)", "", null, false],
+    ["a thrown string", chunk, "boom", false],
+  ])("%s", (_name, filename, error, expected) => {
+    expect(isToolScriptError(filename, error)).toBe(expected);
+  });
+
+  it("the tool's script runs under that name", () => {
+    expect(wrapToolScript("x").endsWith(`\n//# sourceURL=${TOOL_SOURCE_URL}`)).toBe(true);
   });
 });

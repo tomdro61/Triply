@@ -81,18 +81,20 @@ export function ToolRunner({ slug, rootId, scriptId, dataVersion, hasData }: Too
         tags: { area: "tools", tool: slug, stage },
       });
     };
-    // An error later on, in one of the tool's own handlers or timers, would leave its last result on
-    // screen as if it were current: tell the visitor, once per visit. Capture phase, so this runs before
-    // Sentry's window.onerror and the event Sentry keeps is the tagged one.
+    // Sentry records an error in one of the tool's handlers or timers itself, before this page sees it
+    // (it wraps them), so the tool's name goes on the scope while the tool is on the page.
+    Sentry.setTag("tool", slug);
+    // Such an error would leave the tool's last result on screen as if it were current: tell the
+    // visitor, once per visit. report() adds nothing in Sentry when Sentry already has the error.
     window.addEventListener(
       "error",
       (event: ErrorEvent) => {
-        if (!running || shownLate || !isToolScriptError(event.filename, window.location.href)) return;
+        if (!running || shownLate || !isToolScriptError(event.filename, event.error)) return;
         shownLate = true;
         report(event.error ?? new Error(event.message), "after_load");
         showFailure(container, FAILED_AFTER_LOAD);
       },
-      { capture: true, signal: abort.signal }
+      { signal: abort.signal }
     );
     const insertScript = (block: ToolScriptBlock) => {
       const el = document.createElement("script");
@@ -124,6 +126,7 @@ export function ToolRunner({ slug, rootId, scriptId, dataVersion, hasData }: Too
     return () => {
       abort.abort();
       running = false;
+      Sentry.setTag("tool", undefined);
       // Putting the markup back also drops a note shown after load.
       dispose?.();
     };
