@@ -381,11 +381,11 @@
       "Terminal 1 Rebuild — Converting oldest terminal into pier-style concourse, expanding from 39 to ~65 gates using former Terminal 2 footprint. Multi-year phased construction keeping existing gates open.",
       "Terminal 3 Ticketing Reconfiguration — Adding ~30 check-in counters and curbside self-bag-drop lanes without expanding the building. Terminal 3 to be redesignated as Terminal 2.",
       "Baggage Processing Expansion: $71 million, three-year upgrade. In Terminal 1, eight carousels were replaced, eight upgraded and the conveyors replaced, with new LED screens; Terminal 3 baggage control systems were modernized. Completed October 2026.",
-      "Airport Connector Roadwork: The Airport Connector Tunnel is being repaved through the end of December 2026, with two lanes each way from 5 a.m. to midnight and one lane each way overnight. Separately, Clark County's $49.5 million I-215 and Airport Connector interchange project (two years, started November 2025) brings periodic ramp and lane closures.",
+      "Airport Connector Roadwork: Clark County's $49.5 million I-215 and Airport Connector interchange project (two years, started November 2025) brings periodic ramp and lane closures.",
       "Concourse Improvements — New hold rooms, updated wayfinding, improved concessions throughout Terminal 1 concourses.",
       "Escalator and Elevator Modernization — Ongoing upgrades to vertical transportation across both terminals."
     ],
-    "travelImpact": "Airport Connector Tunnel lanes are reduced for repaving through the end of December 2026 (two lanes each way 5 a.m. to midnight, one lane each way overnight), and Clark County's I-215 and Airport Connector interchange work brings periodic ramp and lane closures, so allow extra time. The airport stays fully operational. No parking closures are announced; garage parking at Terminal 1 and Terminal 3 can be reserved in advance.",
+    "travelImpact": "Clark County's I-215 and Airport Connector interchange work brings periodic ramp and lane closures, so allow extra time. The airport stays fully operational. No parking closures are announced; garage parking at Terminal 1 and Terminal 3 can be reserved in advance.",
     "timeline": {
       "terminal1Rebuild": "Design phase 2025, construction phased over ~4 years",
       "terminal3Ticketing": "2025-2026 reconfiguration",

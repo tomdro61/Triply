@@ -14,12 +14,6 @@
   },
   "terminals": [
     {
-      "name": "Terminal A (Marine Air Terminal)",
-      "status": "Closed to the public; no commercial flights. Historic 1939 building; private operator Modern Aviation is based here.",
-      "airlines": [],
-      "notes": "Sole airline is Spirit (as of 2026). Frontier moved to Terminal B in April 2024. 6 gates (A1-A6). Historic rotunda features the famous 'Flight' mural by James Brooks. TSA PreCheck and CLEAR NOT available. No lounges. Port Authority announced plans (Nov 2025) to replace passenger facilities while preserving the rotunda."
-    },
-    {
       "name": "Terminal B",
       "status": "Active. NEW terminal from $4B redevelopment (fully operational).",
       "airlines": [
@@ -131,7 +125,7 @@
       "lastVerified": "2026-11-10",
       "source": "https://www.laguardiaairport.com/transportation/airport-parking",
       "rate": "Prepaid only (no drive-up rate listed)",
-      "preBookRate": "As low as $40 per day",
+      "preBookRate": 40,
       "connection": "Shuttle service to all terminals"
     },
     "cellPhoneLot": {
@@ -260,7 +254,7 @@
       "freeCancellation": true,
       "googleRating": "3.8/5 (107 reviews Google), 2.0/5 (31 reviews Trustpilot)",
       "knownCoupons": [],
-      "notes": "CAUTION: Trustpilot rating is 2.0/5. Multiple reports of unauthorized mileage on vehicles (14-91+ extra miles), vehicle damage (scratches, cracked windshields), 30-90 minute pickup waits, and unresponsive phone/email. Customers must take their own photos as the company keeps no records. Convenient terminal drop-off concept but trust concerns.",
+      "notes": "CAUTION: Trustpilot rating is 2.0/5. Multiple reports of unauthorized mileage on vehicles (14-91+ extra miles), vehicle damage (scratches, cracked windshields), 30-90 minute pickup waits, and unresponsive phone/email. Customers must take their own photos as the company keeps no records. Convenient terminal drop-off concept but trust concerns. Not a lead recommendation: never the headline price or a CTA.",
       "rateVerified": "2026-12-14",
       "sellable": true,
       "sellableCheckedOn": "2026-12-14",

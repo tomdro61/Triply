@@ -114,7 +114,7 @@
     "curbside": "Drop-off on the upper (Departures) level; pick-up on the lower (Arrivals) level. No parking or waiting at either curb — use the free cell phone lot.",
     "hotelShuttles": "flykc.com does not list hotel shuttles. Hotel lots near KCI (Kansas City Airport Marriott on Brasilia Ave, Hilton on NW 112th St, Super 8, Days Inn and Quality Inn) run their own shuttles — hours vary by hotel."
   },
-  "parkingRates": "On-airport (effective Sept 15, 2026): Economy Lots $9/day, Surface Lot $22/day, Garage $30/day, Valet $40/day. Park Air Express (off-site, SP+ operated) reported at $10/day outdoor, $20/day indoor. Hotel lots bookable on Triply from about $6.46-$10.57/day before Triply's service fee (Nov 2026 quotes).",
+  "parkingRates": "On-airport (effective Sept 15, 2026): Economy Lots $9/day, Surface Lot $22/day, Garage $30/day, Valet $40/day. Park Air Express (off-site, SP+ operated) reported at $10/day outdoor, $20/day indoor. Hotel lots bookable on Triply from about $6.46-$16.32/day before Triply's service fee (December 2026 rates).",
   "onAirportParking": {
     "garage": {
       "name": "Garage Parking (KCI Parking Garage)",
@@ -189,8 +189,7 @@
     "receipts": "Receipts from prior visits: (816) 243-8019",
     "accessibleParking": "Accessible parking in all airport-operated lots; accessible EV spaces in the garage and surface lot.",
     "oversizedVehicles": "Garage and valet clearance is 8 feet — taller vehicles must use surface or economy lots (verify RV/trailer policy with the airport).",
-    "lostTicket": "verify — fee not published on flykc.com",
-    "paymentMethods": "verify",
+    "lostTicket": "Fee not published on flykc.com",
     "employeeParking": "Old Terminal B/C garages were retained for employee and public parking after the terminals were demolished (verify current employee lot assignments)."
   },
   "parkingLots": [
@@ -259,7 +258,7 @@
       "slug": "days-inn-kansas-city-airport",
       "dailyRate": 16.32,
       "reservationRate": 16.32,
-      "rateNote": "Triply online rate before service fee; 7-day quote Nov 2-8, 2026 = $74.00",
+      "rateNote": "Triply online rate before service fee; rate refreshed 2026-12-14",
       "parkingType": "Uncovered, self-park (hotel lot, well-lit, cameras)",
       "amenities": ["Free Shuttle", "24/7 Front Desk", "Restaurant", "Wheelchair Access", "Security Cameras"],
       "shuttleInfo": "Every 30 minutes 4:00-7:30 AM; on demand 7:30 AM-11:00 PM; NO shuttle 11:00 PM-4:00 AM. For pickup call (816) 746-1666 after collecting bags.",
@@ -267,7 +266,7 @@
       "address": "11120 N Ambassador Dr, Kansas City, MO 64153",
       "distanceFromAirport": "1.7 mi",
       "phone": "(816) 746-1666",
-      "notes": "No shuttle between 11 PM and 4 AM — not for red-eye returns. At $10.57/day it costs more than the on-airport Economy Lot ($9/day), so position it on convenience, not price.",
+      "notes": "No shuttle between 11 PM and 4 AM — not for red-eye returns. At $16.32/day it costs more than the on-airport Economy Lot ($9/day), so position it on convenience, not price.",
       "sellable": true,
       "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
@@ -440,7 +439,7 @@
   },
   "parkSleepFly": {
     "description": "Several hotels near KCI sell parking without a room — the Triply-bookable ones are the Kansas City Airport Marriott, Hilton Kansas City Airport, Super 8 Kansas City Airport, Days Inn Kansas City Airport and Quality Inn Kansas City Airport. Room + parking package pricing — verify with each hotel.",
-    "priceRange": "Parking-only from $6.46/day (Super 8) to $10.57/day (Days Inn) on Triply before service fee; Quality Inn $4.13/day but shuttle $10 each way. Room + parking packages — verify.",
+    "priceRange": "Parking-only from $6.46/day (Super 8) to $16.32/day (Days Inn) on Triply before service fee; Quality Inn $5.17/day but shuttle $10 each way. Room + parking packages vary by hotel.",
     "popularHotels": [
       {
         "name": "Kansas City Airport Marriott",
@@ -499,8 +498,8 @@
       "super8": { "parkingCost": "$45.22 (7 x $6.46)", "savingsVsEconomyLot": "~$18 saved", "savingsVsGarage": "~$165 saved", "caveat": "Free 24/7 on-demand shuttle; pay at the hotel" },
       "hilton": { "parkingCost": "$51.45 (7 x $7.35)", "savingsVsEconomyLot": "~$12 saved", "savingsVsGarage": "~$159 saved", "caveat": "Hourly shuttle; no in/out privileges" },
       "marriott": { "parkingCost": "$58.45 (7 x $8.35)", "savingsVsEconomyLot": "~$5 saved", "savingsVsGarage": "~$152 saved", "caveat": "0.9 mi, shuttle every 15 min — best convenience" },
-      "daysInn": { "parkingCost": "$73.99 (7 x $10.57)", "savingsVsEconomyLot": "~$11 MORE than Economy", "savingsVsGarage": "~$136 saved", "caveat": "No shuttle 11 PM-4 AM" },
-      "qualityInn": { "parkingCost": "$28.91 (7 x $4.13) + $20-$40 shuttle fees", "savingsVsEconomyLot": "From ~$6 more to ~$14 saved, depending on whether the $10 shuttle fee is per person", "savingsVsGarage": "~$141-$161 saved", "caveat": "Shuttle $10 each way" }
+      "daysInn": { "parkingCost": "$114.24 (7 x $16.32)", "savingsVsEconomyLot": "~$51 MORE than Economy", "savingsVsGarage": "~$96 saved", "caveat": "No shuttle 11 PM-4 AM" },
+      "qualityInn": { "parkingCost": "$36.19 (7 x $5.17) + $20-$40 shuttle fees", "savingsVsEconomyLot": "From ~$13 more to ~$7 saved, depending on whether the $10 shuttle fee is per person", "savingsVsGarage": "~$134-$154 saved", "caveat": "Shuttle $10 each way" }
     },
     "publicTransit": {
       "rideKCRoundTrip": { "costPerPersonRoundTrip": "$4.00", "travelTime": "verify — roughly hourly Route 229 to the Northland", "note": "$2 per ride since June 1, 2026. Slow for downtown." },

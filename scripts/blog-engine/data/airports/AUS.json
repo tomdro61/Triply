@@ -63,13 +63,6 @@
       ],
       "gates": "1-34",
       "notes": "Single-terminal airport with all airlines under one roof. The 53-foot-high central marketplace features live music performances, local Austin restaurants, and shops. Built with Texas Pearl pink granite and extensive public art. Checkpoint 3 reopened early 2026 with expanded TSA lanes. Allegiant and Frontier relocated here from the South Terminal (which closed March 31, 2026). Delta Sky Club on mezzanine near Gate 4. American Airlines Admirals Club on mezzanine near Gate 22."
-    },
-    {
-      "name": "South Terminal",
-      "status": "Permanently closed April 1, 2026. Its airlines moved to the Barbara Jordan Terminal.",
-      "airlines": [],
-      "gates": "N/A",
-      "notes": "The South Terminal was a small, low-cost terminal that opened in 2017, serving Allegiant Air and Frontier Airlines. It permanently closed on March 31, 2026 as part of the Journey With AUS expansion program. Both carriers relocated to the Barbara Jordan Terminal. The site will be repurposed for critical airfield infrastructure."
     }
   ],
   "roads": ["SH 71 (Ben White Boulevard / Spirit of Texas Drive)", "US 183 (Ed Bluestein Boulevard)", "SH 130 (toll road — eastern bypass)", "Presidential Boulevard", "Emma Browning Avenue", "Interstate 35 (via SH 71)", "Burleson Road"],
@@ -163,7 +156,7 @@
     },
     "yellowGarage": {
       "name": "Yellow Garage (under construction)",
-      "rate": "TBD (pricing not yet announced)",
+      "rate": "Pricing not yet announced",
       "dailyMax": null,
       "status": "Under construction. The airport expects it to open to travelers by early 2027.",
       "location": "North of the Blue Garage",
@@ -324,10 +317,9 @@
       "South Terminal Closure — Permanently closed March 31, 2026. Allegiant and Frontier relocated to Barbara Jordan Terminal. Site being demolished for new midfield taxiways.",
       "New Midfield Taxiways: Two miles of new parallel taxiways and two taxiway bridges, with the South Terminal removed to make room. Completion estimated 2027.",
       "Concourse M (6 temporary gates): Standalone midfield concourse with six narrow-body gates, reached by shuttle bus from Gate 13. Construction started with a groundbreaking on 29 September 2026; opening targeted as early as 2028.",
-      "Concourse B (future): New 26-gate midfield concourse with a tunnel to the Barbara Jordan Terminal, with 18 gates for Southwest, 5 for United and 3 common-use. Opening estimated early 2030s.",
-      "Blue Garage Exit Ramp Closures: The exit ramp closes intermittently from 1 a.m. to 8 a.m. while crews work on the Yellow Garage; drivers are detoured through the garage and exit at the Red Garage toll booth. Expected through 2026."
+      "Concourse B (future): New 26-gate midfield concourse with a tunnel to the Barbara Jordan Terminal, with 18 gates for Southwest, 5 for United and 3 common-use. Opening estimated early 2030s."
     ],
-    "travelImpact": "Airport remains fully operational during construction. Since the South Terminal closed on 31 March 2026, all airlines fly from the Barbara Jordan Terminal. The Blue Garage exit ramp closes intermittently overnight (1 a.m. to 8 a.m.) through 2026, with drivers exiting via the Red Garage toll booth. The 7,000-space Yellow Garage is expected to open by early 2027. Allow extra time for airport access during construction.",
+    "travelImpact": "Airport remains fully operational during construction. Since the South Terminal closed on 31 March 2026, all airlines fly from the Barbara Jordan Terminal. The 7,000-space Yellow Garage is expected to open by early 2027. Allow extra time for airport access during construction.",
     "timeline": {
       "westInfillCheckpoint4": "COMPLETED February 2026",
       "southTerminalClosure": "Closed March 31, 2026",

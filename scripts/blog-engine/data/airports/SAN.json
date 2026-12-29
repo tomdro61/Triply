@@ -193,11 +193,6 @@
       "evCharging": "16 EV charge points; charging costs $1.00 per session plus $0.55 per kWh",
       "features": "Cast-in-place concrete structure. Glass-backed elevators, open stairwells, natural light via lightwells."
     },
-    "economyLot": {
-      "rate": "Not listed on san.org parking page (checked 2026-11-10)",
-      "connection": "Free shuttle to both terminals, approximately 3-minute ride",
-      "features": "Budget-friendly option for long-term parking."
-    },
     "valetParking": {
       "lastVerified": "2026-11-10",
       "source": "https://www.san.org/before-you-go-travel-tips/parking-information/",
@@ -597,7 +592,7 @@
       "valetParking": { "parkingCost": "$360 (6 x $60)", "totalEstimate": "$360" }
     },
     "offSiteWithShuttle": {
-      "foxAutoParks": { "parkingCost": "$48 (6 x ~$8 pre-booked)", "savingsVsTerminal": "~$192 saved", "caveat": "Shuttle every 25 min, 1.9 mi" },
+      "foxAutoParks": { "parkingCost": "$48 (6 x ~$8 pre-booked)", "savingsVsTerminal": "~$192 saved", "caveat": "Free airport shuttle every 10-15 min, 1.9 mi" },
       "fourPointsSheraton": { "parkingCost": "$54 (6 x ~$9 pre-booked)", "savingsVsTerminal": "~$186 saved", "caveat": "Shuttle 6 AM-12:30 AM only" },
       "sheratonMarina": { "parkingCost": "$72 (6 x $12)", "savingsVsTerminal": "~$168 saved", "caveat": "Shuttle 5 AM-midnight" },
       "aladdinParking": { "parkingCost": "$78 (6 x ~$13 pre-booked)", "savingsVsTerminal": "~$162 saved" }

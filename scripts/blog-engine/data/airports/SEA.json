@@ -197,13 +197,13 @@
       "pickup": "3rd floor of the parking garage"
     }
   },
-  "parkingRates": "On-airport (rates include taxes and fees): General Parking $8/hr, $37/day, $222/week. Reserved Parking (Level 4 all rows and Level 5 rows N-W, reservation only, 1,871 stalls) $47 per 24 hours ($329 for 7 days). From January 1, 2027 (Port of Seattle): General Parking $9/hr, $42/day, $273/week; Reserved Parking $52 per 24 hours. Cell Phone Lot FREE. Off-site: from ~$9/day (Motel 6) to ~$19/day (Seattle Airport Marriott), the lots Triply sells. EV charging FREE in garage (94 stalls).",
+  "parkingRates": "On-airport (rates include taxes and fees; Port of Seattle rates from January 1, 2027): General Parking $9/hr, $42/day, $273/week. Reserved Parking (Level 4 all rows and Level 5 rows N-W, reservation only, 1,871 stalls) $52 per 24 hours ($364 for 7 days). Cell Phone Lot FREE. Off-site: from ~$9/day (Motel 6) to ~$19/day (Seattle Airport Marriott), the lots Triply sells. EV charging FREE in garage (94 stalls).",
   "onAirportParking": {
     "generalParking": {
       "name": "General Parking (Levels 1-3 and 6-8; Level 5 rows A-M)",
-      "rate": "$8.00 per hour",
-      "dailyMax": 37,
-      "weeklyRate": 222,
+      "rate": "$9.00 per hour (from January 1, 2027)",
+      "dailyMax": 42,
+      "weeklyRate": 273,
       "rates2027": { "from": "2027-01-01", "hourly": 9, "dailyMax": 42, "weeklyRate": 273, "source": "https://www.portseattle.org/sea/parking/parking-information" },
       "serves": "All concourses — connected to terminal via skybridge",
       "features": "SEA's main parking garage is one of the largest under one roof in North America, with more than 11,000 spaces across 8 floors. Levels 1-3 and 6-8, plus Level 5 rows A-M, are General Parking. Skybridge connects directly to the main terminal. Free EV charging on Floor 7 (64 stalls). Over-height vehicles (over 6'10\") use a separate 78-stall outdoor lot.",
@@ -211,8 +211,8 @@
     },
     "reservedParking": {
       "name": "Reserved Parking (Level 4 all rows, Level 5 rows N-W)",
-      "rate": "$47 per 24-hour day (overstay $10/hour up to the daily maximum)",
-      "weeklyRate": 329,
+      "rate": "$52 per 24-hour day from January 1, 2027 (overstay $12/hour up to the daily maximum)",
+      "weeklyRate": 364,
       "rates2027": { "from": "2027-01-01", "daily": 52, "overstayHourly": 12, "source": "https://www.portseattle.org/sea/parking/parking-information" },
       "serves": "All concourses — premium reserved spaces on Floor 4",
       "features": "Formerly called Terminal Direct. Drive-up parking discontinued March 2024 — reservation required through the Port's ReserveSEA site, at least 6 hours before entry and up to 120 days ahead (QR code entry). Level 5 rows N-W added 641 stalls, 1,871 reserved stalls in total (Port of Seattle, 13 Nov 2026). Guaranteed space on Floor 4 closest to terminal skybridge. Best for short trips where convenience matters.",
@@ -505,7 +505,7 @@
     "timeline": {
       "cConcourseExpansion": "Opened June 2026",
       "seaGatewayProject": "Completed January 2026",
-      "secondTerminal": "Under construction by 2032",
+      "secondTerminal": "Planned (FAA approved September 2025); still needs the state Final EIS and Port Commission approval before work starts",
       "groundTransportationCenter": "Part of SAMP near-term projects",
       "fullSAMPBuildOut": "Projects through 2032"
     }
@@ -701,8 +701,8 @@
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
     "onAirport": {
-      "generalParking": { "parkingCost": "$222 (weekly rate)", "totalEstimate": "$222" },
-      "reservedParking": { "parkingCost": "$329 (7 x $47)", "totalEstimate": "$329" }
+      "generalParking": { "parkingCost": "$273 (weekly rate)", "totalEstimate": "$273" },
+      "reservedParking": { "parkingCost": "$364 (7 x $52)", "totalEstimate": "$364" }
     },
     "offSiteWithShuttle": {
       "dougFoxParking": { "parkingCost": "$83.65 (7 x $11.95 pre-booked)", "savingsVsGarage": "~$138 saved", "caveat": "24/7 shuttle, closest lot" },
@@ -714,7 +714,7 @@
       "lightRailRoundTrip": { "costPerPersonRoundTrip": "$6.00", "travelTime": "38 min to downtown Seattle", "note": "$3.00 per ride. Cheapest option for downtown-bound travelers. Often faster than driving during rush hour." },
       "rideshareRoundTrip": { "costForCouple": "$60-$100 (UberX downtown round trip)", "note": "Cheaper than 7 days of parking but expensive for a couple compared to off-site lots" }
     },
-    "keyDifference": "SEA's on-airport parking ($37/day General, $47/day Reserved) is expensive, but the off-site lots Triply sells cost about $9-19/day. Pre-booking online saves 20-30% at most lots. Link Light Rail at $3.00 is unbeatable for downtown Seattle travelers — often faster than driving during I-5 rush hour. Off-site lots Triply sells save about $90-155 on a 7-day trip vs. General Parking's $222 weekly rate."
+    "keyDifference": "SEA's on-airport parking ($42/day General, $52/day Reserved, from January 1, 2027) is expensive, but the off-site lots Triply sells cost about $9-19/day. Pre-booking online saves 20-30% at most lots. Link Light Rail at $3.00 is unbeatable for downtown Seattle travelers — often faster than driving during I-5 rush hour. Off-site lots Triply sells save about $90-155 on a 7-day trip vs. General Parking's $222 weekly rate."
   },
   "uniqueFeatures": {
     "alaskaAirlinesHub": "SEA is the primary hub for Alaska Airlines, the dominant carrier in the Pacific Northwest. Alaska operates more flights from SEA than any other airline, with connectivity across the West Coast, Hawaii, Mexico, and select international destinations.",

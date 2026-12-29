@@ -239,7 +239,7 @@
     "p4DailyParking": {
       "rate": "$4.25 per 30 minutes. After 3 hours: $8.50 per 30 minutes.",
       "dailyMax": 60,
-      "preBookRate": "~$38/day (saves ~36%)",
+      "preBookRate": 38,
       "connection": "Free AirTrain to all terminals. Transit times: ~7 min to Terminal C, ~11 min to Terminal B, ~20 min to Terminal A.",
       "heightClearance": "11 ft 6 in",
       "evCharging": "13 ChargePoint Level 2 ports; pay for charging through ChargePoint, parking fees apply",
@@ -247,7 +247,8 @@
     },
     "p6EconomyLot": {
       "rate": "$35 for first 24 hours, then $17.50 per 12-hour period",
-      "preBookRate": "$21/day (saves ~28%)",
+      "dailyMax": 35,
+      "preBookRate": 21,
       "address": "112 Brewster Rd, Newark, NJ 07114",
       "distanceFromTerminals": "3 miles from terminal area",
       "shuttle": "Free 24/7 shuttle to all terminals, departing every 5-10 minutes",

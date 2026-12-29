@@ -97,12 +97,6 @@
       "notes": "Brand new $4.2B terminal, 10 gates optimized for widebody aircraft. Phase 1 (6 gates) opening 2026, full completion 2028. Connects to Terminal 5. Developed by JFK Millennium Partners. 15 airlines confirmed."
     },
     {
-      "name": "Terminal 7",
-      "status": "Closed. Flights ended 3 December 2026 when Terminal 6 opened; the building will be demolished.",
-      "airlines": [],
-      "notes": "British Airways moved to Terminal 8 in Nov 2022. Terminal 7 will be demolished to make way for Terminal 6 Phase 2. Airlines will relocate to T6/T8. Managed by JMP until closure."
-    },
-    {
       "name": "Terminal 8",
       "status": "Active. American hub; $400M expansion completed 2022. Cathay Pacific moved to Terminal 6 on 15 December 2026.",
       "airlines": [

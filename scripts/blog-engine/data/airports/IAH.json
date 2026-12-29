@@ -195,6 +195,8 @@
     },
     "ecopark": {
       "name": "ecopark (Economy Parking)",
+      "rate": "$10.00 per 24 hours uncovered, $12.00 covered (tax included)",
+      "dailyMax": 10,
       "uncoveredRate": "$10.00 per 24 hours (tax included)",
       "coveredRate": "$12.00 per 24 hours (tax included)",
       "location": "JFK Boulevard, near airport entrance",
@@ -204,6 +206,8 @@
     },
     "ecopark2": {
       "name": "ecopark 2",
+      "rate": "$12.00 per 24 hours covered (tax included); reservation required",
+      "dailyMax": 12,
       "coveredRate": "$12.00 per 24 hours (tax included); reservation required, no drive-up since 1 June 2026",
       "location": "Will Clayton Parkway",
       "connection": "FREE 24/7 shuttle service to all terminals",
