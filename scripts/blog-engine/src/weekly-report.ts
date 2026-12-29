@@ -171,7 +171,7 @@ function buildAnalysisContext(pull: PullStatus): { context: string; staleWarning
     context += `- Impressions: ${current.blogTotals.impressions}\n`
     context += `- CTR: ${(current.blogTotals.ctr * 100).toFixed(2)}%\n`
     context += `- Avg Position: ${current.blogTotals.position.toFixed(1)}\n`
-    context += `- Indexed Pages: ${current.indexedPages}\n\n`
+    context += `- Posts with impressions: ${current.postsWithImpressions ?? 'not recorded'} (distinct posts shown in Google at least once in the window. This is NOT index coverage: the Search Console API does not report how many pages are indexed, so never call a change in this number pages "deindexed" or "dropped from the index")\n\n`
 
     // Airport clusters
     if (current.airportClusters?.length > 0) {
@@ -218,7 +218,7 @@ function buildAnalysisContext(pull: PullStatus): { context: string; staleWarning
       context += `- Blog Impressions: ${prev.blogTotals.impressions}\n`
       context += `- Blog CTR: ${(prev.blogTotals.ctr * 100).toFixed(2)}%\n`
       context += `- Blog Avg Position: ${prev.blogTotals.position.toFixed(1)}\n`
-      context += `- Indexed Pages: ${prev.indexedPages}\n\n`
+      context += `- Posts with impressions: ${prev.postsWithImpressions ?? 'not recorded in this older report, so do not compare'}\n\n`
 
       if (prev.airportClusters?.length > 0) {
         context += `### Previous Airport Clusters\n`

@@ -134,6 +134,7 @@ beforeEach(() => {
     pending_bookings: [],
     checkout_recovery_emails: [],
     checkout_recovery_optouts: [],
+    trip_email_optouts: [],
     newsletter_subscribers: [],
     booking_waitlist: [],
   };
@@ -638,13 +639,69 @@ describe("GET /api/cron/checkout-recovery — suppression", () => {
     expect((await res.json()).suppressed).toBe(3);
   });
 
-  it("fails CLOSED (500, nothing sent) when the opt-out list cannot be read", async () => {
-    stripePis = [pi()];
-    db.failOnce("checkout_recovery_optouts", "select", "connection reset");
+  it("honours a next-trip email opt-out (trip_email_optouts, migration 053)", async () => {
+    stripePis = [
+      pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "trip-optout@example.com" } }),
+      pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "fine@example.com" } }),
+    ];
+    db.tables.trip_email_optouts = [{ email: "trip-optout@example.com" }];
     const res = await GET(req());
+    expect(sentTo()).toEqual(["fine@example.com"]);
+    expect((await res.json()).suppressed).toBe(1);
+  });
+
+  it("sends nothing once the shared daily budget is spent; fails closed when it cannot be read", async () => {
+    stripePis = [pi()];
+    const recent = new Date(Date.now() - 3_600_000).toISOString();
+    db.tables.trip_emails = Array.from({ length: 70 }, (_, i) => ({ id: `t${i}`, send_started_at: recent }));
+    let res = await GET(req());
+    expect(await res.json()).toMatchObject({ sent: 0, budgetLeft: 0 });
+    expect(resendSend).not.toHaveBeenCalled();
+    db.tables.trip_emails = [];
+    db.failOnce("review_emails", "select", "boom");
+    res = await GET(req());
+    expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({ stoppedEarly: "budget_read" });
+    expect(resendSend).not.toHaveBeenCalled();
+  });
+
+  it("Resend's monthly quota stops the run (parked, error alarm)", async () => {
+    stripePis = [
+      pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "q1@example.com" } }),
+      pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "q2@example.com" } }),
+    ];
+    resendSend.mockResolvedValue({ data: null, error: { message: "quota", statusCode: 429, name: "monthly_quota_exceeded" } });
+    await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(db.tables.checkout_recovery_emails.map((r) => r.status)).toEqual(["retry"]);
+  });
+
+  it("fails CLOSED (500, nothing sent) when the opt-out view cannot be read — a missing view included", async () => {
+    stripePis = [pi()];
+    db.failOnce("email_optouts", "select", "connection reset");
+    let res = await GET(req());
     expect(res.status).toBe(500);
     expect(resendSend).not.toHaveBeenCalled();
     expect(db.tables.checkout_recovery_emails).toHaveLength(0);
+    db.failOnce("email_optouts", "select", 'relation "public.email_optouts" does not exist', "42P01");
+    res = await GET(req());
+    expect(res.status).toBe(500);
+    expect(resendSend).not.toHaveBeenCalled();
+  });
+
+  it("a review opt-out or a dispute does NOT stop the unfinished-booking reminder (its lists: recovery, trip, newsletter, waitlist)", async () => {
+    stripePis = [pi()];
+    db.tables.review_email_optouts = [{ email: "Alice@Example.com " }];
+    const res = await GET(req());
+    expect(res.status).toBe(200);
+    expect(sentTo()).toEqual(["alice@example.com"]);
+  });
+
+  it("matches an opt-out whatever its case or spaces (one rule: lower + trim)", async () => {
+    stripePis = [pi()];
+    db.tables.checkout_recovery_optouts = [{ email: "  ALICE@example.COM" }];
+    await GET(req());
+    expect(resendSend).not.toHaveBeenCalled();
   });
 
   it("fails CLOSED when bookings or pending_bookings cannot be read — an unknown trip state is never emailed", async () => {
@@ -992,5 +1049,75 @@ describe("GET /api/cron/checkout-recovery — the email", () => {
 
     // No discount, no fake urgency.
     expect(msg.html).not.toMatch(/% off|discount|hurry|only \d+ left|expires/i);
+  });
+});
+
+describe("checkout-recovery: budget re-check, segments and earlier trips", () => {
+  it("re-checks the budget before each send", async () => {
+    stripePis = [
+      pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "r1@example.com" } }),
+      pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "r2@example.com" } }),
+      pi({ id: "pi_3", metadata: { ...tripN(3), customerEmail: "r3@example.com" } }),
+    ];
+    const recent = new Date(Date.now() - 3_600_000).toISOString();
+    db.tables.trip_emails = Array.from({ length: 60 }, (_, i) => ({ id: `t${i}`, send_started_at: recent }));
+    resendSend.mockImplementationOnce(async () => {
+      db.tables.review_emails = Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, send_started_at: recent }));
+      return { data: { id: "email_1" }, error: null };
+    });
+    const body = await (await GET(req())).json();
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(body).toMatchObject({ sent: 1, deferredToNextRun: 2 });
+  });
+  it("a budget re-check that fails mid-run stops sending, 500", async () => {
+    stripePis = [
+      pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "r1@example.com" } }),
+      pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "r2@example.com" } }),
+      pi({ id: "pi_3", metadata: { ...tripN(3), customerEmail: "r3@example.com" } }),
+    ];
+    resendSend.mockImplementationOnce(async () => {
+      db.failOnce("review_emails", "select", "boom");
+      return { data: { id: "email_1" }, error: null };
+    });
+    const res = await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(500);
+  });
+
+  it("a run past its deadline makes no budget read (a failing read would 500)", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      stripePis = [
+        pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "r1@example.com" } }),
+        pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "r2@example.com" } }),
+        pi({ id: "pi_3", metadata: { ...tripN(3), customerEmail: "r3@example.com" } }),
+      ];
+      resendSend.mockImplementationOnce(async () => {
+        vi.setSystemTime(new Date(Date.now() + 40_000));
+        db.failOnce("review_emails", "select", "boom");
+        return { data: { id: "email_1" }, error: null };
+      });
+      const res = await GET(req());
+      expect(resendSend).toHaveBeenCalledTimes(1);
+      expect(res.status).toBe(200);
+      expect(await res.json()).toMatchObject({ sent: 1, deferredToNextRun: 2, budgetClosedMidRun: false });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("the budget closing mid-run is named, not a 500", async () => {
+    stripePis = [
+      pi({ id: "pi_1", metadata: { ...tripN(1), customerEmail: "r1@example.com" } }),
+      pi({ id: "pi_2", metadata: { ...tripN(2), customerEmail: "r2@example.com" } }),
+    ];
+    const recent = new Date(Date.now() - 3_600_000).toISOString();
+    db.tables.trip_emails = Array.from({ length: 60 }, (_, i) => ({ id: `t${i}`, send_started_at: recent }));
+    resendSend.mockImplementationOnce(async () => {
+      db.tables.review_emails = Array.from({ length: 10 }, (_, i) => ({ id: `r${i}`, send_started_at: recent }));
+      return { data: { id: "email_1" }, error: null };
+    });
+    const res = await GET(req());
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ sent: 1, deferredToNextRun: 1, budgetClosedMidRun: true });
   });
 });

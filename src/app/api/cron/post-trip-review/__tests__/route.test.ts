@@ -70,6 +70,7 @@ beforeEach(() => {
     booking_reviews: [],
     review_email_optouts: [],
     checkout_recovery_optouts: [],
+    trip_email_optouts: [],
     newsletter_subscribers: [],
     booking_waitlist: [],
   };
@@ -306,11 +307,40 @@ describe("GET /api/cron/post-trip-review", () => {
     expect(resendSend.mock.calls[0][0].to).toEqual([e]);
   });
 
-  it("sends nothing when an opt-out list cannot be read (fail closed)", async () => {
+  it("skips an address that opted out of the next-trip email (trip_email_optouts, migration 053)", async () => {
+    const emailOf = (b: { customer_id: string }) =>
+      String(db.tables.customers.find((c) => c.id === b.customer_id)?.email);
+    const [a, b] = [booking(), booking()].map(emailOf);
+    db.tables.trip_email_optouts.push({ email: a });
+    const body = await (await GET(req())).json();
+    expect(body).toMatchObject({ sent: 1 });
+    expect(body.skipped.optedOut).toBe(1);
+    expect(resendSend.mock.calls[0][0].to).toEqual([b]);
+  });
+
+  it("sends nothing once the shared daily budget is spent; fails closed when it cannot be read", async () => {
     booking();
-    db.failOnce("newsletter_subscribers", "select", "boom");
-    const res = await GET(req());
+    const recent = new Date(Date.now() - 3_600_000).toISOString();
+    db.tables.checkout_recovery_emails = Array.from({ length: 70 }, (_, i) => ({ id: `c${i}`, send_started_at: recent }));
+    let res = await GET(req());
+    expect(await res.json()).toMatchObject({ sent: 0, budgetLeft: 0 });
+    expect(resendSend).not.toHaveBeenCalled();
+    db.tables.checkout_recovery_emails = [];
+    db.failOnce("trip_emails", "select", "boom");
+    res = await GET(req());
     expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({ stoppedEarly: "budget_read" });
+    expect(resendSend).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing when the opt-out view cannot be read (fail closed) — a missing view included", async () => {
+    booking();
+    db.failOnce("email_optouts", "select", "boom");
+    expect((await GET(req())).status).toBe(500);
+    expect(resendSend).not.toHaveBeenCalled();
+    // Migration 053 not applied: the view is missing → still fail closed.
+    db.failOnce("email_optouts", "select", 'relation "public.email_optouts" does not exist', "42P01");
+    expect((await GET(req())).status).toBe(500);
     expect(resendSend).not.toHaveBeenCalled();
   });
 
@@ -573,5 +603,44 @@ describe("GET /api/cron/post-trip-review?backfill=…", () => {
     booking(); // due today
     const res = await GET(req());
     expect(await res.json()).toMatchObject({ ok: true, sent: 1 });
+  });
+});
+
+describe("post-trip-review: budget re-check, segments and earlier trips", () => {
+  it("re-checks the budget before each send", async () => {
+    booking(); booking(); booking();
+    const recent = new Date(Date.now() - 3_600_000).toISOString();
+    db.tables.checkout_recovery_emails = Array.from({ length: 60 }, (_, i) => ({ id: `c${i}`, send_started_at: recent }));
+    resendSend.mockImplementationOnce(async () => {
+      db.tables.trip_emails = Array.from({ length: 10 }, (_, i) => ({ id: `t${i}`, send_started_at: recent }));
+      return { data: { id: "email_1" }, error: null };
+    });
+    const body = await (await GET(req())).json();
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(body).toMatchObject({ sent: 1, deferredToNextRun: 2 });
+  });
+  it("a budget re-check that fails mid-run stops sending, 500", async () => {
+    booking(); booking(); booking();
+    resendSend.mockImplementationOnce(async () => {
+      db.failOnce("checkout_recovery_emails", "select", "boom");
+      return { data: { id: "email_1" }, error: null };
+    });
+    const res = await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(500);
+    expect(await res.json()).toMatchObject({ stoppedEarly: "budget_read" });
+  });
+
+  it("a run past its deadline makes no budget read (a failing read would 500)", async () => {
+    booking(); booking(); booking();
+    resendSend.mockImplementationOnce(async () => {
+      vi.setSystemTime(new Date(Date.now() + 40_000));
+      db.failOnce("checkout_recovery_emails", "select", "boom");
+      return { data: { id: "email_1" }, error: null };
+    });
+    const res = await GET(req());
+    expect(resendSend).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ sent: 1, deferredToNextRun: 2, stoppedEarly: null, budgetClosedMidRun: false });
   });
 });

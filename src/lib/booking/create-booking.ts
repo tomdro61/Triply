@@ -24,8 +24,10 @@
  * with no idempotency key, so a timeout or a 5xx leaves us genuinely unable to
  * tell whether a reservation was created (one exception: ResLab's fast "system
  * seems down" 500 on a first attempt is a definite no, isPropertyDown). We must
- * not retry (that double-books)
- * and we must not blindly release (we may owe them for a real reservation). Such
+ * not retry (that double-books) and we must not blindly release (we may owe
+ * them for a real reservation). The same holds for a create whose outcome was
+ * never recorded (the function was cut off mid-call, or the write of its result
+ * failed): Step 6.5 holds that payment before ResLab is called again. Such
  * rows land in `needs_reconciliation` with the authorization left intact and a
  * loud alert, for manual ops recovery inside the hold window (a card hold lasts
  * about 7 days; Stripe publishes no figure for Link). This is a
@@ -34,6 +36,7 @@
  */
 
 import type Stripe from "stripe";
+import * as Sentry from "@sentry/nextjs";
 import { reslab, ReslabError } from "@/lib/reslab/client";
 import type { ReslabReservation } from "@/lib/reslab/client";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -265,24 +268,23 @@ export const PROPERTY_DOWN_MAX_MS = 5_000;
  * that did commit is the loss this whole path exists to avoid. Tom accepted
  * the remaining risk on Dec 4, 2026 (ResLab never answered the question).
  *
- * The first-attempt condition: a row claimed with `reslab_attempt_started_at`
- * already set had an earlier create whose outcome was never recorded (it may
- * have committed: a crash, or a failed write of its number, handed the row
- * back). A refusal now says nothing about that earlier attempt, so the money
- * stays held for a person.
+ * The first-attempt condition lives in the re-drive guard (fulfilClaimed,
+ * Step 6.5): a row whose earlier create never recorded an outcome is held for a
+ * person before ResLab is called again, so every create reaching this is the
+ * payment's first.
  */
-function isPropertyDown(error: unknown, elapsedMs: number, earlierAttempt: boolean): boolean {
-  if (earlierAttempt) return false;
+function isPropertyDown(error: unknown, elapsedMs: number): boolean {
   // NaN (an unmeasured call) fails this comparison too: it stays ambiguous.
   if (!(elapsedMs >= 0 && elapsedMs < PROPERTY_DOWN_MAX_MS)) return false;
   return isPropertyDownRefusal(error);
 }
 
-function classifyReslabError(error: unknown, elapsedMs: number, earlierAttempt: boolean): ReslabFailure {
-  // An AbortError from our own 10s timeout is the ambiguous case that created
-  // the yb3246 orphan: we stopped listening, but ResLab may well have committed
-  // the reservation. It is NOT a ReslabError, so it must be caught explicitly —
-  // before the rehaul it fell through to a generic 500.
+function classifyReslabError(error: unknown, elapsedMs: number): ReslabFailure {
+  // An AbortError from our own create timeout (RESLAB_CREATE_TIMEOUT_MS, 30 s)
+  // is the ambiguous case that created the yb3246 orphan: we stopped listening,
+  // but ResLab may well have committed the reservation. It is NOT a ReslabError,
+  // so it must be caught explicitly — before the rehaul it fell through to a
+  // generic 500.
   if (
     error instanceof Error &&
     (error.name === "AbortError" || error.name === "TimeoutError")
@@ -340,7 +342,7 @@ function classifyReslabError(error: unknown, elapsedMs: number, earlierAttempt: 
       return { definitive: true, userMessage, soldOut, detail, propertyDown: false };
     }
 
-    if (isPropertyDown(error, elapsedMs, earlierAttempt)) {
+    if (isPropertyDown(error, elapsedMs)) {
       return {
         definitive: true,
         soldOut: false,
@@ -1140,20 +1142,29 @@ async function markTerminalRow(
   pi: string,
   status: TerminalStatus,
   lastError?: string,
-  fromStatuses: PendingStatus[] = ["processing"]
+  fromStatuses: PendingStatus[] = ["processing"],
+  opts: {
+    /** Written in the same statement, so the alert's row carries it (a
+     *  reservation ResLab created whose number could not be recorded alone). */
+    reslabReservationNumber?: string;
+    /** Abort the write after this long (it then throws DurableStateError). */
+    timeoutMs?: number;
+  } = {}
 ): Promise<ReconciliationAlertRow | null> {
   const supabase = await createAdminClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("pending_bookings")
     .update({
       status,
       ...(lastError ? { last_error: lastError.slice(0, 2000) } : {}),
+      ...(opts.reslabReservationNumber ? { reslab_reservation_number: opts.reslabReservationNumber } : {}),
     })
     .eq("stripe_payment_intent_id", pi)
     .in("status", fromStatuses)
     // RETURNING what the alert below needs, so it never re-reads the row.
-    .select(RECONCILIATION_ALERT_COLUMNS)
-    .maybeSingle();
+    .select(RECONCILIATION_ALERT_COLUMNS);
+  if (opts.timeoutMs) query = query.abortSignal(AbortSignal.timeout(opts.timeoutMs));
+  const { data, error } = await query.maybeSingle();
 
   // A swallowed error here (notably a 23514 check_violation from an invalid
   // status) left the row in `processing`, whereupon the sweep or a webhook
@@ -1192,29 +1203,49 @@ async function markTerminalRow(
  */
 async function releaseForRetry(
   piId: string,
-  reason: string
+  reason: string,
+  /** Also clear the "ResLab attempt began" mark, pinned to the claim this
+   *  caller took (its `claimed_at`): only where ResLab was certainly not called
+   *  (the mark's own write failed, or its reply was lost). */
+  opts: { clearAttemptMarkOfClaim?: string | null } = {}
 ): Promise<CreateBookingResult> {
+  // claimPendingRow always sets claimed_at; without one to pin to, the mark is kept.
+  const clearMarkOf = opts.clearAttemptMarkOfClaim ?? null;
   try {
     const supabase = await createAdminClient();
-    const { error } = await supabase
+    let handBack = supabase
       .from("pending_bookings")
       .update({
         status: "pending",
         claimed_at: null,
         last_error: reason.slice(0, 2000),
+        ...(clearMarkOf ? { reslab_attempt_started_at: null } : {}),
       })
       .eq("stripe_payment_intent_id", piId)
       .eq("status", "processing");
+    // As in handBackWhileSettling: a late hand-back must never erase the mark
+    // of a create another caller began after stealing the claim.
+    if (clearMarkOf) handBack = handBack.eq("claimed_at", clearMarkOf);
+    // Bounded: a caller that alerted from its claimed row just before this
+    // hand-back must answer, or after() never sends that alert (pass-2 review).
+    // A late commit matches only a row still processing (and, when clearing
+    // the mark, still this claim; other hand-backs are not pinned to it).
+    const { error } = await handBack.abortSignal(AbortSignal.timeout(RESLAB_ATTEMPT_WRITE_TIMEOUT_MS));
     if (error) throw new Error(error.message);
   } catch (releaseError) {
     // Couldn't hand it back — most likely the same fault we're recovering from.
     // Not fatal: the claim goes stale after STALE_CLAIM_MS and the next caller
-    // steals it, which reaches the same place a beat later.
+    // steals it. If the mark was meant to be cleared it may still be set, and
+    // that caller's guard (Step 6.5) would hold a payment ResLab never saw.
     captureBookingError(
       new Error(
         `Could not release the claim on ${piId} for retry (${
           releaseError instanceof Error ? releaseError.message : String(releaseError)
-        }); falling back to the stale-claim timeout`
+        }); falling back to the stale-claim timeout${
+          clearMarkOf
+            ? ". ResLab was NOT called for this payment: if it is later held as 'an earlier ResLab attempt … has no recorded outcome', it is safe to retry"
+            : ""
+        }`
       ),
       { step: "checkout" }
     );
@@ -1222,26 +1253,149 @@ async function releaseForRetry(
   return { kind: "needs_reconciliation", reason, retryable: true };
 }
 
+/**
+ * Each write around a ResLab create (the attempt mark, the new reservation
+ * number, the parking and ambiguous writes, the guard's hold, the hand-back)
+ * gives up after this long: the codebase's database bound (review lesson 4);
+ * the number's tries cover a slow first call. A route that is still waiting at
+ * the 60 s kill never answers, so the alerts it queued with after() never go.
+ * The number is tried three times, after these pauses.
+ *
+ * Worst case after a create: ~11 s of tries, ~16 s with the Sentry flush and
+ * the final write. That is NOT guaranteed to fit the route's 60 s after a slow
+ * create and Step 8. A kill in that window leaves the log line (and, after the
+ * first failed try, a Sentry event) with the number, and the mark with no
+ * number, so the next caller's guard (Step 6.5) holds the payment.
+ */
+const RESLAB_ATTEMPT_WRITE_TIMEOUT_MS = 3_000;
+const RECORD_NUMBER_PAUSES_BEFORE_TRY_MS = [0, 500, 1_500] as const;
+
+/** 23505: the number is already on another pending row. Retrying cannot help.
+ *  Not a DurableStateError: the outer catch must mark the row, not hand it back. */
+class ReservationNumberTakenError extends Error {
+  constructor(reservationNumber: string, pi: string) {
+    super(`ResLab reservation ${reservationNumber} is already recorded on another pending row (${pi}) — reconcile manually`);
+    this.name = "ReservationNumberTakenError";
+  }
+}
+
 async function recordReslabNumber(pi: string, reservationNumber: string) {
   const supabase = await createAdminClient();
   const { error } = await supabase
     .from("pending_bookings")
     .update({ reslab_reservation_number: reservationNumber })
-    .eq("stripe_payment_intent_id", pi);
+    .eq("stripe_payment_intent_id", pi)
+    .abortSignal(AbortSignal.timeout(RESLAB_ATTEMPT_WRITE_TIMEOUT_MS));
 
-  // This single write is what makes a crash in the next few milliseconds
-  // recoverable instead of an orphan. If it fails silently the row keeps a NULL
-  // reservation number, a later caller steals the stale claim, sees no
-  // reservation, and creates a SECOND one at the lot — ResLab has no idempotency
-  // key, so that duplicate is real and billable.
+  // This write is what makes a crash a moment later recoverable: the next
+  // caller RESUMES from a recorded number. Without it the row keeps the mark
+  // and no number, and the next caller's guard holds a booking that worked
+  // (before the guard, it created a SECOND reservation: ResLab has no
+  // idempotency key).
   if (error) {
     // 23505: another row already holds this number (partial UNIQUE, 034).
     // Retrying cannot help and the reservation is live — reconcile by hand.
     if ((error as { code?: string }).code === "23505") {
-      throw new Error(`ResLab reservation ${reservationNumber} is already recorded on another pending row (${pi}) — reconcile manually`);
+      throw new ReservationNumberTakenError(reservationNumber, pi);
     }
     throw new DurableStateError("recordReslabNumber", error.message);
   }
+}
+
+/**
+ * Record a reservation ResLab has just CREATED. Returns null once the number is
+ * on the row (carry on to capture), or the caller's answer when it cannot be.
+ * A 23505 is rethrown (ReservationNumberTakenError) for the outer catch.
+ *
+ * The write is idempotent, so a lost reply or a short database blip is tried
+ * again in place and the booking goes ahead. Handing the row back instead would
+ * make the next caller find the mark with no number, and the guard would hold a
+ * booking that had in fact worked.
+ *
+ * When every try fails, the number must not be lost: it is in the log line
+ * below, in a Sentry event from the first failed try, then in a Sentry error
+ * per payment (flushed before the next write), then written with the row's
+ * move to needs_reconciliation (one statement, so the team alert shows it). If
+ * that write fails too, the team is alerted from the claimed row with the
+ * number, and the DurableStateError carrying it goes to the outer catch's
+ * hand-back (last_error, when that write succeeds), where the next caller's
+ * guard keeps it ("Before: …").
+ */
+async function recordNewReservationNumber(
+  pi: Stripe.PaymentIntent,
+  row: PendingRow,
+  reservationNumber: string
+): Promise<Extract<CreateBookingResult, { kind: "needs_reconciliation" }> | null> {
+  const piId = pi.id;
+  // Before any write, so Vercel's runtime logs have it (for their retention
+  // window) even if the function is killed a moment later. A reservation number
+  // and a PaymentIntent id: no customer details.
+  console.info(`[booking] ResLab reservation ${reservationNumber} created for ${piId}`);
+
+  let failures = 0;
+  let lastFault = "";
+  for (const pauseMs of RECORD_NUMBER_PAUSES_BEFORE_TRY_MS) {
+    if (pauseMs > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
+    try {
+      await recordReslabNumber(piId, reservationNumber);
+      return null;
+    } catch (e) {
+      // 23505: the outer catch marks the row needs_reconciliation.
+      if (e instanceof ReservationNumberTakenError) throw e;
+      lastFault = e instanceof Error ? e.message : String(e);
+      if (++failures === 1) {
+        // Sentry has the number from the FIRST failure, not only after every
+        // try: a slow create can leave this function seconds before the 60 s
+        // kill. One shared issue, since most of these recover on the next try.
+        capturePaymentError(
+          new Error(`Recording ResLab reservation ${reservationNumber} for ${piId} failed once (${lastFault}); trying again`),
+          { stripePaymentIntentId: piId, amount: pi.amount / 100, fingerprint: ["reslab-number-write-retry"], ownDataOnly: true }
+        );
+      }
+    }
+  }
+
+  const message = `ResLab reservation ${reservationNumber} was CREATED for ${piId} but could not be recorded (${lastFault}). Do NOT create it again: adopt it (runbook § 32).`;
+  // Alert first, then write. One Sentry issue per payment.
+  capturePaymentError(new Error(message), {
+    stripePaymentIntentId: piId,
+    amount: pi.amount / 100,
+    fingerprint: ["reslab-number-not-recorded", piId],
+    ownDataOnly: true,
+  });
+  await Sentry.flush(2_000).catch(() => {});
+
+  try {
+    // A null answer (another caller moved the row first) needs nothing more:
+    // the number is in Sentry, and only the write that moves the row alerts.
+    await markTerminalRow(piId, "needs_reconciliation", message, ["processing"], {
+      reslabReservationNumber: reservationNumber,
+      timeoutMs: RESLAB_ATTEMPT_WRITE_TIMEOUT_MS,
+    });
+  } catch (writeError) {
+    // The write may have committed with only its reply lost (aborted on a slow
+    // database). Then the row is needs_reconciliation, the hand-back below
+    // matches nothing, and no later caller would ever alert. So alert now, from
+    // the row as claimed, with the number. If the write really failed, the
+    // guard's later transition alerts nothing more: the alert goes out once per
+    // payment (a flag on the Stripe payment).
+    await scheduleReconciliationAlert({
+      stripePaymentIntentId: piId,
+      status: "needs_reconciliation",
+      reason: message,
+      source: "engine",
+      row: { ...alertRowFromClaim(row), reslab_reservation_number: reservationNumber },
+    });
+    throw new DurableStateError(
+      "needs_reconciliation with the new reservation number",
+      `${message} Then: ${writeError instanceof Error ? writeError.message : String(writeError)}`
+    );
+  }
+  return {
+    kind: "needs_reconciliation",
+    reason: "ResLab reservation created but its number could not be recorded",
+    retryable: false,
+  };
 }
 
 /** Claim the cart. Returns false when another PaymentIntent already owns it. */
@@ -1359,7 +1513,11 @@ async function releaseCart(pi: string) {
     .from("cart_claims")
     .update({ released_at: new Date().toISOString() })
     .eq("stripe_payment_intent_id", pi)
-    .is("released_at", null);
+    .is("released_at", null)
+    // Bounded: on the "system seems down" path it runs after an after() alert,
+    // which goes only once the route answers (pass-3 review). A late commit
+    // releases the same claim.
+    .abortSignal(AbortSignal.timeout(RESLAB_ATTEMPT_WRITE_TIMEOUT_MS));
 
   // Non-fatal: the booking itself is already settled by the time we release. But
   // a stuck claim blocks this customer from re-booking the same lot and dates for
@@ -1979,6 +2137,58 @@ async function createBookingInner(
 }
 
 /**
+ * Step 6.5's hold: an earlier ResLab create for this payment began and never
+ * recorded an outcome. Money untouched (a hold stays a hold), the cart claim
+ * kept until it expires, no ResLab, price or Stripe call. The team alert and
+ * the customer's one email go out from the transition (markTerminal).
+ */
+async function holdUnrecordedAttempt(
+  pi: Stripe.PaymentIntent,
+  row: PendingRow
+): Promise<CreateBookingResult> {
+  const piId = pi.id;
+  const lastError =
+    `An earlier ResLab attempt (started ${row.reslab_attempt_started_at}) has no recorded outcome; ResLab was not called again` +
+    (row.last_error ? `. Before: ${row.last_error}` : "");
+  // Alert first, then write. One Sentry issue per payment; the lot from the
+  // row (the browser's payload is never the source of a report).
+  const report = { stripePaymentIntentId: piId, amount: pi.amount / 100, fingerprint: ["reslab-unrecorded-attempt", piId], ownDataOnly: true };
+  capturePaymentError(new Error(`Unrecorded ResLab attempt for ${piId}: not re-booking (lot ${row.location_id})`), report);
+  try {
+    await markTerminalRow(piId, "needs_reconciliation", lastError, ["processing"], {
+      timeoutMs: RESLAB_ATTEMPT_WRITE_TIMEOUT_MS,
+    });
+  } catch (writeError) {
+    // Hand back WITHOUT replacing last_error: it can be the row's only copy of a
+    // created reservation's number ("… RTL… was CREATED …"). The mark stays, so
+    // the next caller is held again and ResLab is never called. The write may
+    // instead have committed with only its reply lost, after which no caller
+    // would alert: alert now, from the row as claimed (once per payment).
+    capturePaymentError(
+      new Error(
+        `Could not hold ${piId} for a person (${
+          writeError instanceof Error ? writeError.message : String(writeError)
+        }); handed back with its mark, ResLab not called`
+      ),
+      report
+    );
+    await scheduleReconciliationAlert({
+      stripePaymentIntentId: piId,
+      status: "needs_reconciliation",
+      reason: lastError,
+      source: "engine",
+      row: alertRowFromClaim(row),
+    });
+    return releaseForRetry(piId, row.last_error || lastError);
+  }
+  return {
+    kind: "needs_reconciliation",
+    reason: "an earlier ResLab attempt has no recorded outcome",
+    retryable: false,
+  };
+}
+
+/**
  * Everything after the mutex is held. Split out so the caller can wrap it in a
  * single catch that always lands the row on a terminal status.
  */
@@ -1998,6 +2208,18 @@ async function fulfilClaimed(
   const piId = pi.id;
   const attribution: Attribution | null = row.attribution ?? clientAttribution;
 
+  // --- Step 6.5: never call ResLab twice for one payment ----------------------
+  // The mark is written just before every create and the number just after. A
+  // row claimed with the mark and no number had a create that may have booked:
+  // the function was cut off mid-call, or the write of its result (the number,
+  // or the ambiguous answer) failed and the row was handed back. ResLab has no
+  // idempotency key, so starting over could make a SECOND reservation, and
+  // Step 8's fresh price could answer "sold out" (our own first reservation took
+  // the space) and release the money of a customer who holds a reservation.
+  // Hold the payment for a person instead (holdUnrecordedAttempt).
+  const resuming = !!row.reslab_reservation_number;
+  if (!resuming && row.reslab_attempt_started_at) return holdUnrecordedAttempt(pi, row);
+
   // --- Step 7: resume, or claim the cart --------------------------------------
   //
   // The cart claim is taken FIRST — before the settlement deferral below — and
@@ -2010,8 +2232,6 @@ async function fulfilClaimed(
   // new PI, that PI would claim the cart, complete, and RELEASE it on success —
   // and when the original payment finally settled, the webhook found the cart free
   // and created a second real reservation and a second charge.
-  const resuming = !!row.reslab_reservation_number;
-
   if (!resuming) {
     const gotCart = await claimCart(cartKey(payload, pi.livemode), piId, pi.livemode);
     if (!gotCart) {
@@ -2238,27 +2458,39 @@ async function fulfilClaimed(
     // Medium): now nothing is sent to ResLab, so nothing can exist, and the claim
     // is handed back for a retry.
     const supabase = await createAdminClient();
-    const marker = await supabase
+    let markWrite = supabase
       .from("pending_bookings")
       .update({ reslab_attempt_started_at: new Date().toISOString() })
       .eq("stripe_payment_intent_id", piId)
+      .eq("status", "processing");
+    // Pinned to this caller's claim, like the hand-back below: once the mark's
+    // write is abandoned at its timeout, the hand-back can reach the database
+    // first, and a late mark must not land on the handed-back row (the next
+    // caller's guard would hold a payment ResLab never saw). It also stops a
+    // create by a caller whose claim was taken.
+    if (row.claimed_at) markWrite = markWrite.eq("claimed_at", row.claimed_at);
+    const marker = await markWrite
       .select("stripe_payment_intent_id")
+      // Bounded, so a stalled write ends in the hand-back below (mark cleared)
+      // rather than in the 60 s kill (mark maybe set: a needless guard hold).
+      .abortSignal(AbortSignal.timeout(RESLAB_ATTEMPT_WRITE_TIMEOUT_MS))
       .maybeSingle();
     if (marker.error || !marker.data) {
-      const why = marker.error ? marker.error.message : "no row matched";
+      const why = marker.error ? marker.error.message : "no row matched (not this caller's claim)";
       capturePaymentError(
         new Error(
           `Could not record that a ResLab attempt began for ${piId} (${why}). ResLab was NOT called; the claim was handed back for a retry.`
         ),
         { stripePaymentIntentId: piId, amount: pi.amount / 100, fingerprint: ["reslab-attempt-marker-failed"], ownDataOnly: true }
       );
-      return releaseForRetry(piId, `could not record the ResLab attempt marker: ${why}`);
+      // The write may have committed with only its reply lost. ResLab was not
+      // called, and Step 6.5 proved the mark was empty when this caller claimed
+      // the row, so clear it (pinned to this claim): else the next caller's
+      // guard would hold a payment that never reached ResLab.
+      return releaseForRetry(piId, `could not record the ResLab attempt marker: ${why}`, {
+        clearAttemptMarkOfClaim: row.claimed_at,
+      });
     }
-
-    // From the row as claimed, i.e. BEFORE the write above: set means an earlier
-    // create for this payment began and never recorded an outcome.
-    const earlierAttemptAt = row.reslab_attempt_started_at ?? null;
-    const earlierNote = earlierAttemptAt ? `; an earlier attempt (started ${earlierAttemptAt}) has no recorded outcome` : "";
 
     // Timed for the "system seems down" rule: only a fast answer is a definite no.
     const attemptStartedAt = performance.now();
@@ -2266,7 +2498,7 @@ async function fulfilClaimed(
       reservation = await createReslabReservation(payload);
     } catch (reslabError) {
       const elapsedMs = performance.now() - attemptStartedAt;
-      const failure = classifyReslabError(reslabError, elapsedMs, earlierAttemptAt !== null);
+      const failure = classifyReslabError(reslabError, elapsedMs);
 
       if (!failure.definitive) {
         // AMBIGUOUS. A reservation may exist. Do not retry, do not release —
@@ -2281,9 +2513,9 @@ async function fulfilClaimed(
         // resolved issue and could raise no new-issue alert.
         capturePaymentError(
           new Error(
-            `AMBIGUOUS ResLab failure for ${piId} — reservation may or may not exist. Authorization left INTACT for manual reconciliation. Lot ${payload.locationId}, ${payload.fromDate} to ${payload.toDate}; ResLab answered in ${Math.round(elapsedMs)} ms${earlierNote}`
+            `AMBIGUOUS ResLab failure for ${piId} — reservation may or may not exist. Authorization left INTACT for manual reconciliation. Lot ${payload.locationId}, ${payload.fromDate} to ${payload.toDate}; ResLab answered in ${Math.round(elapsedMs)} ms`
           ),
-          { stripePaymentIntentId: piId, amount: pi.amount / 100, fingerprint: ["reslab-ambiguous", String(payload.locationId)] }
+          { stripePaymentIntentId: piId, amount: pi.amount / 100, fingerprint: ["reslab-ambiguous", String(payload.locationId)], ownDataOnly: true }
         );
         // Stored redacted, as on the definitive path below: ResLab's body can
         // echo the customer's email, plate or phone, and last_error is read by
@@ -2294,13 +2526,34 @@ async function fulfilClaimed(
         // matches the pattern, but it can only reach the kept 2,000 if
         // redaction shrank the text by over 2,000 characters (pass-2 review).
         const rawAmbiguous = reslabError instanceof Error ? reslabError.message : String(reslabError);
-        await markTerminal(
-          piId,
-          "needs_reconciliation",
-          // Only ResLab's text is redacted: our own prefix carries no customer
-          // details, and the redaction reads a timestamp's "13T10" as a plate.
-          `ResLab ambiguous failure after ${Math.round(elapsedMs)} ms${earlierNote}: ${redactForDigest(rawAmbiguous.slice(0, 4000))}`.slice(0, 2000)
-        );
+        // Only ResLab's text is redacted: our own prefix carries no customer
+        // details, and the redaction reads a timestamp's "13T10" as a plate.
+        const ambiguousError =
+          `ResLab ambiguous failure after ${Math.round(elapsedMs)} ms: ${redactForDigest(rawAmbiguous.slice(0, 4000))}`.slice(0, 2000);
+        try {
+          await markTerminalRow(piId, "needs_reconciliation", ambiguousError, ["processing"], {
+            timeoutMs: RESLAB_ATTEMPT_WRITE_TIMEOUT_MS,
+          });
+        } catch (writeError) {
+          // As after the number's writes: this write may have saved with only
+          // its reply lost, and then no caller would ever alert. Alert now from
+          // the row as claimed (once per payment). If it really failed, the
+          // outer catch hands the row back with its mark, and the next
+          // caller's guard holds it.
+          await scheduleReconciliationAlert({
+            stripePaymentIntentId: piId,
+            status: "needs_reconciliation",
+            reason: ambiguousError,
+            source: "engine",
+            row: alertRowFromClaim(row),
+          });
+          // Carries ResLab's (redacted) answer into the hand-back's last_error,
+          // where the next caller's guard keeps it ("Before: …").
+          throw new DurableStateError(
+            "needs_reconciliation after an ambiguous ResLab answer",
+            `${ambiguousError} Then: ${writeError instanceof Error ? writeError.message : String(writeError)}`
+          );
+        }
         return {
           kind: "needs_reconciliation",
           reason: "ResLab ambiguous failure",
@@ -2351,7 +2604,9 @@ async function fulfilClaimed(
         };
         let moved: ReconciliationAlertRow | null;
         try {
-          moved = await markTerminalRow(piId, terminal, `${PROPERTY_DOWN_STORED}: ${moneyWords} — ${failure.detail}`);
+          moved = await markTerminalRow(piId, terminal, `${PROPERTY_DOWN_STORED}: ${moneyWords} — ${failure.detail}`, ["processing"], {
+            timeoutMs: RESLAB_ATTEMPT_WRITE_TIMEOUT_MS,
+          });
         } catch (writeError) {
           // The money is released but the row could not say so, and every later
           // caller finds the payment already released and stops: nobody else
@@ -2416,16 +2671,17 @@ async function fulfilClaimed(
           };
     }
 
-    // Persist IMMEDIATELY. This single write is what makes a crash in the next
-    // few milliseconds recoverable instead of an orphan.
-    await recordReslabNumber(piId, reservation.reservation_number);
+    // Record it at once (tried in place; on total failure the row is parked
+    // with the number), so a crash a moment later resumes instead of holding.
+    const unrecorded = await recordNewReservationNumber(pi, row, reservation.reservation_number);
+    if (unrecorded) return unrecorded;
   }
 
   // From here on, the source-neutral view of the reservation. Converted ONLY
-  // now — after the number is recorded and outside both try blocks — so nothing
-  // between createReservation and recordReslabNumber can throw (a throw there
-  // leaves a live reservation unrecorded, and the next caller would book a
-  // second one). fromReslab itself never throws — with a rate it converts the
+  // now — after the number is recorded and outside both try blocks — so a
+  // conversion fault cannot leave a live reservation unrecorded (the next
+  // caller's guard would then hold a booking that worked; review lesson 19).
+  // fromReslab itself never throws — with a rate it converts the
   // reservation's Canadian-dollar figures; when it cannot, it nulls the money
   // and says so in `fx` (Step 9.4 reports it).
   let fr = fromReslab(reservation, fxRate);
