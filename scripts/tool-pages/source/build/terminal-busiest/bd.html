@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Busiest Days to Fly</title>
+<meta name="claude:search" content="A guide to the busiest and quietest days and hours to fly from 44 US airports. Pick an airport to see its busiest and quietest weekdays, busiest hours, busiest holidays and seasons, when to arrive, reported security wait times and TSA PreCheck and CLEAR details, all from Triply's airport guide. A comparison counts how many airports list each weekday as busiest or quietest.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Busiest and quietest days to fly from 44 US airports: weekdays, peak hours, holidays, when to arrive and reported security waits, with PreCheck and CLEAR details.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Busiest and Quietest Days to Fly From Each Airport",
+  "description": "Busiest and quietest days to fly from 44 US airports: weekdays, peak hours, holidays, when to arrive and reported security waits.",
+  "dateModified": "2026-12-11",
+  "datePublished": "2026-12-11",
+  "author": {"@type": "Organization", "name": "Triply"},
+  "publisher": {"@type": "Organization", "name": "Triply", "url": "https://www.triplypro.com"}
+}
+</script>
+<!--P:faq-ld--><script type="application/ld+json" id="faq-ld">{}</script><!--/P:faq-ld-->
+<style>
+{{CSS}}
+.sub{font-family:var(--head);font-size:16px;font-weight:600;margin:20px 0 8px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.day{border:1.5px solid var(--line);border-radius:8px;padding:8px 2px;text-align:center;font-size:12.5px;line-height:1.3;min-height:58px;background:var(--bg)}
+.day b{display:block;font:600 15px var(--head)}
+.day.busy{background:var(--coral);border-color:var(--coral);color:#fff}
+.day.quiet{border-color:var(--good);background:var(--soft)}
+.day.quiet span{color:var(--good);font-weight:600}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px}
+.hr{height:30px;border-radius:3px;background:var(--soft);border:1px solid var(--line)}
+.hr.busy{background:var(--coral);border-color:var(--coral)}
+.hr.short{background:var(--good);border-color:var(--good);opacity:.75}
+.axis{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.legend i.b{background:var(--coral);border-color:var(--coral)}
+.legend i.q{background:var(--soft);border:1.5px solid var(--good)}
+.legend i.s{background:var(--good);border-color:var(--good);opacity:.75}
+.legend i.n{background:var(--bg)}
+ul.plain{margin:0;padding-left:20px}
+ul.plain li{margin-bottom:4px;overflow-wrap:anywhere}
+.pills{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}
+.pills li{padding:4px 12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.card h4{font:600 16px var(--head);margin:0 0 6px}
+dl.kv{margin:0}
+dl.kv dt{font-weight:600;font-size:14px;color:var(--muted)}
+dl.kv dd{margin:0 0 8px;overflow-wrap:anywhere}
+.label-line{font-size:14px;color:var(--muted);margin:14px 0 0}
+.cmp .bar-top{font-size:15px}
+.cmp .track{height:12px}
+.cmp .fill.q{background:var(--good);opacity:.75}
+.cmp details{border:0;padding:2px 0 0}
+.cmp summary{font-weight:500;font-size:14px;color:var(--muted)}
+.cmp details p{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.seg{display:flex;gap:8px;margin:0 0 6px}
+</style>
+</head>
+<body>
+<main>
+<article>
+<h1>Busiest and Quietest Days to Fly From Each Airport</h1>
+<p class="dek">Pick your airport to see its busiest and quietest days and hours, the holidays to plan around, when to arrive, and what our guide reports about security lines, TSA PreCheck and CLEAR.</p>
+
+<!--P:answer--><div class="answer" id="answer"><p>Loading...</p></div><!--/P:answer-->
+
+<section class="tool" aria-labelledby="tool-h">
+  <h2 id="tool-h" style="margin-top:0;font-size:20px">Check your airport</h2>
+  <div class="field">
+    <label class="label" for="ap-input" id="ap-label">Airport</label>
+    <div class="combo">
+      <input id="ap-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="ap-list"
+        placeholder="Type a code or city, e.g. EWR or Newark">
+      <ul id="ap-list" role="listbox" aria-labelledby="ap-label" hidden></ul>
+    </div>
+  </div>
+  <div class="result" id="result" aria-live="polite">
+    <p class="headline" id="headline">Loading the airport guide...</p>
+    <p class="fine" id="checked"></p>
+    <div id="out"></div>
+    <div class="actions" id="actions"></div>
+  </div>
+  <noscript><p>The airport picker needs JavaScript. The table of every airport's busiest and quietest days further down works without it.</p></noscript>
+</section>
+
+<h2>Which weekdays airports list as busiest</h2>
+<!--P:cmpnote--><p id="cmpnote">How many airports in our guide name each weekday as one of their busiest or quietest days.</p><!--/P:cmpnote-->
+<!--P:cmp--><ul class="bars cmp" id="cmp" aria-label="Airports listing each weekday as busiest and quietest"></ul><!--/P:cmp-->
+
+<h2>Every airport's busiest and quietest days</h2>
+<!--P:tbl--><table class="stack" id="tbl"><thead><tr><th scope="col">Airport</th><th scope="col">Busiest days</th><th scope="col">Quietest days</th><th scope="col">Busiest hours</th></tr></thead><tbody></tbody></table><!--/P:tbl-->
+
+<h2>How it works: one airport guide, read for you</h2>
+<p>Our airport guide notes, for each airport, the days and hours it gets busiest, the holidays and seasons that pack it, how early to arrive, and what the airport and TSA publish about security lines, PreCheck and CLEAR. Pick an airport and the tool lays that out: the week as seven boxes, the day as 24 hours, and the rest as short lists.</p>
+<p>Hours are drawn on the 24-hour strip only when the guide gives a clear time range, such as "5:00-9:00 AM". Text like "early morning" or a range tied to one weekday is listed under the strip instead.</p>
+
+<h2>What the numbers mean: patterns, not a forecast</h2>
+<h3>Busiest and quietest days</h3>
+<p>These are the weekdays each airport is usually busiest or quietest on. A holiday, a big event or a storm can turn any day into the busiest of the month.</p>
+<h3>Security wait times are reported, not live</h3>
+<p>Wait times are what the airport, TSA or travellers reported when our guide was compiled. They are typical ranges, not today's line. Many airports post live waits on their own website or app; check there on the day.</p>
+<h3>PreCheck and CLEAR</h3>
+<p>Where our guide lists which checkpoints have PreCheck or CLEAR lanes and when they open, the tool shows it. Lanes and hours change, and some open only at peak times.</p>
+
+<h2>Questions people ask</h2>
+<!--P:faq--><div id="faq">
+<details><summary>What is the busiest day to fly?</summary><p data-q="busiest"></p></details>
+<details><summary>What is the best day to fly out of a busy airport?</summary><p data-q="quietest"></p></details>
+<details><summary>What time of day is the airport busiest?</summary><p data-q="hours"></p></details>
+<details><summary>What are the busiest days at Newark (EWR)?</summary><p data-q="EWR"></p></details>
+<details><summary>Which holidays are busiest at airports?</summary><p data-q="holidays"></p></details>
+<details><summary>How early should I get to the airport?</summary><p data-q="arrive"></p></details>
+<details><summary>Are these security wait times live?</summary><p data-q="live"></p></details>
+</div><!--/P:faq-->
+
+<h2>Sources and method</h2>
+<!--P:src--><ul class="sources" id="src"><li>Data date: our airport guide, checked <span data-stat="dates">7 December 2026</span>.</li></ul><!--/P:src-->
+<ul class="sources">
+  <li>Busiest and quietest days and hours, holidays, seasons and arrival advice: Triply's airport guide, compiled from each airport operator's and TSA's published guidance and travel reporting. Text is shown close to word for word; long dashes are shown as commas.</li>
+  <li>Security: PreCheck and CLEAR checkpoints and hours, checkpoint hours and wait-time ranges as reported in our guide. Wait times are reported ranges, never live figures.</li>
+  <li>Method: a weekday counts as busiest (or quietest) at an airport when the guide names it. The comparison counts airports, not passengers, so a small airport counts the same as a hub. The 24-hour strip shades every hour that overlaps a time range the guide gives; ranges tied to a single weekday are listed, not drawn. Entries the guide marks as still to be checked are flagged, or left out when they say nothing else.</li>
+</ul>
+</article>
+</main>
+
+<script type="application/json" id="airport-data">{{DATA}}</script>
+<script>
+{
+  const DATA = JSON.parse(document.getElementById('airport-data').textContent);
+  const KEY = 'triply-busiest-days';
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmtDate = s => { const p = String(s || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0] : ''; };
+  const longDate = s => { const p = String(s || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + LONG[+p[1] - 1] + ' ' + p[0] : ''; };
+  const clean = s => String(s == null ? '' : s).replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, '$1-$2').replace(/\s*[\u2013\u2014]\s*/g, ', ').replace(/\s+/g, ' ').trim();
+  const scrub = s => clean(s).split(/(?<=[.!?])\s+/).filter(x => !/military|veteran/i.test(x)).join(' ').replace(/\bseamless(ly)?\s+/gi, '').replace(/\s*\(\s*verify\b[^)]*\)/gi, '').trim();
+  const listJoin = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+  const low = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  function cityOf(a){
+    const slug = (a.url || '').replace(/^https?:\/\/[^/]+/, '').split('/')[1] || '';
+    return slug.replace(new RegExp('-' + a.code.toLowerCase() + '$'), '').split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+  // guide entries marked "verify": null when nothing is left, else the text without the marker
+  function unverify(s){
+    s = scrub(s);
+    if (!s) return null;
+    if (!/\bverify\b/i.test(s)) return {text:s, unconf:false};
+    if (/^\(?\s*verify\b/i.test(s)) return null;
+    const t = s.replace(/\s*\(\s*verify\b[^)]*\)/gi, '').replace(/[,;]?\s*\bverify\b[^)]*/gi, '').replace(/\s*\(\s*\)/g, '').trim();
+    return t && !/^not published/i.test(t) ? {text:t, unconf:true} : null;
+  }
+  const words = k => { const m = {domestic:'Domestic',international:'International',holidays:'Holidays',duringAirTrainConstruction:'During AirTrain construction',during2026Construction:'During construction',
+    conventions:'Convention days',sundayEvening:'Sunday evening',busyPeriods:'Busy periods',parking:'Parking',terminalB:'Terminal B',average:'Average',peakHours:'Peak hours',peakWait:'At peak',
+    peakHoliday:'Holiday peak',shortestWait:'Shortest waits',quietestHours:'Quietest hours',offPeak:'Off-peak',bestTimes:'Best times',preCheck:'PreCheck lanes',clear:'CLEAR lanes',
+    preCheckAverage:'PreCheck average',terminal4Range:'Terminal 4',terminal5Note:'Terminal 5',tsaTarget:'TSA target',tips:'Tips',terminals:'Where',locations:'Where',checkpoints:'Where',
+    hours:'Hours',operatingHours:'Hours',enrollmentHours:'Hours listed',avgWaitTime:'Reported wait',waitTimeReduction:'Reported time saved',notAvailable:'Not available at',notConfirmed:'Not confirmed at',note:'Note',
+    skiSeasonNote:'Ski season',congressionalPattern:'Congress weeks',cruiseImpact:'Cruise days',internationalPattern:'International flights',conventionSurges:'Conventions',fightNights:'Fight nights',majorEvents:'Major events'};
+    return m[k] || k.replace(/([a-z])([A-Z0-9])/g, '$1 $2').split(' ').map((w, i) => w.length === 1 ? w.toUpperCase() : i ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' '); };
+  // any guide value as one line of text ('' when nothing usable)
+  function flat(v){
+    if (v == null || typeof v === 'boolean') return '';
+    if (typeof v === 'string'){ const u = unverify(v); return u ? u.text + (u.unconf ? ' (still to be confirmed)' : '') : ''; }
+    if (typeof v === 'number') return String(v);
+    if (Array.isArray(v)) return v.map(flat).filter(Boolean).join('; ');
+    return Object.keys(v).filter(k => !/^(source|website|cost|annualCost|benefits|howItWorks|registrationTime|enrollmentCenter|available)$/.test(k))
+      .map(k => { const t = flat(v[k]); return t ? (/^(terminal|name|note)$/.test(k) ? t : words(k) + ': ' + t) : ''; }).filter(Boolean).join(', ');
+  }
+
+  // days: weekday plus any qualifier
+  function dayList(xs){
+    const out = [];
+    (Array.isArray(xs) ? xs : xs ? [xs] : []).forEach(raw => {
+      const u = unverify(raw); if (!u) return;
+      const m = u.text.match(/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b\s*\(?([^)]*)\)?/i);
+      if (!m) return;
+      const d = DAYS.find(x => x.toLowerCase() === m[1].toLowerCase());
+      out.push({day:d, qual:clean(m[2] || ''), unconf:u.unconf});
+    });
+    return out;
+  }
+  // hours: every clear time range, as [start, end) in 24h numbers
+  const HR = /(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?\s*-\s*(\d{1,2})(?::(\d{2}))?\s*(a\.?m\.?|p\.?m\.?)/gi;
+  const to24 = (h, mi, mer) => { h = +h % 12; if (/^p/i.test(mer)) h += 12; return h + (+mi || 0) / 60; };
+  function ranges(s){
+    const out = []; let m; HR.lastIndex = 0;
+    while ((m = HR.exec(s))){
+      let end = to24(m[4], m[5], m[6]), start;
+      if (m[3]) start = to24(m[1], m[2], m[3]);
+      else { start = to24(m[1], m[2], m[6]); if (start > end) start = to24(m[1], m[2], /^p/i.test(m[6]) ? 'am' : 'pm'); }
+      if (end <= start) end += 24;
+      out.push([start, Math.min(end, 24)]);
+    }
+    return out;
+  }
+  const hasDay = s => /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b/i.test(s);
+  const hName = h => h === 0 || h === 24 ? 'midnight' : h === 12 ? 'noon' : (h % 12) + (h < 12 ? ' AM' : ' PM');
+
+  DATA.forEach(a => {
+    a.name = clean(a.name); a.city = cityOf(a); a.search = low(a.code + ' ' + a.city + ' ' + a.name);
+    const p = a.peak || {}, s = a.sec || {};
+    a.busy = dayList(p.busiestDays);
+    a.quiet = dayList(p.quietestDays || p.quietDays || p.quietestDay);
+    a.hourText = []; a.busyH = new Array(24).fill(false); a.shortH = new Array(24).fill(false); a.drawn = 0;
+    (p.busiestHours || []).forEach(raw => {
+      const u = unverify(raw); if (!u) return;
+      const day = hasDay(u.text), r = day ? [] : ranges(u.text).filter(([x, y]) => y - x >= 1);
+      r.forEach(([x, y]) => { for (let h = 0; h < 24; h++) if (h + 1 > x && h < y) a.busyH[h] = true; });
+      if (r.length) a.drawn++;
+      a.hourText.push({text:u.text + (u.unconf ? ' (still to be confirmed)' : ''), drawn:r.length > 0, why:day ? 'one weekday only' : 'no exact times'});
+    });
+    const w = s.standardWaitTimes || {};
+    a.shortText = ['shortestWait', 'quietestHours', 'bestTimes'].map(k => w[k] ? unverify(w[k]) : null).filter(Boolean).map(u => u.text);
+    a.shortText.forEach(t => ranges(t).forEach(([x, y]) => { for (let h = 0; h < 24; h++) if (h + 1 > x && h < y && !a.busyH[h]) a.shortH[h] = true; }));
+    a.arrive = Object.assign({}, s.arrivalRecommendation || {}, p.arrivalRecommendation || {});
+  });
+  const byCode = c => DATA.find(a => a.code === c);
+
+  let state = {code:'EWR'};
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && byCode(s.code)) state.code = s.code; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const current = () => byCode(state.code) || DATA[0];
+  const dayWords = xs => listJoin(xs.map(d => d.day + (d.qual ? ' (' + d.qual + ')' : '') + (d.unconf ? ' (still to be confirmed)' : '')));
+
+  function render(){
+    const a = current(), out = $('out'), h = $('headline'), src = 'From our airport guide, checked ' + fmtDate(a.checked);
+    out.textContent = ''; h.textContent = '';
+    if (a.busy.length){
+      h.append(document.createTextNode('Busiest days at ' + a.code + ': '), el('span', 'fig', listJoin(a.busy.map(d => d.day))), document.createTextNode('.'));
+      if (a.quiet.length) h.append(document.createTextNode(' Quietest: '), el('span', 'fig', listJoin(a.quiet.map(d => d.day))), document.createTextNode('.'));
+    } else h.textContent = 'Our guide does not name busiest or quietest days for ' + a.code + '. Its busiest hours and security notes are below.';
+    $('checked').textContent = src + '. Wait times are reported, not live.';
+
+    // week strip
+    out.appendChild(el('h3', 'sub', 'The week at ' + a.code));
+    const wk = el('div', 'week'); wk.setAttribute('role', 'list');
+    DAYS.forEach(d => {
+      const b = a.busy.find(x => x.day === d), q = a.quiet.find(x => x.day === d);
+      const c = el('div', 'day' + (b ? ' busy' : q ? ' quiet' : '')); c.setAttribute('role', 'listitem');
+      c.appendChild(el('b', null, d.slice(0, 3)));
+      c.appendChild(el('span', null, b ? 'Busy' : q ? 'Quiet' : ''));
+      c.setAttribute('aria-label', d + ': ' + (b ? 'busiest' : q ? 'quietest' : 'not named'));
+      wk.appendChild(c);
+    });
+    out.appendChild(wk);
+    const lg = el('p', 'legend'); lg.append(el('span'), el('span'), el('span'));
+    lg.children[0].append(el('i', 'b'), document.createTextNode('Busiest'));
+    lg.children[1].append(el('i', 'q'), document.createTextNode('Quietest'));
+    lg.children[2].append(el('i', 'n'), document.createTextNode('Not named'));
+    out.appendChild(lg);
+    const quals = a.busy.concat(a.quiet).filter(d => d.qual || d.unconf);
+    if (quals.length) out.appendChild(el('p', 'fine', 'Details from our guide: ' + quals.map(d => d.day + (d.qual ? ', ' + d.qual : '') + (d.unconf ? ', still to be confirmed' : '')).join('; ') + '.'));
+    if (!a.busy.length && !a.quiet.length) out.appendChild(el('p', 'fine', 'No weekday pattern in our guide for ' + a.code + '.'));
+
+    // hour strip
+    out.appendChild(el('h3', 'sub', 'Busiest hours'));
+    if (a.drawn || a.shortH.some(Boolean)){
+      const hs = el('div', 'hours'); hs.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 24; i++){ const c = el('div', 'hr' + (a.busyH[i] ? ' busy' : a.shortH[i] ? ' short' : '')); c.title = hName(i) + ' to ' + hName(i + 1); hs.appendChild(c); }
+      out.appendChild(hs);
+      const ax = el('div', 'axis'); ['12 AM', '6 AM', 'Noon', '6 PM', '12 AM'].forEach(t => ax.appendChild(el('span', null, t))); ax.setAttribute('aria-hidden', 'true'); out.appendChild(ax);
+      const lg2 = el('p', 'legend'); const s1 = el('span'); s1.append(el('i', 'b'), document.createTextNode('Busiest hours')); lg2.appendChild(s1);
+      if (a.shortH.some(Boolean)){ const s2 = el('span'); s2.append(el('i', 's'), document.createTextNode('Shortest reported security waits')); lg2.appendChild(s2); }
+      out.appendChild(lg2);
+    }
+    const ul = el('ul', 'plain');
+    a.hourText.forEach(x => ul.appendChild(el('li', null, x.text + (x.drawn ? '' : ' (not drawn: ' + x.why + ')'))));
+    a.shortText.forEach(t => ul.appendChild(el('li', null, 'Shortest reported security waits: ' + t)));
+    if (ul.children.length) out.appendChild(ul); else out.appendChild(el('p', 'fine', 'No busiest hours in our guide for ' + a.code + '.'));
+
+    // holidays and seasons
+    const p = a.peak || {};
+    if (p.bestTimeToFly){ out.appendChild(el('h3', 'sub', 'Best time to fly')); out.appendChild(el('p', null, scrub(p.bestTimeToFly))); }
+    if ((p.busiestHolidays || []).length || p.seasonalPeak){
+      out.appendChild(el('h3', 'sub', 'Busiest holidays and seasons'));
+      if ((p.busiestHolidays || []).length){ const pl = el('ul', 'pills'); p.busiestHolidays.forEach(x => pl.appendChild(el('li', null, clean(x)))); out.appendChild(pl); }
+      if (p.seasonalPeak) out.appendChild(el('p', null, scrub(p.seasonalPeak))).style.marginTop = '8px';
+    }
+    const extra = ['skiSeasonNote', 'congressionalPattern', 'cruiseImpact', 'internationalPattern', 'conventionSurges', 'fightNights', 'majorEvents'].filter(k => p[k]);
+    if (extra.length){
+      out.appendChild(el('h3', 'sub', 'Also busy at ' + a.code));
+      const ul2 = el('ul', 'plain');
+      extra.forEach(k => { if (k === 'majorEvents' && typeof p[k] === 'object') Object.values(p[k]).forEach(v => ul2.appendChild(el('li', null, scrub(v)))); else ul2.appendChild(el('li', null, words(k) + ': ' + scrub(p[k]))); });
+      out.appendChild(ul2);
+    }
+
+    // arrive
+    const arr = Object.keys(a.arrive).filter(k => k !== 'source').map(k => [words(k), flat(a.arrive[k])]).filter(x => x[1]);
+    if (arr.length){
+      out.appendChild(el('h3', 'sub', 'When to arrive'));
+      const dl = el('dl', 'kv'); arr.forEach(([k, v]) => dl.append(el('dt', null, k), el('dd', null, v))); out.appendChild(dl);
+      const lk = el('p', 'fine'); lk.append(document.createTextNode('Work back from your flight with our '));
+      const l = el('a', null, 'when to leave for the airport planner'); l.href = 'when-to-leave-for-the-airport.html'; lk.append(l, document.createTextNode('.')); out.appendChild(lk);
+    }
+
+    // security
+    out.appendChild(el('h3', 'sub', 'Security, PreCheck and CLEAR'));
+    const cards = el('div', 'cards'), s = a.sec || {};
+    const card = (title, obj, keys) => {
+      const c = el('div', 'card'); c.appendChild(el('h4', null, title)); const dl = el('dl', 'kv');
+      if (obj && obj.available === false) dl.append(el('dt', null, 'Available'), el('dd', null, 'Not available, per our guide'));
+      keys.forEach(k => { const v = obj && flat(obj[k]); if (v) dl.append(el('dt', null, words(k)), el('dd', null, v)); });
+      if (!dl.children.length) dl.appendChild(el('dd', null, 'Not in our guide for ' + a.code + '.'));
+      c.appendChild(dl); cards.appendChild(c);
+    };
+    const W = s.standardWaitTimes || {};
+    card('Reported wait times (not live)', W, Object.keys(W).filter(k => k !== 'tips'));
+    card('TSA PreCheck', s.tsaPreCheck, ['terminals', 'checkpoints', 'locations', 'hours', 'enrollmentHours', 'avgWaitTime', 'notAvailable', 'note']);
+    card('CLEAR', s.clear, ['terminals', 'locations', 'hours', 'operatingHours', 'waitTimeReduction', 'notConfirmed', 'note']);
+    const ck = flat(s.checkpointHours) || flat(s.checkpoints);
+    const tp = W.tips ? flat(W.tips) : '';
+    if (ck || tp){ const c = el('div', 'card'); c.appendChild(el('h4', null, 'Checkpoints and tips')); const dl = el('dl', 'kv');
+      if (ck) dl.append(el('dt', null, 'Checkpoint hours'), el('dd', null, ck));
+      if (tp) dl.append(el('dt', null, 'Tips'), el('dd', null, tp));
+      c.appendChild(dl); cards.appendChild(c); }
+    out.appendChild(cards);
+    out.appendChild(el('p', 'label-line', src + '. Wait times are as reported when the guide was compiled, never live; check the airport\'s own live wait times on the day.'));
+
+    // CTA
+    const act = $('actions'); act.textContent = '';
+    if (a.lots > 0){
+      const b = el('a', 'btn', 'See today\'s prices at ' + a.code + ' on Triply'); b.href = a.url; act.appendChild(b);
+      act.appendChild(el('span', 'fine', 'Flying on a busy day? Compare off-airport parking at ' + a.code + ' before you go.'));
+    } else act.appendChild(el('span', 'fine', 'Triply does not list off-airport lots at ' + a.code + ' yet.'));
+  }
+
+  // airport combobox
+  const input = $('ap-input'), list = $('ap-list');
+  let matches = [], active = -1;
+  const label = a => a.code + ', ' + a.city + ' (' + a.name + ')';
+  function openList(q){
+    q = low((q || '').trim());
+    matches = DATA.filter(a => !q || a.search.includes(q));
+    matches.sort((x, y) => (y.code.toLowerCase() === q) - (x.code.toLowerCase() === q) || x.code.localeCompare(y.code));
+    list.textContent = ''; active = matches.length ? 0 : -1;
+    if (!matches.length) list.appendChild(el('li', 'empty', 'No airport matches. Try a code like ORD or a city like Chicago.'));
+    matches.forEach(a => {
+      const li = el('li'); li.id = 'ap-opt-' + a.code; li.setAttribute('role', 'option');
+      li.append(el('span', 'c', a.code), el('span', 'n', a.city + ', ' + a.name));
+      li.addEventListener('mousedown', e => { e.preventDefault(); choose(a); });
+      list.appendChild(li);
+    });
+    list.hidden = false; input.setAttribute('aria-expanded', 'true'); mark();
+  }
+  function mark(){
+    [...list.querySelectorAll('[role=option]')].forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+    const e = matches[active] && document.getElementById('ap-opt-' + matches[active].code);
+    if (e){ input.setAttribute('aria-activedescendant', e.id); e.scrollIntoView({block:'nearest'}); } else input.removeAttribute('aria-activedescendant');
+  }
+  function closeList(){ list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
+  function choose(a){ state.code = a.code; save(); input.value = label(a); closeList(); render(); }
+  input.addEventListener('focus', () => { input.select(); openList(''); });
+  input.addEventListener('input', () => openList(input.value));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); if (list.hidden) openList(''); else if (matches.length){ active = (active + 1) % matches.length; mark(); } }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); if (matches.length){ active = (active - 1 + matches.length) % matches.length; mark(); } }
+    else if (e.key === 'Enter'){ if (!list.hidden && matches[active]){ e.preventDefault(); choose(matches[active]); } }
+    else if (e.key === 'Escape'){ closeList(); input.value = label(current()); }
+  });
+  input.addEventListener('blur', () => { closeList(); input.value = label(current()); });
+
+  // comparison, table, intro, FAQ (also written into the HTML at build time)
+  function dates(){
+    const counts = {}; DATA.forEach(a => { counts[a.checked] = (counts[a.checked] || 0) + 1; });
+    const main = Object.keys(counts).sort((x, y) => counts[y] - counts[x])[0];
+    const others = DATA.filter(a => a.checked !== main).map(a => a.city + ' (' + a.code + ') on ' + longDate(a.checked));
+    return longDate(main) + (others.length ? ', except ' + listJoin(others) : '');
+  }
+  function fillStatic(){
+    const withDays = DATA.filter(a => a.busy.length || a.quiet.length), noDays = DATA.filter(a => !a.busy.length && !a.quiet.length);
+    const B = {}, Q = {}; DAYS.forEach(d => { B[d] = []; Q[d] = []; });
+    withDays.forEach(a => { a.busy.forEach(d => B[d.day].push(a.code)); a.quiet.forEach(d => Q[d.day].push(a.code)); });
+    const n = withDays.length, max = Math.max(1, ...DAYS.map(d => Math.max(B[d].length, Q[d].length)));
+    $('cmpnote').textContent = 'How many of the ' + n + ' airports with a weekday pattern in our guide name each day as one of their busiest or quietest. ' +
+      (noDays.length ? listJoin(noDays.map(a => a.city + ' (' + a.code + ')')) + (noDays.length === 1 ? ' has' : ' have') + ' no weekday pattern in the guide. ' : '') + 'Airports are counted, not passengers.';
+    const cmp = $('cmp'); cmp.textContent = '';
+    DAYS.forEach(d => {
+      const li = el('li', 'bar');
+      const row = (lab, arr, cls) => {
+        const top = el('div', 'bar-top'); top.append(el('span', 'bar-name', lab), el('span', 'bar-total', arr.length + ' of ' + n));
+        const tr = el('div', 'track'), f = el('div', 'fill' + cls); f.style.width = Math.max(arr.length ? 2 : 0, arr.length / max * 100).toFixed(1) + '%'; tr.appendChild(f);
+        li.append(top, tr);
+      };
+      row(d + ': busiest', B[d], ''); row(d + ': quietest', Q[d], ' q');
+      if (B[d].length || Q[d].length){ const det = el('details'); det.appendChild(el('summary', null, 'Which airports'));
+        det.appendChild(el('p', null, (B[d].length ? 'Busiest: ' + B[d].join(', ') + '. ' : '') + (Q[d].length ? 'Quietest: ' + Q[d].join(', ') + '.' : ''))); li.appendChild(det); }
+      li.querySelector('.fill').style.background = 'var(--coral)';
+      cmp.appendChild(li);
+    });
+
+    const tb = $('tbl').tBodies[0]; tb.textContent = '';
+    DATA.forEach(a => {
+      const tr = el('tr');
+      const td = (lab, main, sub) => { const c = el('td'); c.dataset.label = lab; const w = el('div'); w.appendChild(el('span', null, main)); if (sub) w.appendChild(el('small', null, sub)); c.appendChild(w); tr.appendChild(c); };
+      td('Airport', a.code, a.city);
+      td('Busiest days', a.busy.length ? listJoin(a.busy.map(d => d.day)) : 'Not in our guide');
+      td('Quietest days', a.quiet.length ? listJoin(a.quiet.map(d => d.day)) : 'Not in our guide');
+      td('Busiest hours', a.hourText.length ? a.hourText.map(x => x.text).join('; ') : 'Not in our guide');
+      tb.appendChild(tr);
+    });
+
+    const rank = obj => DAYS.map(d => [d, obj[d].length]).sort((x, y) => y[1] - x[1]);
+    const rb = rank(B), rq = rank(Q);
+    const early = DATA.filter(a => a.busyH.slice(4, 9).some(Boolean) || a.hourText.some(x => /early|morning/i.test(x.text)));
+    const dom2 = DATA.filter(a => /^2 hours/i.test(clean(a.arrive.domestic || ''))), intl3 = DATA.filter(a => /^3 hours/i.test(clean(a.arrive.international || '')));
+    const holTxt = a => low(((a.peak.busiestHolidays || []).join(' ')) + ' ' + (a.peak.seasonalPeak || ''));
+    const holCount = w => DATA.filter(a => holTxt(a).includes(w)).length;
+    const hol = [['Thanksgiving', 'thanksgiving'], ['Christmas', 'christmas'], ['spring break', 'spring break'], ['summer', 'summer']].map(([l, w]) => [l, holCount(w)]).sort((x, y) => y[1] - x[1]);
+    const ewr = byCode('EWR');
+    const ofN = (c, tot) => c === tot ? 'all ' + tot : c + ' of ' + tot;
+    const cnt = r => r[0] + ' (' + r[1] + ')';
+    const ans = $('answer'); ans.textContent = '';
+    ans.appendChild(el('p', null, 'Of the ' + n + ' airports with a weekday pattern in our guide, ' + listJoin(rb.slice(0, 3).map(cnt)) + ' are the days most often named busiest, and ' +
+      listJoin(rq.slice(0, 2).map(cnt)) + ' the days most often named quietest. The early-morning departure rush is named as a busy time at ' + ofN(early.length, DATA.length) + ' airports; pick yours below for its own days, hours and security notes.'));
+
+    const thu = B.Thursday;
+    const F = {
+      busiest: 'In our airport guide, ' + rb[0][0] + ' is named as one of the busiest days at ' + ofN(rb[0][1], n) + ' airports with a weekday pattern, ' + rb[1][0] + ' at ' + rb[1][1] + ' and ' + rb[2][0] + ' at ' + rb[2][1] + '.' +
+        (thu.length ? ' Thursday is named at ' + thu.length + ' (' + thu.join(', ') + ').' : '') + ' Holidays and big events override the weekly pattern.',
+      quietest: rq[0][0] + ' and ' + rq[1][0] + ' are the days most often named quietest in our guide, at ' + (rq[0][1] === rq[1][1] ? ofN(rq[0][1], n) + ' airports each. ' : rq[0][1] + ' and ' + rq[1][1] + ' of ' + n + ' airports. ') + rq[2][0] + ' is named at ' + rq[2][1] + '. Pick your airport in the tool above to see its own pattern.',
+      hours: 'The early-morning departure rush, usually from about 5 to 8 or 9 AM, is named as a busy time at ' + ofN(early.length, DATA.length) + ' airports in our guide. Many also name a midday wave and a late-afternoon or evening peak. The tool draws each airport\'s busy hours on a 24-hour strip.',
+      EWR: (ewr.busy.length ? 'Our guide names ' + dayWords(ewr.busy) + ' as the busiest days at Newark (EWR)' + (ewr.quiet.length ? ', and ' + dayWords(ewr.quiet) + ' as the quietest' : '') + '.' : 'Our guide does not name the busiest days at Newark (EWR).') +
+        (ewr.hourText.length ? ' Its busiest hours are ' + listJoin(ewr.hourText.map(x => x.text)) + '.' : '') + (ewr.peak.bestTimeToFly ? ' Best time to fly, per the guide: ' + clean(ewr.peak.bestTimeToFly) + '.' : ''),
+      holidays: 'Our guide names Thanksgiving as a peak at ' + hol.find(h => h[0] === 'Thanksgiving')[1] + ' of ' + DATA.length + ' airports, Christmas at ' + hol.find(h => h[0] === 'Christmas')[1] + ', summer at ' + hol.find(h => h[0] === 'summer')[1] + ' and spring break at ' + hol.find(h => h[0] === 'spring break')[1] + '. Each airport also lists its own peaks, such as ski season in Denver or conventions in Las Vegas.',
+      arrive: 'Our guide recommends arriving 2 hours before a domestic flight at ' + dom2.length + ' of ' + DATA.length + ' airports and 3 hours before an international flight at ' + intl3.length + ', with more time on holidays. Pick your airport above for its own advice, then work back from your flight with our when to leave for the airport planner.',
+      live: 'No. They are ranges reported when our airport guide was checked (' + dates() + '), not today\'s line. Many airports post live security waits on their own website or app; check there on the day you fly.'
+    };
+    document.querySelectorAll('#faq [data-q]').forEach(p => { if (F[p.dataset.q]) p.textContent = F[p.dataset.q]; });
+    const src = $('src'); src.textContent = '';
+    src.appendChild(el('li', null, 'Data date: our airport guide, checked ' + dates() + '.'));
+    const preN = DATA.filter(a => flat((a.sec.tsaPreCheck || {}).terminals) || flat((a.sec.tsaPreCheck || {}).note) || flat((a.sec.tsaPreCheck || {}).locations)).length;
+    const clrN = DATA.filter(a => a.sec.clear && (flat(a.sec.clear.terminals) || flat(a.sec.clear.locations) || flat(a.sec.clear.note))).length;
+    src.appendChild(el('li', null, 'Coverage: weekday pattern at ' + n + ' of ' + DATA.length + ' airports; busiest hours drawn on the strip at ' + DATA.filter(a => a.drawn).length + '; named holidays at ' + DATA.filter(a => (a.peak.busiestHolidays || []).length).length +
+      ' and seasonal peaks at ' + DATA.filter(a => a.peak.seasonalPeak).length + (DATA.some(a => a.peak.bestTimeToFly) ? '; a best time to fly at ' + DATA.filter(a => a.peak.bestTimeToFly).length : '') + '; PreCheck details at ' + preN + ' and CLEAR details at ' + clrN + '; reported wait times at ' + DATA.filter(a => a.sec.standardWaitTimes).length + '.'));
+    const ld = {'@context':'https://schema.org','@type':'FAQPage', mainEntity:[...document.querySelectorAll('#faq details')].map(d => ({'@type':'Question', name:d.querySelector('summary').textContent.trim(), acceptedAnswer:{'@type':'Answer', text:d.querySelector('p').textContent.trim()}}))};
+    $('faq-ld').textContent = JSON.stringify(ld);
+  }
+
+  input.value = label(current());
+  render();
+  fillStatic();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Airport Parking and Trip Tools | Triply</title>
+<meta name="description" content="Free calculators and planners for airport trips: parking costs, park or rideshare, when to leave, lot finder, tipping, EV charging and more, for up to 44 US airports.">
+<meta name="claude:search" content="A hub page linking free airport parking and trip planning tools, each written as an article: cost calculators, park versus rideshare or train, when to leave for the airport, and 24-hour shuttle lots. Draft set for review before they go on the Triply site.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141622);--ink:light-dark(#232838,#eceef4);--mut:light-dark(#5d6375,#a3a8b8);--line:light-dark(#e6e7ec,#2a2d3c);--coral:#ee5d50;--card:light-dark(#fafafb,#1b1e2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--coral);color:#fff;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+h1{font:700 clamp(32px,5vw,48px)/1.05 Poppins,system-ui,sans-serif;margin:0 0 10px}
+header p{margin:0;max-width:62ch;font-size:17px}
+main{padding:28px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+a{display:block;height:100%;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;text-decoration:none;min-height:44px}
+a:hover,a:focus-visible{border-color:var(--coral);outline:none}
+a b{display:block;font:600 19px/1.25 Poppins,system-ui,sans-serif;margin-bottom:6px}
+a span{color:var(--mut);font-size:15px}
+.note{color:var(--mut);font-size:14px;margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+<h1>Airport trip tools</h1>
+<p>Free calculators and planners for airport trips, each written as an article. Prices are for the lots Triply sells and the airports' own garages, and each page says when they were checked.</p>
+</header>
+<main>
+<ul id="list"></ul>
+<p class="note">Draft for review. Not live on triplypro.com.</p>
+</main>
+<script>
+{
+const T=[
+["airport-parking-cost-calculator.html","Airport parking cost calculator","On-airport and off-airport lots at 44 airports, priced for your trip length."],
+["long-term-airport-parking-cost.html","Long-term parking cost","1 to 30 days: off-airport against the airport's own lots."],
+["park-or-rideshare-to-the-airport.html","Park or rideshare?","Your fare against parking, with the break-even trip length."],
+["train-bus-or-park-at-the-airport.html","Train, bus or park?","Transit fares at 30 airports against parking, by group size."],
+["airport-trip-cost-calculator.html","Airport trip cost","Fuel, tolls and parking, per person and per day."],
+["compare-nearby-airports-parking.html","Compare nearby airports","New York, Washington, Bay Area and more: cheapest place to park."],
+["when-to-leave-for-the-airport.html","When to leave for the airport","A backwards timeline from your flight, shuttle time included."],
+["airport-parking-lot-finder.html","Find the right parking lot","Covered, valet, EV charging and more: filter lots at 43 airports by what you need."],
+["airport-parking-checklist.html","Airport parking checklist","Tick off each step from booking to back in your car."],
+["airport-tipping-calculator.html","How much to tip at the airport","Shuttle driver, valet, skycap and taxi: a low and high tip plan for your trip."],
+["airport-ev-charging-parking.html","EV charging at the airport","On-airport chargers at 44 airports, where charging is free, and lots that list it."],
+["hotel-night-before-flight.html","Is a hotel night before your flight worth it?","Park, sleep, fly: your wake-up time both ways and what the night costs over parking alone."],
+["airport-construction-2026.html","Airport construction in 2026","Projects at 44 airports, with parking, road and drop-off changes picked out."],
+["airport-delays-by-season.html","When flights run late","Best and worst months at 42 airports, with on-time rates where known."],
+["which-terminal-is-my-airline.html","Which terminal is my airline?","Pick an airport and airline, or type the airline: terminal, gates and status at 39 airports."],
+["busiest-days-to-fly.html","Busiest days to fly","Busiest and quietest days and hours at 44 airports, with reported security waits."],
+["how-far-is-the-airport.html","How far is the airport?","Miles, drive and transit times from 44 airports to downtown and nearby places, plus where to park."],
+["airport-amenities-guide.html","Airport amenities guide","Wifi, lounges, luggage storage and pet areas at 44 airports."],
+["airport-cell-phone-lot-pickup.html","Picking someone up at the airport","Cell phone lot cost, hours and time limits at 44 airports, plus curb and rideshare pickup spots."],
+["24-hour-airport-shuttle-parking.html","24-hour shuttle parking","Lots whose shuttle runs all night, for early and red-eye flights."]];
+const e=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("list").innerHTML=T.map(t=>`<li><a href="${e(t[0])}"><b>${e(t[1])}</b><span>${e(t[2])}</span></a></li>`).join("");
+}
+</script>
+</body>
+</html>

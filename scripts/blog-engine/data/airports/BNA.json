@@ -1,7 +1,7 @@
 {
   "code": "BNA",
   "fullName": "Nashville International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Southeast Nashville, Tennessee — 8 miles southeast of downtown Nashville",
     "iataCode": "BNA",
@@ -37,36 +37,67 @@
   "terminals": [
     {
       "name": "Concourse A",
-      "status": "CLOSED for full reconstruction — reopening July 2028 with 16 new gates as part of New Horizon expansion program.",
+      "status": "Closed for reconstruction under the New Horizon program.",
       "airlines": [],
-      "gates": "Temporarily closed — airlines relocated to other concourses",
+      "gates": "Temporarily closed, airlines relocated to other concourses",
       "notes": "Concourse A is undergoing a complete rebuild as part of the $1.4 billion New Horizon expansion. When it reopens in July 2028, it will have 16 modern gates with expanded passenger amenities."
     },
     {
       "name": "Concourse B",
-      "status": "Active — 11 gates.",
-      "airlines": ["Delta Air Lines", "United Airlines"],
+      "status": "Active. 11 gates.",
+      "airlines": [
+        "Delta Air Lines",
+        "United Airlines"
+      ],
       "gates": "B1, B3-B11",
       "notes": "Home to Delta Air Lines and United Airlines operations. Delta Sky Club located in Concourse B (renovated and expanded by 10,000+ sq ft in 2024)."
     },
     {
-      "name": "Concourse C (including Satellite Concourse)",
-      "status": "Active — 18 gates in main concourse + satellite gates. Largest concourse at BNA.",
-      "airlines": ["American Airlines", "Alaska Airlines", "Allegiant Air", "Breeze Airways", "Frontier Airlines", "JetBlue Airways", "Spirit Airlines", "Sun Country Airlines", "British Airways"],
-      "gates": "C1-C3, C13-C27 (main) + C4-C11 (Satellite Concourse via shuttle bus from gate C2)",
-      "notes": "Largest concourse at BNA. American Airlines Admirals Club located on the mezzanine level between gates C14 and C16. The Satellite Concourse (gates C4-C11) opened October 2023 as part of BNA Vision — accessed by shuttle bus from near gate C2. Arts at the Airport stage features live music performances."
+      "name": "Concourse C",
+      "status": "Active. Main C gates; the Satellite Concourse is reached by shuttle bus from gate C2.",
+      "airlines": [
+        "American Airlines",
+        "Southwest Airlines"
+      ]
+    },
+    {
+      "name": "Satellite Concourse",
+      "status": "Active. Reached by shuttle bus from Concourse C (gate C2) after security.",
+      "airlines": [
+        "Aer Lingus",
+        "Allegiant Air",
+        "Avelo Airlines",
+        "Contour Airlines",
+        "JetBlue Airways",
+        "Porter Airlines",
+        "Southwest Airlines",
+        "Sun Country Airlines"
+      ]
     },
     {
       "name": "Concourse D",
-      "status": "Active — Southwest Airlines exclusive. Extended July 2025 with 5 new gates as first New Horizon project.",
-      "airlines": ["Southwest Airlines"],
+      "status": "Active. Southwest Airlines only.",
+      "airlines": [
+        "Southwest Airlines"
+      ],
       "gates": "D1-D16+",
       "notes": "Southwest Airlines exclusive concourse. July 2025 expansion added 5 new gates, new concessions, and BNA's first outdoor terrace with views of the Nashville skyline. Minute Suites private rest pods near gate D3. USO Lounge in C/D connector for military members."
     },
     {
       "name": "T Gates (BNA Marketplace)",
-      "status": "Active — 6 gates. Located straight ahead after security checkpoint.",
-      "airlines": ["Various — international carriers and domestic overflow"],
+      "status": "Active. 6 gates, straight ahead after security. International flights and some domestic airlines.",
+      "airlines": [
+        "Aer Lingus",
+        "Air Canada",
+        "Alaska Airlines",
+        "American Airlines",
+        "British Airways",
+        "Frontier Airlines",
+        "Icelandair",
+        "United Airlines",
+        "Volaris",
+        "WestJet"
+      ],
       "gates": "T1-T6",
       "notes": "T Gates sit in the BNA Marketplace area, directly past the central security checkpoint. Used for international flights and domestic overflow. Surrounded by shops and dining options."
     }
@@ -132,69 +163,73 @@
     },
     "hotelShuttles": "Many airport-area hotels offer complimentary shuttle service. Popular options include hotels along Elm Hill Pike, Donelson Pike, and the Briley Parkway corridor. Check with your hotel before booking — shuttle hours and frequency vary by property."
   },
-  "parkingRates": "On-airport: Terminal Garages $26/day ($4 per 20 min, first 20 min free), Valet $40/day, Economy Lots $16/day. Off-site: from ~$5.95/day with shuttle. Pre-booking recommended during peak periods.",
+  "parkingRates": "On-airport: Terminal Garages 1 & 2 $36/day max (first 30 min free, $18 for 30–60 min), Valet $48/day, Economy Lots B & C $24/day (first 10 min free). Off-site: from ~$5.95/day with shuttle. Pre-booking recommended during peak periods.",
   "onAirportParking": {
     "terminalGarage1": {
       "name": "Terminal Garage 1",
-      "rate": "$4.00 per 20 minutes (first 20 minutes FREE)",
+      "rate": "FREE up to 30 min, $18 for 30–60 min, $36 after 60 min",
       "dailyMax": 36,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://flynashville.com/park-at-bna",
       "serves": "Concourses A (when open), B, and ticketing/check-in",
       "valetAvailable": true,
-      "valetRate": "$40/day",
+      "valetRate": "$48/day",
       "valetLocation": "Ground floor of Terminal Garage 1",
       "evCharging": "EV charging stations on Levels 2-6",
-      "features": "Connected to terminal via covered walkway. Valet available 24/7 on ground floor. Dog park on Level P5. First 20 minutes free for quick pickups/drop-offs.",
+      "features": "Connected to terminal via covered walkway. Valet available 24/7 on ground floor. Dog park on Level P5. First 30 minutes free for quick pickups/drop-offs.",
       "preBookingUrl": "https://flynashville.com/park-at-bna"
     },
     "terminalGarage2": {
       "name": "Terminal Garage 2",
-      "rate": "$4.00 per 20 minutes (first 20 minutes FREE)",
+      "rate": "FREE up to 30 min, $18 for 30–60 min, $36 after 60 min",
       "dailyMax": 36,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-11-10",
       "source": "https://flynashville.com/park-at-bna",
       "serves": "Concourses C, D, and T Gates. Ground Transportation Center on Level 1.",
       "evCharging": "EV charging stations on Levels 2-3",
-      "features": "Connected to terminal. Ground Transportation Center (taxis, rideshare, rental cars, shuttles) on Level 1. First 20 minutes free.",
+      "features": "Connected to terminal. Ground Transportation Center (taxis, rideshare, rental cars, shuttles) on Level 1. First 30 minutes free.",
       "preBookingUrl": "https://flynashville.com/park-at-bna"
     },
     "economyLotB": {
       "name": "Economy Lot B",
-      "rate": "$16/day",
-      "dailyMax": 16,
-      "connection": "FREE shuttle to terminal, runs every 10-15 minutes",
+      "rate": "$24/day (first 10 min free)",
+      "dailyMax": 24,
+      "lastVerified": "2026-11-10",
+      "source": "https://flynashville.com/park-at-bna",
+      "connection": "FREE shuttle to terminal every 10 minutes",
       "features": "Uncovered surface lot. Free shuttle runs frequently. Best budget on-airport option.",
       "preBookingUrl": "https://flynashville.com/park-at-bna"
     },
     "economyLotC": {
       "name": "Economy Lot C",
-      "rate": "$16/day",
-      "dailyMax": 16,
-      "connection": "FREE shuttle to terminal, runs every 10-15 minutes",
+      "rate": "$24/day (first 10 min free)",
+      "dailyMax": 24,
+      "lastVerified": "2026-11-10",
+      "source": "https://flynashville.com/park-at-bna",
+      "connection": "FREE shuttle to terminal every 10 minutes",
       "features": "Uncovered surface lot. Free shuttle runs frequently. Overflow economy option.",
       "preBookingUrl": "https://flynashville.com/park-at-bna"
     },
     "valetParking": {
       "name": "Valet Parking",
-      "rate": "$40/day",
+      "rate": "$48/day",
+      "lastVerified": "2026-11-10",
+      "source": "https://flynashville.com/park-at-bna",
       "location": "Ground floor of Terminal Garage 1",
       "hours": "24/7",
       "features": "Premium drop-off option. Available 24/7. Convenient for short trips or travelers with heavy luggage."
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lot",
-      "location": "Two cell phone lots available near the terminal",
-      "cost": "FREE (first 20 minutes free)",
-      "rules": "For passenger pickup only. Driver must remain with vehicle. Monitor flight arrival status and proceed to terminal when passenger is ready."
+      "location": "1415 Murfreesboro Pike, Nashville, TN 37217 (off-site, about 3 miles from the terminal)",
+      "cost": "Free",
+      "source": "https://flynashville.com/relocation-of-the-cell-waiting-area"
     },
     "evCharging": {
       "locations": [
-        "Terminal Garage 1, Levels 2-6 (ChargePoint stations)",
-        "Terminal Garage 2, Levels 2-3 (ChargePoint stations)"
+        
       ],
-      "totalPorts": "Multiple EV charging stations across both garages",
-      "note": "EV charging available in both terminal garages via ChargePoint. Check ChargePoint app for real-time availability and pricing."
+      "totalPorts": "Multiple EV charging stations across both garages"
     },
     "accessibleParking": "Accessible parking spaces available on all levels of both terminal garages, closest to elevators and terminal access points.",
     "totalCapacity": "~12,000 vehicles across terminal garages and economy lots",
@@ -216,7 +251,7 @@
       "freeCancellation": true,
       "notes": "24/7 shuttle is a strong advantage. One of the most established off-site lots near BNA. Fenced with continuous video surveillance.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Cambria Hotel Nashville Airport",
@@ -232,9 +267,9 @@
       "freeCancellation": true,
       "notes": "WARNING: No shuttle outside 5 AM - 11 PM. Not suitable for red-eye or very late flights. Good option for standard departure times.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 232
     },
     {
@@ -251,10 +286,10 @@
       "freeCancellation": true,
       "notes": "Hourly shuttle frequency is less convenient than other options. Good budget choice if your schedule aligns with shuttle times.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 172,
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06"
+      "rateVerified": "2026-12-14"
     },
     {
       "name": "GLo Best Western Nashville Airport",
@@ -270,7 +305,7 @@
       "freeCancellation": true,
       "notes": "One of the cheapest off-site options near BNA. Verify shuttle hours before booking for early/late flights.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Sheraton Music City Hotel (BNA)",
@@ -286,7 +321,7 @@
       "freeCancellation": true,
       "notes": "Full-service hotel with upscale amenities. Good park-sleep-fly option. Shuttle included.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Holiday Inn Express Nashville Airport",
@@ -302,9 +337,9 @@
       "freeCancellation": true,
       "notes": "Reliable IHG brand with shuttle service. Good mid-range option for park-and-fly.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 566
     },
     {
@@ -317,9 +352,9 @@
       "shuttleInfo": "No Shuttle. Uber and Lyft are a convenient option for affordable transportation to and from the airport.",
       "paymentMethod": "Pay Online",
       "dailyRate": 5.2,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -333,9 +368,9 @@
       "amenities": ["Security", "Restaurant", "Wheelchair Access"],
       "paymentMethod": "Pay Online",
       "dailyRate": 11.25,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -349,9 +384,9 @@
       "minimumBookingDays": 4,
       "paymentMethod": "Pay Online",
       "dailyRate": 11.45,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -365,9 +400,9 @@
       "amenities": ["24/7 Front Desk", "Restaurant", "Wheelchair Access", "Fitness Center", "Free Internet/Wifi", "Breakfast Included"],
       "paymentMethod": "Pay Online",
       "dailyRate": 10.95,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -381,13 +416,13 @@
       "amenities": ["Security", "24/7 Front Desk", "Restaurant", "Fitness Center", "Free Internet/Wifi"],
       "paymentMethod": "Pay Online",
       "dailyRate": 11.5,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
-  "shuttleInfo": "On-airport: FREE shuttle from Economy Lots B and C to terminal every 10-15 minutes, 24/7. Off-site: Most lots include free shuttle — frequency varies from every 15 minutes (Executive Travel) to hourly (Comfort Suites). CRITICAL: Some off-site hotel lots have limited shuttle hours (e.g., Cambria 5 AM-11 PM only) — verify before booking for early morning or late night flights.",
+  "shuttleInfo": "On-airport: FREE shuttle from Economy Lots B and C to terminal every 10 minutes, 24/7. Off-site: Most lots include free shuttle — frequency varies from every 15 minutes (Executive Travel) to hourly (Comfort Suites). CRITICAL: Some off-site hotel lots have limited shuttle hours (e.g., Cambria 5 AM-11 PM only) — verify before booking for early morning or late night flights.",
   "distanceFromCity": "8 miles southeast of downtown Nashville. 15-25 minutes by car. ~32 minutes by WeGo Route 18 bus ($2.00). Nashville's only commercial airport — Music City's gateway.",
   "keyDistances": {
     "toDowntownNashville": "8 miles, 15-25 min by car, 32 min by bus ($2.00), $15-25 rideshare, $25 flat-rate taxi",
@@ -411,23 +446,23 @@
     "competitiveAdvantage": "BNA is Nashville's only commercial airport — there is no nearby alternative. The $25 flat-rate taxi is a reliable, no-surprise option for downtown. Rideshare is usually cheaper during off-peak hours but surge pricing during Broadway nights, CMA Fest, NFL games, and bachelorette weekends can push fares well above the taxi flat rate. WeGo Route 18 bus is the cheapest option ($2.00) but runs hourly and takes 32 minutes."
   },
   "construction2026": {
-    "status": "$1.4 billion New Horizon expansion program underway — successor to the completed BNA Vision project. Major transformation of airport capacity and passenger experience.",
+    "status": "New Horizon, BNA's $3 billion expansion program, is underway as the successor to the completed BNA Vision program, with a rebuilt Concourse A, a new rental car facility and parking garage, and terminal roadway work through 2029.",
     "projects": [
       "Concourse A Complete Reconstruction — Full rebuild with 16 new gates. Currently closed. Reopening July 2028.",
       "Concourse D Extension (COMPLETED July 2025) — 5 new gates, new concessions, BNA's first outdoor terrace with Nashville skyline views. First New Horizon project completed.",
-      "Donelson Pike Relocation — Major road realignment to accommodate airport expansion. Completion scheduled 2026.",
-      "Terminal Access Roadway Improvements — Expanded and improved terminal approach roads. Completion late 2028.",
+      "Donelson Pike Relocation: Road realigned to make room for airport expansion, with drivers switched to the new Donelson Pike interchange. Opened June 2025.",
+      "Terminal Access Roadway Improvements: Expanded and improved terminal approach roads, curbs, parking access and ground transportation areas. Completion 2029.",
       "Baggage Handling System Upgrade — Modernization of the entire baggage handling system across the terminal.",
       "Satellite Concourse (COMPLETED October 2023) — Gates C4-C11, part of the preceding BNA Vision project. Accessed via shuttle bus from Concourse C.",
       "BNA Vision Completion — The preceding $1.4B BNA Vision project delivered: new Grand Lobby, Satellite Concourse, expanded international arrivals, hotel, and parking garages."
     ],
-    "travelImpact": "Concourse A is closed through July 2028 — airlines have been relocated to other concourses. Donelson Pike construction may cause temporary detours accessing the airport. Terminal garages and economy lots remain fully operational. Allow extra time for airport access during road construction phases.",
+    "travelImpact": "Concourse A is closed for a full rebuild until July 2028; its airlines use other concourses. Terminal Lot A closed on 1 July 2026 for the new rental car facility and 3,000-space garage. Since 20 October 2026 all Terminal Garage traffic enters and exits through Terminal Garage 2, with Terminal Garage 1 reached from Levels 2 to 6. Economy Lot B is reached directly from Terminal Drive since 1 September 2026. Terminal roadway work continues through 2029, so allow extra time.",
     "timeline": {
       "concourseD": "July 2025 (COMPLETED)",
-      "donelsonPikeRelocation": "2026",
+      "donelsonPikeRelocation": "Opened June 2025",
       "concourseA": "July 2028 reopening",
-      "terminalRoadways": "Late 2028",
-      "overallNewHorizon": "Phased completion through late 2028"
+      "terminalRoadways": "2029",
+      "overallNewHorizon": "Phased completion through 2029"
     }
   },
   "securityAndScreening": {
@@ -443,21 +478,19 @@
       "note": "Global Entry kiosks available for international arrivals. Mobile Passport Control (MPC) also accepted."
     },
     "standardWaitTimes": {
-      "average": "15-25 minutes",
-      "peakHours": "5:00-8:00 AM (first-wave departures), 2:00-6:00 PM (afternoon departures)",
-      "tips": "BNA has a single centralized security checkpoint — all passengers funnel through one area. During peak travel (CMA Fest, holidays, bachelorette season), wait times can reach 30-45 minutes. TSA PreCheck or CLEAR recommended."
+      "tips": "The security checkpoint opens daily at 3:30 AM. Live wait times are posted on flynashville.com and on screens in the ticketing lobby. TSA PreCheck and CLEAR are available."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during Thanksgiving, Christmas, CMA Fest week, spring break, and peak bachelorette season (March-June)"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (airport guidance for peak travel periods)"
     }
   },
   "lounges": {
     "concourseB": [
       {
         "name": "Delta Sky Club",
-        "location": "Concourse B",
+        "location": "Concourse B, near Gate B3",
         "hours": "Varies — typically opens with first Delta departure",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
         "amenities": "Renovated and expanded in 2024 — added 10,000+ sq ft and nearly 200 seats. Full-service bar, premium food, shower suites, WiFi, workspaces, Nashville-inspired design."
@@ -466,7 +499,7 @@
     "concourseC": [
       {
         "name": "American Airlines Admirals Club",
-        "location": "Concourse C mezzanine level, between gates C14 and C16",
+        "location": "Concourse C, near Gate C12",
         "hours": "4:00 AM - 8:30 PM daily",
         "access": "Admirals Club membership, Oneworld Emerald/Sapphire, AAdvantage Executive Platinum/Platinum Pro, Citi/AAdvantage Executive card",
         "amenities": "Complimentary snacks and non-alcoholic beverages, full-service bar, WiFi, workspaces."
@@ -486,54 +519,44 @@
         "name": "USO Lounge",
         "location": "C/D Connector area",
         "access": "FREE for active-duty military, reservists, National Guard, and their families",
-        "amenities": "Refreshments, charging stations, WiFi, comfortable seating, quiet rest area."
+        "amenities": "Refreshments, charging stations, WiFi, comfortable seating, quiet rest area.",
+        "hours": "8:00 AM to 6:00 PM daily"
       }
     ]
   },
   "wifi": {
-    "networkName": "BNA Free WiFi",
+    "networkName": "!BNA Free Wi-Fi",
     "cost": "Free",
     "speed": "Up to 20x faster than previous speeds — no ads, no interruptions",
     "coverage": "All terminals, concourses, and public spaces including Ground Transportation Center"
   },
   "evCharging": {
     "terminalGarage1": {
-      "chargers": "Multiple ChargePoint Level 2 stations",
-      "location": "Levels 2-6",
-      "type": "ChargePoint Level 2",
-      "cost": "Check ChargePoint app for current pricing"
+      "location": "Levels 2-6"
     },
     "terminalGarage2": {
-      "chargers": "Multiple ChargePoint stations",
-      "location": "Levels 2-3",
-      "type": "ChargePoint Level 2",
-      "cost": "Check ChargePoint app for current pricing"
+      "location": "Levels 2-3"
     },
-    "note": "EV charging available in both terminal garages via ChargePoint network. Use ChargePoint app for real-time availability, pricing, and to start charging sessions."
+    "source": "https://flynashville.com/park-at-bna"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at BNA.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Nashville, Broadway area" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Nashville locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Downtown Nashville, The Gulch" }
-    ]
+    "onSite": "Luggage storage is NOT available on-site at BNA."
   },
   "petFacilities": {
-    "indoorReliefAreas": "Indoor pet relief area in Concourse D (with more planned as part of New Horizon expansion)",
-    "outdoorReliefAreas": "Curbside pet relief areas outside the terminal — enhanced and enlarged as part of BNA Vision",
-    "dogPark": "Fenced dog park on Level P5 of Terminal Garage 1 — unique among U.S. airports",
-    "note": "BNA is notably pet-friendly with indoor relief areas, outdoor curbside areas, and a dedicated dog park in the parking garage. Nashville's dog-friendly culture extends to the airport."
+    "indoorReliefAreas": "Indoor pet relief area post-security in Concourse D, near Gate D2, with a hydration station, waste station and sink",
+    "outdoorReliefAreas": "Pre-security curbside relief areas on the departures level, north and south sides. More outdoor relief areas on the secure side at Concourses B and C (ask a gate agent for access).",
+    "dogPark": "Dog park pre-security in Terminal Garage 1, Pedestrian Plaza, Level P5, with hydration and waste stations",
+    "note": "BNA is notably pet-friendly with indoor relief areas, outdoor curbside areas, and a dedicated dog park in the parking garage. Nashville's dog-friendly culture extends to the airport.",
+    "total": "5 pet relief areas plus a dog park"
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (first-wave departures — Southwest, Delta, American)", "2:00-6:00 PM (afternoon departures and connecting traffic)", "Friday and Sunday evenings (weekend leisure travel)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday"],
     "seasonalPeak": "Nashville's tourism-driven economy creates multiple peak periods: CMA Fest (early June, 80,000+ attendees), bachelorette/bachelor party season (March-June, Nashville is the #1 U.S. bachelorette destination), NFL Titans season (September-January, especially home game weekends), SEC Tournament (March), Nashville Marathon (April), spring break (March-April), Bonnaroo weekend (June, though in Manchester 60mi away), Thanksgiving week, and December holidays. Summer months (June-August) are consistently the busiest.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during CMA Fest, Thanksgiving, Christmas, and peak bachelorette season"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (airport guidance for peak travel periods)"
     }
   },
   "weatherPatterns": {
@@ -541,8 +564,8 @@
     "commonDisruptions": "Winter ice storms (December-February) are the primary disruption risk — freezing rain and ice on runways can cause significant delays and cancellations. Severe thunderstorms and tornadoes (March-May spring storm season). Summer afternoon thunderstorms (June-August). Fog can cause morning delays in fall and winter.",
     "bestMonths": "April-May (spring — pleasant temperatures, blooming) and September-October (fall — comfortable weather, lower humidity, beautiful foliage)",
     "worstMonths": "January-February (ice storm risk + cold) and July-August (extreme heat + humidity + afternoon thunderstorms)",
-    "winterWeatherNote": "Nashville is susceptible to ice storms that can paralyze the airport for 1-2 days. Unlike northern airports equipped for heavy snow, BNA and Nashville roads can be severely impacted by even moderate ice events. Travel insurance recommended for December-February travel.",
-    "tornadoNote": "Nashville is in Tornado Alley's eastern extent. Severe weather events including tornadoes have directly impacted the airport area (notably the March 2020 tornado outbreak). Spring travel should include awareness of severe weather alerts.",
+    "winterWeatherNote": "Nashville is susceptible to ice storms that can shut down the airport. Unlike northern airports equipped for heavy snow, BNA and Nashville roads can be severely impacted by even moderate ice events. Travel insurance recommended for December-February travel.",
+    "tornadoNote": "Middle Tennessee gets severe storms and tornadoes. On March 3, 2020, an EF-3 tornado crossed Nashville, hitting John C. Tune Airport (a small general aviation airport), Germantown, East Nashville, Donelson and Hermitage. Spring travel should include awareness of severe weather alerts.",
     "note": "Morning flights are most reliable year-round, especially during summer thunderstorm season (storms typically develop mid-afternoon). Winter travelers should have flexible rebooking options."
   },
   "parkSleepFly": {
@@ -585,29 +608,29 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "airportparkingreservations.com", "stayparktravel.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare (on top of flat rate)",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
     "onAirport": {
-      "terminalGarage": { "parkingCost": "$182 (7 x $26)", "totalEstimate": "$182" },
-      "valetParking": { "parkingCost": "$280 (7 x $40)", "totalEstimate": "$280" },
-      "economyLot": { "parkingCost": "$112 (7 x $16)", "totalEstimate": "$112" }
+      "terminalGarage": { "parkingCost": "$252 (7 x $36)", "totalEstimate": "$252" },
+      "valetParking": { "parkingCost": "$336 (7 x $48)", "totalEstimate": "$336" },
+      "economyLot": { "parkingCost": "$168 (7 x $24)", "totalEstimate": "$168" }
     },
     "offSiteWithShuttle": {
-      "globestWestern": { "parkingCost": "$55.65 (7 x $7.95)", "savingsVsGarage": "~$126 saved", "caveat": "Verify shuttle hours" },
-      "executiveTravel": { "parkingCost": "$66.50 (7 x $9.50 pre-booked)", "savingsVsGarage": "~$116 saved", "caveat": "24/7 shuttle" },
-      "comfortSuites": { "parkingCost": "$62.65 (7 x $8.95 pre-booked)", "savingsVsGarage": "~$119 saved", "caveat": "Hourly shuttle" }
+      "globestWestern": { "parkingCost": "$55.65 (7 x $7.95)", "savingsVsGarage": "~$196 saved", "caveat": "Verify shuttle hours" },
+      "executiveTravel": { "parkingCost": "$66.50 (7 x $9.50 pre-booked)", "savingsVsGarage": "~$186 saved", "caveat": "24/7 shuttle" },
+      "comfortSuites": { "parkingCost": "$62.65 (7 x $8.95 pre-booked)", "savingsVsGarage": "~$189 saved", "caveat": "Hourly shuttle" }
     },
     "publicTransit": {
       "wegoBusRoundTrip": { "costPerPersonRoundTrip": "$4.00", "travelTime": "32 min to downtown", "note": "$2.00 per ride. Cheapest option but runs hourly and only serves downtown route." },
       "rideshareRoundTrip": { "costForCouple": "$30-$50 (UberX downtown round trip off-peak)", "note": "Cheaper than parking for any trip length if headed downtown — but watch for surge pricing during Nashville events." }
     },
-    "keyDifference": "BNA offers solid off-site parking savings — $7.95-10.00/day with shuttle vs $26/day terminal garages. Economy lots at $16/day are the budget on-airport option. The $25 flat-rate taxi is the most predictable transport to downtown. For budget travelers, WeGo Route 18 bus at $2.00 is unbeatable on price but limited by hourly frequency."
+    "keyDifference": "BNA offers solid off-site parking savings — $7.95-10.00/day with shuttle vs $36/day terminal garages. Economy lots at $24/day are the budget on-airport option. The $25 flat-rate taxi is the most predictable transport to downtown. For budget travelers, WeGo Route 18 bus at $2.00 is unbeatable on price but limited by hourly frequency."
   },
   "uniqueFeatures": {
     "liveMusicInTerminal": "BNA is the only major U.S. airport with dedicated live music performance stages inside the terminal — both pre- and post-security. Professional Nashville musicians perform regularly on the Arts at the Airport stage in Concourse C, making the airport experience uniquely Nashville.",
@@ -689,6 +712,64 @@
       "tennessean": "https://www.tennessean.com/",
       "nashvillepost": "https://www.nashvillepost.com/",
       "wkrn": "https://www.wkrn.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://flynashville.com/park-at-bna",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://www.wegotransit.com/buy/fare-information/",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://flynashville.com/flights/airline-information",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://flynashville.com/bna-new-horizon",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://flynashville.com/inside-bna/wifi",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://flynashville.com/nashville-airport-authority/contact-us",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://flynashville.com/pets-welcome-at-bna",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://flynashville.com/nashville-airport-authority/contact-us",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://flynashville.com/park-at-bna",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://flynashville.com/relocation-of-the-cell-waiting-area",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://flynashville.com/security-screening",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://flynashville.com/news/media-advisories/bna-fall-break-2026",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.weather.gov/ohx/20200303",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }
