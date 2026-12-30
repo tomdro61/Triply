@@ -1,7 +1,7 @@
 {
   "code": "MCO",
   "fullName": "Orlando International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-11-30",
   "overview": {
     "location": "Orlando, Orange County, Florida — 6 miles southeast of downtown Orlando",
     "iataCode": "MCO",
@@ -38,25 +38,64 @@
   },
   "terminals": [
     {
-      "name": "Terminal A — Airsides 1 & 2",
-      "status": "Active — 58 gates across two airsides. West side of North Terminal Complex. Gate Link replacement project underway (Phase 1: Airside 2, Dec 2025-Dec 2026).",
-      "airlines": ["Allegiant Air", "Avelo Airlines", "Frontier Airlines", "JetBlue Airways (select domestic)", "Southwest Airlines", "Spirit Airlines", "Sun Country Airlines"],
+      "name": "Terminal A, Airsides 1 & 2",
+      "status": "Active. 58 gates across two airsides. West side of North Terminal Complex. Gate Link replacement project underway (Phase 1: Airside 2, Dec 2025-Dec 2026).",
+      "airlines": [
+        "Allegiant Air",
+        "Avelo Airlines",
+        "Frontier Airlines",
+        "Southwest Airlines",
+        "Sun Country Airlines"
+      ],
       "gates": "Airside 1: Gates 1-29 | Airside 2: Gates 100-129",
-      "notes": "Southwest Airlines is the dominant carrier in Terminal A. Frontier and Spirit also operate heavily from this terminal. The Club MCO lounge in Airside 1 (near Gate 1) accepts Priority Pass. Parking Garage A serves Terminal A. Automated tram connects terminal to airsides — Phase 1 gate link replacement affecting Airside 2 through Dec 2026 (single tram operation, allow extra time)."
+      "notes": "Southwest Airlines is the dominant carrier in Terminal A. Frontier and Spirit also operate heavily from this terminal. The Club MCO lounge in Airside 1 (near Gate 1) accepts Priority Pass. Parking Garage A serves Terminal A. Automated tram connects terminal to airsides, Phase 1 gate link replacement affecting Airside 2 through Dec 2026 (single tram operation, allow extra time)."
     },
     {
-      "name": "Terminal B — Airsides 3 & 4",
-      "status": "Active — 56 gates across two airsides. East side of North Terminal Complex. Also provides tram connection to Terminal C.",
-      "airlines": ["Aeromexico", "Air Canada", "Alaska Airlines", "American Airlines", "Bahamasair", "Breeze Airways", "Delta Air Lines", "LATAM Airlines", "Silver Airways", "Sun Country Airlines", "United Airlines", "Volaris", "WestJet"],
+      "name": "Terminal B, Airsides 3 & 4",
+      "status": "Active. 56 gates across two airsides. East side of North Terminal Complex. Also provides tram connection to Terminal C.",
+      "airlines": [
+        "Air Canada",
+        "Alaska Airlines",
+        "American Airlines",
+        "Bahamasair",
+        "Breeze Airways",
+        "Delta Air Lines",
+        "Flair Airlines",
+        "LATAM",
+        "United Airlines",
+        "Viva Aerobus",
+        "Volaris",
+        "WestJet"
+      ],
       "gates": "Airside 3: Gates 30-59 | Airside 4: Gates 70-99",
       "notes": "American Airlines operates from Airside 3 with an Admirals Club near Gate 55. Delta Air Lines operates from Airside 4. The Club MCO lounge in Airside 4 (near Gate 70) accepts Priority Pass. Parking Garage B serves Terminal B. Tram from Terminal B connects to Terminal C."
     },
     {
       "name": "Terminal C",
-      "status": "Active — 15 gates (expanding to 23 by winter 2025). Opened September 2022. Standalone terminal 1 mile south of North Terminal Complex. Brightline station integrated.",
-      "airlines": ["Aer Lingus", "Azul", "British Airways", "Caribbean Airlines", "Emirates", "Eurowings Discover", "GOL", "Icelandair", "JetBlue Airways (international + select domestic)", "Lufthansa", "Norse Atlantic Airways", "Silver Airways", "Sunwing"],
+      "status": "Active. Opened September 2022, 1 mile south of the North Terminal Complex, with a Brightline station. New wing with gates 250 to 254 opened July 2026.",
+      "airlines": [
+        "Aer Lingus",
+        "Aeromexico",
+        "Air France",
+        "Avianca",
+        "Azul",
+        "British Airways",
+        "Caribbean Airlines",
+        "Copa Airlines",
+        "Discover Airlines",
+        "Emirates",
+        "GOL",
+        "Iberia",
+        "Icelandair",
+        "JetBlue",
+        "Norse Atlantic Airways",
+        "Porter Airlines",
+        "TAP Air Portugal",
+        "Virgin Atlantic",
+        "Zipair"
+      ],
       "gates": "Gates 230-245 (expanding to 253 with Phase 1)",
-      "notes": "MCO's newest and most modern terminal. Houses the Brightline Orlando high-speed rail station — connected via 450-foot elevated pedestrian bridge. Handles all non-U.S. international carriers plus JetBlue. Plaza Premium Lounge available (Priority Pass accepted). Parking Garage C serves Terminal C ($24/day, same as Garages A/B). Phase 1 expansion adding 8 gates — substantial completion winter 2025. Future phases will add 4 boarding piers to handle 10-12 million additional passengers annually."
+      "notes": "MCO's newest and most modern terminal. Houses the Brightline Orlando high-speed rail station, connected via 450-foot elevated pedestrian bridge. Handles all non-U.S. international carriers plus JetBlue. Plaza Premium Lounge available (Priority Pass accepted). Parking Garage C serves Terminal C ($24/day, same as Garages A/B). Phase 1 expansion adding 8 gates, substantial completion winter 2025. Future phases will add 4 boarding piers to handle 10-12 million additional passengers annually."
     }
   ],
   "roads": ["SR-528 (Beachline Expressway — connects to I-4 and Cocoa Beach)", "SR-417 (Central Florida GreeneWay — toll road)", "SR-436 (Semoran Boulevard)", "Jeff Fuqua Boulevard (main airport access road)", "Boggy Creek Road", "Interstate 4 (via SR-528)", "Florida's Turnpike (via SR-417 or SR-528)"],
@@ -176,8 +215,8 @@
       "rate": "First 20 min free, $2.00 for 21-30 min, then $1.00 per additional 15 min",
       "dailyMax": 24,
       "serves": "Terminal C (JetBlue, Emirates, British Airways, Aer Lingus, all international carriers)",
-      "evCharging": "EV charging stations on Levels 3 and 5 (free charging — parking fees still apply)",
-      "features": "Newest garage, same $24/day max as Garages A/B (reserved spaces on Level 4 cost $32 per 24 hours). Free EV charging on Levels 3 and 5. Direct access to Terminal C and Brightline station.",
+      "evCharging": "EV charging stations on Level 3 (Rows 59 to 62) and Level 5 (Rows 59, 60 and 62)",
+      "features": "Newest garage, same $24/day max as Garages A/B (reserved spaces on Level 4 cost $32 per 24 hours). EV charging on Levels 3 and 5. Direct access to Terminal C and Brightline station.",
       "preBookingUrl": "https://flymco.com/parking/"
     },
     "terminalTopParking": {
@@ -211,18 +250,18 @@
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lots",
-      "locations": ["North Cell Phone Lot (for Terminal A/B pickups)", "South Cell Phone Lot (for Terminal C pickups)"],
-      "cost": "North Lot: FREE | South Lot: First 2 hours free, then $4 (3 hrs), up to $10 (24 hrs)",
-      "rules": "For passenger pickup only. Driver must remain with vehicle. Monitor flight status and proceed to terminal when passenger is ready."
+      "locations": ["North Cell Phone Waiting Area, 8730 Jeff Fuqua Blvd N (less than 1 mile from Terminal A, 2 miles from Terminal B)", "South Cell Phone Waiting Area, 10546 Jeff Fuqua Blvd S, opposite the Train Station and Garage C (1.2 miles from Terminal C, 1.3 miles from Terminal B)"],
+      "cost": "Free at both the North and South Cell Phone Waiting Areas",
+      "rules": "For passenger pickup only. Driver must remain with vehicle. Monitor flight status and proceed to terminal when passenger is ready.",
+      "source": "https://www.flymco.com/parking-information/south-cell-phone-lot/"
     },
     "evCharging": {
       "locations": [
-        "Terminal A, Level 2 (limited stations)",
-        "Terminal B, Level 2 (limited stations)",
-        "Garage C, Levels 3 and 5 (free charging — parking fees apply)"
+        "Parking Garage A, Level 2, Row A",
+        "Parking Garage B, Level 2, Row P",
+        "Parking Garage C, Level 3 (Rows 59 to 62) and Level 5 (Rows 59, 60 and 62)"
       ],
-      "totalPorts": "Limited — Garage C has the most stations",
-      "note": "Garage C EV charging is free (you still pay for parking). Terminal A/B stations are limited. Plan ahead if you need EV charging."
+      "note": "EV charging is in Parking Garage A (Level 2, Row A), Parking Garage B (Level 2, Row P) and Parking Garage C (Levels 3 and 5). flymco.com does not list charger counts or charging fees."
     },
     "accessibleParking": "Accessible parking available in all garages and economy lots. Vehicles with ramps/lifts, Florida toll exemption permits, or disabled veteran plates park FREE.",
     "totalCapacity": "~20,000 vehicles across all airport parking facilities",
@@ -244,7 +283,7 @@
       "freeCancellation": true,
       "notes": "Established national brand with consistent service. Covered parking costs more but protects from Florida sun and afternoon thunderstorms. Loyalty rewards program available. 24/7 shuttle is reliable.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "WallyPark (MCO)",
@@ -260,7 +299,7 @@
       "freeCancellation": true,
       "notes": "One of the few off-site lots with EV charging. Covered parking ideal for Florida weather. Continuous-loop shuttle minimizes wait times.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Fast Park & Relax (MCO)",
@@ -276,7 +315,7 @@
       "freeCancellation": true,
       "notes": "All covered parking — important advantage in Florida's heat and rain. Fast check-in process speeds up drop-off. Good mid-range option.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Drive & Park (MCO)",
@@ -292,7 +331,7 @@
       "freeCancellation": true,
       "notes": "Best budget off-site option at MCO. Locally owned. Uncovered parking — consider Florida sun exposure on your vehicle. 24-hour cancellation policy required for refund.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Renaissance Orlando Airport Hotel Parking",
@@ -308,7 +347,7 @@
       "freeCancellation": true,
       "notes": "Closest covered off-site option. Hotel-quality parking garage. Good for travelers wanting protection from Florida weather at a mid-range price.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Homewood Suites Orlando Airport Parking",
@@ -324,7 +363,7 @@
       "freeCancellation": true,
       "notes": "Good value hotel parking. Gated lot adds security. Popular park-sleep-fly option when combined with overnight stay.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Gold Park Orlando Airport",
@@ -342,9 +381,9 @@
       "phone": "407-601-4508",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 431
     },
     {
@@ -359,9 +398,9 @@
       "phone": "(407) 326-6676",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 68
     },
     {
@@ -379,16 +418,16 @@
       "phone": "407-851-6400",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 328
     },
     {
       "name": "Best Rate Airport Parking",
       "slug": "best-rate-airport-parking",
-      "dailyRate": 28,
-      "reservationRate": 28,
+      "dailyRate": 22.56,
+      "reservationRate": 22.56,
       "amenities": [
         "Valet",
         "Security",
@@ -401,10 +440,10 @@
       "phone": "1-888-422-3782",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay at Location",
-      "rateVerified": "2026-11-06",
-      "rateSpreadPct": 246.82,
+      "rateVerified": "2026-11-30",
+      "rateSpreadPct": 254.48,
       "reslabLocationId": 203
     }
   ],
@@ -430,57 +469,64 @@
     "competitiveAdvantage": "MCO is uniquely positioned as the gateway to the world's most-visited theme park corridor. Walt Disney World (22 mi), Universal Orlando (15 mi), and SeaWorld (11 mi) are all within 40 minutes. The Brightline station in Terminal C provides a car-free connection to South Florida. For budget travelers, Lynx Route 42 reaches International Drive for $2.00."
   },
   "construction2026": {
-    "status": "$6 billion 10-year capital improvement plan underway — largest investment in MCO's history.",
+    "status": "$6.9 billion capital improvement plan underway, covering the Gate Link tram replacement, North Terminal renovations, new Airside 2 gates and new parking garages.",
     "projects": [
-      "Terminal C Phase 1 Expansion — 8 additional gates (15 → 23 total). 450-foot elevated pedestrian bridge to Brightline station. Substantial completion winter 2025.",
-      "Terminal C Future Phases — 4 additional boarding piers planned to accommodate 10-12 million more passengers annually.",
-      "Gate Link Replacement Project ($253M) — Replacing automated trams connecting Terminals A/B to Airsides. Phase 1 (Airside 2) Dec 2025-Dec 2026. Phase 2 (Airside 1) begins after. Full completion by ~2029.",
-      "North Terminal Interior Renovations ($71.9M) — Refurbishment of Levels 1-3 at Terminals A & B, including restroom additions/expansions. Construction 2025, completion 2027-2028.",
-      "Airside 1 & 3 Interior Refurbishment — Interior upgrades to older airsides. Construction beginning 2026, completion by 2028.",
-      "South Airfield Expansion — Ramp enlargement and taxiway widening on south side. Substantial completion March 2026.",
-      "Remote Parking Expansion — Additional remote aircraft parking positions for growing fleet operations."
+      "Terminal C Phase 1 Expansion: new wing with 5 gates (250 to 254) that can handle up to 8 narrow-body or 4 wide-body aircraft ($462 million). Opened June 2026.",
+      "Terminal C Phase 2: the next expansion of Terminal C, targeted for completion by 2035. A new Terminal C garage and rental car expansion to support it is targeted for 2030.",
+      "Gate Link Replacement Project ($253M): replacing the automated trams between Terminals A and B and Gates 70-129. Gates 100-129 (Airside 2) December 2025 to December 2026, then Gates 70-99 (Airside 4) December 2026 to October 2027. Completion late 2027.",
+      "North Terminal Renovations ($351M program): restrooms at all four airsides of Terminals A and B renovated and expanded (construction from winter 2026, done 2029), then a landside refresh of Levels 2 and 3 with a new food court (construction 2028, done 2030).",
+      "Airside 1 and 3 Interior Refurbishment: new finishes, seating, wayfinding, gate counters and lighting at Gates 1-59. Construction expected to start 2027, completion 2030.",
+      "Airside 2 Gate Expansion ($374M): a third wing at Airside 2 with at least 7 new gates and reworked ramp space for overnight aircraft parking. Planning began 2026; target 2030."
     ],
-    "travelImpact": "Gate Link replacement is the most passenger-impactful project — single tram operation at affected airsides during construction. Allow extra time when departing from Airsides 1 or 2 during 2025-2027. All terminals remain fully operational.",
+    "travelImpact": "Gate Link tram replacement is the most passenger-impactful project: one of the two trams to Gates 100-129 (Airside 2) is out of service through December 2026, then Gates 70-99 (Airside 4) from December 2026 to October 2027, with COBUS shuttle buses as backup. Expect a few extra minutes; rental car and ground transportation users should allow about 30 extra minutes. A parking guidance system is being installed in Garages A, B, C and Terminal Top through summer 2027 (garages stay open), and the Terminal Top Garage is being converted to reserved parking.",
     "timeline": {
-      "terminalCPhase1": "Winter 2025 substantial completion",
-      "southAirfield": "March 2026 substantial completion",
+      "terminalCPhase1": "Opened June 2026",
       "gateLinkPhase1": "Dec 2025 - Dec 2026 (Airside 2)",
-      "gateLinkPhase2": "2027-2028 (Airside 1)",
-      "northTerminalRenovations": "2025-2028",
-      "fullProgram": "10-year plan through ~2033"
+      "gateLinkPhase2": "December 2026 to October 2027 (Gates 70-99, Airside 4)",
+      "northTerminalRenovations": "Restrooms winter 2026 to 2029; Airside 1 and 3 interiors 2027 to 2030; landside Levels 2 and 3 2028 to 2030",
+      "fullProgram": "$6.9 billion capital plan; 10-year vision targets new garages and Airside 2 gates by 2030 and Terminal C Phase 2 by 2035"
     }
   },
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["Terminal A", "Terminal B", "Terminal C"],
-      "note": "TSA PreCheck available at all terminal security checkpoints"
+      "note": "Normal operating hours for TSA PreCheck at MCO are 4:00 AM to 8:30 PM."
     },
     "clear": {
-      "terminals": ["Terminal A", "Terminal B"],
-      "note": "CLEAR available at select checkpoints in the North Terminal Complex. Not yet available at Terminal C."
+      "terminals": [
+        "Terminal A",
+        "Terminal B",
+        "Terminal C"
+      ],
+      "note": "CLEAR+ lanes at the East checkpoint (Mon-Sat 4:00 AM-8:30 PM, Sun to 9:00 PM), the West checkpoint (4:00 AM-9:00 PM) and Terminal C (Mon-Thu 4:00 AM-7:30 PM, Fri-Sun to 8:00 PM)."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in international arrivals areas. MPC (Mobile Passport Control) also available at Terminal C."
     },
     "standardWaitTimes": {
-      "average": "15-30 minutes",
-      "peakHours": "5:00-8:00 AM (morning departures), 10:00 AM-1:00 PM (theme park check-out wave), 4:00-7:00 PM",
-      "tips": "MCO processes high volumes of leisure travelers with large families and heavy carry-ons. Allow extra time during spring break and holiday weekends. Terminal C is generally faster due to newer, wider security lanes."
+      "tips": "Security wait times fluctuate quickly. Travelers without TSA PreCheck or CLEAR+ can book a free screening time with MCO Reserve."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours during spring break, Thanksgiving week, Christmas/New Year, and summer weekends"
+      "holidays": "Be at the security checkpoint 2 hours before departure (MCO); TSA holiday advice is at least 2 hours domestic and 3 hours international"
     }
   },
   "lounges": {
     "terminalA": [
       {
-        "name": "The Club MCO (Airside 1)",
+        "name": "The Club at MCO (Gates 1 to 29)",
         "location": "Airside 1, near Gate 1 (Gates 1-29)",
         "hours": "5:00 AM - 10:00 PM daily",
         "access": "Priority Pass, LoungeKey, Amex Platinum (via Priority Pass), day pass ~$50",
         "amenities": "Light snacks, soft drinks, beer, wine, WiFi, workspaces, showers."
+      },
+      {
+        "name": "USO Welcome Center",
+        "location": "Terminal A, Level 1",
+        "hours": "8:00 AM - 8:00 PM daily",
+        "access": "Military only.",
+        "amenities": "Free internet and email stations, TVs, gaming stations, a sleeping room, a children's room, and complimentary food and drinks."
       }
     ],
     "terminalB": [
@@ -499,89 +545,82 @@
         "amenities": "Full-service bar, food, WiFi, workspaces, shower suites."
       },
       {
-        "name": "The Club MCO (Airside 4)",
+        "name": "The Club at MCO (Gates 70 to 99)",
         "location": "Airside 4, near Gate 70 (Gates 70-99)",
         "hours": "5:00 AM - 10:00 PM daily",
         "access": "Priority Pass, LoungeKey, Amex Platinum (via Priority Pass), day pass ~$50",
         "amenities": "Light snacks, soft drinks, beer, wine, WiFi, workspaces, showers."
+      },
+      {
+        "name": "United Club",
+        "location": "Gates 30 to 59 (Airside 3)"
       }
     ],
     "terminalC": [
       {
         "name": "Plaza Premium Lounge",
-        "location": "Terminal C, post-security",
+        "location": "Terminal C, Gates C230 to C245, post-security",
         "hours": "5:00 AM - 11:00 PM daily",
         "access": "Priority Pass, LoungeKey, Amex Platinum (via Priority Pass), day pass available",
         "amenities": "Hot food, premium drinks, shower facilities, WiFi, workspaces. Newest lounge at MCO."
-      },
-      {
-        "name": "Emirates Lounge",
-        "location": "Terminal C",
-        "access": "Emirates First/Business Class passengers",
-        "amenities": "Premium food, drinks, dedicated service for Emirates premium passengers."
       }
     ],
-    "note": "MCO does NOT have an American Express Centurion Lounge. Amex Platinum cardholders access The Club MCO and Plaza Premium Lounge via their Priority Pass benefit. No United Club at MCO."
+    "note": "MCO does not have an American Express Centurion Lounge. The airport lists seven lounges: Admirals Club and United Club (Gates 30 to 59), Delta Sky Club (Gates 70 to 99), The Club at MCO (Gates 1 to 29 and Gates 70 to 99), Plaza Premium (Gates C230 to C245) and the military-only USO Welcome Center (Terminal A, Level 1)."
   },
   "wifi": {
-    "networkName": "MCO Free WiFi",
+    "networkName": "MCO Internet",
     "cost": "Free",
-    "coverage": "All terminals, airsides, and common areas. Unlimited access."
+    "coverage": "All public areas of the airport"
   },
   "evCharging": {
     "garageC": {
       "chargers": "Multiple stations",
       "location": "Levels 3 and 5",
-      "type": "Level 2",
-      "cost": "FREE (parking facility charges still apply)"
+      "cost": "Charging fee not listed on flymco.com; garage parking rates apply"
     },
     "otherLocations": [
-      "Terminal A, Level 2 (limited)",
-      "Terminal B, Level 2 (limited)"
+      "Parking Garage A, Level 2, Row A",
+      "Parking Garage B, Level 2, Row P"
     ],
-    "totalPorts": "Limited — Garage C has the most stations",
-    "note": "Garage C offers FREE EV charging (you still pay up to $24/day parking). Terminal A/B stations are limited. MCO is expanding EV infrastructure as part of its sustainability plan."
+    "note": "Garage C has EV charging on Levels 3 and 5, and Garages A and B each have a charging row on Level 2. flymco.com does not list charging fees. Garage parking is up to $24 per day.",
+    "source": "https://www.flymco.com/parking-information/parking-garage-c/"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at MCO.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "International Drive, downtown Orlando" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Orlando locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "International Drive, Kissimmee" }
-    ]
+    "onSite": "Bag storage service available: Hold My Luggage in Terminal B, Level 1 offers same-day or multi-day storage plus pickup and return. Terminal C also has early bag storage in its baggage system; ask your airline how early you can check bags."
   },
   "petFacilities": {
     "total": "Pet relief areas available in all terminals and airsides — both pre-security and post-security",
     "locations": [
-      "Terminal A, Level 2 (east end of curb — pre-security)",
-      "Terminal B, Level 2 (west end of curb — pre-security)",
-      "Airside 1 (Gates 1-29 area — post-security)",
-      "Airside 2 (in front of Gate 121 — post-security)",
-      "Airside 3 (Gates 30-59 area — post-security)",
-      "Airside 4 (Gates 70-99 area — post-security)",
-      "Terminal C (near Gates C236, C241, C242 — post-security)"
+      "Terminal A, Level 2 (east end of curb, pre-security)",
+      "Terminal B, Level 2 (west end of curb, pre-security)",
+      "Gates 1 to 29, on the wing for Gates 20 to 29 (post-security)",
+      "Airside 2 (in front of Gate 121, post-security)",
+      "Gates 30 to 59, on the wing for Gates 40 to 49 (post-security)",
+      "Gates 70 to 99, on the wing for Gates 90 to 99 (post-security)",
+      "Terminal C (near Gates C236, C241, C242, post-security)",
+      "Terminal C, Level 6, just before international baggage claim",
+      "North Cell Phone Lot, east end (outside the terminals)"
     ],
-    "note": "MCO has excellent pet relief coverage with areas in every airside and terminal. All post-security locations have cleaning stations."
+    "note": "Dogs are allowed in the airport only if they are working dogs or travel in a carrier approved for the aircraft cabin."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (morning departures)", "10:00 AM-1:00 PM (theme park checkout wave)", "4:00-7:00 PM (evening departures)"],
     "busiestDays": ["Friday", "Saturday", "Sunday"],
     "quietestDays": ["Tuesday", "Wednesday"],
     "seasonalPeak": "Theme park seasons drive MCO traffic: Spring break (mid-March to mid-April) is the absolute peak. Summer (June-August) is consistently busy with family travel. Thanksgiving week, Christmas through New Year, and Presidents' Day weekend are major spikes. Convention weeks at the Orange County Convention Center add midweek volume. Marathon weekends (Walt Disney World Marathon in January, Princess Half Marathon in February) create overnight traffic surges.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours during spring break, summer weekends, Thanksgiving, Christmas week"
+      "holidays": "Be at the security checkpoint 2 hours before departure (MCO); TSA holiday advice is at least 2 hours domestic and 3 hours international"
     }
   },
   "weatherPatterns": {
     "climate": "Humid subtropical climate. Hot summers, mild winters. Wet season June-September. Hurricane season June-November.",
-    "commonDisruptions": "Afternoon thunderstorms are daily occurrences June-September — typically 2-5 PM. Can cause 1-2 hour ground stops and delays. Hurricane season (June-November) brings tropical storm risk. Winter cold fronts occasionally cause fog delays December-February.",
+    "commonDisruptions": "Afternoon thunderstorms are daily occurrences June-September, typically 2-5 PM, and can cause ground stops and delays. Hurricane season (June-November) brings tropical storm risk. Winter cold fronts occasionally cause fog delays December-February.",
     "bestMonths": "October through early December and late February through May — pleasant weather, lower humidity, moderate crowds between peak seasons",
     "worstMonths": "August-September (peak hurricane risk + extreme humidity + daily thunderstorms + tropical storm season)",
-    "hurricaneNote": "MCO is in Central Florida — less exposed than coastal airports but still significantly impacted by hurricanes. Hurricanes Charley (2004), Irma (2017), Ian (2022), and Milton (2024) all shut down MCO operations. Travel insurance strongly recommended for June-November travel.",
-    "summerThunderstorms": "June-September: daily afternoon thunderstorms are virtually guaranteed in Central Florida. Typically build 2-4 PM, clear by evening. Can cause temporary ground stops and 1-2 hour delays. Morning flights are the most reliable strategy.",
-    "note": "MCO's inland location provides slightly more hurricane protection than coastal airports, but major storms still shut down operations. Afternoon thunderstorms are the most frequent disruption — morning departures avoid 90% of weather delays."
+    "hurricaneNote": "MCO is in Central Florida, less exposed than coastal airports but still significantly affected by hurricanes, and major storms can halt commercial flights. Travel insurance strongly recommended for June-November travel.",
+    "summerThunderstorms": "June-September: daily afternoon thunderstorms are virtually guaranteed in Central Florida. Typically build 2-4 PM, clear by evening. Can cause temporary ground stops and delays. Morning flights are the most reliable strategy.",
+    "note": "MCO's inland location provides slightly more hurricane protection than coastal airports, but major storms still shut down operations. Afternoon thunderstorms are the most frequent disruption, so morning departures avoid most weather delays."
   },
   "parkSleepFly": {
     "description": "Hotel + parking + shuttle packages near MCO. Popular with theme park visitors who want to park, sleep, and fly out early.",
@@ -623,11 +662,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "book2park.com", "airportparkingreservations.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers (typical theme park vacation)",
@@ -656,8 +695,7 @@
     "controlTower": "MCO's control tower stands 345 feet tall — the 4th tallest in North America. It manages over 400,000 aircraft operations annually across four parallel runways.",
     "epicUniverseImpact": "Universal's Epic Universe (opening May 2025) is the first new major Orlando theme park in decades. Expected to increase MCO passenger traffic by 5-10 million annually, making MCO even busier.",
     "cruisePortConnections": "Port Canaveral (world's 2nd busiest cruise port, 48 miles) and Port Tampa Bay (85 miles) are both accessible from MCO. Many cruise passengers fly into MCO and drive to port.",
-    "leisureDominated": "Unlike business-heavy airports, MCO's traffic is overwhelmingly leisure — families, theme park visitors, cruise passengers, and convention attendees. This creates unique traffic patterns tied to school calendars and holiday seasons rather than business cycles.",
-    "freeEVCharging": "Garage C offers free EV charging stations — a rarity at major U.S. airports where EV charging typically costs $0.30-0.50/kWh."
+    "leisureDominated": "Unlike business-heavy airports, MCO's traffic is overwhelmingly leisure — families, theme park visitors, cruise passengers, and convention attendees. This creates unique traffic patterns tied to school calendars and holiday seasons rather than business cycles."
   },
   "emergencyContacts": {
     "airportInfo": "(407) 825-2001",
@@ -683,7 +721,7 @@
       "brightline": "https://flymco.com/ground-transportation/brightline-trains/",
       "sunRail": "https://flymco.com/ground-transportation/sunrail/",
       "trafficStatistics": "https://flymco.com/airport-business/traffic-statistics/",
-      "elevatingMCO": "https://flymco.com/elevatingmco/current-projects/",
+      "elevatingMCO": "https://www.flymco.com/elevatingmco/current-projects/",
       "terminalCExpansion": "https://flymco.com/elevatingmco/current-projects/terminal-c-expansion/"
     },
     "transit": {
@@ -747,6 +785,64 @@
       "orlandoSentinel": "https://www.orlandosentinel.com/",
       "clickOrlando": "https://www.clickorlando.com/",
       "fox35Orlando": "https://www.fox35orlando.com/"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://www.golynx.com/fares-passes/",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.flymco.com/airlines/",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://www.flymco.com/parking-information/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.flymco.com/elevatingmco/current-projects/",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.flymco.com/mcowifi/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.flymco.com/faq/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.flymco.com/faq/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.flymco.com/frequently-asked-questions/while-youre-waiting/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flymco.com/parking-information/parking-garage-c/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flymco.com/parking-information/south-cell-phone-lot/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.flymco.com/security/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.flymco.com/security/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00012815&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airport Tipping Calculator</title>
+<meta name="claude:search" content="An airport tipping calculator for 44 US airports. Pick an airport, or general guidance, and enter people, bags, parking shuttle rides, valet and a taxi or rideshare fare to get a low and high tip total. Figures come from Triply's airport guide, shown as written for each airport, and are common guidance rather than a rule.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How much to tip an airport shuttle driver, a valet at airport parking, a skycap per bag and a taxi or rideshare. Get a low and high tip plan for your trip at 44 US airports.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How Much to Tip at the Airport: Shuttle, Valet, Skycap and Taxi",
+  "description": "How much to tip an airport shuttle driver, a valet at airport parking, a skycap per bag and a taxi or rideshare, with a tip calculator for 44 US airports.",
+  "dateModified": "2026-12-11",
+  "datePublished": "2026-12-11",
+  "author": {"@type": "Organization", "name": "Triply"},
+  "publisher": {"@type": "Organization", "name": "Triply", "url": "https://www.triplypro.com"}
+}
+</script>
+<script type="application/ld+json" id="faq-ld">
+{{FAQLD}}
+</script>
+{{CSS}}
+</head>
+<body>
+<main>
+<article>
+<h1>How Much to Tip at the Airport: Shuttle, Valet, Skycap and Taxi</h1>
+<p class="dek">Enter who is travelling, your bags and how you get to the terminal. Get a low and high tip total from the common figures in our airport guide.</p>
+
+<div class="answer"><p>Common guidance in our airport guide: tip a parking shuttle driver <span data-stat="gShuttle">{{gShuttle}}</span> each ride, a skycap <span data-stat="gSkycap">{{gSkycap}}</span>, a valet <span data-stat="gValet">{{gValet}}</span>, and a taxi driver <span data-stat="gTaxi">{{gTaxi}}</span>. Two people riding a lot shuttle both ways and checking two bags with a skycap would tip about <span data-stat="exRange">{{exRange}}</span> in all.</p></div>
+
+<section class="tool" aria-labelledby="tool-h">
+  <h2 id="tool-h" style="margin-top:0;font-size:20px">Work out your tips</h2>
+  <div class="field">
+    <label class="label" for="ap-input" id="ap-label">Airport</label>
+    <div class="combo">
+      <input id="ap-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="ap-list"
+        placeholder="Type a code or city, or pick General">
+      <ul id="ap-list" role="listbox" aria-labelledby="ap-label" hidden></ul>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="field">
+      <label class="label" for="people">People travelling</label>
+      <div class="stepper"><button type="button" class="step" data-for="people" data-d="-1" aria-label="One fewer person">-</button><input id="people" type="number" inputmode="numeric" min="1" max="12" value="2"><button type="button" class="step" data-for="people" data-d="1" aria-label="One more person">+</button></div>
+    </div>
+    <div class="field">
+      <label class="label" for="bags">Bags you are checking</label>
+      <div class="stepper"><button type="button" class="step" data-for="bags" data-d="-1" aria-label="One fewer bag">-</button><input id="bags" type="number" inputmode="numeric" min="0" max="12" value="2"><button type="button" class="step" data-for="bags" data-d="1" aria-label="One more bag">+</button></div>
+    </div>
+  </div>
+  <div class="field">
+    <label class="label" for="skycap">Bags a skycap checks at the curb</label>
+    <div class="stepper"><button type="button" class="step" data-for="skycap" data-d="-1" aria-label="One fewer skycap bag">-</button><input id="skycap" type="number" inputmode="numeric" min="0" max="12" value="2"><button type="button" class="step" data-for="skycap" data-d="1" aria-label="One more skycap bag">+</button></div>
+  </div>
+  <div class="field">
+    <span class="label" id="sh-label">Parking shuttle</span>
+    <div class="chips" role="group" aria-labelledby="sh-label">
+      <button type="button" class="chip" data-group="shuttle" data-v="0">No shuttle</button>
+      <button type="button" class="chip" data-group="shuttle" data-v="1">One way</button>
+      <button type="button" class="chip" data-group="shuttle" data-v="2">Both ways</button>
+    </div>
+  </div>
+  <div class="field">
+    <label class="check" for="valet"><input type="checkbox" id="valet"> Using valet parking</label>
+  </div>
+  <div class="field">
+    <span class="label" id="ride-label">Taxi or rideshare</span>
+    <div class="chips" role="group" aria-labelledby="ride-label">
+      <button type="button" class="chip" data-group="ride" data-v="none">Neither</button>
+      <button type="button" class="chip" data-group="ride" data-v="taxi">Taxi</button>
+      <button type="button" class="chip" data-group="ride" data-v="rideshare">Rideshare</button>
+    </div>
+    <div id="ride-box" class="ride-box">
+      <div class="chips" role="group" aria-label="Number of rides">
+        <button type="button" class="chip" data-group="rides" data-v="1">One way</button>
+        <button type="button" class="chip" data-group="rides" data-v="2">Both ways</button>
+      </div>
+      <label class="label" for="fare" style="margin-top:12px">Fare for one ride, before tip</label>
+      <div class="money-in"><span aria-hidden="true">$</span><input id="fare" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 40"></div>
+    </div>
+  </div>
+
+  <div class="result" aria-live="polite">
+    <p class="headline" id="headline">Loading the guide...</p>
+    <p class="fine" id="checked"></p>
+    <ul class="bars" id="bars" aria-label="Your tip plan, line by line"></ul>
+    <div class="actions">
+      <button type="button" class="btn ghost" id="copy">Copy this tip plan</button>
+      <span class="status" id="copy-status" role="status"></span>
+    </div>
+    <h3 id="says-h">What our guide says</h3>
+    <p class="fine" id="says-note"></p>
+    <table class="stack" id="says">
+      <thead><tr><th scope="col">Who</th><th scope="col">Our guide says</th><th scope="col">In the total?</th></tr></thead>
+      <tbody id="says-body"></tbody>
+    </table>
+    <div class="actions" id="cta-box">
+      <a class="btn" id="cta" href="https://www.triplypro.com">See today's prices on Triply</a>
+    </div>
+  </div>
+  <noscript><p>The calculator needs JavaScript. The figures above and the table below work without it.</p></noscript>
+</section>
+
+<h2>Where airports differ from the common figures</h2>
+<p>Most of the <span data-stat="n">{{n}}</span> airports in our guide give the same figures. These are the ones that say something different, add a note, or have no figure. Text is shown as written in the guide.</p>
+<table class="stack" id="diff-table">
+  <thead><tr><th scope="col">Airport</th><th scope="col">What the guide says</th></tr></thead>
+  <tbody id="diff-body">{{DIFFROWS}}</tbody>
+</table>
+<p class="fine">Common guidance from our airport guide, checked <span data-stat="dates">{{dates}}</span>. Not a rule.</p>
+
+<h2>How it works: the guide's figure times what you use</h2>
+<p>For the airport you pick, the calculator reads each tip line in our airport guide and works it out for your trip. A figure given per person is multiplied by the people travelling and by the number of shuttle rides. A skycap's figure per bag is multiplied by the bags they handle; a shuttle driver's figure per bag by the bags you are checking, for each shuttle ride. A percentage of the fare is worked out on the fare you type, for each ride.</p>
+<p>Where the guide gives a valet figure for both drop-off and pickup, both are added. Where it gives one valet figure, that one figure is used. Where it gives both a dollar figure and a percentage for rideshare, the plan uses the wider of the two ranges: the lower of the two low figures and the higher of the two high figures.</p>
+<p>If a line in the guide is not a figure the calculator can work with, for example "N/A" for an airport with no valet, it is shown exactly as written and left out of the total. Pick "General" to use the most common figure for each line across all <span data-stat="n">{{n}}</span> airports.</p>
+
+<h2>What the numbers mean: a range to plan with, not a rule</h2>
+<h3>Low and high totals</h3>
+<p>The low total uses the bottom of every range and the high total uses the top. Most people land somewhere between. Totals are rounded to the nearest dollar.</p>
+<h3>Common guidance, not a requirement</h3>
+<p>These are the amounts our airport guide lists as common practice. Nobody has to tip, and you can tip more for heavy bags, help with a car seat, or bad weather, or less for poor service.</p>
+<h3>Cash for shuttles and skycaps</h3>
+<p>Shuttle drivers and skycaps are usually tipped in cash on the spot, so the low and high totals tell you roughly how much small cash to bring. Rideshare tips are added in the app.</p>
+
+<h2>Questions people ask</h2>
+<div id="faq">
+<details><summary>How much do you tip an airport parking shuttle driver?</summary><p>Our airport guide gives <span data-stat="gShuttle">{{gShuttle}}</span> at <span data-stat="shPhrase">{{shPhrase}}</span>, for each ride. Two people riding a lot shuttle both ways would tip about <span data-stat="shRange">{{shRange}}</span> in all. <span data-stat="shNote">{{shNote}}</span></p></details>
+<details><summary>Do you tip the valet at airport parking?</summary><p>It is common: our guide gives <span data-stat="gValet">{{gValet}}</span> at most airports. <span data-stat="valetNote">{{valetNote}}</span></p></details>
+<details><summary>How much do you tip a skycap per bag?</summary><p>Our guide gives <span data-stat="gSkycap">{{gSkycap}}</span> at <span data-stat="skPhrase">{{skPhrase}}</span>. Two bags come to about <span data-stat="skTwo">{{skTwo}}</span>.</p></details>
+<details><summary>How much should you tip a taxi driver to the airport?</summary><p>Our guide gives <span data-stat="gTaxi">{{gTaxi}}</span> at <span data-stat="txPhrase">{{txPhrase}}</span>. On a $50 fare that is about <span data-stat="taxi50">{{taxi50}}</span>. <span data-stat="taxiNote">{{taxiNote}}</span></p></details>
+<details><summary>Do you tip a rideshare driver to the airport?</summary><p>Yes, in the app after the ride. The guide's common line is "<span data-stat="gRide">{{gRide}}</span>". <span data-stat="rideNote">{{rideNote}}</span></p></details>
+<details><summary>Do you have to tip at the airport?</summary><p>No. These figures are common guidance from our airport guide, not a rule or a fee. Tip what the service was worth to you.</p></details>
+<details><summary>How current are these tip figures?</summary><p>Our airport guide was checked <span data-stat="dates">{{dates}}</span>. Treat them as a guide, not a fixed amount.</p></details>
+</div>
+
+<h2>Sources and method</h2>
+<ul class="sources">
+  <li>Data date: our airport guide was checked <span data-stat="dates">{{dates}}</span>.</li>
+  <li>Tip figures: the tipping section of Triply's airport guide for each airport, covering parking shuttle drivers, valet, skycaps, taxis and rideshare, plus a few airport-specific lines such as a water taxi at Boston (BOS). Each airport's lines are shown as written in "What our guide says", with long dashes shown as commas.</li>
+  <li>Method: "$A-B per person" is multiplied by people and shuttle rides; "$A-B per bag" by skycap bags; "A-B% of fare" by the fare you type and the number of rides; "$A-B at drop-off, $C-D at pickup" adds both; a plain "$A-B" is used once. Text in brackets after a figure is kept as a note. Anything else is shown as written and not added. "General" uses the most common figure for each line across all <span data-stat="n">{{n}}</span> airports.</li>
+  <li>Triply sells off-airport parking lots near each airport. It does not set or collect tips.</li>
+</ul>
+</article>
+</main>
+
+<script type="application/json" id="tip-data">{{DATA}}</script>
+<script>
+{
+{{LIB}}
+  const DATA = JSON.parse(document.getElementById('tip-data').textContent);
+  const L = TIPLIB;
+  const KEY = 'triply-tip-calc';
+  const $ = id => document.getElementById(id);
+  const S0 = L.stats(DATA);
+  const GEN = {c:'ALL', city:'General', name:'most common figures across ' + DATA.length + ' airports', d:S0.mainDate, t:L.general(DATA), lots:false};
+  DATA.forEach(a => { a.search = (a.c + ' ' + a.city + ' ' + a.name).toLowerCase(); });
+  GEN.search = 'general any all ' + GEN.name;
+  const ALL = [GEN].concat(DATA);
+
+  // state
+  let state = {code:'EWR', people:2, bags:2, skycap:2, shuttle:2, valet:false, ride:'none', rides:1, fare:''};
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s){
+      if (ALL.some(a => a.c === s.code)) state.code = s.code;
+      ['people','bags','skycap'].forEach(k => { if (Number.isInteger(s[k]) && s[k] >= 0 && s[k] <= 12) state[k] = s[k]; });
+      if ([0,1,2].includes(s.shuttle)) state.shuttle = s.shuttle;
+      if ([1,2].includes(s.rides)) state.rides = s.rides;
+      if (['none','taxi','rideshare'].includes(s.ride)) state.ride = s.ride;
+      if (s.valet === true) state.valet = true;
+      if (s.fare === '' || (+s.fare >= 0 && +s.fare < 10000)) state.fare = s.fare === '' ? '' : String(+s.fare);
+    }
+  } catch (e) {}
+  if (state.people < 1) state.people = 1;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const current = () => ALL.find(a => a.c === state.code) || ALL[0];
+  const label = a => a.c === 'ALL' ? 'General (' + a.name + ')' : a.c + ', ' + a.city + ' (' + a.name + ')';
+  let lastText = '';
+
+  function render(){
+    const a = current();
+    state.skycap = Math.min(state.skycap, state.bags);
+    $('people').value = state.people; $('bags').value = state.bags; $('skycap').value = state.skycap;
+    $('valet').checked = state.valet; $('fare').value = state.fare;
+    document.querySelectorAll('.chip[data-group]').forEach(c => c.setAttribute('aria-pressed', String(String(state[c.dataset.group]) === c.dataset.v)));
+    $('ride-box').hidden = state.ride === 'none';
+
+    const p = L.plan(a.t, {people:state.people, shuttle:state.shuttle, valet:state.valet, skycap:state.skycap, bags:state.bags, ride:state.ride, rides:state.ride === 'none' ? 0 : state.rides, fare:state.fare});
+    const where = a.c === 'ALL' ? 'using general figures' : 'at ' + a.c;
+    const h = $('headline'); h.textContent = '';
+    const fig = t => { const s = document.createElement('span'); s.className = 'fig'; s.textContent = t; return s; };
+    const counted = p.lines.filter(l => l.counted);
+    if (!p.lines.length) h.appendChild(document.createTextNode('Pick a shuttle, valet, skycap bags or a taxi or rideshare above to build your tip plan.'));
+    else if (!counted.length) h.appendChild(document.createTextNode('Nothing to add up yet ' + where + ': see the notes below.'));
+    else { h.appendChild(document.createTextNode('Plan to tip about ')); h.appendChild(fig(L.range(p.lo, p.hi))); h.appendChild(document.createTextNode(' in all ' + where + ', for ' + state.people + (state.people === 1 ? ' person.' : ' people.'))); }
+    const checked = 'Common guidance from our airport guide, checked ' + L.fmtDate(a.d) + ', not a rule.';
+    $('checked').textContent = checked;
+
+    const ul = $('bars'); ul.textContent = '';
+    const max = Math.max.apply(null, counted.map(l => l.hi).concat([1]));
+    p.lines.forEach(l => {
+      const li = document.createElement('li'); li.className = 'bar' + (l.counted ? ' lot' : ' blocked');
+      const top = document.createElement('div'); top.className = 'bar-top';
+      const nm = document.createElement('span'); nm.className = 'bar-name'; nm.textContent = l.label;
+      const tot = document.createElement('span'); tot.className = 'bar-total'; tot.textContent = l.counted ? L.range(l.lo, l.hi) : 'Not added';
+      top.append(nm, tot); li.appendChild(top);
+      if (l.counted){ const tr = document.createElement('div'); tr.className = 'track'; const f = document.createElement('div'); f.className = 'fill'; f.style.width = Math.max(2, l.hi / max * 100).toFixed(1) + '%'; tr.appendChild(f); li.appendChild(tr); }
+      if (!l.counted){ const w = document.createElement('div'); w.className = 'warn'; w.textContent = l.why; li.appendChild(w); }
+      const meta = document.createElement('div'); meta.className = 'meta';
+      meta.textContent = (l.calc ? l.calc + '. ' : '') + (l.raw ? 'Guide says: ' + l.raw : '');
+      if (meta.textContent) li.appendChild(meta);
+      ul.appendChild(li);
+    });
+
+    // what the guide says for this airport, as written
+    $('says-h').textContent = a.c === 'ALL' ? 'General figures (most common across ' + DATA.length + ' airports)' : 'What our guide says for ' + a.c;
+    $('says-note').textContent = checked;
+    const tb = $('says-body'); tb.textContent = '';
+    const keys = Object.keys(a.t);
+    if (!L.valetKey(a.t)) keys.push('__novalet');
+    keys.forEach(k => {
+      const tr = document.createElement('tr');
+      const td = (lbl, txt) => { const c = document.createElement('td'); c.dataset.label = lbl; const s = document.createElement('span'); s.textContent = txt; c.appendChild(s); return c; };
+      if (k === '__novalet'){ tr.append(td('Who', 'Valet'), td('Our guide says', 'No valet figure'), td('In the total?', 'No')); tb.appendChild(tr); return; }
+      const raw = L.clean(a.t[k]), pr = k === 'note' ? null : L.parse(a.t[k]);
+      const use = pr && (L.MAIN.includes(k) || k === 'valetParking');
+      tr.append(td('Who', L.labelOf(k)), td('Our guide says', raw), td('In the total?', k === 'note' ? 'Note only' : use ? 'Yes, when you pick it' + (pr.note ? ' (bracket text is a note)' : '') : pr ? 'No, shown for reference' : 'No, shown as written'));
+      tb.appendChild(tr);
+    });
+
+    const cta = $('cta'), box = $('cta-box');
+    box.hidden = !a.lots;
+    cta.href = a.url || 'https://www.triplypro.com'; cta.textContent = 'See today\'s prices at ' + a.c + ' on Triply';
+
+    lastText = 'Airport tip plan ' + where + ' (' + state.people + (state.people === 1 ? ' person' : ' people') + ')\n' +
+      p.lines.map(l => '- ' + l.label + ': ' + (l.counted ? L.range(l.lo, l.hi) + ' (' + l.calc + ')' : 'not added, ' + l.why.replace(/\.$/, '') + (l.raw ? ' (guide says: ' + l.raw + ')' : ''))).join('\n') +
+      (counted.length ? '\nTotal: about ' + L.range(p.lo, p.hi) : '') + '\n' + checked;
+    $('copy-status').textContent = '';
+  }
+
+  // inputs
+  const num = (id, v) => { const el = $(id); const min = +el.min, max = +el.max; v = Math.round(+v); if (!Number.isFinite(v)) v = min; return Math.min(max, Math.max(min, v)); };
+  ['people','bags','skycap'].forEach(id => $(id).addEventListener('change', e => { state[id] = num(id, e.target.value); if (id === 'skycap' && state.skycap > state.bags) state.bags = state.skycap; save(); render(); }));
+  document.querySelectorAll('.step').forEach(b => b.addEventListener('click', () => { const id = b.dataset.for; state[id] = num(id, state[id] + +b.dataset.d); if (id === 'skycap' && state.skycap > state.bags) state.bags = state.skycap; save(); render(); }));
+  document.querySelectorAll('.chip[data-group]').forEach(c => c.addEventListener('click', () => { const g = c.dataset.group; state[g] = g === 'ride' ? c.dataset.v : +c.dataset.v; save(); render(); }));
+  $('valet').addEventListener('change', e => { state.valet = e.target.checked; save(); render(); });
+  $('fare').addEventListener('input', e => { const v = e.target.value.trim(); state.fare = v === '' || !(+v >= 0) ? '' : String(Math.min(9999, +v)); save(); render(); });
+
+  // copy
+  $('copy').addEventListener('click', () => {
+    const done = ok => { $('copy-status').textContent = ok ? 'Copied' : 'Copy failed. Select the text above instead.'; };
+    const fallback = () => { try { const t = document.createElement('textarea'); t.value = lastText; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); done(ok); } catch (e) { done(false); } };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(lastText).then(() => done(true), fallback); else fallback();
+  });
+
+  // airport combobox
+  const input = $('ap-input'), list = $('ap-list');
+  let matches = [], active = -1;
+  function openList(q){
+    q = (q || '').trim().toLowerCase();
+    matches = ALL.filter(a => !q || a.search.includes(q));
+    matches.sort((x, y) => (y.c.toLowerCase() === q) - (x.c.toLowerCase() === q) || (x.c === 'ALL' ? -1 : y.c === 'ALL' ? 1 : x.c.localeCompare(y.c)));
+    list.textContent = ''; active = matches.length ? 0 : -1;
+    if (!matches.length){ const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'No airport matches. Try a code like ORD, a city like Chicago, or General.'; list.appendChild(li); }
+    matches.forEach(a => {
+      const li = document.createElement('li'); li.id = 'ap-opt-' + a.c; li.setAttribute('role', 'option');
+      const c = document.createElement('span'); c.className = 'c'; c.textContent = a.c === 'ALL' ? 'Any' : a.c;
+      const n = document.createElement('span'); n.className = 'n'; n.textContent = a.city + ', ' + a.name;
+      li.append(c, n);
+      li.addEventListener('mousedown', e => { e.preventDefault(); choose(a); });
+      list.appendChild(li);
+    });
+    list.hidden = false; input.setAttribute('aria-expanded', 'true'); mark();
+  }
+  function mark(){
+    [...list.querySelectorAll('[role=option]')].forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+    const el = matches[active] && document.getElementById('ap-opt-' + matches[active].c);
+    if (el){ input.setAttribute('aria-activedescendant', el.id); el.scrollIntoView({block:'nearest'}); } else input.removeAttribute('aria-activedescendant');
+  }
+  function closeList(){ list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
+  function choose(a){ state.code = a.c; save(); input.value = label(a); closeList(); render(); }
+  input.addEventListener('focus', () => { input.select(); openList(''); });
+  input.addEventListener('input', () => openList(input.value));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); if (list.hidden) openList(''); else if (matches.length){ active = (active + 1) % matches.length; mark(); } }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); if (matches.length){ active = (active - 1 + matches.length) % matches.length; mark(); } }
+    else if (e.key === 'Enter'){ if (!list.hidden && matches[active]){ e.preventDefault(); choose(matches[active]); } }
+    else if (e.key === 'Escape'){ closeList(); input.value = label(current()); }
+  });
+  input.addEventListener('blur', () => { closeList(); input.value = label(current()); });
+
+  // cross-airport table, short answer and FAQ figures, recomputed from the data
+  function diffTable(){
+    const tb = $('diff-body'); tb.textContent = '';
+    L.diffs(DATA).forEach(r => {
+      const tr = document.createElement('tr');
+      const c1 = document.createElement('td'); c1.dataset.label = 'Airport'; const s1 = document.createElement('span'); s1.textContent = r.a.c; const sm = document.createElement('small'); sm.textContent = r.a.city; const w1 = document.createElement('div'); w1.append(s1, sm); c1.appendChild(w1);
+      const c2 = document.createElement('td'); c2.dataset.label = 'What the guide says'; const w2 = document.createElement('div');
+      r.items.forEach(i => { const d = document.createElement('div'); d.className = 'diff-item'; const b = document.createElement('b'); b.textContent = i.label + ': '; d.append(b, document.createTextNode(i.v)); w2.appendChild(d); });
+      c2.appendChild(w2); tr.append(c1, c2); tb.appendChild(tr);
+    });
+  }
+  function fillStats(){
+    document.querySelectorAll('[data-stat]').forEach(el => { if (S0[el.dataset.stat] != null) el.textContent = S0[el.dataset.stat]; });
+    const ld = {'@context':'https://schema.org','@type':'FAQPage', mainEntity:[...document.querySelectorAll('#faq details')].map(d => ({'@type':'Question', name:d.querySelector('summary').textContent.trim(), acceptedAnswer:{'@type':'Answer', text:d.querySelector('p').textContent.replace(/\s+/g, ' ').trim()}}))};
+    $('faq-ld').textContent = JSON.stringify(ld);
+  }
+
+  input.value = label(current());
+  render();
+  diffTable();
+  fillStats();
+}
+</script>
+</body>
+</html>

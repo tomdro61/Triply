@@ -1,7 +1,7 @@
 {
   "code": "ORD",
   "fullName": "Chicago O'Hare International Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Unincorporated area of Cook County, Illinois — 14 miles northwest of downtown Chicago (the Loop)",
     "iataCode": "ORD",
@@ -41,32 +41,84 @@
   },
   "terminals": [
     {
-      "name": "Terminal 1 — Concourses B & C (United Airlines Hub)",
-      "status": "Active — 54 gates. United Airlines' largest global hub. New Concourse D (19 gates, $1.3B) under construction, opening late 2028.",
-      "airlines": ["United Airlines", "United Express", "All Nippon Airways (ANA)", "Lufthansa"],
+      "name": "Terminal 1, Concourses B & C (United Airlines Hub)",
+      "status": "Active. 54 gates. United Airlines' largest global hub. New Concourse D (19 gates, $1.3B) under construction, opening late 2028. United, ANA and Lufthansa international flights arrive at Terminal 5.",
+      "airlines": [
+        "United Airlines",
+        "ANA",
+        "Lufthansa"
+      ],
       "gates": "B1-B24, C1-C31",
-      "notes": "United Airlines' global hub — handles all mainline United domestic and international flights. Home to the United Polaris Lounge (reopened April 2025, 25,000 sq ft, 350+ seats), two United Clubs (Concourse B near gate B6 and Concourse C near gate C16). The new 19-gate circular Concourse D ($1.3B) broke ground August 2025 — vertical construction spring 2026, opening late 2028. Connected to Terminal 2 via underground walkway."
+      "notes": "United Airlines' global hub, handles all mainline United domestic and international flights. Home to the United Polaris Lounge (reopened April 2025, 25,000 sq ft, 350+ seats), two United Clubs (Concourse B near gate B6 and Concourse C near gate C16). The new 19-gate circular Concourse D ($1.3B) broke ground August 2025, vertical construction spring 2026, opening late 2028. Connected to Terminal 2 via underground walkway."
     },
     {
-      "name": "Terminal 2 — Concourses E & F",
-      "status": "Active — 41 gates. Mix of United Express regional flights and other carriers. Hilton O'Hare hotel connected via walkway.",
-      "airlines": ["United Express", "Air Canada", "JetBlue Airways"],
+      "name": "Terminal 2, Concourses E & F",
+      "status": "Active. 41 gates. Hilton O'Hare hotel connected via walkway.",
+      "airlines": [
+        "Air Canada",
+        "Alaska Airlines",
+        "Denver Air Connection",
+        "JetBlue",
+        "Southern Airways Express"
+      ],
       "gates": "E1-E18, F1-F22",
       "notes": "Primarily handles United Express regional operations plus select carriers. Connected to Terminal 1 and Terminal 3 via airside walkways. Hilton Chicago O'Hare is connected via walkway from Terminal 2. Rideshare pickup for all terminals is located at Terminal 2 Upper Level. United Club near gate F8."
     },
     {
-      "name": "Terminal 3 — Concourses G, H, K & L (American Airlines Hub)",
-      "status": "Active — 80 gates. American Airlines' second-largest hub. Largest terminal at ORD by gate count.",
-      "airlines": ["American Airlines", "American Eagle", "Alaska Airlines", "Aer Lingus", "British Airways", "Iberia", "Japan Airlines", "Oneworld partners"],
+      "name": "Terminal 3, Concourses G, H, K & L (American Airlines Hub)",
+      "status": "Active. 80 gates. American Airlines' second-largest hub. Largest terminal at ORD by gate count. American, British Airways, Iberia and Japan Airlines international flights arrive at Terminal 5.",
+      "airlines": [
+        "American Airlines",
+        "Aer Lingus",
+        "British Airways",
+        "Contour Airlines",
+        "Iberia",
+        "Japan Airlines",
+        "Porter Airlines"
+      ],
       "gates": "G1-G22, H1-H20, K1-K20, L1-L18",
-      "notes": "American Airlines' second-largest hub (after DFW). Largest terminal at ORD with 80 gates across 4 concourses. Home to three American Airlines Admirals Clubs (gates G8, H4, and L1) plus American Airlines Flagship Lounge (near gate K6). New expanded Admirals Club on L Concourse under construction — will be twice the size of current lounge. Alaska Airlines operates from Concourse L."
+      "notes": "American Airlines' second-largest hub (after DFW). Largest terminal at ORD with 80 gates across 4 concourses. Home to three American Airlines Admirals Clubs (gates G8, H4, and L1) plus American Airlines Flagship Lounge (near gate K6). New expanded Admirals Club on L Concourse under construction, will be twice the size of current lounge. Alaska Airlines operates from Concourse L."
     },
     {
-      "name": "Terminal 5 — Concourse M (International Terminal)",
-      "status": "Active — 36 gates. Primary international terminal. Recently expanded with 10 new gates (2025). New Delta Sky Club opened.",
-      "airlines": ["Delta Air Lines", "Southwest Airlines", "Frontier Airlines", "Spirit Airlines", "Aeromexico", "Air France", "Cathay Pacific", "Copa Airlines", "Emirates", "Ethiopian Airlines", "EVA Air", "Icelandair", "KLM", "Korean Air", "LOT Polish Airlines", "Norse Atlantic Airways", "Qatar Airways", "Royal Jordanian", "Scandinavian Airlines", "Swiss International", "TAP Air Portugal", "Turkish Airlines", "Volaris", "PLAY"],
+      "name": "Terminal 5, Concourse M (International Terminal)",
+      "status": "Active. 36 gates. Primary international terminal. Recently expanded with 10 new gates (2025). New Delta Sky Club opened. All international arrivals.",
+      "airlines": [
+        "Aeromexico",
+        "Air France",
+        "Air Serbia",
+        "Arajet",
+        "Austrian Airlines",
+        "Avelo Airlines",
+        "Avianca",
+        "Cathay Pacific",
+        "Copa Airlines",
+        "Delta Air Lines",
+        "EgyptAir",
+        "Emirates",
+        "Ethiopian Airlines",
+        "Etihad Airways",
+        "EVA Air",
+        "Finnair",
+        "Frontier Airlines",
+        "Icelandair",
+        "ITA Airways",
+        "KLM",
+        "Korean Air",
+        "LOT Polish Airlines",
+        "Philippine Airlines",
+        "Qatar Airways",
+        "Royal Jordanian",
+        "Scandinavian Airlines",
+        "Sun Country Airlines",
+        "SWISS",
+        "TAP Air Portugal",
+        "Turkish Airlines",
+        "Viva Aerobus",
+        "Volaris",
+        "WestJet"
+      ],
       "gates": "M1-M36",
-      "notes": "ORD's primary international terminal. Terminal 5 expansion completed in 2025 — added 10 new gates, a 22,000 sq ft Delta Sky Club, and improved international arrivals/security. Also serves domestic flights on Delta, Southwest, Frontier, and Spirit. Accessible via ATS people mover from Terminals 1-3. Not connected airside to other terminals — allow extra time for connections. Turkish Airlines Lounge available."
+      "notes": "ORD's primary international terminal. Terminal 5 expansion completed in 2025, added 10 new gates, a 22,000 sq ft Delta Sky Club, and improved international arrivals/security. Also serves domestic flights on Delta, Southwest, Frontier, and Spirit. Accessible via ATS people mover from Terminals 1-3. Not connected airside to other terminals, allow extra time for connections. Turkish Airlines Lounge available."
     }
   ],
   "roads": ["I-190 (Kennedy Expressway spur — direct airport access)", "I-90/94 (Kennedy Expressway)", "I-294 (Tri-State Tollway)", "I-90 (Jane Addams Memorial Tollway)", "IL-72 (Touhy Avenue)", "Mannheim Road (IL-45/US-12/US-20)", "Bessie Coleman Drive", "Irving Park Road"],
@@ -93,7 +145,7 @@
     "metra": {
       "description": "Metra North Central Service commuter rail — connects O'Hare Transfer station to downtown Chicago's Union Station via suburban stops",
       "accessFromTerminal": "Take free ATS to Multi-Modal Facility (MMF), then follow signs to Metra/O'Hare Transfer station",
-      "fare": "$5.00 one-way to Union Station",
+      "fare": "$3.75 one-way to Union Station",
       "hours": "Weekday only — limited schedule (6 inbound trains AM, 6 outbound trains PM). No weekend service.",
       "travelTime": "~40 minutes to Union Station",
       "note": "Metra is faster than the Blue Line for reaching the west side of downtown (Union Station area) but only runs weekdays during commute hours. Not practical for most travelers — Blue Line is more reliable."
@@ -177,8 +229,8 @@
       "dailyMax": 43,
       "maxStay": "30 days",
       "serves": "Terminal 5 (International — Delta, Southwest, Frontier, Spirit, international carriers)",
-      "evCharging": "48 Level II EV chargers on first floor",
-      "features": "Newest garage — part of Terminal 5 expansion completed 2025. 48 EV chargers on Level 1. Direct access to Terminal 5 departures and arrivals. Best for Delta, Southwest, Frontier, Spirit, and international passengers.",
+      "evCharging": "48 Level II EV chargers: 20 on Level 1, 10 on Level 2, 10 on Level 3 and 8 on Level 4",
+      "features": "Newest garage, part of Terminal 5 expansion completed 2025. 48 EV chargers on Levels 1 to 4. Direct access to Terminal 5 departures and arrivals. Best for Delta, Southwest, Frontier, Spirit, and international passengers.",
       "payment": "Cash, Visa, Mastercard, Amex, Discover, Apple Pay, Google Pay"
     },
     "economyLotE": {
@@ -203,26 +255,22 @@
       "rate": "$3 first hour, then $16/day max",
       "dailyMax": 16,
       "connection": "Shuttle bus to the Multi-Modal Facility, then the FREE ATS people mover to all terminals (buses and ATS every 5-10 min, 24 hours)",
-      "evCharging": "EV charging stations available",
-      "features": "Cheapest on-airport parking at $16/day (same as Lot H, which is credit card only). Open-air surface lot. EV chargers available. Shuttle bus to the Multi-Modal Facility, then the free ATS to all terminals.",
+      "features": "Cheapest on-airport parking at $16/day (same as Lot H, which is credit card only). Open-air surface lot. Shuttle bus to the Multi-Modal Facility, then the free ATS to all terminals.",
       "note": "Best value on-airport parking. Can fill up during peak travel periods — arrive early or pre-book online. $16/day saves $27/day vs terminal garages."
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lot",
-      "location": "560 North Bessie Coleman Drive (corner of Bessie Coleman & I-190)",
       "cost": "FREE",
-      "rules": "For passenger pickup only. Driver must remain with vehicle. 15-minute maximum stay. A few minutes from terminal curbs.",
-      "directions": "From I-190: Take the Bessie Coleman Dr. exit and continue ahead to the lot."
+      "directions": "From I-190: Take the Bessie Coleman Dr. exit and continue ahead to the lot.",
+      "source": "https://www.flychicago.com/ohare/tofrom/dropoff/Pages/default.aspx"
     },
     "evCharging": {
       "locations": [
-        "Terminal 5 Garage Level 1 (48 Level II ChargePoint chargers)",
+        "Terminal 5 Parking Garage, Levels 1 to 4 (48 Level II chargers: 20 on Level 1, 10 on Level 2, 10 on Level 3, 8 on Level 4)",
         "Economy Lot F / Multi-Modal Facility (24 EV charging stations)",
-        "Economy Lot G (EV chargers available)",
-        "bp pulse EV Charging Hub — 40 ultrafast DC fast chargers (400kW and 150kW, CCS + NACS connectors, covered canopy)"
+        "Main Parking Garage, Level 1 hourly parking, Aisle 2 near Elevator Center 3 (12 Level II chargers)"
       ],
-      "totalPorts": "130+ EV charging ports across airport",
-      "note": "ORD has extensive EV charging infrastructure. The bp pulse hub (opened 2025) offers ultrafast DC charging — the fastest option. Terminal 5 garage has 48 Level II chargers. Economy Lot F has 24 chargers."
+      "totalPorts": "86 public Level II charging stations (12 Main Garage, 24 Economy Lot F, 48 Terminal 5 garage, 2 Chicago Travel Plaza), plus 14 Tesla Superchargers at the Chicago Travel Plaza"
     },
     "accessibleParking": "Accessible parking available in all garages and economy lots. Clearly marked spaces near elevators and terminal entrances.",
     "totalCapacity": "~18,000 vehicles across all garages and economy lots",
@@ -246,7 +294,7 @@
       "freeCancellation": true,
       "notes": "Well-established ORD off-site lot with strong reviews. Indoor option is great for Chicago winters. 24/7 shuttle runs every 10-15 minutes — one of the most frequent among off-site lots.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "PreFlight Airport Parking",
@@ -263,7 +311,7 @@
       "freeCancellation": true,
       "notes": "Premium off-site option with one of the fastest shuttle frequencies (every 5-10 min). Indoor covered parking is valuable during Chicago winters. EV charging available — unusual for off-site lots.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "WallyPark Premier Airport Parking",
@@ -280,7 +328,7 @@
       "freeCancellation": true,
       "notes": "Premium option — higher rate but fully covered garage with valet. Good for travelers who want a hassle-free experience. Luggage assistance is a nice touch. $16.95/day pre-booked still saves vs $43/day terminal garages.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Loews Chicago O'Hare Hotel Parking",
@@ -297,7 +345,7 @@
       "freeCancellation": true,
       "notes": "Upscale hotel parking option. 24/7 shuttle every 15 min is reliable. Close to Rosemont entertainment district (MB Financial Park, Fashion Outlets). Good option if you want hotel amenities before an early flight.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Hilton Chicago O'Hare Airport",
@@ -314,7 +362,7 @@
       "freeCancellation": true,
       "notes": "Most convenient option — walk to Terminal 2 in minutes. Price is premium ($39/day valet only) but comparable to terminal garages. Best for business travelers, early flights, or avoiding shuttle logistics. Only on-airport hotel.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Routes Airport Parking",
@@ -331,9 +379,9 @@
       "freeCancellation": true,
       "notes": "Budget-friendly option on the Mannheim Road corridor. $7.95/day pre-booked is solid value. 24/7 shuttle. Good for price-conscious long-term parkers.",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "reslabLocationId": 74
     },
     {
@@ -347,9 +395,9 @@
       "amenities": ["Free Internet/Wifi", "24/7 Front Desk", "Fitness Center"],
       "paymentMethod": "Pay Online",
       "dailyRate": 10.45,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -363,10 +411,10 @@
       "amenities": ["24/7 Front Desk", "Restaurant", "Wheelchair Access"],
       "minimumBookingDays": 3,
       "paymentMethod": "Pay Online",
-      "dailyRate": 12.5,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 13,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -379,10 +427,10 @@
       "shuttleInfo": "5:00 AM - 10:30 PM: Shuttle runs every 40 minutes. 10:30 PM - 5:00 AM: No shuttle.",
       "amenities": ["24/7 Front Desk", "Restaurant", "Wheelchair Access"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 18.08,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 14.71,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -397,9 +445,9 @@
       "minimumBookingDays": 3,
       "paymentMethod": "Pay at Location",
       "dailyRate": 15.29,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     },
     {
@@ -414,9 +462,9 @@
       "minimumBookingDays": 3,
       "paymentMethod": "Pay Online",
       "dailyRate": 18.9,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
@@ -464,31 +512,33 @@
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["Terminal 1", "Terminal 2", "Terminal 3", "Terminal 5"],
-      "note": "TSA PreCheck available at all terminal security checkpoints"
+      "note": "TSA PreCheck lanes at CP2 in Terminal 1 (4:00 AM-8:30 PM), CP5 in Terminal 2 (3:30 AM-8:00 PM), CP8 and CP9 in Terminal 3 (3:30 AM-8:30 PM) and CP10 in Terminal 5 (3:45 AM-8:30 PM)."
     },
     "clear": {
-      "terminals": ["Terminal 1", "Terminal 2", "Terminal 3", "Terminal 5"],
-      "note": "CLEAR available at select checkpoints in all terminals"
+      "terminals": [
+        "Terminal 1",
+        "Terminal 2",
+        "Terminal 5"
+      ],
+      "note": "CLEAR+ lanes in Terminals 1, 2 and 5, opening 4:15 or 4:30 AM and closing 7:00 to 8:00 PM depending on the day. CLEAR lists no lane in Terminal 3."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in international arrivals (Terminal 5). Mobile Passport Control (MPC) also available."
     },
     "standardWaitTimes": {
-      "average": "15-30 minutes",
-      "peakHours": "5:00-8:00 AM (morning departure banks), 11:00 AM-2:00 PM, 3:00-6:00 PM",
-      "tips": "ORD is one of the busiest U.S. airports — TSA PreCheck or CLEAR is strongly recommended. Terminal 3 (American) tends to have the longest lines due to its size (80 gates). Terminal 5 international security can be slow during peak departure banks."
+      "tips": "Checkpoint hours vary by terminal; CP10 in Terminal 5 is open 24 hours. O'Hare asks travelers to check with their airline about operations on the day of the flight."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure (Terminal 5 is not connected airside — allow time for ATS if arriving via Terminals 1-3)",
-      "holidays": "3+ hours for Thanksgiving, Christmas, spring break, Lollapalooza weekend"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA holiday advice)"
     }
   },
   "lounges": {
     "terminal1": [
       {
         "name": "United Polaris Lounge",
-        "location": "Terminal 1, Concourse C, mezzanine level",
+        "location": "Terminal 1, Concourse C, near Gate C18",
         "hours": "5:30 AM - last departure",
         "access": "United Polaris business class on international flights, Star Alliance First/Business class on long-haul international routes ONLY. No credit card or membership access.",
         "amenities": "25,000 sq ft (reopened April 2025, 50% larger). 350+ seats. Full-service a la carte dining, speakeasy-style bar, Crate & Barrel decor, shower suites with spa products, day beds, dedicated quiet rooms. One of the best airline lounges in North America."
@@ -502,19 +552,27 @@
       },
       {
         "name": "United Club (Concourse C)",
-        "location": "Terminal 1, Concourse C, near Gate C16",
+        "location": "Terminal 1, Concourse C, near Gate C10",
         "hours": "5:00 AM - 10:00 PM daily",
         "access": "United Club membership, United MileagePlus Premier 1K, Star Alliance Gold, Chase United Club Infinite card",
         "amenities": "Complimentary food, drinks, full bar, WiFi, workspaces, shower suites."
+      },
+      {
+        "name": "United Club (Concourse B, Gate B18)",
+        "location": "Terminal 1, Concourse B, near Gate B18"
       }
     ],
     "terminal2": [
       {
         "name": "United Club (Concourse F)",
-        "location": "Terminal 2, Concourse F, near Gate F8",
+        "location": "Terminal 2, Concourse F, near Gate F9",
         "hours": "5:00 AM - 9:00 PM daily",
         "access": "United Club membership, Star Alliance Gold, Chase United Club Infinite card",
         "amenities": "Food, drinks, WiFi, workspaces."
+      },
+      {
+        "name": "United Club (Concourse E)",
+        "location": "Terminal 2, Concourse E, near Gate E7"
       }
     ],
     "terminal3": [
@@ -527,7 +585,7 @@
       },
       {
         "name": "American Airlines Admirals Club (Concourse H)",
-        "location": "Terminal 3, near Gate H4",
+        "location": "Terminal 3, Gate H6/K6",
         "hours": "5:15 AM - 9:30 PM daily",
         "access": "Admirals Club membership, Oneworld Emerald/Sapphire, AAdvantage Concierge Key/Executive Platinum, Citi AAdvantage Executive card",
         "amenities": "Food, drinks, bar, WiFi."
@@ -541,100 +599,86 @@
       },
       {
         "name": "American Airlines Admirals Club (Concourse L)",
-        "location": "Terminal 3, before Gate L1",
+        "location": "Terminal 3, near Gate L2A",
         "hours": "5:00 AM - 9:45 PM daily",
         "access": "Admirals Club membership, Oneworld Emerald/Sapphire, AAdvantage Concierge Key/Executive Platinum, Citi AAdvantage Executive card",
-        "amenities": "Food, drinks, WiFi. New expanded Admirals Club on L Concourse under construction — will be twice the current size."
+        "amenities": "Food, drinks, WiFi."
       }
     ],
     "terminal5": [
       {
         "name": "Delta Sky Club",
-        "location": "Terminal 5, Concourse M",
+        "location": "Terminal 5, Concourse M, near Gate M13",
         "hours": "4:45 AM - 9:00 PM daily",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
         "amenities": "22,000 sq ft (opened with Terminal 5 expansion 2025). Full-service bar, shower facilities, premium food, WiFi, workspaces, runway views."
       },
       {
-        "name": "Turkish Airlines Lounge",
-        "location": "Terminal 5, Concourse M",
-        "access": "Turkish Airlines Business Class, Star Alliance Gold, Priority Pass",
-        "amenities": "Full buffet, shower facilities, WiFi."
+        "name": "LOT Business Lounge",
+        "location": "Terminal 5, near Gate M18",
+        "access": "Turkish Airlines, LOT and Star Alliance business class travelers"
       },
       {
-        "name": "American Express Centurion Lounge",
-        "location": "Terminal 5, Concourse M",
-        "hours": "6:00 AM - 10:00 PM daily",
-        "access": "Amex Platinum, Centurion, Business Platinum cardholders. 2 guests included.",
-        "amenities": "Premium food, signature cocktails by local mixologist, full bar, WiFi, shower suites, workspaces, phone rooms."
+        "name": "Air France Lounge",
+        "location": "Terminal 5, near Gate M17",
+        "access": "Air France and Philippine Airlines business class, Flying Blue Elite Plus, eligible KLM travelers and SkyTeam Elite Plus members. American Express Platinum cardholders after enrollment"
+      },
+      {
+        "name": "Wingtips Lounge",
+        "location": "Terminal 5, near Gate M19",
+        "access": "Eligible passengers of many airlines, including United, Lufthansa, Air Canada and SWISS, plus SkyTeam Elite Plus members. American Express Platinum cardholders after enrollment"
       }
     ]
   },
   "wifi": {
-    "networkName": "ORD Free Wi-Fi (Boingo)",
-    "cost": "Free (basic). Premium speeds available for purchase via Boingo.",
-    "coverage": "All terminals and concourses"
+    "networkName": "_Free_ORD_Wi-Fi or Boingo Hotspot",
+    "cost": "Free and unlimited, after watching an ad",
+    "coverage": "All terminals, before and after security"
   },
   "evCharging": {
     "terminal5Garage": {
       "chargers": 48,
-      "location": "Level 1",
-      "type": "Level II ChargePoint",
-      "cost": "Varies — check ChargePoint app"
+      "location": "Levels 1 to 4 (20 on Level 1, 10 on Level 2, 10 on Level 3, 8 on Level 4)"
     },
     "economyLotF": {
       "chargers": 24,
       "location": "Multi-Modal Facility",
-      "type": "Level II",
-      "cost": "Varies"
+      "type": "Level II"
     },
-    "bpPulseHub": {
-      "chargers": 40,
-      "location": "O'Hare airport grounds",
-      "type": "DC Fast Charging — 400kW and 150kW ultrafast (CCS + NACS connectors)",
-      "cost": "Per kWh via bp pulse app",
-      "note": "Opened 2025. Covered canopy. Fastest EV charging at any U.S. airport. Free WiFi at hub."
-    },
-    "totalPorts": "130+ EV charging ports across airport",
-    "note": "ORD has one of the most extensive EV charging networks of any U.S. airport. The bp pulse ultrafast hub (400kW) is the fastest option — can add 100+ miles of range in 10 minutes for compatible vehicles."
+    "totalPorts": "86 public Level II charging stations (12 Main Garage, 24 Economy Lot F, 48 Terminal 5 garage, 2 Chicago Travel Plaza), plus 14 Tesla Superchargers at the Chicago Travel Plaza",
+    "source": "https://www.flychicago.com/community/environment/greenvehicles/pages/default.aspx"
   },
   "luggageStorage": {
-    "onSite": "Multi-Modal Facility (MMF) offers luggage concierge service. Limited on-site options at terminals.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Chicago (Loop, River North, Magnificent Mile)" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Chicago locations including Union Station, Millennium Park area" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Loop, River North, Wrigleyville" }
-    ]
+    "onSite": "No bag storage listed by the airport. Its services, amenities and Multi-Modal Facility pages name no lockers, bag room or luggage service."
   },
   "petFacilities": {
-    "total": "Pet relief areas in all terminals (pre-security and post-security)",
+    "total": "11 or more service animal relief areas: 4 outside security, 7 or more inside",
     "locations": [
-      "Terminal 1 — post-security pet relief area",
-      "Terminal 2 — post-security pet relief area",
-      "Terminal 3 — post-security pet relief area",
-      "Terminal 5 — post-security pet relief area",
-      "Multi-Modal Facility — outdoor pet relief area (pre-security)"
+      "Terminal 1: outside security at lower level Door 1A near United baggage claim 15; inside security in Concourse C just past Gate C10",
+      "Terminal 2: outside security at lower level Door 2E near baggage claim 1. Inside security, the nearest is in the Rotunda between Terminals 2 and 3",
+      "Terminal 3: inside security on Concourse L (Gates L2A, L6 and L26), at the end of the hall across from the windows",
+      "Terminal 5: outside security at lower level Door 5B near baggage claim 10; inside security on Concourse M near Gate M8 and between Gates M25 and M26, plus the sterile corridor before Customs and the international baggage claim",
+      "Multi-Modal Facility (rental cars, Lot F): outdoor area, exit Door 6 and turn right"
     ],
-    "note": "All four terminals have post-security pet relief areas — no need to exit security. The Multi-Modal Facility also has an outdoor pet relief area accessible via ATS."
+    "note": "Terminals 1, 3 and 5 and the Rotunda between Terminals 2 and 3 have relief areas inside security. Terminal 2 has one outside security only. The airport calls them service animal relief areas."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-8:00 AM (morning departure banks — United and American)", "11:00 AM-2:00 PM", "3:00-6:00 PM (evening departure banks)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Summer (June-August) is the busiest season — ORD set its all-time record in July 2025 (8.26 million passengers). Thanksgiving week is the single busiest travel period. Christmas/New Year, spring break (March-April), and Lollapalooza weekend (late July/early August) also create major spikes. Winter storms (December-February) can cause massive cancellation cascades.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "3+ hours during Thanksgiving, Christmas, and summer peaks"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights (TSA holiday advice)"
     }
   },
   "weatherPatterns": {
     "climate": "Humid continental climate. Hot summers, cold winters. Lake Michigan moderates temperatures but creates 'lake effect' weather patterns.",
-    "commonDisruptions": "Winter storms (December-February) are ORD's biggest operational challenge — snow, ice, and freezing fog can cause hundreds of cancellations in a single day. ORD historically ranks among the worst U.S. airports for weather delays. Summer thunderstorms (June-August) cause ground stops and departure delays, typically in afternoon/evening. Wind shear from Lake Michigan is a year-round factor.",
+    "commonDisruptions": "Winter storms (December-February) are ORD's biggest operational challenge: snow, ice, and freezing fog can cause hundreds of cancellations in a single day. Summer thunderstorms (June-August) cause ground stops and departure delays, typically in afternoon/evening.",
     "bestMonths": "September-October (fall) and April-May (spring) — mild weather, fewer storms, lower fares, manageable crowds",
     "worstMonths": "January-February (polar vortex events, heavy snow, extreme cold) and late November (Thanksgiving + early winter storms)",
-    "winterNote": "ORD's winter weather is legendary for causing travel chaos. The airport has extensive de-icing operations, but major snowstorms can shut down runways and cause 500+ cancellations. In November 2025, ORD's snowiest November day in recorded history (8.4 inches) caused 1,300+ delays and 280+ cancellations. Travel insurance is strongly recommended for December-February travel. Morning flights have the best on-time rates.",
-    "summerThunderstorms": "June-August: afternoon thunderstorms are common, especially in July. Midwest convective weather can halt arrivals and departures for 1-3 hours. Ground stops and ground delay programs are frequent. Morning flights are most reliable.",
+    "winterNote": "ORD's winter weather is legendary for causing travel chaos. The airport has extensive de-icing operations, but major snowstorms can shut down runways and cause widespread cancellations. On November 29, 2025, O'Hare recorded 8.4 inches of snow, Chicago's snowiest November day on record, and hundreds of flights were delayed or canceled across the region. Travel insurance is strongly recommended for December-February travel. Morning flights have the best on-time rates.",
+    "summerThunderstorms": "June-August: afternoon thunderstorms are common, especially in July. Midwest convective weather can halt arrivals and departures. Ground stops and ground delay programs are frequent. Morning flights are most reliable.",
     "note": "ORD's weather delays are the airport's single biggest drawback. If traveling in winter, book morning flights and build in buffer days. The CTA Blue Line provides a weather-immune backup when roads are impassable."
   },
   "parkSleepFly": {
@@ -677,11 +721,11 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "onestopparking.com", "airportparkingreservations.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
@@ -696,7 +740,7 @@
       "routesAirportParking": { "parkingCost": "$109.62 (7 x $15.66)", "savingsVsGarage": "~$191 saved", "caveat": "24/7 shuttle" }
     },
     "publicTransit": {
-      "blueLineRoundTrip": { "costPerPersonRoundTrip": "$10.00", "travelTime": "~45 min to Loop", "note": "$5.00 per ride. Cheapest option by far — $10 round trip per person vs $112-301 for parking." },
+      "blueLineRoundTrip": { "costPerPersonRoundTrip": "$7.50", "travelTime": "~45 min to Loop", "note": "$5.00 from O'Hare, $2.50 back to O'Hare. Cheapest option by far, $7.50 round trip per person vs $112-301 for parking." },
       "rideshareRoundTrip": { "costForCouple": "$50-$90 (UberX downtown round trip)", "note": "Cheaper than parking for trips up to ~5 days. Subject to surge pricing." }
     },
     "keyDifference": "ORD's on-airport garages at $43/day are among the most expensive in the country. Off-site lots Triply sells cost about $11-19/day, saving roughly $24-32/day vs the garages. Economy Lots G and H at $16/day are the best on-airport value: only Super 8 (~$11, no shuttle) and Crowne Plaza (~$13) are clearly cheaper. The CTA Blue Line at $5/ride is unbeatable for downtown-bound travelers — 24/7 service means it works for any flight time. For trips over 3 days, off-site parking (from about $11/day) saves dramatically vs garages."
@@ -792,6 +836,60 @@
       "chicagoSunTimes": "https://chicago.suntimes.com/",
       "chicagoTribune": "https://www.chicagotribune.com/",
       "wgn": "https://wgntv.com/"
+    }
+  },
+  "sourcesChecked": {
+    "transit": {
+      "url": "https://metra.com/fare-table",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.flychicago.com/ohare/myflight/airlines/pages/default.aspx",
+      "checkedOn": "2026-12-11"
+    },
+    "onAirportRates": {
+      "url": "https://www.flychicago.com/ohare/tofrom/parking/Pages/economy.aspx",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.flychicago.com/ohare/ServicesAmenities/services/Pages/technology.aspx",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.flychicago.com/ohare/tofrom/MultimodalFacility/pages/default.aspx",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.flychicago.com/ohare/ServicesAmenities/accessibility/Pages/Terminal-Accessibility.aspx",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.flychicago.com/ohare/ServicesAmenities/services/Pages/lounges.aspx",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flychicago.com/community/environment/greenvehicles/pages/default.aspx",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flychicago.com/ohare/tofrom/dropoff/Pages/default.aspx",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.flychicago.com/ohare/myflight/security/Pages/TSA.aspx",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.tsa.gov/news/press/releases/2026/11/24/tsa-ready-for-thanksgiving-passenger-volumes-urges-travelers-plan",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.weather.gov/lot/2025_11_29_WinterStorm",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

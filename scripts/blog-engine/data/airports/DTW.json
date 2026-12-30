@@ -1,7 +1,7 @@
 {
   "code": "DTW",
   "fullName": "Detroit Metropolitan Wayne County Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Romulus, Michigan — 21 miles southwest of downtown Detroit in Wayne County",
     "iataCode": "DTW",
@@ -68,36 +68,38 @@
   },
   "terminals": [
     {
-      "name": "Edward H. McNamara Terminal — Concourses A, B, C",
-      "status": "Active — 102 gates total. Delta Air Lines' second-largest global hub. Concourse A is nearly one mile long with 62 gates. Concourses B and C handle regional operations with 40 gates.",
+      "name": "Edward H. McNamara Terminal, Concourses A, B, C",
+      "status": "Active. Delta hub. Concourse A is over a mile long with gates A1-A72; Concourses B and C serve regional flights.",
       "airlines": [
         "Delta Air Lines",
         "Delta Connection",
         "Aeromexico",
         "Air France",
-        "KLM",
-        "Korean Air",
         "WestJet"
       ],
       "gates": "A1-A78 (Concourse A), B1-B21 (Concourse B), C1-C27 (Concourse C)",
-      "notes": "Concourse A is one of the longest airport concourses in the world at 4,850 feet (nearly one mile). Features the ExpressTram automated people mover spanning the full length of Concourse A. The Tunnel of Light — a 744-foot underground walkway with synchronized LED light and music show — connects Concourse A to Concourses B/C. Home to 2 Delta Sky Clubs (Concourse A near gate A18, and Concourse C entrance). Westin Detroit Metropolitan Airport hotel is connected to the terminal. McNamara Garage and Valet parking serve this terminal."
+      "notes": "Concourse A is one of the longest airport concourses in the world at 4,850 feet (nearly one mile). Features the ExpressTram automated people mover spanning the full length of Concourse A. The Tunnel of Light, a 744-foot underground walkway with synchronized LED light and music show, connects Concourse A to Concourses B/C. Home to 2 Delta Sky Clubs (Concourse A near gate A18, and Concourse C entrance). Westin Detroit Metropolitan Airport hotel is connected to the terminal. McNamara Garage and Valet parking serve this terminal."
     },
     {
-      "name": "Evans Terminal (formerly North Terminal) — Concourse D",
-      "status": "Active — 27 gates. Serves all non-SkyTeam airlines. Renamed from North Terminal to Evans Terminal on April 4, 2022.",
+      "name": "Evans Terminal (formerly North Terminal), Concourse D",
+      "status": "Active. Serves most airlines other than Delta and its partners at McNamara. Renamed from North Terminal in 2022.",
       "airlines": [
+        "Air Canada",
         "Alaska Airlines",
         "American Airlines",
+        "Avelo Airlines",
         "Frontier Airlines",
         "JetBlue Airways",
         "Lufthansa",
+        "Royal Jordanian",
         "Southwest Airlines",
-        "Spirit Airlines",
         "Sun Country Airlines",
-        "United Airlines"
+        "Turkish Airlines",
+        "United Airlines",
+        "Volaris"
       ],
       "gates": "D1-D32",
-      "notes": "Compact, easy-to-navigate single concourse serving all non-Delta/SkyTeam carriers. Ticketing and departures on upper level, baggage claim and ground transportation on lower level. Big Blue Deck parking garage directly serves this terminal. No walkway connection to McNamara Terminal — free airport shuttle runs between terminals every 15-20 minutes."
+      "notes": "Compact, easy-to-navigate single concourse serving all non-Delta/SkyTeam carriers. Ticketing and departures on upper level, baggage claim and ground transportation on lower level. Big Blue Deck parking garage directly serves this terminal. No walkway connection to McNamara Terminal, free airport shuttle runs between terminals every 15-20 minutes."
     }
   ],
   "roads": [
@@ -237,7 +239,7 @@
       "valetRate": "$12 first 2 hr, $51/day max",
       "valetLocation": "McNamara Terminal (follow signs for Departures & Valet Parking)",
       "features": "Serves McNamara Terminal. Short-term and long-term sections. Free EV charging: 8 spaces on Level 8 (long-term) plus 2 in the valet area. Most areas max 7 ft 0 in; van spaces up to 8 ft 2 in on Level 2 near the B elevators.",
-      "preBookingUrl": "https://www.metroairport.com/parking",
+      "preBookingUrl": "https://www.metroairport.com/parking-and-transportation/parking/",
       "longTermRate": "$4 first 30 min ... $28 at 6-7 hr, $32 for 7-24 hr; each additional or partial 24 hours $32",
       "cardFee": "Additional 2.65% processing fee per transaction for credit or debit card payments.",
       "rate": "Short-term: $4 first 30 min, $6 to 1 hr, $8 to 2 hr, $44 for 10-24 hr (long-term section $32/day, see mcNamaraLongTerm)"
@@ -252,7 +254,7 @@
       "maxStay": "not stated on metroairport.com (verify)",
       "serves": "Evans Terminal (formerly North Terminal): all non-Delta/SkyTeam airlines",
       "features": "Parking structure serving Evans Terminal. Short-term and long-term sections. Free EV charging: 8 spaces on Level 4 (long-term). Most areas max 7 ft 0 in; van spaces up to 8 ft 2 in on Level 1, zones A and B.",
-      "preBookingUrl": "https://www.metroairport.com/parking",
+      "preBookingUrl": "https://www.metroairport.com/parking-and-transportation/parking/",
       "longTermRate": "$4 first 30 min ... $20 at 4-5 hr, $23 for 5-24 hr; each additional or partial 24 hours $23",
       "cardFee": "Additional 2.65% processing fee per transaction for credit or debit card payments.",
       "rate": "Short-term: $4 first 30 min, $6 to 1 hr, $8 to 2 hr, $43 for 10-24 hr (long-term section $23/day, see bigBlueDeckLongTerm)"
@@ -269,9 +271,10 @@
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lots (North and South)",
-      "location": "DTW North Cell Phone Lot and DTW South Cell Phone Lot, one at each end of the airport (South lot on eastbound Eureka Rd, west of John Dingell Dr)",
+      "location": "North Cell Phone Lot at Rogell Drive and Burton Drive (off I-94, about 145 spaces, opened 20 Nov 2026) and South Cell Phone Lot on eastbound Eureka Road, west of John Dingell Drive (off I-275). Both serve both terminals.",
       "cost": "FREE",
-      "rules": "Free place to wait in your vehicle for arriving passengers. Time limit not stated on metroairport.com (verify)."
+      "rules": "Free to use, but remain in your vehicle. Police ask drivers to wait in the lot until their passenger has bags and is at the curb.",
+      "source": "https://www.metroairport.com/parking-and-transportation/picking-up-and-dropping-off/"
     },
     "evCharging": {
       "locations": [
@@ -319,7 +322,7 @@
     "parkingHotline": "(800) 642-1978 (24-hour parking status hotline)",
     "onlineBooking": "No official online reservation or pre-booking is described on metroairport.com parking pages (verify).",
     "ratesVerified": "2026-10-14",
-    "ratesSource": "https://www.metroairport.com/parking",
+    "ratesSource": "https://www.metroairport.com/parking-and-transportation/parking/",
     "unverified": "Max stay, lost-ticket fee, cell-lot time limit, Green Lot shuttle frequency, cash acceptance and any online pre-booking are not on metroairport.com parking pages."
   },
   "parkingLots": [
@@ -342,7 +345,7 @@
       "freeCancellation": true,
       "notes": "Lowest off-site rate at $6.00/day pre-booked. 30-shuttle fleet means very short waits. Best overall value for budget-conscious travelers.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Airlines Parking (DTW)",
@@ -363,7 +366,7 @@
       "freeCancellation": true,
       "notes": "Very close to airport — only 5-minute shuttle ride. 24/7 on-demand shuttle. Good balance of price and convenience.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Qwik Park (DTW)",
@@ -387,13 +390,13 @@
       "freeCancellation": true,
       "notes": "Premium off-site option with car services (wash, oil change, detailing). Covered parking available. Park-stay-fly hotel packages available through partners. Closest major off-site lot.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Valet Connections (DTW)",
       "slug": "valet-connections-dtw",
-      "dailyRate": 11.75,
-      "reservationRate": 11.75,
+      "dailyRate": 13.75,
+      "reservationRate": 13.75,
       "parkingType": "Outdoor parking with valet drop-off and pick-up (drop-off and pick-up indoors)",
       "amenities": [
         "Free Shuttle (24/7, every 10-15 min)",
@@ -412,10 +415,10 @@
       "phone": "(734) 992-4946",
       "notes": "Bring the reservation (phone or printed). 2-day minimum; book at least 1 hour ahead. Arrive before the airline 2-hour window. Late pickups are charged extra. Most of the price is paid at the lot (Nov 2-9: $82.00 of $94.00). Old claims \"every 5-10 minutes\" and \"fully insured drivers\" are not in the live listing.",
       "paymentMethod": "Pay at Location",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
-      "totalFor8Days": 94,
+      "sellableCheckedOn": "2026-12-14",
+      "totalFor8Days": 110,
       "sampleQuote": "$94.00 total for Nov 2-9, 2026 (billed as 8 days: $88.00 + $6.00 lot fees + $0.00 tax), before Triply service fee; $82.00 of it is paid at the lot",
       "reslabLocationId": 67,
       "dueAtLocation": true,
@@ -442,7 +445,7 @@
       "freeCancellation": true,
       "notes": "Good mid-range option. A bit further than US Park or Airlines Parking but still affordable. Weekly rate of ~$102 available.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Clarion Hotel Detroit Metro Airport (Park Sleep Fly)",
@@ -463,7 +466,7 @@
       "freeCancellation": true,
       "notes": "Park-sleep-fly option available. Higher daily rate but 24/7 shuttle and hotel amenities access. Good for travelers with early flights.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Detroit Metro Airport Marriott",
@@ -488,9 +491,9 @@
       "reslabLocationId": 492,
       "notes": "Lowest base rate at DTW ($10.40/day) but the listing adds ~27% tax: the Nov 2-9 checkout is $104.54 ($13.07/day all-in), the highest of the four. Shuttle is on demand (~30 min wait), not scheduled.",
       "freeCancellation": true,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "driveTime": "~3 minutes",
       "taxesFor8Days": 19.44,
       "paymentMethod": "Pay Online"
@@ -517,9 +520,9 @@
       "reslabLocationId": 491,
       "notes": "Lowest checkout total at DTW ($92.93 for Nov 2-9 incl. fees and tax). Shuttle only hourly - leave time.",
       "freeCancellation": true,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "driveTime": "~5 minutes",
       "taxesFor8Days": 5.04,
       "paymentMethod": "Pay Online"
@@ -527,9 +530,9 @@
     {
       "name": "Hampton Inn Detroit/Belleville",
       "slug": "hampton-inn-detroit-belleville",
-      "dailyRate": 12.08,
-      "reservationRate": 12.08,
-      "totalFor8Days": 96.6,
+      "dailyRate": 9.5,
+      "reservationRate": 9.5,
+      "totalFor8Days": 76,
       "sampleQuote": "$96.60 total for Nov 2-9, 2026 (billed as 8 days: $95.60 + $1.00 lot fees + $0.00 tax), before Triply service fee; $83.65 of it is paid at the lot",
       "parkingType": "Self-park (hotel lot)",
       "amenities": [
@@ -546,9 +549,9 @@
       "reslabLocationId": 149,
       "notes": "Farthest sellable lot (7.1 mi, Belleville). 3-day minimum. Most of the price is paid at the lot (Nov 2-9: $83.65 of $96.60).",
       "freeCancellation": true,
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "minimumBookingDays": 3,
       "paymentMethod": "Pay at Location",
       "dueAtLocation": true,
@@ -565,10 +568,10 @@
       "shuttleInfo": "Shuttle runs 24/7, every 30 minutes",
       "amenities": ["Security", "24/7 Front Desk", "Restaurant", "Free Internet/Wifi", "Breakfast Included", "Room Service"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 10.45,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 10.97,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
@@ -590,14 +593,14 @@
     "competitiveAdvantage": "DTW's location in Romulus means it's roughly equidistant from Detroit and Ann Arbor, making it convenient for both metro Detroit and University of Michigan travelers. The AirRide bus at $15 is the best deal for Ann Arbor-bound travelers. For downtown Detroit, rideshare ($30-50) is significantly cheaper than taxi ($45-60). DTW's proximity to the Canadian border means Windsor, Ontario is just 30 miles away."
   },
   "construction2026": {
-    "status": "Dingell Drive Tunnels and Roadway Rehabilitation program underway — $85.5 million federally funded project affecting airport access roads through 2027.",
+    "status": "The Dingell Drive Tunnels and Roadway Rehabilitation program (first project contract $85.5 million, mostly funded by the Bipartisan Infrastructure Law) runs until its expected finish in 2027. As of late November 2026 the airport lists no active on-airport road closures.",
     "projects": [
       "Dingell Drive Tunnels and Roadway Rehabilitation ($85.5M) — roadway surface, lighting, ventilation, fire protection, structural repairs, and stormwater improvements. Funded by Bipartisan Infrastructure Law. Construction year-round through 2027.",
-      "South and North Tunnel Rehabilitation — exterior drainage and waterproofing systems repair, started 2025.",
+      "South and North Tunnel Rehabilitation: Second project of the Dingell Drive program, repairing the exterior drainage and waterproofing of the south and north tunnels.",
       "Terminal signage and wayfinding upgrades — modernization of directional signage throughout both terminals.",
       "Ongoing concession and retail refreshes in both terminals."
     ],
-    "travelImpact": "Dingell Drive construction may cause temporary lane closures and detours on airport access roads. Allow extra time for driving to the airport, especially during peak travel periods. Both terminals remain fully operational. No parking facility closures expected.",
+    "travelImpact": "No on-airport road closures listed as of late November 2026, but Dingell Drive tunnel work runs until 2027 and lane closures may return. Off airport, MDOT's Restore I-94 project has ramp closures at M-39 until May 2027 and at Wayne, Merriman and Ecorse roads through mid-2027. At the McNamara deck, the Level 8 short-term entrance is closed through late February 2027 (use the east-side short-term ramp) and van-accessible parking is closed through 31 December 2026 (use the Big Blue Deck). The new North Cell Phone Lot at Rogell Drive and Burton Drive opened 20 November 2026, and curb parking is ticketed.",
     "timeline": {
       "dingellDrivePhase2": "2025-2027 (year-round construction)",
       "tunnelRehab": "2025-2027"
@@ -613,22 +616,21 @@
     },
     "clear": {
       "terminals": [
-        "McNamara Terminal"
+        "McNamara Terminal",
+        "Evans Terminal"
       ],
-      "note": "CLEAR available at McNamara Terminal security checkpoint"
+      "note": "CLEAR is available in both the McNamara and Evans terminals."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in international arrivals area at McNamara Terminal. Mobile Passport Control also available."
     },
     "standardWaitTimes": {
-      "average": "15-25 minutes",
-      "peakHours": "5:00-7:00 AM (morning departure banks), 11:00 AM-1:00 PM, 4:00-6:00 PM",
-      "tips": "McNamara Terminal can have longer security lines during Delta's morning and afternoon hub banks. Evans Terminal is generally faster due to lower volume."
+      "tips": "At least one McNamara checkpoint is open 24 hours a day, and TSA PreCheck lanes open at 4:30 AM in each terminal. Check live wait times at metroairport.com."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours for Thanksgiving, Christmas, spring break, summer weekends"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights, with extra time for holiday crowds (DTW guidance)"
     }
   },
   "lounges": {
@@ -643,29 +645,54 @@
       {
         "name": "Delta Sky Club (Concourse C)",
         "location": "McNamara Terminal, Concourse C, gate level near entrance to Concourse C (between Gates C9 and B2)",
-        "hours": "Varies by day — typically 5:30 AM - 9:00 PM",
+        "hours": "Varies by day, typically 5:30 AM - 9:00 PM",
         "access": "Delta Sky Club membership, Delta One, Delta Reserve Amex, SkyTeam Elite Plus",
         "amenities": "Full-service bar, complimentary food, WiFi, workspaces. Smaller than the Concourse A location. Services Delta Connection flights in Concourses B & C."
       },
       {
-        "name": "American Express Centurion Lounge",
-        "location": "McNamara Terminal, Concourse A",
-        "hours": "6:00 AM - 9:00 PM daily",
-        "access": "Amex Platinum, Centurion, Business Platinum cardholders. Must arrive within 3 hours of departing flight.",
-        "amenities": "Premium food, craft cocktails, full bar, WiFi, shower suites, workspaces, phone rooms. Effective July 8, 2026: layover arrivals must be within 5 hours of connecting flight."
+        "name": "Delta Sky Club (Concourse A, Gate A43)",
+        "location": "McNamara Terminal, Concourse A, near Gate A43",
+        "access": "Delta Sky Club access rules apply; check with Delta"
+      },
+      {
+        "name": "Delta Sky Club (Concourse A north)",
+        "location": "McNamara Terminal, Concourse A, near Gates A67 to A68",
+        "access": "Delta Sky Club access rules apply; check with Delta"
+      },
+      {
+        "name": "Delta Sky Club (Central Link)",
+        "location": "McNamara Terminal, Concourse A, Central Link near Gate A38",
+        "access": "Delta Sky Club access rules apply; check with Delta"
       }
     ],
     "evansTerminal": [
       {
-        "name": "No airline lounge",
-        "location": "Evans Terminal (Concourse D)",
-        "notes": "Evans Terminal currently has no airline lounges or third-party lounges. Travelers needing lounge access should consider the Priority Pass restaurant credit at participating Evans Terminal restaurants, or plan lounge visits at their connecting airport."
+        "name": "Lufthansa Senator Lounge",
+        "location": "Evans Terminal, near Gate D6",
+        "hours": "Monday to Saturday 5:00 AM to 7:30 PM, Sunday 11:00 AM to 7:30 PM",
+        "access": "Lufthansa premium passengers per airline rules; American Express Platinum cardholders after enrolling"
+      }
+    ],
+    "other": [
+      {
+        "name": "Freedom Center (Armed Services Lounge)",
+        "location": "McNamara Terminal, Central Link near Gate A43",
+        "hours": "Daily, 6:00 AM to 10:00 PM (volunteer staffed, hours can vary)",
+        "access": "Active duty, National Guard, reservists, service academy cadets, military dependents, retirees and veterans. Free.",
+        "amenities": "Free food and drinks, TVs, computers, seating and a children's area."
+      },
+      {
+        "name": "Freedom Center (Armed Services Lounge)",
+        "location": "Evans Terminal, near Gate D17",
+        "hours": "Daily, 6:00 AM to 8:00 PM (volunteer staffed, hours can vary)",
+        "access": "Active duty, National Guard, reservists, service academy cadets, military dependents, retirees and veterans. Free.",
+        "amenities": "Free food and drinks, TVs, computers, seating and a children's area."
       }
     ]
   },
   "wifi": {
-    "networkName": "DTW Free WiFi",
-    "cost": "Free — unlimited",
+    "networkName": "Detroit Airport Wi-Fi",
+    "cost": "Free, no login required",
     "coverage": "All terminals and concourses (McNamara and Evans)"
   },
   "evCharging": {
@@ -686,42 +713,21 @@
       "spaces": 2
     },
     "totalPorts": "20 EV spaces",
-    "note": "Verified on metroairport.com 2026-10-14. Long-term sections only in the decks; check availability on ChargePoint. None of the Triply-bookable off-site lots lists EV charging."
+    "note": "Verified on metroairport.com 2026-10-14. Long-term sections only in the decks; check availability on ChargePoint. None of the Triply-bookable off-site lots lists EV charging.",
+    "source": "https://www.metroairport.com/parking-and-transportation/parking/"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at DTW. Smarte Carte luggage carts available for $7 each.",
-    "offSiteAlternatives": [
-      {
-        "provider": "Bounce",
-        "rate": "From $5.95/day",
-        "locations": "Downtown Detroit, Dearborn"
-      },
-      {
-        "provider": "LuggageHero",
-        "rate": "From $1.49/hour",
-        "locations": "Various Detroit metro locations"
-      },
-      {
-        "provider": "Vertoe",
-        "rate": "From $5.95/day",
-        "locations": "Downtown Detroit"
-      }
-    ]
+    "onSite": "Luggage storage is NOT available on-site at DTW. Smarte Carte luggage carts available for $7 each."
   },
   "petFacilities": {
-    "total": "Pet relief areas available in both terminals — indoor service-animal relief areas within secure zones and outdoor curbside locations",
+    "total": "5 service animal relief areas, 2 in McNamara Terminal and 3 in Evans Terminal",
     "locations": [
-      "McNamara Terminal — indoor service-animal relief area post-security, outdoor curbside area pre-security",
-      "Evans Terminal — indoor service-animal relief area post-security, outdoor curbside area pre-security"
+      "McNamara Terminal: indoor, after security next to Gate A34; outdoor, before security outside International Arrivals on the Lower Level",
+      "Evans Terminal: indoor, after security across from Gate D16; two outdoor areas before security, in the grassy areas at each end of the Departures Level curb"
     ],
-    "note": "Check DTW airport maps or ask information desk for current pet relief area locations in each terminal."
+    "note": "All areas have plastic bags and a waste container. Apart from service and police animals, animals may not be walked on a leash inside the terminals."
   },
   "peakTravelTimes": {
-    "busiestHours": [
-      "5:00-7:00 AM (Delta morning hub bank)",
-      "11:00 AM-1:00 PM (midday departures)",
-      "4:00-6:00 PM (afternoon hub bank)"
-    ],
     "busiestDays": [
       "Friday",
       "Sunday",
@@ -736,18 +742,17 @@
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak travel periods"
+      "holidays": "At least 2 hours before domestic and 3 hours before international flights, with extra time for holiday crowds (DTW guidance)"
     }
   },
   "weatherPatterns": {
-    "climate": "Humid continental climate with warm summers and cold, snowy winters. Lake-effect snow from the Great Lakes is a major factor from November through March.",
-    "commonDisruptions": "Winter storms and lake-effect snow (November-March) are the primary disruption risk. Heavy snowfall can cause delays, cancellations, and airport access road closures. Freezing rain and ice storms can ground flights for hours. Thunderstorms in summer (June-August) cause moderate delays. Fog in spring and fall can cause morning delays.",
+    "climate": "Humid continental climate with warm summers and cold, snowy winters. Detroit averages about 45 inches of snow a year (NWS Detroit, 1991-2020 normals).",
+    "commonDisruptions": "Winter storms (November-March) are a major disruption risk. Heavy snowfall can cause delays, cancellations, and airport access road closures. Freezing rain and ice storms can ground flights for hours. Summer thunderstorms (June-August) also cause delays; averaged over 2023-2025, July had DTW's highest share of delayed departures (U.S. DOT). Fog in spring and fall can cause morning delays.",
     "bestMonths": "May through September — warm weather, minimal snow risk, longest days",
     "worstMonths": "January-February (heaviest snow, bitter cold, frequent winter storms, polar vortex events)",
-    "winterNote": "DTW is well-equipped for winter operations with extensive de-icing capabilities and snow removal equipment — the airport rarely closes entirely. However, individual flight cancellations and 1-4 hour delays are common during winter storms. Lake-effect snow bands can produce sudden, intense snowfall. Always check flight status during winter travel and build buffer time into connections.",
-    "lakeEffectSnow": "DTW receives significant lake-effect snow from Lakes Erie and Huron. Snow squalls can reduce visibility to near-zero rapidly. The airport averages 33+ inches of snow per year. Blizzard conditions are possible December-February.",
-    "polarVortex": "Detroit is vulnerable to polar vortex events bringing extreme cold (-10F to -20F wind chill). These can cause mechanical issues with aircraft and ground equipment, leading to delays even without heavy snow.",
-    "note": "DTW's winter operations are excellent — Delta maintains strong on-time performance at its hub even in tough conditions. But travelers should always have a backup plan during January-February. Morning flights tend to be more reliable than afternoon/evening flights during winter."
+    "winterNote": "DTW is well-equipped for winter operations with extensive de-icing capabilities and snow removal equipment, and the airport rarely closes entirely. However, individual flight cancellations and long delays are common during winter storms. Always check flight status during winter travel and build buffer time into connections.",
+    "polarVortex": "Detroit is vulnerable to arctic outbreaks. In late January 2019, Detroit stayed below 0F for 36 straight hours, with wind chills near or below -35F across Southeast Michigan (NWS Detroit). Extreme cold can cause mechanical issues with aircraft and ground equipment, leading to delays even without heavy snow.",
+    "note": "DTW ranked 8th of 30 major U.S. airports for on-time departures and 12th for arrivals from October 2025 to September 2026 (U.S. DOT). Travelers should still have a backup plan during January-February. Morning flights tend to be more reliable than afternoon/evening flights during winter."
   },
   "parkSleepFly": {
     "description": "Three hotels near DTW sell parking without a room stay through Triply, each with a free airport shuttle. Park-sleep-fly room packages are booked with hotels directly (not a Triply product; rates verify).",
@@ -782,11 +787,11 @@
     ]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "Nov 2 10 AM - Nov 9 2 PM, 2026 (7 nights; every option bills 8 days because partial days are charged in full). On-airport = 8 x official daily max (metroairport.com, 2026-10-14) before the 2.65% card fee. Off-site = live Triply checkout total incl. lot fees and tax, before Triply service fee.",
@@ -874,9 +879,9 @@
     "_description": "Authoritative URLs for article generation. Verified 2026-04-09.",
     "officialAirport": {
       "home": "https://www.metroairport.com/",
-      "parking": "https://www.metroairport.com/parking",
+      "parking": "https://www.metroairport.com/parking-and-transportation/parking/",
       "longTermParking": "https://www.metroairport.com/parking/long-term-parking",
-      "evParking": "https://www.metroairport.com/parking/electric-vehicle-parking",
+      "evParking": "https://www.metroairport.com/parking-and-transportation/parking/",
       "groundTransportation": "https://www.metroairport.com/to-from-dtw",
       "publicTransportation": "https://www.metroairport.com/dtw/other-ground-transportation/public-transportation",
       "taxiAndRideshare": "https://www.metroairport.com/to-from-dtw/taxis-luxury-sedans",
@@ -884,7 +889,7 @@
       "terminalMaps": "https://www.metroairport.com/at-dtw/maps",
       "mcNamaraTerminal": "https://www.metroairport.com/terminals/maps/mcnamara-terminal",
       "evansTerminal": "https://www.metroairport.com/terminals/maps/evans-terminal",
-      "construction": "https://www.metroairport.com/dtw/traffic-driving/airport-construction",
+      "construction": "https://www.metroairport.com/airport-construction/",
       "capitalProjects": "https://metroairport.com/business/development/capital-projects",
       "aviationStatistics": "https://metroairport.com/business/about-wcaa/facts-figures/aviation-statistics"
     },
@@ -937,6 +942,64 @@
       "detroitNews": "https://www.detroitnews.com/",
       "fox2Detroit": "https://www.fox2detroit.com/",
       "crainsDetroit": "https://www.crainsdetroit.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.metroairport.com/parking-and-transportation/parking/",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://www.smartbus.org/Fares",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://www.metroairport.com/gates-and-terminals/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.metroairport.com/airport-construction/",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.metroairport.com/services/wifi-and-charging/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://www.metroairport.com/about-dtw/faq/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.metroairport.com/services/traveling-with-pets/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.metroairport.com/dine-and-shop/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.metroairport.com/parking-and-transportation/parking/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.metroairport.com/parking-and-transportation/picking-up-and-dropping-off/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://www.metroairport.com/dtw/safety-security/security-checkpoints",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://www.metroairport.com/about-us/dtw-news/dtw-expects-more-four-million-holiday-travelers",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.weather.gov/dtx/newclimatenormals",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }
