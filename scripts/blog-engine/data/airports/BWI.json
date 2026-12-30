@@ -1,7 +1,7 @@
 {
   "code": "BWI",
   "fullName": "Baltimore/Washington International Thurgood Marshall Airport",
-  "lastVerified": "2026-11-06",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Anne Arundel County, Maryland — 9 miles south of downtown Baltimore, 30 miles northeast of Washington, D.C.",
     "iataCode": "BWI",
@@ -36,36 +36,59 @@
   "terminals": [
     {
       "name": "Concourse A",
-      "status": "Active — 15 gates. Southwest Airlines exclusive. Connected to Concourse B via new A/B Connector (opened January 9, 2026).",
-      "airlines": ["Southwest Airlines"],
+      "status": "Active. 15 gates. Southwest only. Linked to Concourse B by the A/B Connector.",
+      "airlines": [
+        "Southwest Airlines"
+      ],
       "gates": "A1-A15",
       "notes": "Southwest Airlines exclusive concourse. Part of the $520 million A/B Connector project completed in January 2026, which added 142,000 sq ft of new construction, 5 relocated/modernized gates, expanded holdrooms, new concessions, and upgraded restrooms."
     },
     {
       "name": "Concourse B",
-      "status": "Active — 15 gates. Southwest Airlines exclusive. Connected to Concourse A via new A/B Connector.",
-      "airlines": ["Southwest Airlines"],
+      "status": "Active. 15 gates. Southwest only.",
+      "airlines": [
+        "Southwest Airlines"
+      ],
       "gates": "B1-B15",
-      "notes": "Southwest Airlines exclusive concourse. The new A/B Connector provides a direct single-level route between Concourses A and B — previously passengers had to walk back through the main terminal and food court. New in-line baggage handling system processes 3,500 bags/hour (up from 2,100)."
+      "notes": "Southwest Airlines exclusive concourse. The new A/B Connector provides a direct single-level route between Concourses A and B, previously passengers had to walk back through the main terminal and food court. New in-line baggage handling system processes 3,500 bags/hour (up from 2,100)."
     },
     {
       "name": "Concourse C",
-      "status": "Active — 14 gates. Mixed carriers including Southwest overflow.",
-      "airlines": ["Southwest Airlines", "American Airlines", "Contour Airlines"],
+      "status": "Active. 14 gates.",
+      "airlines": [
+        "American Airlines",
+        "Contour Airlines",
+        "Southwest Airlines"
+      ],
       "gates": "C1-C14",
       "notes": "Mixed-use concourse with Southwest overflow gates plus American Airlines and regional carrier Contour Airlines."
     },
     {
       "name": "Concourse D",
-      "status": "Active — 23 gates. Domestic carriers and Air Canada.",
-      "airlines": ["Delta Air Lines", "United Airlines", "JetBlue Airways", "Spirit Airlines", "Frontier Airlines", "Alaska Airlines", "Air Canada", "Allegiant Air", "Breeze Airways", "Sun Country Airlines"],
+      "status": "Active. 23 gates.",
+      "airlines": [
+        "Alaska Airlines",
+        "Avelo Airlines",
+        "BermudAir",
+        "Delta Air Lines",
+        "Frontier Airlines",
+        "JetBlue Airways",
+        "Sun Country Airlines",
+        "United Airlines"
+      ],
       "gates": "D1-D23",
       "notes": "Home to most non-Southwest domestic airlines plus Air Canada. The Club BWI lounge is located near Gate D10. Largest concourse by gate count."
     },
     {
       "name": "Concourse E",
-      "status": "Active — 11 gates (including 4 arrival-only gates). International flights.",
-      "airlines": ["British Airways", "Icelandair", "Condor", "Southwest Airlines (select international)"],
+      "status": "Active. 11 gates. International flights; Breeze also flies from here.",
+      "airlines": [
+        "Breeze Airways",
+        "British Airways",
+        "Copa Airlines",
+        "Icelandair",
+        "Southwest Airlines"
+      ],
       "gates": "E1-E11",
       "notes": "Dedicated international concourse with Federal Inspection Station (FIS) for customs and immigration. 4 gates are arrival-only for international flights. British Airways operates daily London Heathrow service from this concourse."
     }
@@ -167,19 +190,17 @@
   "onAirportParking": {
     "hourlyGarage": {
       "name": "Hourly Garage",
-      "rate": "$4.00 per hour",
+      "rate": "$6 per hour, $30 daily maximum",
       "dailyMax": 30,
       "serves": "Terminal — direct covered walkway to check-in and baggage claim",
-      "features": "Closest parking to the terminal. Covered garage with direct walkway. Best for short trips, pickups, and drop-offs. Not recommended for multi-day parking due to high daily rate.",
-      "evCharging": "Free Level 2 EV charging stations on ground floor"
+      "features": "Closest parking to the terminal. Covered garage with direct walkway. Best for short trips, pickups, and drop-offs. Not recommended for multi-day parking due to high daily rate."
     },
     "dailyGarage": {
       "name": "Daily Garage",
       "rate": "$16 per day",
       "dailyMax": 16,
       "serves": "Terminal — connected via free shuttle or covered walkway (longer walk)",
-      "features": "Covered parking at a moderate rate. Good balance of convenience and cost for trips of 2-5 days. Free shuttle service to terminal.",
-      "evCharging": "Free Level 2 EV charging stations on ground floor"
+      "features": "Covered parking at a moderate rate. Good balance of convenience and cost for trips of 2-5 days. Free shuttle service to terminal."
     },
     "expressParking": {
       "name": "Express Parking",
@@ -195,7 +216,7 @@
       "dailyMax": 11,
       "serves": "Terminal via free shuttle",
       "features": "Most affordable on-airport option. Open-air lots. Free 24/7 shuttle service to terminal. Best for trips of 5+ days. Can fill up during peak travel periods — arrive early or pre-book.",
-      "capacity": "~12,000 spaces across Lots A and B"
+      "capacity": "10,030 spaces (Lot A 5,430, Lot B 4,600)"
     },
     "bwiRailStationGarage": {
       "name": "BWI Rail Station Garage",
@@ -212,19 +233,16 @@
     },
     "cellPhoneLot": {
       "name": "Cell Phone Waiting Lot",
-      "location": "Scott Road, across from Express Parking (near I-195 and Aviation Blvd)",
       "cost": "FREE (up to 1 hour)",
       "rules": "For passenger pickup only. Driver must remain with vehicle. 1-hour maximum. BGE fast-charging EV stations available.",
-      "evCharging": "BGE EVsmart DC fast-charging stations available"
+      "source": "https://bwiairport.com/to-from-bwi/parking/cell-phone-lot/"
     },
     "evCharging": {
       "locations": [
-        "Hourly Garage ground floor (free Level 2 charging)",
-        "Daily Garage ground floor (free Level 2 charging)",
-        "Cell Phone Lot (BGE EVsmart DC fast-charging)"
+        
       ],
-      "totalPorts": "20+ EV charging ports",
-      "note": "BWI offers FREE EV charging in the Hourly and Daily Garages — a significant advantage over airports like MIA that charge per kWh. Fast-charging available at Cell Phone Lot via BGE."
+      "totalPorts": "27 EV chargers at airport facilities (15 fast, 12 Level 2)",
+      "note": "BWI has EV charging stations in the Hourly and Daily Garages. The Cell Phone Lot has four BGE 150 kW DC fast chargers that give up to an 80 percent charge in about 15 minutes."
     },
     "accessibleParking": "Accessible parking available in all garages and lots. Closest accessible spaces are in the Hourly and Daily Garages.",
     "totalCapacity": "~22,000 parking spaces across all on-airport facilities",
@@ -246,7 +264,7 @@
       "freeCancellation": true,
       "notes": "24/7 shuttle is a strong advantage. Free bottle of water on departure. One of the most popular off-site lots at BWI.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "The Parking Spot (West)",
@@ -262,7 +280,7 @@
       "freeCancellation": true,
       "notes": "Former Econopark location now operated by The Parking Spot. Same shuttle frequency and amenities as East location.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "FastPark & Relax (BWI)",
@@ -278,7 +296,7 @@
       "freeCancellation": true,
       "notes": "Closest off-site lot with covered parking option. 3-minute shuttle ride is the fastest among off-site lots. Pre-booking online saves ~$1/day.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "FastPark 2 (BWI)",
@@ -294,7 +312,7 @@
       "freeCancellation": true,
       "notes": "Covered parking at a competitive rate. 2-minute shuttle is the fastest off-site option. Pre-booking recommended for best rates.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "DoubleTree by Hilton BWI Airport",
@@ -310,7 +328,7 @@
       "freeCancellation": true,
       "notes": "Best pre-book rate among off-site lots at $5.95/day. Hotel amenities available if combining with park-sleep-fly package.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Aloft BWI Baltimore Washington International Airport",
@@ -326,7 +344,7 @@
       "freeCancellation": true,
       "notes": "Park & Fly package is good value if you need a hotel night. Standalone parking rate is higher than competitors. Marriott Bonvoy points eligible for hotel stays.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-06"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Doubletree Baltimore",
@@ -344,9 +362,9 @@
       "phone": "410-859-8400",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 255
     },
     {
@@ -366,9 +384,9 @@
       "phone": "443-577-2300",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 187
     },
     {
@@ -387,9 +405,9 @@
       "phone": "(443) 577-2100",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 108
     },
     {
@@ -412,9 +430,9 @@
       "phone": "410-789-9100",
       "notes": "Added 2026-11-01 from live Triply search; details from the lot listing. The operator describes it for Port of Baltimore cruise travelers; shuttle 10 AM-2 PM only. Confirm the airport shuttle before recommending it for flights.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-06",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 370
     },
     {
@@ -427,10 +445,10 @@
       "shuttleInfo": "4:30 AM - 12:00 PM: Shuttle runs every 30 minutes. 12:00 PM - 4:00 PM: No shuttle. 4:00 PM - 12:00 AM: Shuttle runs every 30 minutes. 12:00 AM - 4:30 AM: No shuttle.",
       "amenities": ["24/7 Front Desk", "Restaurant", "Wheelchair Access"],
       "paymentMethod": "Pay Online",
-      "dailyRate": 8.34,
-      "rateVerified": "2026-11-06",
+      "dailyRate": 7.74,
+      "rateVerified": "2026-12-14",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "needsReview": "added by lot-sync 2026-11-06 from live search: parkingType, driveTime and overview not filled"
     }
   ],
@@ -458,38 +476,34 @@
     "projects": [
       "Concourse A/B Connector ($520M) — COMPLETED January 9, 2026. 142,000 sq ft of new construction + 78,000 sq ft of renovations. Direct single-level route between Concourses A and B. 5 relocated/modernized gates, expanded holdrooms, new concessions, upgraded restrooms.",
       "New In-Line Baggage Handling System — Part of A/B Connector project. Processes 3,500 bags/hour (up from 2,100). State-of-the-art TSA screening.",
-      "Potential Southwest Airlines Lounge — Southwest 'actively pursuing' adding a lounge in the new A/B Connector space. Would be among Southwest's first dedicated lounges nationwide.",
-      "Ongoing Terminal Improvements — Continuous upgrades to concessions, restrooms, and passenger amenities across all concourses.",
-      "Parking Technology Upgrades — Smart parking guidance systems and enhanced payment options being rolled out."
+      "Ongoing Terminal Improvements — Continuous upgrades to concessions, restrooms, and passenger amenities across all concourses."
     ],
-    "travelImpact": "The A/B Connector is now fully open and operational. Passengers connecting between Concourses A and B no longer need to backtrack through the main terminal. Minor ongoing construction for finishing touches and concession buildouts.",
+    "travelImpact": "The A/B Connector has been open since 9 January 2026, so passengers connecting between Concourses A and B no longer backtrack through the main terminal. Runway 10-28 reopened on 15 October 2026 after its rebuild. No parking or roadway closures are posted.",
     "timeline": {
       "concourseABConnector": "COMPLETED January 9, 2026",
-      "baggageHandlingSystem": "COMPLETED January 2026",
-      "southwestLounge": "Under consideration, no announced date"
+      "baggageHandlingSystem": "COMPLETED January 2026"
     }
   },
   "securityAndScreening": {
     "tsaPreCheck": {
       "terminals": ["Main Terminal — all security checkpoints"],
-      "note": "TSA PreCheck available at all BWI security checkpoints"
+      "note": "TSA PreCheck lanes at Checkpoints B and D/E until 9:00 PM; at Checkpoints A and C they open based on operational need."
     },
     "clear": {
       "terminals": ["Main Terminal"],
-      "note": "CLEAR available at select security checkpoints"
+      "note": "CLEAR+ lanes at Checkpoints A, B, C and D/E. Checkpoint A is open daily 4:00 AM to 9:00 PM; hours at the others vary by day."
     },
     "globalEntry": {
       "note": "Global Entry kiosks available in Concourse E international arrivals. Mobile Passport Control (MPC) also available."
     },
     "standardWaitTimes": {
-      "average": "10-20 minutes",
-      "peakHours": "5:00-7:00 AM (early morning Southwest departures), 3:00-6:00 PM (afternoon departures)",
+      "peakHours": "5:00-8:00 AM and 3:00-7:00 PM, varying by day (airport peak times table)",
       "tips": "BWI security is generally efficient compared to larger airports. TSA PreCheck significantly reduces wait times. Morning departure banks (Southwest) can create brief surges."
     },
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours for Thanksgiving, Christmas, spring break, and Ravens/Orioles game weekends"
+      "holidays": "2 hours before domestic and 3 hours before international flights; arrive early and be patient (airport holiday guide)"
     }
   },
   "lounges": {
@@ -502,82 +516,66 @@
         "amenities": "Complimentary premium alcoholic and non-alcoholic beverages, snacks, WiFi, reading materials, workspaces, power outlets."
       }
     ],
-    "concourseAB": [
-      {
-        "name": "Potential Southwest Airlines Lounge (planned)",
-        "location": "Concourse A/B Connector area",
-        "status": "Under consideration — Southwest 'actively pursuing' adding a lounge in the new A/B Connector",
-        "note": "If built, this would be among Southwest's first dedicated airline lounges. No confirmed opening date as of April 2026."
-      }
-    ],
     "other": [
       {
         "name": "USO BWI",
-        "location": "Near Concourse D",
-        "access": "Active-duty military, reservists, National Guard, and their families. FREE.",
-        "amenities": "Refreshments, snacks, charging stations, WiFi, comfortable seating, luggage storage."
+        "location": "International Gateway Lounge, Lower Level, International Pier, beside Baggage Claim 17 (before security)",
+        "access": "Active duty personnel, active duty retirees, National Guard, reservists and their dependents. Military ID required. Free.",
+        "amenities": "Refreshments, snacks, charging stations, WiFi, comfortable seating, luggage storage.",
+        "hours": "6:00 AM to 10:00 PM daily"
       }
     ],
     "note": "BWI has limited lounge options compared to major hub airports. Southwest Airlines — the dominant carrier — does not currently operate airline-specific lounges. The Club BWI (Priority Pass) is the primary option for most travelers."
   },
   "wifi": {
-    "networkName": "_BWI Free WiFi",
+    "networkName": "#MyBWI-Fi",
     "cost": "Free",
-    "coverage": "All concourses and terminal areas"
+    "coverage": "Throughout the terminal building and on airport shuttles"
   },
   "evCharging": {
     "hourlyGarage": {
-      "chargers": 8,
-      "location": "Ground floor",
-      "type": "Level 2",
-      "cost": "FREE"
+      
     },
     "dailyGarage": {
-      "chargers": 8,
-      "location": "Ground floor",
-      "type": "Level 2",
-      "cost": "FREE"
+      
     },
     "cellPhoneLot": {
-      "chargers": 4,
-      "type": "DC Fast Charging (BGE EVsmart)",
-      "cost": "Paid (BGE EVsmart rates)"
+      "chargers": 4
     },
-    "totalPorts": "20+ EV charging ports",
-    "note": "BWI offers FREE Level 2 EV charging in Hourly and Daily Garages — a significant perk for electric vehicle owners. DC fast-charging available at Cell Phone Lot via BGE EVsmart (paid)."
+    "totalPorts": "27 EV chargers at airport facilities (15 fast, 12 Level 2)",
+    "note": "BWI has 10 EV charging stations across the Hourly and Daily Garages. The Cell Phone Lot has four BGE 150 kW DC fast chargers that give up to an 80 percent charge in about 15 minutes.",
+    "source": "https://bwiairport.com/at-bwi/destination-thriving-communities/our-environment/"
   },
   "luggageStorage": {
-    "onSite": "Luggage storage is NOT available on-site at BWI. All airport baggage storage has been suspended by TSA order. Contact your airline about early luggage check-in.",
-    "offSiteAlternatives": [
-      { "provider": "Bounce", "rate": "From $5.95/day", "locations": "Downtown Baltimore, Inner Harbor" },
-      { "provider": "LuggageHero", "rate": "From $1.49/hour", "locations": "Various Baltimore locations" },
-      { "provider": "Vertoe", "rate": "From $5.95/day", "locations": "Baltimore, Washington D.C." }
-    ]
+    "onSite": "Luggage storage is NOT available on-site at BWI. All airport baggage storage has been suspended by TSA order. Contact your airline about early luggage check-in."
   },
   "petFacilities": {
     "total": "4 Animal Relief Areas",
-    "locations": "2 pre-security (landside) and 2 post-security (airside)",
-    "note": "BWI has 4 designated pet relief areas — 2 before security and 2 after security. Check airport maps for exact locations."
+    "locations": "Before security: Arrivals/Lower Level outside Door 19 near International Arrivals, and in front of the Hourly Garage (from Floor 3, near Tower C). After security: next to the Concourse C exit across from Gate C1, and past Checkpoint D/E on the right across from R&R Seafood.",
+    "note": "BWI has 4 Animal Relief Areas, 2 before security and 2 after security. All have seating. Animals outside a carrier must be leashed."
   },
   "peakTravelTimes": {
-    "busiestHours": ["5:00-7:00 AM (early morning Southwest departure bank)", "11:00 AM-1:00 PM (midday departures)", "4:00-7:00 PM (evening departure bank)"],
+    "busiestHours": [
+      "5:00-8:00 AM (6:00-8:00 AM on Sunday, Tuesday, Wednesday and Saturday)",
+      "Afternoon between 3:00 and 7:00 PM, varying by day (1:00-2:00 PM on Saturday)"
+    ],
     "busiestDays": ["Thursday", "Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Summer (June-August) is peak season. Thanksgiving week, Christmas/New Year, and spring break (March-April) are the busiest periods. Ravens and Orioles game weekends create additional traffic. BWI's Southwest-dominant traffic means holiday periods are particularly busy as Southwest does not assign seats — early arrival is critical.",
     "arrivalRecommendation": {
       "domestic": "2 hours before departure",
       "international": "3 hours before departure",
-      "holidays": "2.5-3 hours during peak travel periods"
+      "holidays": "2 hours before domestic and 3 hours before international flights; arrive early and be patient (airport holiday guide)"
     }
   },
   "weatherPatterns": {
     "climate": "Humid subtropical climate with four distinct seasons. Hot, humid summers and cold winters. Occasional nor'easters and ice storms in winter.",
-    "commonDisruptions": "Winter storms (December-March) are the primary disruption risk — ice, snow, and nor'easters can cause significant delays and cancellations. Summer thunderstorms (June-August) cause occasional afternoon delays. Fog is less common but can affect morning operations in spring/fall.",
+    "commonDisruptions": "Winter storms (December-March) are a major disruption risk: ice, snow, and nor'easters can cause significant delays and cancellations. Summer thunderstorms (June-August) cause afternoon delays. Fog is less common but can affect morning operations in spring/fall.",
     "bestMonths": "April-May and September-October — mild temperatures, lower storm risk, moderate passenger volumes",
     "worstMonths": "January-February (highest snowfall and ice risk, potential nor'easters), July-August (thunderstorm delays, highest heat/humidity)",
-    "winterNote": "BWI is in the Mid-Atlantic snow belt. 1-3 significant winter storms per season can cause 4-12 hour delays or full-day cancellations. The airport has robust snow removal but deicing operations can cause 1-2 hour delays. Travel insurance recommended for December-March flights.",
-    "summerThunderstorms": "June-August: afternoon thunderstorms are common, typically 2-6 PM. Usually brief but can cause 1-2 hour ground stops. Morning flights are most reliable.",
-    "note": "BWI's Mid-Atlantic location means weather disruptions are possible year-round but most severe in winter. Southwest's point-to-point network means one storm at BWI doesn't cascade as badly as hub-and-spoke delays."
+    "winterNote": "BWI averages about 19 inches of snow a year (NOAA 1991-2020 normals). Significant winter storms can cause long delays or full-day cancellations, and deicing adds time to departures. Travel insurance recommended for December-March flights.",
+    "summerThunderstorms": "June-August: afternoon thunderstorms are common. Usually brief but can cause ground stops. Averaged over 2023-2025, July had BWI's highest share of delayed departures, about 41% (U.S. DOT). Morning flights are most reliable.",
+    "note": "BWI's Mid-Atlantic location means weather disruptions are possible year-round, from winter storms to summer thunderstorms."
   },
   "parkSleepFly": {
     "description": "Hotel + parking + shuttle packages near BWI. Hotels in Linthicum, Hanover, and Glen Burnie offer park-sleep-fly packages.",
@@ -622,10 +620,10 @@
     "bookingSites": ["parksleepfly.com", "parksleephotels.com", "parkingaccess.com", "airportparkingreservations.com", "stayparktravel.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
     "valet": "N/A (no valet service at BWI)"
   },
   "savingsComparison": {
@@ -654,7 +652,6 @@
     "thurgoodMarshallNaming": "Renamed in 2005 to honor Supreme Court Justice Thurgood Marshall, the first African American Supreme Court justice, who was a Baltimore native. Originally opened in 1950 as Friendship International Airport.",
     "railConnectivity": "One of the best-connected airports in the U.S. by rail. BWI Rail Station serves MARC commuter rail (Baltimore/D.C.) AND Amtrak (Northeast Regional, Acela) on the Northeast Corridor. Free 24/7 shuttle between station and terminal. Travelers can reach Philadelphia in 1.5 hours or New York in 2.5 hours by Amtrak.",
     "lightRailAtTerminal": "Light Rail station is directly at the terminal — no shuttle needed. $2 ride to downtown Baltimore (Camden Yards, Inner Harbor, Convention Center). One of few U.S. airports with a light rail stop at the terminal building.",
-    "freeEvCharging": "BWI offers FREE Level 2 EV charging in both Hourly and Daily Garages — a rare perk among U.S. airports. Many airports charge $0.30-0.50/kWh.",
     "concourseABConnector": "The $520 million Concourse A/B Connector, completed January 2026, is BWI's largest-ever capital project. It created a direct single-level route between Concourses A and B, eliminating the need to backtrack through the main terminal. New baggage system handles 3,500 bags/hour (up from 2,100).",
     "bwiVsDcaVsIad": "BWI is the budget-friendly option in the Baltimore/Washington market. DCA (Reagan National) is closest to D.C. but slot-controlled with higher fares. IAD (Dulles) handles most international traffic. BWI offers the best value for domestic travel thanks to Southwest's presence and lower airport fees."
   },
@@ -736,6 +733,64 @@
       "baltimoreBanner": "https://www.thebanner.com/",
       "baltimoreSun": "https://www.baltimoresun.com/",
       "wtop": "https://wtop.com/"
+    }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://bwiairport.com/to-from-bwi/parking/",
+      "checkedOn": "2026-12-11"
+    },
+    "transit": {
+      "url": "https://www.mta.maryland.gov/regular-fares",
+      "checkedOn": "2026-12-11"
+    },
+    "terminals": {
+      "url": "https://bwiairport.com/flying-with-us/flights/airlines/",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://bwiairport.com/at-bwi/construction-information/",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://bwiairport.com/at-bwi/things-to-do/wifi/",
+      "checkedOn": "2026-12-11"
+    },
+    "luggage": {
+      "url": "https://bwiairport.com/frequently-asked-questions/",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://bwiairport.com/at-bwi/resources/traveling-with-animals/",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://bwiairport.com/at-bwi/places-to-go/the-club-bwi/",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://bwiairport.com/at-bwi/destination-thriving-communities/our-environment/",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://bwiairport.com/to-from-bwi/parking/cell-phone-lot/",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://bwiairport.com/flying-with-us/security/tsa-pre/",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://bwiairport.com/flying-with-us/security-tsa-guidelines/",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.transtats.bts.gov/airports.asp?20=E&Nv42146=OjV&Nv42146_anzr=Ony6vz14r,%20ZQ:%20Ony6vz14r/jn5uv0t610%20V06r40n6v10ny%20gu74t11q%20Zn45unyy&pn44vr4=SNPgf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
     }
   }
 }

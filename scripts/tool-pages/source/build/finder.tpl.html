@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airport Parking Lot Finder</title>
+<meta name="claude:search" content="A finder for off-airport parking lots that Triply sells at 43 US airports. Pick an airport or all airports, tick the features you need (covered or indoor, valet, self-park, EV charging, oversized vehicles OK, free airport transport, 24-hour shuttle, wheelchair accessible) and a trip length, and see matching lots priced for the trip, cheapest first. The page also explains covered, valet and self-park parking and shows how each lot was sorted from its listing.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Find covered, valet, self-park, EV charging and oversized-vehicle airport parking at 43 US airports. Filter Triply's off-airport lots by feature and see each one priced for your trip.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Find the Right Airport Parking Lot: Covered, Valet, EV Charging and More",
+  "description": "Filter Triply's off-airport parking lots at 43 US airports by covered or indoor parking, valet, self-park, EV charging, oversized vehicles, free airport transport, 24-hour shuttle and wheelchair access, priced for your trip.",
+  "dateModified": "2026-12-11",
+  "datePublished": "2026-12-11",
+  "author": {"@type": "Organization", "name": "Triply"},
+  "publisher": {"@type": "Organization", "name": "Triply", "url": "https://www.triplypro.com"}
+}
+</script>
+<script type="application/ld+json" id="faq-ld">{}</script>
+<style>
+:root{
+  --coral:#ee5d50; --coral-ink:#c8463a; --ink:#232838; --muted:#5b6172; --line:#e4e6ec; --soft:#f5f6f9;
+  --bg:#ffffff; --card:#ffffff; --good:#1f7a4d;
+  --head:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --ink:#f1f2f6; --muted:#a9aebd; --line:#2c3042; --soft:#1c1f2e; --bg:#141622; --card:#191c2a;
+    --good:#5fd39a; --coral-ink:#ff8a7e; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--body);overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:28px 18px 64px}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0}
+h1{font-size:clamp(32px,6vw,46px);font-weight:700;margin-bottom:10px}
+h2{font-size:24px;font-weight:700;margin:44px 0 12px}
+h3{font-size:18px;font-weight:600;margin:22px 0 6px}
+p{margin:0 0 14px}
+a{color:var(--coral-ink)}
+.dek{font-size:18px;color:var(--muted);margin-bottom:18px}
+.answer{border-left:4px solid var(--coral);background:var(--soft);padding:14px 16px;border-radius:0 10px 10px 0;margin:0 0 26px}
+.answer p{margin:0}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+
+/* tool */
+.tool{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card);box-shadow:0 2px 14px rgba(20,22,34,.06)}
+.field{margin-bottom:16px;border:0;padding:0;min-width:0}
+.label{display:block;font-weight:600;margin-bottom:6px;padding:0}
+.combo{position:relative}
+.combo input{width:100%;min-height:48px;font:16px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+.combo input:focus{border-color:var(--coral);outline:none;box-shadow:0 0 0 3px rgba(238,93,80,.25)}
+.combo ul{list-style:none;margin:4px 0 0;padding:4px;position:absolute;z-index:5;left:0;right:0;max-height:300px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(20,22,34,.16)}
+.combo li{padding:10px 10px;min-height:44px;border-radius:8px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+.combo li .c{font-weight:600;min-width:38px}
+.combo li .n{color:var(--muted);font-size:14px}
+.combo li[aria-selected="true"],.combo li:hover{background:var(--soft)}
+.combo .empty{padding:10px;color:var(--muted)}
+.days-row{display:flex;align-items:center;gap:14px}
+.days-row input[type=range]{flex:1;min-height:44px;accent-color:var(--coral)}
+.days-out{font-family:var(--head);font-weight:600;font-size:20px;min-width:78px;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{min-height:44px;min-width:56px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--coral);border-color:var(--coral);color:#fff}
+.chip .n{font-weight:600;margin-left:4px;opacity:.8}
+.chip:disabled{opacity:.45;cursor:default}
+.linkbtn{background:none;border:0;padding:0 4px;min-height:44px;color:var(--coral-ink);font:500 15px var(--body);text-decoration:underline;cursor:pointer}
+
+.check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:500}
+.check input{width:22px;height:22px;accent-color:var(--coral);margin:0;flex:none}
+.result{margin-top:6px;padding-top:16px;border-top:1px solid var(--line)}
+.headline{font-family:var(--head);font-size:21px;font-weight:600;line-height:1.35;margin:0 0 8px}
+.headline .fig{color:var(--coral-ink)}
+.fine{font-size:14px;color:var(--muted);margin:0 0 6px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:10px;background:var(--coral);color:#fff;font:600 16px var(--body);text-decoration:none;border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+
+.cards{list-style:none;padding:0;margin:16px 0 0}
+.group-h{font-family:var(--head);font-weight:600;font-size:16px;margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0 0;background:var(--card)}
+.card.best{border-color:var(--coral);box-shadow:0 0 0 1px var(--coral) inset}
+.card.blocked{opacity:.6}
+.card-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.card-name{font-weight:600;font-size:17px;overflow-wrap:anywhere}
+.card-total{font-family:var(--head);font-weight:700;font-size:22px;color:var(--coral-ink);white-space:nowrap}
+.card-sub{font-size:14.5px;color:var(--muted);margin:2px 0 8px;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.tag.on{background:rgba(238,93,80,.14);color:var(--coral-ink)}
+.tag.best{background:var(--coral);color:#fff}
+.tag.min,.tag.warn{background:#fff3cd;color:#6b4e00}
+@media (prefers-color-scheme: dark){.tag.min,.tag.warn{background:#4a3c10;color:#ffe08a}}
+.note{font-size:14px;margin:0 0 6px;overflow-wrap:anywhere}
+.note.warn{font-weight:600;color:#8a5a00}
+@media (prefers-color-scheme: dark){.note.warn{color:#ffd27a}}
+.shuttle{font-size:14px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}
+.card a.go{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.more{margin-top:14px}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+th{font-family:var(--head);font-weight:600;font-size:14px}
+td small{display:block;color:var(--muted);font-size:13px}
+td ul{margin:0;padding-left:18px}
+td li{margin:0 0 4px}
+td details{border:0;padding:4px 0 0}
+td summary{font-weight:500;color:var(--coral-ink);min-height:44px;display:flex;align-items:center}
+@media (max-width:640px){
+  table.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack tr{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:10px}
+  table.stack td{border-bottom:1px solid var(--line);padding:8px 0}
+  table.stack td:last-child{border-bottom:0}
+  table.stack td::before{content:attr(data-label);display:block;font-weight:600;color:var(--ink);font-size:14px}
+}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin:8px 0 0}
+.sources{font-size:15px;color:var(--muted)}
+.sources li{margin-bottom:6px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<article>
+<h1>Find the Right Airport Parking Lot: Covered, Valet, EV Charging and More</h1>
+<p class="dek">Tick what you need, pick your airport and trip length, and see every Triply off-airport lot that has it, cheapest first.</p>
+
+<div class="answer" data-pre="answer"><p>Of the <span data-stat="nLots">208</span> off-airport lots Triply sells at <span data-stat="nAirports">43</span> US airports, <span data-stat="cCovered">0</span> offer covered or indoor parking, <span data-stat="cValet">0</span> offer valet and <span data-stat="cSelf">0</span> are self-park, going by each lot's listing. Only <span data-stat="cEv">0</span> list EV charging and <span data-stat="cOversize">0</span> say oversized vehicles are accepted, so use the finder below to see which lots at your airport have the feature you need, priced for your trip.</p></div>
+
+<section class="tool" aria-labelledby="tool-h">
+  <h2 id="tool-h" style="margin-top:0;font-size:20px">Find a lot</h2>
+  <div class="field">
+    <label class="label" for="ap-input" id="ap-label">Airport</label>
+    <div class="combo">
+      <input id="ap-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="ap-list"
+        placeholder="Type a code or city, or pick All airports">
+      <ul id="ap-list" role="listbox" aria-labelledby="ap-label" hidden></ul>
+    </div>
+  </div>
+  <fieldset class="field">
+    <legend class="label">What you need</legend>
+    <div class="chips" id="filters" role="group" aria-label="Lot features" data-pre="filters"></div>
+    <p class="fine" id="filter-help" style="margin-top:6px">The number on each button is how many lots you would see with it switched on. Lots must have every feature you pick.</p>
+  </fieldset>
+  <div class="field">
+    <label class="label" for="days">Trip length</label>
+    <div class="days-row">
+      <input id="days" type="range" min="1" max="30" step="1" value="5" aria-describedby="days-out">
+      <output id="days-out" class="days-out" for="days">5 days</output>
+    </div>
+    <div class="chips" role="group" aria-label="Common trip lengths">
+      <button type="button" class="chip day" data-days="3">3 days</button>
+      <button type="button" class="chip day" data-days="5">5 days</button>
+      <button type="button" class="chip day" data-days="7">7 days</button>
+      <button type="button" class="chip day" data-days="10">10 days</button>
+      <button type="button" class="chip day" data-days="14">14 days</button>
+    </div>
+  </div>
+  <div class="field">
+    <label class="check" for="incl"><input type="checkbox" id="incl"> Include lots without free airport transport</label>
+  </div>
+
+  <div class="result" aria-live="polite">
+    <p class="headline" id="headline" data-pre="headline">Loading lots...</p>
+    <p class="fine" id="checked">Prices checked 7 Dec 2026; Triply prices are before taxes, and live prices may differ.</p>
+    <div class="actions">
+      <a class="btn" id="cta" href="https://www.triplypro.com/new-york-ewr/airport-parking">See today's prices at EWR on Triply</a>
+    </div>
+    <ul class="cards" id="cards" aria-label="Matching lots, cheapest first" data-pre="cards"></ul>
+    <div class="more"><button type="button" class="btn ghost" id="show-all" hidden>Show all lots</button></div>
+  </div>
+  <noscript><p>The finder needs JavaScript. The tables below list how every lot was sorted.</p></noscript>
+</section>
+
+<h2>Covered, valet or self-park: what each means for your trip</h2>
+<div data-pre="types">
+<h3>Covered or indoor: your car stays out of the sun, snow and hail</h3>
+<p>A covered lot is a garage, a deck or a roofed row. It matters most on long winter trips (no digging the car out of snow when you land) and in hot cities, where a car left in the sun for a week comes back very hot. <span data-stat="cCovered">0</span> Triply lots at <span data-stat="covAirports">0 airports</span> list covered or indoor parking. At <span data-stat="cCoveredOpt">0</span> of them it is one choice among several, so the price you see may be for the open-air spaces; check the covered price on Triply before you book.</p>
+<h3>Valet: you hand over the keys and the lot parks the car</h3>
+<p>With valet you drive to the lot (or, at a few lots, a driver takes you to the terminal in your own car), hand over your keys, and staff park it. You don't hunt for a space or walk to the shuttle stop, which helps with bags and kids. The trade-off is leaving your keys with the lot. <span data-stat="cValet">0</span> lots offer valet; <span data-stat="valetNy">0</span> of them are at New York's three airports (EWR, JFK and LGA), where valet lots are common.</p>
+<h3>Self-park: you park it, keep your keys, and ride the shuttle</h3>
+<p>At a self-park lot you pick your own space, lock the car and keep the keys. <span data-stat="cSelf">0</span> lots are listed as self-park. Across lots with free airport transport, the median daily rate was <span data-stat="medSelf">$0</span> at self-park lots and <span data-stat="medValet">$0</span> at valet lots, partly because so many valet lots are in New York, where all parking costs more.</p>
+<h3>EV charging, oversized vehicles and wheelchair access</h3>
+<p>These are rare in listings. <span data-stat="evList">None</span> list EV charging. <span data-stat="ovList">None</span> say oversized vehicles such as full-size vans, pickups or large SUVs are accepted. <span data-stat="cAccess">0</span> lots mention wheelchair access or accessible parking or shuttles. If you need any of these, call the lot to confirm before you book, because a listing can be out of date.</p>
+</div>
+
+<h2>How we sorted the lots: only what each listing says</h2>
+<p>Each lot is sorted from three parts of its Triply listing: the parking type, the amenities list and the shuttle note. We never guess a feature the listing doesn't state. When a listing hedges ("covered may be available", "valet when near capacity"), the lot is left out of that filter. When covered or valet is one option among several, the lot is kept but marked, because its listed price may be for another option.</p>
+<table class="stack" id="map-table">
+  <thead><tr><th scope="col">Filter</th><th scope="col">Listing words that count</th><th scope="col">Counted, with a note</th><th scope="col">Not counted</th></tr></thead>
+  <tbody id="map-body" data-pre="map"></tbody>
+</table>
+<p class="fine">Numbers in brackets are how many lots carry that exact listing phrase. Other listing phrases (restaurant, front desk, Wi-Fi, security cameras and so on) don't match any filter.</p>
+
+<h2>What the numbers mean: a price to compare, not a quote</h2>
+<p>Each lot's total is its daily rate on the date we checked, times your number of days, rounded to the nearest dollar. Rates move with dates and demand, so open the airport's page on Triply for today's price. A lot with a minimum stay longer than your trip is greyed out and shows its minimum, for example "3-day minimum".</p>
+<p>Lots whose listing says there is no shuttle, the shuttle is suspended, or the shuttle costs extra are marked "No free airport transport", unless a valet, driver or free rideshare takes you to the terminal with no fee named. They are listed after the others and never shown as the cheapest unless you tick "Include lots without free airport transport".</p>
+
+<h2>Questions people ask</h2>
+<div id="faq" data-pre="faq">
+<details><summary>Which airports have covered parking on Triply?</summary><p>In our data, <span data-stat="cCovered">0</span> Triply lots list covered or indoor parking, at <span data-stat="covAirportList">no airports</span>. At <span data-stat="cCoveredOpt">0</span> of them covered is one option among several, so check the covered price on Triply before you book.</p></details>
+<details><summary>Is valet airport parking more expensive than self-park?</summary><p>Across Triply lots with free airport transport, the median daily rate was <span data-stat="medValet">$0</span> for valet lots and <span data-stat="medSelf">$0</span> for self-park lots. Location plays a part: <span data-stat="valetNy">0</span> of the <span data-stat="cValet">0</span> valet lots are at EWR, JFK and LGA, where all parking costs more. Pick your airport in the finder to compare the two side by side.</p></details>
+<details><summary>Can I find airport parking with EV charging?</summary><p>Only <span data-stat="evNames">a few lots list it</span>. Charger numbers and plug types aren't in the listings, so call the lot to confirm a charger will be free when you arrive.</p></details>
+<details><summary>Can I park a large van, pickup or oversized vehicle?</summary><p><span data-stat="ovList">None</span> say oversized vehicles such as full-size vans, pickups or large SUVs are accepted. <span data-stat="ovFee">0</span> other lots list "no oversize fee" without saying which vehicles fit, so we leave them out of the filter. Call the lot with your vehicle's height and length before you book.</p></details>
+<details><summary>Do all off-airport lots have free airport transport?</summary><p>No. <span data-stat="cFree">0</span> of the <span data-stat="nLots">0</span> lots show free airport transport (a free shuttle, or a valet or driver who takes you to the terminal), and <span data-stat="cH24">0</span> say their shuttle runs 24 hours. The rest have no shuttle, a suspended shuttle or a paid one, so you would need a taxi or rideshare.</p></details>
+<details><summary>Are the lots wheelchair accessible?</summary><p><span data-stat="cAccess">0</span> lots mention wheelchair access, accessible parking or an accessible shuttle in their listing. Some accessible shuttles need notice (one asks for 24 hours), so call the lot before you travel.</p></details>
+<details><summary>Are these prices live?</summary><p>No. They were checked on <span data-stat="dates">7 December 2026</span>. Triply prices are before taxes, and live prices may differ, so open your airport's page on Triply for today's price before you book.</p></details>
+</div>
+
+<h2>Sources and method</h2>
+<ul class="sources">
+  <li>Data date: rates and listings checked <span data-stat="dates">7 December 2026</span>.</li>
+  <li>Prices: each off-airport lot's daily rate before taxes, as listed on Triply when checked, times your days. Distance, shuttle note, minimum stay, parking type and amenities come from the same listing.</li>
+  <li>Features: sorted from the listing's parking type, amenities and shuttle note only, using the rules in the table above. Free airport transport means the shuttle note doesn't say no shuttle, suspended, not free, not included, a fee, or not an airport shuttle, or a valet, driver or free rideshare takes you to the terminal with no fee named. 24-hour shuttle means the note says 24/7, 24 hours or round the clock with no hours without a shuttle, or (when the note gives no hours) an amenity says the shuttle runs 24/7.</li>
+  <li>Triply sells off-airport lots only. Port Everglades (POE), a cruise port, and Salt Lake City (SLC), where Triply lists no lot, are left out.</li>
+</ul>
+</article>
+</main>
+
+<script type="application/json" id="airport-data">{{DATA}}</script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const DATA = JSON.parse($('airport-data').textContent);
+  const KEY = 'triply-lot-finder';
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  const money = n => '$' + Math.round(n).toLocaleString('en-US');
+  const rate = n => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
+  const dayWord = d => d + (d === 1 ? ' day' : ' days');
+  const fmtDate = s => { const p = String(s || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0] : ''; };
+  const longDate = s => { const p = String(s || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + LONG[+p[1] - 1] + ' ' + p[0] : ''; };
+  const clean = s => String(s == null ? '' : s).replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, '$1-$2').replace(/\s*[\u2013\u2014]\s*/g, ', ').replace(/,\s*$/, '');
+  const median = arr => { if (!arr.length) return 0; const s = arr.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+  const andList = xs => xs.length > 1 ? xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1] : xs.join('');
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const make = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  function cityOf(a){
+    const slug = (a.url || '').replace(/^https?:\/\/[^/]+/, '').split('/')[1] || '';
+    return slug.replace(new RegExp('-' + a.code.toLowerCase() + '$'), '').split('-')
+      .map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+  function distText(d){
+    if (!d) return '';
+    d = clean(d).replace(/\s*\(.*?\)\s*/g, '').trim();
+    return /from/i.test(d) ? d : d + ' from the airport';
+  }
+  const shuttleNote = raw => clean(raw).replace(/\b(minutes|hour)(?=[A-Z])/g, '$1. ').replace(/\s+/g, ' ').trim();
+
+  // ---- Sorting rules: read only the listing's parking type, amenities and shuttle note ----
+  const FEATURES = [
+    {id: 'covered', label: 'Covered or indoor'},
+    {id: 'valet', label: 'Valet'},
+    {id: 'self', label: 'Self-park'},
+    {id: 'ev', label: 'EV charging'},
+    {id: 'oversize', label: 'Oversized vehicles OK'},
+    {id: 'free', label: 'Free airport transport'},
+    {id: 'h24', label: '24-hour shuttle'},
+    {id: 'access', label: 'Wheelchair accessible'}
+  ];
+  const FLABEL = Object.fromEntries(FEATURES.map(f => [f.id, f.label]));
+  const PHRASE = {covered: 'covered or indoor parking', valet: 'valet', self: 'self-park', ev: 'EV charging', oversize: 'oversized vehicles OK', free: 'free airport transport', h24: 'a 24-hour shuttle', access: 'wheelchair access'};
+  // Each rule returns {feature: [verdict, reason]}; verdict is 'yes', 'opt' (one option among several), 'no' (hedged, overrides) or 'block' (says not allowed).
+  function typeRules(p){
+    const s = clean(p).toLowerCase(), r = {};
+    if (!s) return r;
+    if (/first-come/.test(s)) r.covered = ['no', 'covered only if a space is free on arrival'];
+    else if (/pick-up indoors/.test(s)) r.covered = ['no', 'only the hand-over is indoors'];
+    else if (/(^|[^n])covered|\bindoor|\bgarage\b/.test(s)) r.covered = /not guaranteed/.test(s) ? ['opt', 'indoor space not guaranteed'] : /uncovered|outdoor|rooftop|open-air|options?\b/.test(s) ? ['opt', 'covered is one option'] : ['yes'];
+    if (/\bvalet\b/.test(s)){
+      if (/near capacity|may be required|\bpeak\b/.test(s)) r.valet = ['no', 'valet only when the lot is busy'];
+      else r.valet = /self[- ]?park/.test(s) ? ['opt', 'valet is one option'] : ['yes'];
+    }
+    if (/self[- ]?park/.test(s)) r.self = ['yes'];
+    if (/vehicles of all sizes/.test(s)) r.oversize = ['yes'];
+    if (/no (oversized?|large) vehicles|no rvs?\b/.test(s)) r.oversize = ['block', 'says no oversized vehicles'];
+    return r;
+  }
+  function amenityRules(m){
+    const s = clean(m).toLowerCase(), r = {};
+    if (/^(covered parking|covered\/garage)$/.test(s)) r.covered = ['yes'];
+    else if (/^(covered parking option|indoor parking option|covered\/uncovered options)$/.test(s)) r.covered = ['opt', 'covered is one option'];
+    if (/^(free )?valet( service)?$/.test(s)) r.valet = ['yes'];
+    if (/^ev charging\b/.test(s)) r.ev = ['yes'];
+    if (/no (oversized?|large) vehicles(?!.*\b(fee|surcharge|charge)\b)|no rvs?\b/.test(s)) r.oversize = ['block', 'says no oversized vehicles'];
+    else if (/oversized? vehicles? (ok|accepted)|no extra charge for full-size/.test(s)) r.oversize = ['yes'];
+    else if (/no oversize/.test(s)) r.oversize = ['skip', 'says no oversize fee, not which vehicles fit'];
+    if (/wheelchair|handicap|\bada\b/.test(s)) r.access = ['yes'];
+    if (/shuttle/.test(s) && /24\s*\/\s*7|24 hours/.test(s)) r.h24 = ['amen'];
+    return r;
+  }
+  const NO_SHUTTLE = [/^\s*no\s+(traditional\s+)?shuttle/i, /suspended/i, /not free/i, /not included/i, /\bfees?\b/i, /\$\s?\d+(\.\d+)?\s*each way/i, /not an airp/i];
+  const H24 = /24\s*\/\s*7|round[- ]the[- ]clock|\b24[- ]hours?\b(?!\s*(ahead|in advance|before|prior|notice))|\b24\s*hrs\b(?!\s*(ahead|in advance|before|prior|notice))/i;
+  const HOURS = /\b\d{1,2}(:\d{2})?\s*(am|pm)\b|\bmidnight\b|\bnoon\b/i;
+  const GAP = /\bno\s+shu|\bno earlier\b/i;
+  const FREE_RIDE = s => (/\b(valet|driver)s?\b[^.]*\b(terminal|airport)\b|\bdrives? you\b/i.test(s) || /\b(complimentary|free)\b[^.]*\b(lyft|uber|rideshare)\b/i.test(s)) && !/\$\s?\d|\bfees?\b|not free|not included|\bcharge/i.test(s);
+  function shuttleRules(raw){
+    const s = clean(raw), r = {};
+    if (/\bvalet\b/i.test(s) && !/\bno valet\b/i.test(s)) r.valet = ['yes'];
+    if (/\bself[- ]?park/i.test(s)) r.self = ['yes'];
+    if (/\bEV\b|electric vehicle|charging station/.test(s)) r.ev = ['yes'];
+    if (/no (oversized?|large) vehicles|no RVs?\b/i.test(s)) r.oversize = ['block', 'says no oversized vehicles'];
+    if (/limited accessib/i.test(s)) r.access = ['no', 'says the shuttle has limited accessibility equipment'];
+    else if (/wheelchair|accessible shuttle/i.test(s)) r.access = ['yes'];
+    return r;
+  }
+  // Short warning when a lot has no free airport transport ('' when it has).
+  function transportWarning(l){
+    const s = shuttleNote(l.shuttle);
+    if (!s) return 'No shuttle details listed';
+    const ride = FREE_RIDE(s);
+    if (ride) return '';
+    if (l.shuttleSuspended && !NO_SHUTTLE.some(re => re.test(s))) return 'Shuttle suspended';
+    if (!NO_SHUTTLE.some(re => re.test(s))) return '';
+    if (/not an airp/i.test(s)) return 'Shuttle serves the cruise terminal, not the airport';
+    const parts = s.split(/(?<=[.;!])\s+/);
+    let w = parts.find(p => NO_SHUTTLE.some(re => re.test(p))) || parts[0];
+    w = w.replace(/[.;!]+$/, '');
+    if (w.length > 90){ const c = w.slice(0, 88); w = c.slice(0, c.lastIndexOf(' ')).replace(/[,.;:]$/, '') + '…'; }
+    return w;
+  }
+  const RANK = {skip: 0, amen: 0, yes: 1, opt: 2, no: 3, block: 4};
+  function sortLot(l){
+    const src = [];
+    const add = (rules, from, text) => { for (const k in rules) src.push({k, v: rules[k][0], why: rules[k][1] || '', from, text: clean(text)}); };
+    add(typeRules(l.parkingType), 'Parking type', l.parkingType);
+    (l.amenities || []).forEach(m => add(amenityRules(m), 'Amenity', m));
+    add(shuttleRules(l.shuttle), 'Shuttle note', l.shuttle);
+    const f = {};
+    FEATURES.forEach(({id}) => {
+      if (id === 'free' || id === 'h24') return;
+      const hits = src.filter(x => x.k === id && x.v !== 'skip');
+      if (!hits.length) return;
+      const top = hits.reduce((a, b) => RANK[b.v] > RANK[a.v] ? b : a);
+      if (top.v === 'yes' || top.v === 'opt') f[id] = {opt: top.v === 'opt', ev: hits.filter(x => x.v === top.v).map(x => x.from + ': ' + x.text)};
+    });
+    const warn = transportWarning(l);
+    if (!warn) f.free = {opt: false, ev: []};
+    const s = shuttleNote(l.shuttle);
+    if (!warn && ((H24.test(s) && !GAP.test(s)) || (!HOURS.test(s) && !GAP.test(s) && src.some(x => x.k === 'h24')))) f.h24 = {opt: false, ev: []};
+    return {f, warn};
+  }
+
+  DATA.forEach(a => { a.name = clean(a.name); a.city = cityOf(a); a.search = (a.code + ' ' + a.city + ' ' + a.name).toLowerCase(); });
+  const AIRPORTS = DATA.filter(a => a.code !== 'POE' && (a.lots || []).length);
+  const ALL = {code: 'ALL', city: 'All airports', name: 'every airport Triply sells', search: 'all airports every', lots: []};
+  const LOTS = AIRPORTS.flatMap(a => a.lots.filter(l => typeof l.dailyRate === 'number').map(l => Object.assign({a, l, name: clean(l.name), min: l.minStay > 1 ? l.minStay : 0}, sortLot(l))));
+  const has = (x, id) => !!x.f[id];
+  const withCode = x => x.name.includes('(' + x.a.code + ')') ? x.name : x.name + ' (' + x.a.code + ')';
+
+  // ---- state ----
+  const state = {code: 'EWR', days: 5, want: ['valet'], incl: false, all: false};
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (s && (s.code === 'ALL' || AIRPORTS.some(a => a.code === s.code))) state.code = s.code;
+    if (s && s.days >= 1 && s.days <= 30) state.days = Math.round(s.days);
+    if (s && Array.isArray(s.want)) state.want = s.want.filter(w => FLABEL[w]);
+    if (s && s.incl === true) state.incl = true;
+  } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({code: state.code, days: state.days, want: state.want, incl: state.incl})); } catch (e) {} };
+  const current = () => state.code === 'ALL' ? ALL : (AIRPORTS.find(a => a.code === state.code) || AIRPORTS[0]);
+  const scope = () => state.code === 'ALL' ? LOTS : LOTS.filter(x => x.a.code === state.code);
+  const matching = (items, want) => items.filter(x => want.every(w => has(x, w)));
+
+  // ---- filter buttons ----
+  const fbox = $('filters'); fbox.textContent = '';
+  FEATURES.forEach(ft => {
+    const b = make('button', 'chip feat'); b.type = 'button'; b.dataset.f = ft.id;
+    b.append(make('span', '', ft.label), make('span', 'n', ''));
+    b.addEventListener('click', () => {
+      state.want = state.want.includes(ft.id) ? state.want.filter(w => w !== ft.id) : state.want.concat(ft.id);
+      state.all = false; save(); render();
+    });
+    fbox.appendChild(b);
+  });
+  const clearBtn = make('button', 'linkbtn', 'Clear'); clearBtn.type = 'button';
+  clearBtn.addEventListener('click', () => { state.want = []; state.all = false; save(); render(); });
+  fbox.appendChild(clearBtn);
+
+  const SHOW = 20;
+  function card(x, days, isBest, showCode){
+    const li = make('li', 'card' + (isBest ? ' best' : '') + (x.blocked ? ' blocked' : ''));
+    const top = make('div', 'card-top');
+    const nm = make('span', 'card-name', showCode ? withCode(x) : x.name);
+    const tot = make('span', 'card-total', x.blocked ? 'n/a' : money(x.l.dailyRate * days));
+    top.append(nm, tot);
+    const sub = [rate(x.l.dailyRate) + ' a day x ' + dayWord(days)];
+    if (x.l.distance) sub.push(distText(x.l.distance));
+    const tags = make('div', 'tags');
+    if (isBest) tags.appendChild(make('span', 'tag best', 'Cheapest'));
+    if (x.min) tags.appendChild(make('span', 'tag min', x.min + '-day minimum'));
+    if (x.warn) tags.appendChild(make('span', 'tag warn', 'No free airport transport'));
+    FEATURES.forEach(ft => { if (has(x, ft.id)) tags.appendChild(make('span', 'tag' + (state.want.includes(ft.id) ? ' on' : ''), ft.label + (x.f[ft.id].opt ? ' (one option)' : ''))); });
+    li.append(top, make('p', 'card-sub', sub.join('. ')), tags);
+    if (x.blocked) li.appendChild(make('p', 'note warn', 'Needs a stay of at least ' + x.min + ' days.'));
+    const sh = shuttleNote(x.l.shuttle);
+    if (x.warn && !sh.toLowerCase().startsWith(x.warn.toLowerCase())) li.appendChild(make('p', 'note warn', x.warn));
+    ['covered', 'valet'].forEach(id => {
+      if (has(x, id) && x.f[id].opt){
+        const ev = x.f[id].ev[0].replace(/\s*\(\$[^)]*\)/g, '');
+        li.appendChild(make('p', 'note', (id === 'covered' ? 'Covered' : 'Valet') + ' is one option here, so the rate shown may be for another option (' + ev + '). Check on Triply.'));
+      }
+    });
+    if (sh) li.appendChild(make('p', 'shuttle', 'Getting to the terminal: ' + sh));
+    const go = make('a', 'go', 'See prices on Triply'); go.href = x.a.url;
+    go.appendChild(make('span', 'visually-hidden', ' for ' + x.a.code));
+    li.appendChild(go);
+    return li;
+  }
+
+  function render(){
+    const a = current(), allMode = a === ALL, days = state.days, items = scope();
+    $('days').value = days; $('incl').checked = state.incl; $('days-out').textContent = dayWord(days);
+    document.querySelectorAll('.chip.day').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.days === days)));
+    document.querySelectorAll('.chip.feat').forEach(b => {
+      const id = b.dataset.f, on = state.want.includes(id);
+      const n = matching(items, on ? state.want : state.want.concat(id)).length;
+      b.setAttribute('aria-pressed', String(on));
+      b.lastChild.textContent = n;
+      b.setAttribute('aria-label', FLABEL[id] + ', ' + plural(n, 'lot', 'lots'));
+    });
+    clearBtn.hidden = !state.want.length;
+
+    const hits = matching(items, state.want).map(x => Object.assign({}, x, {blocked: x.min > 0 && days < x.min}));
+    const byPrice = (p, q) => p.l.dailyRate - q.l.dailyRate || p.name.localeCompare(q.name);
+    const open = hits.filter(x => !x.blocked);
+    const main = open.filter(x => state.incl || !x.warn).sort(byPrice);
+    const side = state.incl ? [] : open.filter(x => x.warn).sort(byPrice);
+    const blocked = hits.filter(x => x.blocked).sort(byPrice);
+    const best = main[0] || null;
+    const where = allMode ? 'across ' + plural(new Set(hits.map(x => x.a.code)).size, 'airport', 'airports') : 'at ' + a.code;
+    const wantTxt = state.want.length ? ' with ' + andList(state.want.map(w => PHRASE[w])) : '';
+
+    const h = $('headline'); h.textContent = '';
+    const put = (t, fig) => { if (fig){ const s = make('span', 'fig', t); h.appendChild(s); } else h.appendChild(document.createTextNode(t)); };
+    if (!items.length) put('Triply has no lot at ' + a.code + ' in our data.');
+    else if (!hits.length) put('No lot ' + (allMode ? 'anywhere in our data' : 'at ' + a.code) + ' has all of: ' + andList(state.want.map(w => PHRASE[w])) + '. Switch a filter off to see more.');
+    else {
+      put(plural(hits.length, 'lot', 'lots') + ' ' + where + wantTxt + '. ');
+      if (best){
+        put('Cheapest' + (state.incl ? '' : ' with free airport transport') + ' for ' + dayWord(days) + ': ');
+        put(money(best.l.dailyRate * days), true);
+        put(' at ' + (allMode ? withCode(best) : best.name) + ' (' + rate(best.l.dailyRate) + ' a day' + (best.min ? ', ' + best.min + '-day minimum' : '') + ').');
+      } else if (side.length) put('None of them has free airport transport for this trip; tick the box above to compare them.');
+      else put('All of them need a longer stay than ' + dayWord(days) + '.');
+    }
+    const ds = allMode ? [...new Set(hits.map(x => x.a.checked))] : [a.checked];
+    const main0 = ds.length ? ds.sort((p, q) => hits.filter(x => x.a.checked === q).length - hits.filter(x => x.a.checked === p).length)[0] : '2026-12-07';
+    const odd = allMode ? [...new Set(hits.filter(x => x.a.checked !== main0).map(x => x.a.code + ' ' + fmtDate(x.a.checked)))] : [];
+    $('checked').textContent = 'Prices checked ' + fmtDate(main0) + (odd.length ? ' (' + andList(odd) + ')' : '') + '; Triply prices are before taxes, and live prices may differ.';
+
+    const cta = $('cta');
+    cta.hidden = allMode || !items.length;
+    if (!cta.hidden){ cta.href = a.url; cta.textContent = 'See today\'s prices at ' + a.code + ' on Triply'; }
+
+    const ul = $('cards'); ul.textContent = '';
+    let shown = 0;
+    const limit = state.all ? Infinity : SHOW;
+    const addGroup = (list, title) => {
+      if (!list.length || shown >= limit) return;
+      if (title) ul.appendChild(make('li', 'group-h', title));
+      list.forEach(x => { if (shown < limit){ ul.appendChild(card(x, days, x === best, allMode)); shown++; } });
+    };
+    addGroup(main, '');
+    addGroup(side, 'No free airport transport (' + side.length + '): you would need a taxi or rideshare to the terminal');
+    addGroup(blocked, 'Need a longer stay (' + blocked.length + ')');
+    const total = main.length + side.length + blocked.length;
+    $('show-all').hidden = shown >= total;
+    $('show-all').textContent = 'Show all ' + total + ' lots';
+  }
+
+  $('show-all').addEventListener('click', () => { state.all = true; render(); });
+  $('days').addEventListener('input', e => { state.days = +e.target.value; save(); render(); });
+  document.querySelectorAll('.chip.day').forEach(c => c.addEventListener('click', () => { state.days = +c.dataset.days; save(); render(); }));
+  $('incl').addEventListener('change', e => { state.incl = e.target.checked; save(); render(); });
+
+  // ---- airport combobox ----
+  const input = $('ap-input'), list = $('ap-list');
+  let matches = [], active = -1;
+  const label = a => a === ALL ? 'All airports' : a.code + ', ' + a.city + ' (' + a.name + ')';
+  function openList(q){
+    q = (q || '').trim().toLowerCase();
+    matches = [ALL].concat(AIRPORTS).filter(a => !q || a.search.includes(q));
+    matches.sort((x, y) => (x === ALL ? -1 : y === ALL ? 1 : 0) || (y.code.toLowerCase() === q) - (x.code.toLowerCase() === q) || x.code.localeCompare(y.code));
+    list.textContent = ''; active = matches.length ? 0 : -1;
+    if (!matches.length) list.appendChild(make('li', 'empty', 'No airport matches. Try a code like ORD or a city like Chicago.'));
+    matches.forEach(a => {
+      const li = make('li'); li.id = 'ap-opt-' + a.code; li.setAttribute('role', 'option');
+      li.append(make('span', 'c', a === ALL ? 'All' : a.code), make('span', 'n', a === ALL ? 'Every airport Triply sells, ' + AIRPORTS.length + ' in all' : a.city + ', ' + a.name));
+      li.addEventListener('mousedown', e => { e.preventDefault(); choose(a); });
+      list.appendChild(li);
+    });
+    list.hidden = false; input.setAttribute('aria-expanded', 'true'); mark();
+  }
+  function mark(){
+    [...list.querySelectorAll('[role=option]')].forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+    const el = matches[active] && $('ap-opt-' + matches[active].code);
+    if (el){ input.setAttribute('aria-activedescendant', el.id); el.scrollIntoView({block: 'nearest'}); } else input.removeAttribute('aria-activedescendant');
+  }
+  function closeList(){ list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
+  function choose(a){ state.code = a.code; state.all = false; save(); input.value = label(a); closeList(); render(); }
+  input.addEventListener('focus', () => { input.select(); openList(''); });
+  input.addEventListener('input', () => openList(input.value));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); if (list.hidden) openList(''); else if (matches.length){ active = (active + 1) % matches.length; mark(); } }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); if (matches.length){ active = (active - 1 + matches.length) % matches.length; mark(); } }
+    else if (e.key === 'Enter'){ if (!list.hidden && matches[active]){ e.preventDefault(); choose(matches[active]); } }
+    else if (e.key === 'Escape'){ closeList(); input.value = label(current()); }
+  });
+  input.addEventListener('blur', () => { closeList(); input.value = label(current()); });
+
+  // ---- mapping table: every listing phrase that feeds a filter ----
+  function mapTable(){
+    const cols = {};
+    FEATURES.forEach(f => { cols[f.id] = {yes: new Map(), opt: new Map(), no: new Map()}; });
+    const bump = (m, key) => m.set(key, (m.get(key) || 0) + 1);
+    LOTS.forEach(x => {
+      const t = clean(x.l.parkingType);
+      if (t) Object.entries(typeRules(t)).forEach(([k, [v, why]]) => bump(cols[k][v === 'yes' ? 'yes' : v === 'opt' ? 'opt' : 'no'], 'Parking type "' + t + '"' + (why && v !== 'yes' ? ': ' + why : '')));
+      (x.l.amenities || []).forEach(m => Object.entries(amenityRules(m)).forEach(([k, [v, why]]) => {
+        if (v === 'amen') return;
+        bump(cols[k][v === 'yes' ? 'yes' : v === 'opt' ? 'opt' : 'no'], 'Amenity "' + clean(m) + '"' + (why && v !== 'yes' ? ': ' + why : ''));
+      }));
+      Object.entries(shuttleRules(x.l.shuttle)).forEach(([k, [v, why]]) => {
+        const key = k === 'access' ? (v === 'yes' ? 'Shuttle note mentions wheelchair or an accessible shuttle' : 'Shuttle note: ' + why) : k === 'valet' ? 'Shuttle note mentions valet' : k === 'self' ? 'Shuttle note mentions self-park' : 'Shuttle note mentions ' + FLABEL[k].toLowerCase();
+        bump(cols[k][v === 'yes' ? 'yes' : 'no'], key);
+      });
+    });
+    const freeYes = LOTS.filter(x => x.f.free).length, freeNo = LOTS.length - freeYes;
+    const h24n = LOTS.filter(x => x.f.h24).length;
+    const amenH24 = LOTS.filter(x => x.f.h24 && !H24.test(shuttleNote(x.l.shuttle))).length;
+    const extra = {
+      free: {yes: ['Shuttle note shows a shuttle and names no fee (' + (freeYes - LOTS.filter(x => x.f.free && FREE_RIDE(shuttleNote(x.l.shuttle))).length) + ')', 'Shuttle note says a valet, driver or free rideshare takes you to the terminal, with no fee named (' + LOTS.filter(x => x.f.free && FREE_RIDE(shuttleNote(x.l.shuttle))).length + ')'], no: ['Shuttle note says no shuttle, suspended, not free, not included, a fee, $ each way, or not an airport shuttle, or the shuttle is flagged suspended (' + freeNo + ')']},
+      h24: {yes: ['Shuttle note says 24/7, 24 hours or round the clock (' + (h24n - amenH24) + ')', 'Shuttle note gives no hours and an amenity says the shuttle runs 24/7 (' + amenH24 + ')'], no: ['Shuttle note lists hours with no shuttle, or the lot has no free airport transport']}
+    };
+    const tb = $('map-body'); tb.textContent = '';
+    const cell = (lbl, arr) => {
+      const td = make('td'); td.dataset.label = lbl;
+      if (!arr.length){ td.textContent = '-'; return td; }
+      const ul = make('ul'); arr.slice(0, 8).forEach(s => ul.appendChild(make('li', '', s))); td.appendChild(ul);
+      if (arr.length > 8){ const d = make('details'); d.appendChild(make('summary', '', 'Show ' + (arr.length - 8) + ' more phrases')); const u2 = make('ul'); arr.slice(8).forEach(s => u2.appendChild(make('li', '', s))); d.appendChild(u2); td.appendChild(d); }
+      return td;
+    };
+    const fmt = m => [...m.entries()].sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0])).map(([k, n]) => k + ' (' + n + ')');
+    FEATURES.forEach(f => {
+      const tr = make('tr');
+      const th = make('td'); th.dataset.label = 'Filter'; th.appendChild(make('strong', '', f.label)); th.appendChild(make('small', '', plural(LOTS.filter(x => has(x, f.id)).length, 'lot', 'lots')));
+      tr.appendChild(th);
+      if (extra[f.id]){ tr.append(cell('Listing words that count', extra[f.id].yes), cell('Counted, with a note', []), cell('Not counted', extra[f.id].no)); }
+      else tr.append(cell('Listing words that count', fmt(cols[f.id].yes)), cell('Counted, with a note', fmt(cols[f.id].opt)), cell('Not counted', fmt(cols[f.id].no)));
+      tb.appendChild(tr);
+    });
+  }
+
+  // ---- short answer, article and FAQ figures, worked out from the data ----
+  function stats(){
+    const c = id => LOTS.filter(x => has(x, id));
+    const named = xs => andList(xs.map(x => withCode(x)));
+    const covAir = [...new Set(c('covered').map(x => x.a.code))].sort();
+    const valet = c('valet'), ny = valet.filter(x => ['EWR', 'JFK', 'LGA'].includes(x.a.code)).length;
+    const freeL = LOTS.filter(x => x.f.free);
+    const valetOnly = freeL.filter(x => has(x, 'valet') && !x.f.valet.opt && !has(x, 'self'));
+    const selfOnly = freeL.filter(x => has(x, 'self') && !has(x, 'valet'));
+    const ovFee = LOTS.filter(x => !has(x, 'oversize') && (x.l.amenities || []).some(m => (amenityRules(m).oversize || [])[0] === 'skip')).length;
+    const counts = {};
+    AIRPORTS.forEach(a => { counts[a.checked] = (counts[a.checked] || 0) + 1; });
+    const mainD = Object.keys(counts).sort((p, q) => counts[q] - counts[p])[0];
+    const others = AIRPORTS.filter(a => a.checked !== mainD).map(a => a.city + ' (' + a.code + ') on ' + longDate(a.checked));
+    const ev = c('ev'), ov = c('oversize');
+    return {
+      nLots: String(LOTS.length), nAirports: String(AIRPORTS.length),
+      cCovered: String(c('covered').length), cCoveredOpt: String(c('covered').filter(x => x.f.covered.opt).length),
+      covAirports: plural(covAir.length, 'airport', 'airports'), covAirportList: plural(covAir.length, 'airport', 'airports') + ' (' + andList(covAir) + ')',
+      cValet: String(valet.length), valetNy: String(ny),
+      cSelf: String(c('self').length), cEv: String(ev.length), cOversize: String(ov.length),
+      cAccess: String(c('access').length), cFree: String(freeL.length), cH24: String(c('h24').length),
+      medValet: rate(Math.round(median(valetOnly.map(x => x.l.dailyRate)) * 100) / 100), medSelf: rate(Math.round(median(selfOnly.map(x => x.l.dailyRate)) * 100) / 100),
+      evList: ev.length ? plural(ev.length, 'lot', 'lots') + ', ' + named(ev) + ',' : 'No lots',
+      evNames: ev.length ? plural(ev.length, 'lot', 'lots') + ' list it: ' + named(ev) : 'no lots list it',
+      ovList: ov.length ? plural(ov.length, 'lot', 'lots') + ', ' + named(ov) + ',' : 'No lots',
+      ovFee: String(ovFee),
+      dates: longDate(mainD) + (others.length ? ', except ' + andList(others) : '')
+    };
+  }
+  function fillStats(){
+    const S = stats();
+    document.querySelectorAll('[data-stat]').forEach(el => { if (S[el.dataset.stat] != null) el.textContent = S[el.dataset.stat]; });
+    const ld = {'@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [...document.querySelectorAll('#faq details')].map(d => ({'@type': 'Question', name: d.querySelector('summary').textContent.trim(), acceptedAnswer: {'@type': 'Answer', text: d.querySelector('p').textContent.trim().replace(/\s+/g, ' ')}}))};
+    $('faq-ld').textContent = JSON.stringify(ld);
+  }
+
+  input.value = label(current());
+  render();
+  mapTable();
+  fillStats();
+}
+</script>
+</body>
+</html>

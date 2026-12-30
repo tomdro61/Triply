@@ -52,6 +52,8 @@ import { RatesTable } from "@/components/airport/rates-table";
 import { HeroSection } from "@/components/airport/hero-section";
 import { OrderSummary } from "@/components/checkout/order-summary";
 import { StripePaymentForm } from "@/components/checkout/stripe-payment-form";
+import { CheckoutTripStrip } from "@/components/checkout/checkout-trip-strip";
+import { tripStripPrice } from "@/lib/checkout/total-label";
 import { generateSEOContent, generateFAQs } from "@/lib/airport-page/content";
 import { buildLotSchema } from "@/lib/seo/lot-schema";
 import { fxStampMetadata, PARK_GUARD_ON_CONVERTED_LOTS } from "@/lib/fx/cad-usd";
@@ -279,6 +281,18 @@ describe("a converted lot before paying — every amount reads US$", () => {
     expect(us).not.toContain("(USD)");
   });
 
+  it("checkout trip strip (phones): the total and the due now / at the lot split", () => {
+    const price = tripStripPrice({
+      priced: true,
+      priceBreakdown: { total: 101.35, dueNow: 81.35, dueAtLocation: 20 },
+      vehicleEstimate: null,
+      usdLabel: true,
+    });
+    const out = html(createElement(CheckoutTripStrip, { lotName: "Lot", checkIn: "2027-01-10", checkOut: "2027-01-14", price, summaryId: "s" }));
+    expectAllLabelled(out, 3);
+    expect(out).toContain("Total (USD)");
+  });
+
   it("Pay step: the sentence sits above the Pay button, and the button carries US$", () => {
     const out = html(payStep(true));
     expect(out).toContain(USD_CHARGE_LINE);
@@ -335,7 +349,7 @@ describe("a converted lot before paying — every amount reads US$", () => {
 /**
  * A new price surface must not forget the label. Any component or page-text
  * file under src/components, src/app/(main), src/app/api/chat or
- * src/lib/{airport-page,seo,promo,checkout-recovery,blog} that formats a lot's
+ * src/lib/{airport-page,seo,promo,checkout-recovery,blog,checkout} that formats a lot's
  * price must be one this file renders with a converted
  * lot (COVERED) or be listed in NOT_REACHABLE with the reason a converted lot
  * cannot show a price there.
@@ -357,6 +371,7 @@ describe("no price surface is left out", () => {
     "components/checkout/promo-code.tsx",
     "components/checkout/stripe-payment-form.tsx",
     "components/checkout/checkout-form.tsx", // the dev-only button; passes usdLabel down (asserted below)
+    "lib/checkout/total-label.ts", // the trip strip's figures (the strip prints them as given); wiring asserted below
     "lib/airport-page/content.ts",
     "lib/seo/lot-schema.ts",
     "app/(main)/[slug]/airport-parking/page.tsx", // title and meta: page.test.ts
@@ -413,6 +428,7 @@ describe("no price surface is left out", () => {
       ...walk(path.join(ROOT, "lib/checkout-recovery")),
       ...walk(path.join(ROOT, "app/api/chat")),
       ...walk(path.join(ROOT, "lib/blog")),
+      ...walk(path.join(ROOT, "lib/checkout")),
     ];
     const priced = files.filter((f) => PRICE_CODE.test(fs.readFileSync(f, "utf8"))).map(rel);
     // The scan itself must see the surfaces we know about, or it proves nothing.
@@ -437,6 +453,8 @@ describe("no price surface is left out", () => {
     expect(form).toMatch(/const converted = isConvertedCheckout\(lot, costData\);/);
     expect((form.match(/usdLabel=\{converted\}/g) ?? []).length).toBe(2);
     expect(form).toMatch(/promoRefusalMessage\(discount\.refused, rule, converted\)/);
+    // The trip strip: a real server price only (not the display-only fallback), labelled by the lot.
+    expect(form).toMatch(/tripStripPrice\(\{\s*priced: isPricedLoad\(costData\),\s*priceBreakdown,\s*vehicleEstimate,\s*usdLabel: converted,\s*\}\)/);
     // The assistant and the abandoned-checkout email build their own price strings.
     expect((read("app/api/chat/route.ts").match(/money\([^)]*, isUsdLabelled\(lot\)\)/g) ?? []).length).toBe(2);
     expect(read("app/api/chat/route.ts")).not.toMatch(/`\$\$\{/);

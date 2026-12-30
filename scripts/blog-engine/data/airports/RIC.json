@@ -1,7 +1,7 @@
 {
   "code": "RIC",
   "fullName": "Richmond International Airport",
-  "lastVerified": "2026-11-02",
+  "lastVerified": "2026-12-14",
   "overview": {
     "location": "Sandston, Virginia (unincorporated Henrico County) — about 7 miles southeast of downtown Richmond, between I-64 and Williamsburg Road (US 60), reached by Airport Drive. Dedicated in 1927 as Richard Evelyn Byrd Flying Field; renamed Richmond International Airport in 1984.",
     "iataCode": "RIC",
@@ -94,7 +94,7 @@
       "rate": "$10/day ($1/hr, fractional)",
       "dailyMax": 10,
       "lastVerified": "2026-10-16",
-      "source": "https://flyrichmond.com/airport-parking",
+      "source": "https://www.flyrichmond.com/airport-parking",
       "location": "On-airport, off Airport Drive on Ferncroft Road, about 1/2 mile from the terminal",
       "connection": "Free shuttle 24/7. Frequency not published.",
       "features": "Lowest-cost on-airport option; gated lot; no reservation needed. Went from $7 to $10 on July 1, 2025."
@@ -104,7 +104,7 @@
       "rate": "$15/day ($3/hr, fractional)",
       "dailyMax": 15,
       "lastVerified": "2026-10-16",
-      "source": "https://flyrichmond.com/airport-parking",
+      "source": "https://www.flyrichmond.com/airport-parking",
       "serves": "Main terminal (walk — directly across from the terminal)",
       "features": "Garages built 1995; LED lighting replacement approved 2026. Clearance height not published."
     },
@@ -113,7 +113,7 @@
       "rate": "$40/day ($4/hr, fractional)",
       "dailyMax": 40,
       "lastVerified": "2026-10-16",
-      "source": "https://flyrichmond.com/airport-parking",
+      "source": "https://www.flyrichmond.com/airport-parking",
       "serves": "Main terminal (short walk)",
       "features": "First 60 minutes free. Meant for short meet-and-greet stays — the most expensive product for multi-day trips.",
       "hourlyRates": "$4/hr"
@@ -123,7 +123,7 @@
       "rate": "$30/day ($2/hr after the first 24 hours)",
       "dailyMax": 30,
       "lastVerified": "2026-10-16",
-      "source": "https://flyrichmond.com/airport-parking",
+      "source": "https://www.flyrichmond.com/airport-parking",
       "location": "Arrivals Level, right before the terminal",
       "features": "Can be pre-arranged by calling 804-226-3089. Accepts cash and major credit cards."
     },
@@ -132,13 +132,13 @@
       "location": "Off Terminal Drive near the South Parking Garage (about a 1-minute drive); follow the blue signs",
       "cost": "FREE",
       "rules": "Wait in the lot until your passenger calls to say they are curbside.",
-      "source": "https://flyrichmond.com/airport-parking"
+      "source": "https://www.flyrichmond.com/airport-parking"
     },
     "evCharging": {
-      "locations": ["Valet Parking (archived RIC page: EV charging for valet customers, first come, first served)"],
+      "locations": ["Valet Parking: 2 ChargePoint Level 2 chargers for valet customers (charge up to 4 vehicles at a time)"],
       "cost": "Not published",
-      "note": "The current RIC parking page does not list EV charging; an archived RIC page offered it to valet customers only. Tell readers to ask valet (804-226-3089).",
-      "source": "https://flyrichmond.com/archive-economy-parking"
+      "note": "RIC has 2 ChargePoint Level 2 chargers for valet customers that can charge 4 vehicles at a time. The parking page does not list EV charging or a charging fee. Valet can be pre-arranged at 804-226-3089.",
+      "source": "https://www.flyrichmond.com/newsroom/news-articles/comprehensive-upgrades-richmond-international-airport-makes-sweeping-investments-in-tech"
     },
     "reservations": "Not needed for Economy, Daily or Hourly. Valet can be pre-arranged by phone. RIC plans an online parking reservation system and a parking guidance system as part of its parking upgrades.",
     "paymentMethods": "AutoExpress pay stations in the terminal or garages; major credit cards at the exit plaza; Apple Pay and Google Pay; cash at exit-plaza cashiers 24/7. Valet takes cash and major credit cards.",
@@ -161,9 +161,9 @@
       "phone": "804-222-8200",
       "notes": "Lowest sellable rate at RIC on 2026-10-16 ($41.58 grand total for a 7-night Nov 2-9 stay, 8 billed days; same on Nov 9-16 and 16-23). NO SHUTTLE — never describe it as having one; frame as cheapest but you need a ride, which can eat the saving vs Economy ($80).",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 163
     },
     {
@@ -180,9 +180,9 @@
       "phone": "804-236-1111",
       "notes": "$83.58 grand total for Nov 2-9 (8 billed days), same on all three test weeks. About $4 more than RIC Economy ($80) for the week, ~$36 less than the Daily Garage ($120). No shuttle 12-5 AM.",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 190
     },
     {
@@ -199,9 +199,9 @@
       "phone": "804-226-6400",
       "notes": "$83.92 grand total for Nov 2-9 (8 billed days). Closest Triply RIC lot and the longest shuttle window (4 AM-1 AM). About $4 more than RIC Economy ($80) for the week, ~$36 less than the Daily Garage ($120).",
       "sellable": true,
-      "sellableCheckedOn": "2026-11-06",
+      "sellableCheckedOn": "2026-12-14",
       "paymentMethod": "Pay Online",
-      "rateVerified": "2026-11-02",
+      "rateVerified": "2026-12-14",
       "reslabLocationId": 151
     },
     {
@@ -209,14 +209,14 @@
       "parkingType": "Hotel park-and-fly (not on Triply)",
       "notes": "Comparison only — not sold on Triply. Do not use as a CTA.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     },
     {
       "name": "Courtyard by Marriott Richmond Airport",
       "parkingType": "Hotel park-and-fly (not on Triply)",
       "notes": "Comparison only — not sold on Triply. Do not use as a CTA.",
       "sellable": false,
-      "sellableCheckedOn": "2026-11-02"
+      "sellableCheckedOn": "2026-12-14"
     }
   ],
   "shuttleInfo": "On-airport: Economy Lot free shuttle 24/7 (frequency not published). Off-site: Triply's RIC lots are 1.1-1.6 mi away in Sandston. Sheraton runs 4 AM-1 AM (none 1-4 AM); DoubleTree 5 AM-12 AM (none 12-5 AM); Best Western Plus has NO shuttle — you need your own ride. Call the hotel after collecting bags.",
@@ -230,19 +230,18 @@
     "competitiveAdvantage": "RIC Economy is cheap at $10/day, so Triply's shuttle lots (DoubleTree, Sheraton) are roughly the same price as Economy for a week and ~$36 less than the $15 Daily Garage. Best Western Plus is the cheapest parking at RIC ($41.58/week) but has no shuttle."
   },
   "construction2026": {
-    "status": "RIC plans to consolidate its two security checkpoints (Concourse A and B) into one large checkpoint with new concessions and a proposed lounge (~$253M per Aug 2026 reporting). The Commission is procuring a construction manager (RFQ, Sept 2026); enabling projects were expected from Q3 2026, construction about two years once funded. Garage LED lighting replacement ($2.16M) approved 2026.",
+    "status": "RIC plans to merge its Concourse A and B security checkpoints into one consolidated checkpoint, estimated at $253 million, with completion expected in 2029. Other projects start in spring 2027: a parking guidance system in the garages (complete by end of 2027) and a two-level enclosed rental car connector. A $2.16 million garage lighting replacement was approved in August 2026.",
     "projects": [
-      "Consolidated security checkpoint (two checkpoints into one; up to 14 lanes proposed)",
-      "Garage LED lighting replacement (North and South Garages)",
-      "Rental car parking/staging expansion",
-      "Conceptual new parking garage (~5,500 spaces)"
+      "Consolidated security checkpoint: Merges the Concourse A and B checkpoints into one, so passengers can move freely between concourses, with new shops and restaurants. Estimated $253 million; completion expected 2029.",
+      "Garage lighting replacement: New LED fixtures for the lighting and lighted signs in the parking garages ($2.16 million contract approved August 2026).",
+      "Rental car connector: A two-level enclosed walkway and escalator between the terminal and the rental car garage, with rental car counters moving into a renovated part of north baggage claim. Construction expected to start spring 2027."
     ],
-    "travelImpact": "No parking facility closures identified as of 2026-10-16 — check flyrichmond.com for current alerts before travel.",
+    "travelImpact": "No parking closures are listed today. From spring 2027 expect work in the garages for a new parking guidance system (lights at each space, complete by end of 2027) and on the rental car connector. The parking lot between the terminal and the rental car garage will become a pocket park.",
     "timeline": {
-      "start": "Enabling work expected from Q3 2026; main construction start not announced",
-      "expectedCompletion": "Not announced (about two years of construction once funded)"
+      "start": "Checkpoint start not announced; garage parking guidance and rental car connector work start spring 2027",
+      "expectedCompletion": "2029 (consolidated checkpoint)"
     },
-    "sources": ["https://richmondbizsense.com/2026/08/31/ric-to-issue-rfq-this-week-for-bids-on-253m-security-checkpoint-upgrade-project/", "https://www.12onyourside.com/2025/12/01/richmond-international-airport-plans-major-security-checkpoint-consolidation"]
+    "sources": ["https://www.flyrichmond.com/newsroom/news-articles/ric-projects-offer-a-glimpse-at-the-future", "https://www.flyrichmond.com/newsroom/news-articles/ric-receives-grant-to-install-safety-transponders-on-airport-ground-vehicles"]
   },
   "securityAndScreening": {
     "checkpoints": "Two checkpoints today — one for Concourse A (three lanes) and one for Concourse B (six lanes). Checkpoint hours are not published on flyrichmond.com.",
@@ -257,13 +256,12 @@
     "source": "https://flyrichmond.com/tsa-info-and-travel-tips"
   },
   "lounges": {
-    "other": "No airline lounge is published on flyrichmond.com. A lounge is proposed as part of the consolidated-checkpoint project."
+    "other": "No airline lounge is listed on flyrichmond.com. The USO Center inside the terminal is open daily 8 AM to 8 PM for military members and their families."
   },
   "luggageStorage": {
     "offSiteAlternatives": []
   },
   "peakTravelTimes": {
-    "busiestHours": ["Early-morning departure bank (6-8 AM)"],
     "busiestDays": ["Friday", "Sunday", "Monday"],
     "quietestDays": ["Tuesday", "Wednesday", "Saturday"],
     "seasonalPeak": "Summer (June-August), spring break, Thanksgiving and Christmas/New Year. Parking regularly runs 85-90% full.",
@@ -291,11 +289,11 @@
     "bookingSites": ["triplypro.com"]
   },
   "tippingGuide": {
-    "shuttleDriver": "$2-5 per person",
+    "shuttleDriver": "$1-2 per bag (if the driver handles your bags)",
     "taxi": "15-20% of fare",
-    "rideshare": "In-app, typically $3-5 or 15-20%",
-    "skycap": "$2-3 per bag",
-    "valet": "$3-5"
+    "rideshare": "In-app, typically 15-20%",
+    "skycap": "$1-2 per bag",
+    "valet": "$2-5 (tip when the car is returned to you)"
   },
   "savingsComparison": {
     "scenario": "7-night trip (Nov 2-9, 2026, 10 AM drop-off / 2 PM pickup — Triply bills 8 days), quoted 2026-10-16. On-airport figures assume 8 days at the daily max (actual airport billing may differ for partial days; valet charges $2/hr after the first 24 hours).",
@@ -334,7 +332,7 @@
     "_description": "Authoritative URLs for article generation. Verified 2026-10-16.",
     "officialAirport": {
       "home": "https://flyrichmond.com/",
-      "parking": "https://flyrichmond.com/airport-parking",
+      "parking": "https://www.flyrichmond.com/airport-parking",
       "parkingRates2025": "https://flyrichmond.com/new-parking-rates-go-into-effect-at-ric-on-july-1/",
       "parkingMap": "https://flyrichmond.com/ric-parking-map",
       "groundTransportation": "https://flyrichmond.com/airport-parking/ground-transportation",
@@ -369,5 +367,64 @@
       "nbc12": "https://www.12onyourside.com/",
       "richmonder": "https://www.richmonder.org/"
     }
+  },
+  "sourcesChecked": {
+    "onAirportRates": {
+      "url": "https://www.flyrichmond.com/airport-parking",
+      "checkedOn": "2026-12-11"
+    },
+    "construction": {
+      "url": "https://www.flyrichmond.com/newsroom/news-articles/ric-projects-offer-a-glimpse-at-the-future",
+      "checkedOn": "2026-12-11"
+    },
+    "wifi": {
+      "url": "https://www.flyrichmond.com/airport-services",
+      "checkedOn": "2026-12-11"
+    },
+    "pets": {
+      "url": "https://www.flyrichmond.com/airport-services",
+      "checkedOn": "2026-12-11"
+    },
+    "lounges": {
+      "url": "https://www.flyrichmond.com/airport-services",
+      "checkedOn": "2026-12-11"
+    },
+    "ev": {
+      "url": "https://www.flyrichmond.com/newsroom/news-articles/comprehensive-upgrades-richmond-international-airport-makes-sweeping-investments-in-tech",
+      "checkedOn": "2026-12-11"
+    },
+    "cellPhoneLot": {
+      "url": "https://www.flyrichmond.com/airport-parking",
+      "checkedOn": "2026-12-11"
+    },
+    "security": {
+      "url": "https://flyrichmond.com/tsa-info-and-travel-tips",
+      "checkedOn": "2026-12-11"
+    },
+    "peakTimes": {
+      "url": "https://flyrichmond.com/tsa-info-and-travel-tips",
+      "checkedOn": "2026-12-11"
+    },
+    "weather": {
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=normals-monthly-1991-2020&stations=USW00013740&format=pdf",
+      "checkedOn": "2026-12-11"
+    },
+    "tipping": {
+      "url": "https://emilypost.com/advice/general-tipping-guide",
+      "checkedOn": "2026-12-11"
+    }
+  },
+  "wifi": {
+    "cost": "Free",
+    "coverage": "All gates, restaurants, baggage claim, the Atrium and the Business Center"
+  },
+  "petFacilities": {
+    "total": "3 pet relief areas",
+    "locations": [
+      "Before security: outdoors in the plaza between the North and South garages",
+      "After security: Concourse A, Gate A5",
+      "After security: Concourse B, Gate B1, near the checkpoint exit lane"
+    ],
+    "note": "Waste bags, trash bins and seating. Follow the signs inside the terminal."
   }
 }

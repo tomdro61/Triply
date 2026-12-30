@@ -22,6 +22,8 @@ import { VehicleDetailsStep } from "./vehicle-details-step";
 import { StripeProvider } from "./stripe-provider";
 import { StripePaymentForm } from "./stripe-payment-form";
 import { OrderSummary } from "./order-summary";
+import { CheckoutTripStrip } from "./checkout-trip-strip";
+import { tripStripPrice } from "@/lib/checkout/total-label";
 import type { ApplyPromoResult } from "./promo-code";
 import { PROMO_PRICING_HEADER, PROMO_PRICING_VERSION, promoDiscountCents, promoRefusalMessage, type PromoRule } from "@/lib/promo/discount";
 import { cartFromCostData, createLatestGate, decideCheckoutPromo, ruleFromValidateResponse } from "@/lib/promo/checkout-promo";
@@ -34,7 +36,7 @@ import {
   trackCheckoutStepView,
   trackCheckoutValidationError,
 } from "@/lib/analytics/gtag";
-import { bucketCheckoutFailure, deviceToday, fieldList, leadDays } from "@/lib/analytics/checkout-funnel";
+import { bucketCheckoutFailure, deviceToday, fieldList, isPricedLoad, leadDays } from "@/lib/analytics/checkout-funnel";
 import { freeCancelText, freeCancelWindow, showFreeCancelBadge } from "@/lib/cancellation/free-cancel-window";
 import { getAirportByCode } from "@/config/airports";
 import { markPurchaseToTrack } from "@/lib/analytics/purchase-once";
@@ -83,6 +85,9 @@ interface CheckoutFormProps {
 const DEV_SKIP_PAYMENT =
   process.env.NODE_ENV === "development" &&
   process.env.NEXT_PUBLIC_DEV_SKIP_PAYMENT === "true";
+
+/** The order summary column: the details step's trip strip links here on phones. */
+const ORDER_SUMMARY_ID = "order-summary";
 
 // Matches /out of date/ so the checkout funnel buckets it as `stale_quote`.
 const DIRECT_PRICE_STALE_MESSAGE =
@@ -1399,8 +1404,23 @@ export function CheckoutForm({
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
       {/* Main Form */}
       <div className="lg:col-span-2">
-        <div ref={formAreaRef} className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 sm:p-8">
+        <div ref={formAreaRef} className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-8">
           <CheckoutSteps currentStep={currentStep} />
+
+          {currentStep === "details" && (
+            <CheckoutTripStrip
+              lotName={lot.name}
+              checkIn={checkIn}
+              checkOut={checkOut}
+              price={tripStripPrice({
+                priced: isPricedLoad(costData),
+                priceBreakdown,
+                vehicleEstimate,
+                usdLabel: converted,
+              })}
+              summaryId={ORDER_SUMMARY_ID}
+            />
+          )}
 
           {currentStep === "details" && (
             <CustomerDetailsStep
@@ -1540,7 +1560,7 @@ export function CheckoutForm({
       </div>
 
       {/* Order Summary Sidebar */}
-      <div className="lg:col-span-1">
+      <div id={ORDER_SUMMARY_ID} className="lg:col-span-1 scroll-mt-24">
         <OrderSummary
           lot={lot}
           usdLabel={converted}

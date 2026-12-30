@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Is a Hotel Night Before Your Flight Worth It? Park, Sleep, Fly Calculator</title>
+<meta name="claude:search" content="A park, sleep, fly calculator for {{N_AIR}} US airports. Enter your flight time, drive time and trip length to see what time you would wake up with and without a hotel night near the airport, and what the hotel night costs on top of parking alone. Hotel package starting prices come from Triply's airport guides.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Early flight, long drive? See your wake-up time with and without a hotel night near the airport, and what the night costs on top of parking alone, at {{N_AIR}} US airports.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Is a Hotel Night Before Your Flight Worth It? Park, Sleep, Fly Calculator","description":"See your wake-up time with and without a hotel night near the airport, and what the night costs on top of parking alone.","dateModified":"2026-12-11","datePublished":"2026-12-11","author":{"@type":"Organization","name":"Triply"},"publisher":{"@type":"Organization","name":"Triply","url":"https://www.triplypro.com"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"What is a park, sleep, fly package?","acceptedAnswer":{"@type":"Answer","text":"A hotel near the airport sells one night's stay together with parking for your trip and a shuttle to the terminal. You drive over the night before, sleep, leave your car at the hotel and take the shuttle in the morning."}},
+{"@type":"Question","name":"How much does a park, sleep, fly package cost?","acceptedAnswer":{"@type":"Answer","text":"In our airport guides, starting prices run from {{FROM_MIN}} to {{FROM_MAX}} a night (median {{FROM_MED}}) at the {{N_PKG}} airports where we have one, and usually include 7 to 14 days of parking. Prices change by date and hotel, so check the hotel for your dates."}},
+{"@type":"Question","name":"Is a hotel night cheaper than parking alone?","acceptedAnswer":{"@type":"Answer","text":"Rarely. For a 7-day trip, the hotel package's starting price was lower than parking alone at only {{N_CHEAPER}} of {{N_PKG}} airports. Across all {{N_PKG}}, it was a median {{EXTRA_MED}} more than the cheapest off-airport lot with free airport transport on Triply. What you buy is the night's sleep: you skip the early-morning drive."}},
+{"@type":"Question","name":"When is a hotel night worth it?","acceptedAnswer":{"@type":"Answer","text":"When your flight leaves early and you live more than an hour or so from the airport, so you would be up before 4 a.m. Also when snow or ice could make a morning drive slow. Use the calculator to compare your wake-up time both ways."}},
+{"@type":"Question","name":"Can I park at an airport hotel without staying the night?","acceptedAnswer":{"@type":"Answer","text":"Yes, at many hotels. Triply lists {{N_HOTEL}} hotel parking lots across its airports, which you can book for parking only with the hotel's airport shuttle."}}
+]}
+</script>
+<style>
+:root{--coral:#ee5d50;--coral-ink:#c8463a;--ink:#232838;--muted:#5b6172;--line:#e4e6ec;--soft:#f5f6f9;--bg:#fff;--card:#fff;--good:#1f7a4d;--warn:#8a5a00;
+--head:"Poppins",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--ink:#f1f2f6;--muted:#a9aebd;--line:#2c3042;--soft:#1c1f2e;--bg:#141622;--card:#191c2a;--good:#5fd39a;--coral-ink:#ff8a7e;--warn:#f0c060}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);overflow-x:clip}
+main{max-width:780px;margin:0 auto;padding:28px max(16px,4vw) 56px}
+h1{font:700 clamp(30px,5vw,42px)/1.1 var(--head);margin:0 0 10px}
+h2{font:600 24px/1.25 var(--head);margin:36px 0 10px}
+h3{font:600 18px/1.3 var(--head);margin:0 0 6px}
+a{color:var(--coral-ink)}
+.dek{color:var(--muted);margin:0 0 18px}
+.answer{background:var(--soft);border-radius:12px;padding:14px 16px;margin:0 0 22px}
+.tool{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+select,input{width:100%;font:500 16px var(--body);min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.opt{border:1px solid var(--line);border-radius:12px;padding:14px}
+.opt.win{border-color:var(--coral)}
+.big{font:700 30px/1.1 var(--head);margin:4px 0}
+.note{color:var(--muted);font-size:15px}
+.warn{color:var(--warn);font-size:15px}
+.verdict{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--soft);font-weight:500}
+a.cta{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:10px 16px;border-radius:10px;background:var(--coral);color:#fff;text-decoration:none;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{font-weight:600;cursor:pointer}
+ul.hotels{padding-left:20px;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Is a Hotel Night Before Your Flight Worth It?</h1>
+<p class="dek">A park, sleep, fly calculator for {{N_AIR}} US airports: your wake-up time with and without a hotel night near the airport, and, at the {{N_PKG}} where our guide has a hotel package price, what the night costs on top of parking alone.</p>
+<p class="answer" id="answer"><b>The short answer:</b> a hotel night near the airport rarely saves money. For a 7-day trip, the package's starting price was a median {{EXTRA_MED}} more than the cheapest off-airport lot with free airport transport. It buys you sleep: worth it when an early flight and a long drive would have you up before 4 a.m.</p>
+
+<section class="tool" aria-label="Park, sleep, fly calculator">
+<div class="grid">
+<div><label for="ap">Airport</label><select id="ap"></select></div>
+<div><label for="flight">Flight time</label><input id="flight" type="time" value="06:30"></div>
+<div><label for="drive">Drive to the airport (minutes)</label><input id="drive" type="number" min="0" max="600" step="5" value="90" inputmode="numeric"></div>
+<div><label for="days">Days parked</label><input id="days" type="number" min="1" max="30" value="7" inputmode="numeric"></div>
+<div><label for="ready">Time to get ready (minutes)</label><input id="ready" type="number" min="0" max="180" step="5" value="45" inputmode="numeric"></div>
+</div>
+<div class="cols" aria-live="polite">
+<div class="opt" id="optA"><h3>Drive in the morning</h3><div class="note">Wake up at</div><div class="big" id="wakeA">-</div><div id="costA" class="note"></div></div>
+<div class="opt" id="optB"><h3>Hotel night before</h3><div class="note">Wake up at</div><div class="big" id="wakeB">-</div><div id="costB" class="note"></div></div>
+</div>
+<div class="verdict" id="verdict"></div>
+<p class="note" id="how"></p>
+<a class="cta" id="cta" href="https://www.triplypro.com">See parking on Triply</a>
+<div id="hotels"></div>
+</section>
+
+<h2>How the times are worked out</h2>
+<p>Both wake-up times start from your flight and count back: the time your airport's guide says to arrive before a domestic flight, 25 minutes for the shuttle from the lot or hotel to the terminal, and your time to get ready. Driving in the morning adds your drive. With a hotel night you drive over the evening before, so the drive drops out of the morning.</p>
+
+<h2>What the hotel night costs</h2>
+<p>A park, sleep, fly package bundles one night's stay with parking for your trip and a shuttle to the terminal. The calculator takes the package's starting price from our airport guide and sets it against parking alone at the cheapest Triply lot with free airport transport for the same days. The gap is what you pay for the night's sleep. Packages include a set number of parking days, often 7 to 14; for a longer trip, ask the hotel what extra days cost.</p>
+
+<h2>When a hotel night makes sense</h2>
+<ul>
+<li>Your flight leaves before about 7 a.m. and you live more than an hour from the airport.</li>
+<li>Snow, ice or a holiday rush could slow a morning drive.</li>
+<li>You are flying with small children and want an unhurried morning.</li>
+</ul>
+<p>If none of those apply, parking alone and an extra hour's sleep at home usually wins. Many airport hotels also sell parking without a room, and Triply lists those lots with their shuttle details.</p>
+
+<h2>Every airport at a glance</h2>
+<p class="note">7-day trip. Package starting price from our airport guide; parking is the cheapest Triply lot with free airport transport. Parking is before taxes; ask the hotel whether its price includes tax.</p>
+<div class="tablewrap"><table id="tbl"><thead><tr><th>Airport</th><th class="num">Hotel package from</th><th class="num">7 days parking</th><th class="num">Night costs</th></tr></thead><tbody>{{TABLE}}</tbody></table></div>
+
+<h2>Questions</h2>
+<details><summary>What is a park, sleep, fly package?</summary><p>A hotel near the airport sells one night's stay together with parking for your trip and a shuttle to the terminal. You drive over the night before, sleep, leave your car at the hotel and take the shuttle in the morning.</p></details>
+<details><summary>How much does a park, sleep, fly package cost?</summary><p>In our airport guides, starting prices run from {{FROM_MIN}} to {{FROM_MAX}} a night (median {{FROM_MED}}) at the {{N_PKG}} airports where we have one, and usually include 7 to 14 days of parking. Prices change by date and hotel, so check the hotel for your dates.</p></details>
+<details><summary>Is a hotel night cheaper than parking alone?</summary><p>Rarely. For a 7-day trip, the hotel package's starting price was lower than parking alone at only {{N_CHEAPER}} of {{N_PKG}} airports. Across all {{N_PKG}}, it was a median {{EXTRA_MED}} more than the cheapest off-airport lot with free airport transport on Triply. What you buy is the night's sleep: you skip the early-morning drive.</p></details>
+<details><summary>When is a hotel night worth it?</summary><p>When your flight leaves early and you live more than an hour or so from the airport, so you would be up before 4 a.m. Also when snow or ice could make a morning drive slow. Use the calculator to compare your wake-up time both ways.</p></details>
+<details><summary>Can I park at an airport hotel without staying the night?</summary><p>Yes, at many hotels. Triply lists {{N_HOTEL}} hotel parking lots across its airports, which you can book for parking only with the hotel's airport shuttle.</p></details>
+
+<p class="note">Written by Triply, 11 December 2026. Hotel package prices are starting prices from our airport guides and change by date; parking rates were checked on the date shown for each airport. More: <a href="index.html">all airport trip tools</a>.</p>
+</main>
+<script>
+{
+const DATA={{DATA}};
+const SHUTTLE=25;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+Math.round(n).toLocaleString("en-US");
+const rate=n=>"$"+(Number.isInteger(n)?n:n.toFixed(2));
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const dateText=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||"");return m?`${+m[3]} ${MONTHS[+m[2]-1]} ${m[1]}`:"";};
+function clock(mins){ // minutes from midnight, may be negative (previous day)
+  let prev=false; while(mins<0){mins+=1440;prev=true}
+  mins=Math.round(mins)%1440; const h=Math.floor(mins/60),m=mins%60;
+  const t=`${(h%12)||12}:${String(m).padStart(2,"0")} ${h<12?"a.m.":"p.m."}`;
+  return prev?t+" the night before":t;
+}
+function cheapest(a,days){return a.lots.filter(l=>l.f&&!(l.m>days)).sort((x,y)=>x.r-y.r)[0]||null}
+const num=(el,lo,hi,def)=>{const v=parseFloat($(el).value);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):def};
+
+$("#ap").innerHTML=DATA.map(a=>`<option value="${esc(a.c)}">${esc(a.city)} (${esc(a.c)})</option>`).join("");
+let saved={};try{saved=JSON.parse(localStorage.getItem("triply-psf")||"{}")}catch(e){}
+if(saved.ap&&DATA.some(a=>a.c===saved.ap))$("#ap").value=saved.ap;else $("#ap").value=DATA.some(a=>a.c==="EWR")?"EWR":DATA[0].c;
+for(const k of ["flight","drive","days","ready"])if(saved[k]!=null)$("#"+k).value=saved[k];
+
+function draw(){
+  const a=DATA.find(x=>x.c===$("#ap").value)||DATA[0];
+  const days=Math.round(num("#days",1,30,7)), drive=num("#drive",0,600,90), ready=num("#ready",0,180,45);
+  const fv=/^(\d{1,2}):(\d{2})/.exec($("#flight").value||"06:30"); const flight=fv?(+fv[1])*60+(+fv[2]):390;
+  try{localStorage.setItem("triply-psf",JSON.stringify({ap:a.c,flight:$("#flight").value,drive,days,ready}))}catch(e){}
+  const wakeB=flight-a.arr-SHUTTLE-ready, wakeA=wakeB-drive;
+  $("#wakeA").textContent=clock(wakeA); $("#wakeB").textContent=clock(wakeB);
+  const lot=cheapest(a,days), park=lot?lot.r*days:null;
+  $("#costA").innerHTML=lot?`Parking ${money(park)} for ${days} day${days>1?"s":""} at ${esc(lot.n)} (${rate(lot.r)} a day), free airport transport.`:"No Triply lot with free airport transport fits this trip length.";
+  const pk=a.pkg; let v="";
+  if(pk){
+    const covered=pk.days==null?null:days<=pk.days;
+    const daysTxt=pk.days==null?"parking (days not stated in our guide)":pk.days>=99?"parking for the trip":`up to ${pk.days} days' parking`;
+    $("#costB").innerHTML=`Hotel packages from ${money(pk.from)} a night with ${daysTxt}.`+(covered===false?` <span class="warn">Your trip is longer than the ${pk.days} days included: ask the hotel what extra days cost.</span>`:"");
+    if(park!=null&&covered!==false){
+      const gap=pk.from-park;
+      v=gap>0?`The hotel night costs about ${money(gap)} more than parking alone, and you get up ${Math.round(drive)} minutes later.`:`The hotel package's starting price is about ${money(-gap)} less than parking alone for ${days} days. Check the hotel's price for your dates.`;
+    }else if(park!=null){v=`You get up ${Math.round(drive)} minutes later with the hotel. Ask the hotel for the full price of a ${days}-day stay before comparing.`}
+  }else{
+    $("#costB").innerHTML=`Our ${esc(a.c)} guide has no package starting price. Ask hotels near the airport, or park at a hotel lot on Triply without a room.`;
+    v=`With a hotel night you get up ${Math.round(drive)} minutes later.`;
+  }
+  if(wakeA<4*60&&drive>0)v+=` A ${clock(wakeA)} alarm is early: this is the case where a hotel night tends to be worth it.`;
+  $("#verdict").textContent=v;
+  $("#optA").classList.toggle("win",wakeA>=4*60); $("#optB").classList.toggle("win",wakeA<4*60);
+  const d=dateText(a.d);
+  $("#how").textContent=`Arrive ${a.arr} minutes before your flight (${a.c} guide: "${a.arrText||"2 hours before departure"}"), plus ${SHUTTLE} minutes for the shuttle and your ${Math.round(ready)} minutes to get ready.${d?` Parking rates checked ${d}.`:""}`;
+  $("#cta").href=a.u; $("#cta").textContent=`See parking at ${a.c} on Triply`;
+  const hl=a.lots.filter(l=>l.h&&l.f&&!(l.m>days)).sort((x,y)=>x.r-y.r);
+  $("#hotels").innerHTML=hl.length?`<h3 style="margin-top:16px">Hotel lots at ${esc(a.c)} you can book for parking only</h3><ul class="hotels">${hl.map(l=>`<li>${esc(l.n)}: ${rate(l.r)} a day${l.m>1?`, ${l.m}-day minimum`:""}</li>`).join("")}</ul>`:"";
+}
+function table(){
+  const rows=DATA.filter(a=>a.pkg).map(a=>{const l=cheapest(a,7);return l?{a,park:l.r*7,gap:a.pkg.from-l.r*7}:null}).filter(Boolean).sort((x,y)=>x.gap-y.gap);
+  $("#tbl tbody").innerHTML=rows.map(r=>`<tr><td><a href="${esc(r.a.u)}">${esc(r.a.city)} (${esc(r.a.c)})</a></td><td class="num">${money(r.a.pkg.from)}</td><td class="num">${money(r.park)}</td><td class="num">${r.gap>=0?"+"+money(r.gap):"-"+money(-r.gap)}</td></tr>`).join("");
+}
+for(const id of ["ap","flight","drive","days","ready"])$("#"+id).addEventListener("input",draw);
+draw();table();
+}
+</script>
+</body>
+</html>
