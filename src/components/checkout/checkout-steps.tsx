@@ -17,7 +17,7 @@ export function CheckoutSteps({ currentStep }: CheckoutStepsProps) {
   const currentIndex = steps.findIndex((s) => s.id === currentStep);
 
   return (
-    <div className="flex items-center justify-center mb-8">
+    <div className="flex items-center justify-center mb-4 sm:mb-8">
       {steps.map((step, index) => {
         const isCompleted = index < currentIndex;
         const isCurrent = step.id === currentStep;
