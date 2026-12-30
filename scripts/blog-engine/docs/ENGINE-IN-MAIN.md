@@ -59,7 +59,7 @@ feeds the app through `src/lib/blog/blog-redirects.mjs`:
   (`blog-redirect-survivor-missing`) before it 404s, since every 308 into it now ends on that 404.
 - The page renders on every request (no `generateStaticParams`). Do not make it ISR or `force-static` without first
   moving the redirect out of the page: every merged URL would become a 500, or lose its query.
-The map holds 2,576 entries: the Nov 2026 rescues for deleted posts, plus the Dec 2026 merges.
+The map holds 2,695 entries: the Nov 2026 rescues for deleted posts, plus the Dec 2026 merges.
 `next.config.mjs` runs `assertBlogRedirectMap` (slug → slug, no self-redirect, no chain) and fails `next build` on
 a bad entry. Search engines treat a 308 as a permanent move, so a wrong entry must never ship. Tests:
 `src/lib/blog/__tests__/blog-redirects.test.ts`, `src/config/__tests__/blog-redirects.test.ts` and
