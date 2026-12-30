@@ -80,6 +80,7 @@ function staticPages(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/blog`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/terms`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${baseUrl}/privacy`, changeFrequency: "yearly", priority: 0.3 },
+    // /tools is left out while its pages are noindex (TOOLS_ROBOTS, src/lib/tools/registry.ts).
   ];
 }
 

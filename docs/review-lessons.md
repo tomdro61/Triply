@@ -546,6 +546,20 @@ One entry per reviewed PR: what the review found, by lesson number. Newest first
   - Lesson 3: alert marked sent before sending.
   - Lesson 4: no timeouts.
   - Lesson 12: stripe-node retries.
+- **#233 tool pages (Dec 28):**
+  - Lesson 1: totals left out Newark's cheapest lot, called rates "all-in", and compared days times one rate where day 2 costs more.
+  - Lesson 2: dates typed into a page instead of read from its data.
+  - Lesson 5: a tool whose script or data failed showed nothing and reported nothing.
+  - Lesson 13: the listener and stale-output checks had no test that could fail.
+  - Pass 2 (Dec 29, our fixes on the branch): lesson 15, the data rebuild script read EWR P6's pre-book
+    rate as "$21/day" text, and #234 had made it the number 21, so the script could no longer run (now
+    tested); lesson 5, an error after a tool had loaded left its last result on screen with no word to
+    the reader; lesson 14, the tipping method text still said skycap bags after the shuttle-driver tip
+    switched to the bags you check.
+  - Our own after-load fix (lessons 12 and 13): it recognised the tool's errors by the page address. Its
+    tests passed, but on the preview Sentry's wrapper rethrows every handler's error from its own file,
+    so it never matched. The browser walk caught it, not the tests. Now `//# sourceURL` (Chrome,
+    Firefox; Safari keeps the page address and is left out on purpose).
 - **#152 hub copy (Nov 5):**
   - Lesson 1: off-airport-is-cheaper claims contradicted live.
   - Lesson 2: BWI Clarion described wrongly.

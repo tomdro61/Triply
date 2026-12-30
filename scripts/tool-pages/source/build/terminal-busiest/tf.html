@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airline Terminal Finder</title>
+<meta name="claude:search" content="A terminal finder for 44 US airports. Pick an airport and an airline, or type an airline name, to see which terminal our airport guide lists it in, with the terminal's gates and status, and a link to Triply's off-airport parking for that airport. Terminal assignments change, so every result says to check the boarding pass or the airline.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Which terminal is my airline at? Pick your airport and airline to see the terminal our guide lists it in, with gates and status, at 39 US airports.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Which Terminal Is My Airline? Airline Terminals at US Airports",
+  "description": "Pick your airport and airline to see the terminal our airport guide lists it in, with gates and status, at 39 US airports.",
+  "dateModified": "2026-12-11",
+  "datePublished": "2026-12-11",
+  "author": {"@type": "Organization", "name": "Triply"},
+  "publisher": {"@type": "Organization", "name": "Triply", "url": "https://www.triplypro.com"}
+}
+</script>
+<!--P:faq-ld--><script type="application/ld+json" id="faq-ld">{}</script><!--/P:faq-ld-->
+<style>
+{{CSS}}
+.caveat{border:2px solid var(--coral);background:rgba(238,93,80,.08);border-radius:12px;padding:12px 14px;font-weight:600;font-size:17px;line-height:1.45;margin:12px 0 4px}
+.term{border:1px solid var(--line);border-radius:12px;padding:14px 14px 6px;margin-top:12px;background:var(--bg)}
+.term h3{margin:0 0 4px;font-size:19px;overflow-wrap:anywhere}
+.listed{font-size:14px;color:var(--muted);margin:0 0 8px}
+dl.kv{margin:0}
+dl.kv dt{font-weight:600;font-size:14px;color:var(--muted)}
+dl.kv dd{margin:0 0 10px;overflow-wrap:anywhere}
+.term details{border:0;padding:4px 0 8px}
+.unconf{font-size:14px;font-weight:600;color:#8a5a00;margin:0 0 8px}
+@media (prefers-color-scheme: dark){.unconf{color:#ffd27a}}
+.park{margin-top:16px;padding:12px 14px;background:var(--soft);border-radius:12px}
+.park p{margin:0 0 8px}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin:4px 0 14px}
+.or::before,.or::after{content:"";flex:1;border-top:1px solid var(--line)}
+select{width:100%;min-height:48px;font:16px var(--body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+select:focus{border-color:var(--coral);outline:none;box-shadow:0 0 0 3px rgba(238,93,80,.25)}
+.combo li{flex-wrap:wrap}
+.combo li .al{font-weight:600}
+.idx details{padding:10px 0}
+.idx p{margin:8px 0 0;overflow-wrap:anywhere}
+.idx .tn{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<article>
+<h1>Which Terminal Is My Airline? <!--P:h1n--><span id="h1n">Terminals at 39 US Airports</span><!--/P:h1n--></h1>
+<p class="dek">Pick your airport and airline, or just type the airline, to see which terminal our airport guide lists it in, with that terminal's gates and status.</p>
+
+<!--P:answer--><div class="answer" id="answer"><p>Loading...</p></div><!--/P:answer-->
+
+<section class="tool" aria-labelledby="tool-h">
+  <h2 id="tool-h" style="margin-top:0;font-size:20px">Find your terminal</h2>
+  <div class="field">
+    <label class="label" for="al-input" id="al-label">Type an airline (any airport)</label>
+    <div class="combo">
+      <input id="al-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="al-list"
+        placeholder="e.g. Delta, or JetBlue JFK">
+      <ul id="al-list" role="listbox" aria-labelledby="al-label" hidden></ul>
+    </div>
+  </div>
+  <p class="or">or pick both</p>
+  <div class="field">
+    <label class="label" for="ap-input" id="ap-label">Airport</label>
+    <div class="combo">
+      <input id="ap-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="ap-list"
+        placeholder="Type a code or city, e.g. EWR or Newark">
+      <ul id="ap-list" role="listbox" aria-labelledby="ap-label" hidden></ul>
+    </div>
+  </div>
+  <div class="field">
+    <label class="label" for="airline">Airline</label>
+    <select id="airline"></select>
+  </div>
+
+  <div class="result" id="result" aria-live="polite">
+    <p class="headline" id="headline">Loading the airport guide...</p>
+    <p class="caveat" id="caveat"></p>
+    <div id="terms"></div>
+    <p class="fine" id="transfer" hidden></p>
+    <div class="park" id="park"></div>
+  </div>
+  <noscript><p>The terminal finder needs JavaScript. The list of every airport's terminals further down works without it.</p></noscript>
+</section>
+
+<h2>How it works: our airport guide, terminal by terminal</h2>
+<p>For each airport, our guide lists its terminals (or concourses), and for each one the airlines that use it, its gates and its current status, such as a terminal that is closed or being rebuilt. The finder looks up your airline in those lists and shows every terminal it appears in.</p>
+<p>Airline names are matched loosely, so "Delta", "Delta Air Lines" and "Delta Connection" all turn up when you type "Delta". Where the guide adds a detail to an airline, such as "international flights" or "Concourse T", the result shows it as "Listed as".</p>
+<p>If our guide flags an assignment as not yet confirmed, the result says so. Text from the guide is shown close to word for word.</p>
+
+<h2>What the result means: where the guide puts your airline today</h2>
+<h3>One terminal</h3>
+<p>The guide lists your airline in a single terminal at that airport. That is where most of its flights leave from, but airlines move, and some flights (codeshares, charters, seasonal routes) use another building.</p>
+<h3>Two or more terminals</h3>
+<p>The guide lists your airline in more than one place. Often international flights use a different terminal from domestic ones, or a regional partner flies from elsewhere. Your boarding pass or the airline's app says which one your flight uses.</p>
+<h3>No list for this airport</h3>
+<p>For a few airports our guide names the terminals but not which airlines use them. The finder says so instead of guessing.</p>
+
+<h2>Every airport, terminal by terminal</h2>
+<p>The full lists from our airport guide. Open an airport to see which airlines it lists in each terminal.</p>
+<!--P:idx--><div class="idx" id="idx"></div><!--/P:idx-->
+
+<h2>Questions people ask</h2>
+<!--P:faq--><div id="faq">
+<details><summary>What terminal is Delta at JFK?</summary><p data-q="JFK|Delta Air Lines|Delta"></p></details>
+<details><summary>What terminal is United at Newark (EWR)?</summary><p data-q="EWR|United Airlines|United"></p></details>
+<details><summary>What terminal is Delta at Atlanta (ATL)?</summary><p data-q="ATL|Delta Air Lines|Delta"></p></details>
+<details><summary>What terminal is Southwest at Denver (DEN)?</summary><p data-q="DEN|Southwest Airlines|Southwest"></p></details>
+<details><summary>Why is my airline listed in two terminals?</summary><p data-q="multi"></p></details>
+<details><summary>Which airports have no airline list?</summary><p data-q="skipped"></p></details>
+<details><summary>How up to date is this?</summary><p data-q="dates"></p></details>
+</div><!--/P:faq-->
+
+<h2>Sources and method</h2>
+<!--P:src--><ul class="sources" id="src">
+  <li>Data date: our airport guide, checked <span data-stat="dates">7 December 2026</span>.</li>
+</ul><!--/P:src-->
+<ul class="sources">
+  <li>Terminal names, airline lists, gates, status and notes: Triply's airport guide, compiled from each airport operator's published terminal and airline pages. Text from the guide is shown close to word for word; long dashes are shown as commas.</li>
+  <li>Method: an airline counts as being in a terminal when the guide lists it there. Different spellings of the same airline (for example "Delta" and "Delta Air Lines") are treated as one. Entries such as "All airlines" or "Charter flights" are shown as notes on the terminal, not as airlines. Entries the guide marks as still to be checked are flagged as unconfirmed, or left out when they name no airline.</li>
+  <li>Parking: Triply sells off-airport lots only. The parking link goes to the airport's page on Triply, where each lot's listing says how it gets you to the terminals. Where the guide names the airport's own garage for a terminal, it is shown for reference; Triply does not sell it.</li>
+</ul>
+</article>
+</main>
+
+<script type="application/json" id="airport-data">{{DATA}}</script>
+<script>
+{
+  const DATA = JSON.parse(document.getElementById('airport-data').textContent);
+  const KEY = 'triply-terminal-finder';
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const fmtDate = s => { const p = String(s || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + MONTHS[+p[1] - 1] + ' ' + p[0] : ''; };
+  const longDate = s => { const p = String(s || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + LONG[+p[1] - 1] + ' ' + p[0] : ''; };
+  const clean = s => String(s == null ? '' : s).replace(/(\d)\s*[\u2013\u2014]\s*(\d)/g, '$1-$2').replace(/\s*[\u2013\u2014]\s*/g, ', ').replace(/\s+/g, ' ').trim();
+  // plain-words scrub for guide text: drop sentences about military or veterans, soften two marketing words
+  const scrub = s => clean(s).split(/(?<=[.!?])\s+/).filter(x => !/military|veteran/i.test(x)).join(' ')
+    .replace(/,?\s*easy-to-navigate/gi, '').replace(/\bseamless(ly)?\s+/gi, '').replace(/\s*\(\s*verify\b[^)]*\)/gi, '').trim();
+  const listJoin = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+  const NFD = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const low = s => NFD(s).toLowerCase();
+  function cityOf(a){
+    const slug = (a.url || '').replace(/^https?:\/\/[^/]+/, '').split('/')[1] || '';
+    return slug.replace(new RegExp('-' + a.code.toLowerCase() + '$'), '').split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+  const short = n => clean(n).split(/\s*[(,]/)[0];
+
+  // one name per airline
+  const ALIAS = {'delta':'Delta Air Lines','united':'United Airlines','frontier':'Frontier Airlines','jetblue':'JetBlue Airways','allegiant':'Allegiant Air',
+    'klm royal dutch airlines':'KLM','latam airlines':'LATAM','el al':'El Al','swiss':'SWISS','swiss international':'SWISS','swiss international air lines':'SWISS',
+    'saudi arabian airlines':'Saudia','tap portugal':'TAP Air Portugal','ita airlines':'ITA Airways','norse atlantic':'Norse Atlantic Airways','sun country':'Sun Country Airlines',
+    'zipair':'ZIPAIR','vivaaerobus':'Viva Aerobus','azul linhas aereas':'Azul','eurowings discover':'Discover Airlines','aeromexico':'Aeromexico',
+    'ana':'ANA (All Nippon Airways)','all nippon airways':'ANA (All Nippon Airways)','ana (all nippon airways)':'ANA (All Nippon Airways)'};
+  const canon = n => ALIAS[low(n).trim()] || n.trim();
+  const NOTE_RE = /^(all airlines|most other airlines|charter flights|oneworld partners|various\b)/i;
+  // guide entries marked "verify": null when nothing is left, else the text without the marker
+  function unverify(s){
+    s = clean(s);
+    if (!/\bverify\b/i.test(s)) return {text:s, unconf:false};
+    if (/^\(?\s*verify\b/i.test(s)) return null;
+    const t = s.replace(/\s*\(\s*verify\b[^)]*\)/gi, '').replace(/[,;]?\s*\bverify\b[^)]*/gi, '').replace(/\s*\(\s*\)/g, '').trim();
+    return t ? {text:t, unconf:true} : null;
+  }
+
+  DATA.forEach(a => {
+    a.name = clean(a.name); a.city = cityOf(a);
+    a.search = low(a.code + ' ' + a.city + ' ' + a.name);
+    a.air = new Map();
+    a.terms = (a.terminals || []).map((t, ti) => {
+      const keep = v => /^\s*verify\b/i.test(clean(v)) ? '' : scrub(v);
+      const T = {name:clean(t.name), status:keep(t.status), gates:keep(t.gates), notes:scrub(t.notes), parking:t.parking ? scrub(t.parking) : '', extra:[], list:[]};
+      (Array.isArray(t.airlines) ? t.airlines : []).forEach(raw => {
+        const u = unverify(raw);
+        if (!u) return;
+        if (NOTE_RE.test(u.text)){ T.extra.push(u.text); return; }
+        let full = canon(u.text), base = full, qual = '';
+        if (full === u.text){ const m = u.text.match(/^(.*?)\s*\((.*)\)\s*$/); if (m){ base = m[1]; qual = m[2]; } }
+        base.split(/\s+\/\s+/).forEach(b => {
+          const name = canon(b);
+          if (!name) return;
+          T.list.push(name);
+          if (!a.air.has(name)) a.air.set(name, {name, hits:[], seen:new Set([name])});
+          const rec = a.air.get(name);
+          rec.seen.add(clean(b)); rec.seen.add(u.text);
+          const prev = rec.hits.find(h => h.ti === ti);
+          if (prev){ if (qual && !prev.qual) prev.qual = qual; prev.unconf = prev.unconf || u.unconf; }
+          else rec.hits.push({ti, qual, unconf:u.unconf});
+        });
+      });
+      return T;
+    });
+    a.names = [...a.air.keys()].sort((x, y) => x.localeCompare(y));
+    a.hasList = a.names.length > 0;
+  });
+  const covered = DATA.filter(a => a.hasList), skipped = DATA.filter(a => !a.hasList);
+  const byCode = c => DATA.find(a => a.code === c);
+
+  // where an airline is, as words
+  const termWords = (a, rec) => rec.hits.map(h => short(a.terms[h.ti].name) + (h.qual ? ' (' + clean(h.qual) + ')' : ''));
+  function whereSentence(code, airline, brand){
+    const a = byCode(code), rec = a && a.air.get(airline);
+    if (!rec) return 'Our guide does not list ' + brand + ' at ' + code + '.';
+    const w = termWords(a, rec);
+    return 'Our guide lists ' + rec.name + ' in ' + listJoin(w) + ' at ' + a.city + ' (' + code + ')' + (rec.hits.length > 1 ? ', so check which one your flight uses' : '') +
+      '. Terminal assignments change, so check your boarding pass or ' + brand + ' before you leave.';
+  }
+
+  // state
+  let state = {code:'EWR', airline:'United Airlines'};
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && byCode(s.code)){ state.code = s.code; if (typeof s.airline === 'string') state.airline = s.airline; } } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  const current = () => byCode(state.code) || DATA[0];
+
+  function fillSelect(a){
+    const sel = $('airline'); sel.textContent = '';
+    if (!a.hasList){ sel.appendChild(new Option('No airline list for ' + a.code + ' in our guide', '')); sel.disabled = true; return; }
+    sel.disabled = false;
+    a.names.forEach(n => { const r = a.air.get(n); sel.appendChild(new Option(n + (r.hits.length > 1 ? ' (' + r.hits.length + ' terminals)' : ''), n)); });
+    if (!a.air.has(state.airline)) state.airline = a.names[0];
+    sel.value = state.airline;
+  }
+
+  function render(){
+    const a = current();
+    fillSelect(a);
+    const h = $('headline'), terms = $('terms'); h.textContent = ''; terms.textContent = '';
+    $('caveat').textContent = 'Terminal assignments change; check your boarding pass or the airline before you leave. From our airport guide, checked ' + fmtDate(a.checked) + '.';
+    const tr = $('transfer'); tr.hidden = true; tr.textContent = '';
+    const rec = a.hasList ? a.air.get(state.airline) : null;
+    if (!rec){
+      h.textContent = 'Our guide names ' + a.terms.length + (a.terms.length === 1 ? ' terminal' : ' terminals') + ' at ' + a.code + ' but does not list which airlines use ' + (a.terms.length === 1 ? 'it' : 'them') + '. Check your boarding pass or the airline.';
+      a.terms.forEach(t => terms.appendChild(termCard(a, t, null)));
+    } else {
+      const w = termWords(a, rec).map(x => x);
+      h.append(document.createTextNode(rec.name + (rec.hits.length > 1 ? ' is listed in ' + rec.hits.length + ' terminals at ' : ' at ') + a.code + ': '));
+      rec.hits.forEach((x, i) => {
+        if (i) h.append(document.createTextNode(i === rec.hits.length - 1 ? ' and ' : ', '));
+        h.append(el('span', 'fig', short(a.terms[x.ti].name)));
+      });
+      h.append(document.createTextNode('.'));
+      rec.hits.forEach(x => terms.appendChild(termCard(a, a.terms[x.ti], x)));
+      if (a.transfers && rec.hits.length > 1){
+        const t = a.transfers;
+        tr.textContent = 'Moving between terminals at ' + a.code + ', from our guide: ' + clean(t.method) + (t.frequency ? ', ' + clean(t.frequency).replace(/^./, c => c.toLowerCase()) : '') + '.' + (t.during2026Construction ? ' ' + clean(t.during2026Construction) : '');
+        tr.hidden = false;
+      }
+    }
+    park(a);
+  }
+
+  function termCard(a, t, hit){
+    const box = el('div', 'term');
+    box.appendChild(el('h3', null, t.name));
+    if (hit && hit.qual) box.appendChild(el('p', 'listed', 'Listed as: ' + a.air.get(state.airline).name + ' (' + clean(hit.qual) + ')'));
+    if (hit && hit.unconf) box.appendChild(el('p', 'unconf', 'Our guide marks this assignment as still to be confirmed.'));
+    const dl = el('dl', 'kv');
+    const add = (k, v) => { if (!v) return; dl.append(el('dt', null, k), el('dd', null, v)); };
+    add('Status', t.status); add('Gates', t.gates);
+    if (t.extra.length) add('Also listed here', t.extra.join('; '));
+    if (t.parking) add('The airport\'s own parking here (not sold on Triply)', t.parking);
+    box.appendChild(dl);
+    if (t.notes){ const d = el('details'); d.append(el('summary', null, 'More about this terminal'), el('p', null, t.notes)); box.appendChild(d); }
+    return box;
+  }
+
+  function park(a){
+    const p = $('park'); p.textContent = '';
+    p.appendChild(el('h3', null, 'Parking for this terminal')).style.marginTop = '0';
+    if (a.lots > 0){
+      p.appendChild(el('p', null, 'Triply sells ' + a.lots + ' off-airport ' + (a.lots === 1 ? 'lot' : 'lots') + ' at ' + a.code + '. Each lot\'s listing says how it gets you to the terminals, so check it covers yours.'));
+      const b = el('a', 'btn', 'See today\'s prices at ' + a.code + ' on Triply'); b.href = a.url; p.appendChild(b);
+    } else {
+      p.appendChild(el('p', null, 'Triply does not list off-airport lots at ' + a.code + ' yet.'));
+    }
+  }
+
+  // combobox helper
+  function combo(input, list, opts){
+    let matches = [], active = -1;
+    function open(q){
+      matches = opts.find(q); list.textContent = ''; active = matches.length ? 0 : -1;
+      if (!matches.length){ const li = el('li', 'empty', opts.empty(q)); list.appendChild(li); }
+      matches.forEach((m, i) => {
+        const li = el('li'); li.id = input.id + '-opt-' + i; li.setAttribute('role', 'option');
+        opts.draw(li, m);
+        li.addEventListener('mousedown', e => { e.preventDefault(); choose(m); });
+        list.appendChild(li);
+      });
+      list.hidden = false; input.setAttribute('aria-expanded', 'true'); mark();
+    }
+    function mark(){
+      [...list.querySelectorAll('[role=option]')].forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+      const e = active >= 0 && document.getElementById(input.id + '-opt-' + active);
+      if (e){ input.setAttribute('aria-activedescendant', e.id); e.scrollIntoView({block:'nearest'}); } else input.removeAttribute('aria-activedescendant');
+    }
+    function close(){ list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
+    function choose(m){ close(); opts.choose(m); }
+    input.addEventListener('focus', () => { input.select(); if (opts.openOnFocus) open(input.value === opts.label() ? '' : input.value); });
+    input.addEventListener('input', () => open(input.value));
+    input.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown'){ e.preventDefault(); if (list.hidden) open(input.value); else if (matches.length){ active = (active + 1) % matches.length; mark(); } }
+      else if (e.key === 'ArrowUp'){ e.preventDefault(); if (matches.length){ active = (active - 1 + matches.length) % matches.length; mark(); } }
+      else if (e.key === 'Enter'){ if (!list.hidden && matches[active]){ e.preventDefault(); choose(matches[active]); } }
+      else if (e.key === 'Escape'){ close(); input.value = opts.label(); }
+    });
+    input.addEventListener('blur', () => { close(); input.value = opts.label(); });
+  }
+
+  const apLabel = a => a.code + ', ' + a.city + ' (' + a.name + ')';
+  combo($('ap-input'), $('ap-list'), {
+    openOnFocus:true,
+    label: () => apLabel(current()),
+    find: q => { q = low(q.trim()); const m = DATA.filter(a => !q || a.search.includes(q)); m.sort((x, y) => (y.code.toLowerCase() === q) - (x.code.toLowerCase() === q) || x.code.localeCompare(y.code)); return m; },
+    empty: () => 'No airport matches. Try a code like ORD or a city like Chicago.',
+    draw: (li, a) => li.append(el('span', 'c', a.code), el('span', 'n', a.city + ', ' + a.name + (a.hasList ? '' : ' (no airline list)'))),
+    choose: a => { state.code = a.code; save(); $('ap-input').value = apLabel(a); render(); }
+  });
+
+  // every airline at every airport, for the search box
+  const ENTRIES = [];
+  covered.forEach(a => a.names.forEach(n => { const r = a.air.get(n); ENTRIES.push({a, rec:r, s:low([...r.seen].join(' ') + ' ' + a.code + ' ' + a.city)}); }));
+  ENTRIES.sort((x, y) => x.rec.name.localeCompare(y.rec.name) || x.a.code.localeCompare(y.a.code));
+  combo($('al-input'), $('al-list'), {
+    openOnFocus:false,
+    label: () => $('al-input').value,
+    find: q => { const toks = low(q).split(/\s+/).filter(Boolean); if (!toks.length || q.trim().length < 2) return []; return ENTRIES.filter(e => toks.every(t => e.s.includes(t))).slice(0, 60); },
+    empty: q => q.trim().length < 2 ? 'Type at least 2 letters.' : 'No airline matches in our guide. Try a shorter name, like "Delta".',
+    draw: (li, e) => li.append(el('span', 'al', e.rec.name + ' at ' + e.a.code), el('span', 'n', e.a.city + ': ' + [...new Set(e.rec.hits.map(h => short(e.a.terms[h.ti].name)))].join(', '))),
+    choose: e => { state.code = e.a.code; state.airline = e.rec.name; save(); $('al-input').value = e.rec.name + ' at ' + e.a.code; $('ap-input').value = apLabel(e.a); render(); }
+  });
+  $('airline').addEventListener('change', e => { state.airline = e.target.value; save(); render(); });
+
+  // static parts: intro, index, FAQ, dates (also written into the HTML at build time)
+  function dates(){
+    const counts = {}; DATA.forEach(a => { counts[a.checked] = (counts[a.checked] || 0) + 1; });
+    const main = Object.keys(counts).sort((x, y) => counts[y] - counts[x])[0];
+    const others = DATA.filter(a => a.checked !== main).map(a => a.city + ' (' + a.code + ') on ' + longDate(a.checked));
+    return longDate(main) + (others.length ? ', except ' + listJoin(others) : '');
+  }
+  function fillStatic(){
+    const pairs = ENTRIES.length, multi = ENTRIES.filter(e => e.rec.hits.length > 1);
+    const brands = new Set(ENTRIES.map(e => e.rec.name)).size;
+    $('h1n').textContent = 'Terminals at ' + covered.length + ' US Airports';
+    const jfk = byCode('JFK'), jw = n => { const r = jfk.air.get(n); return r ? listJoin(r.hits.map(h => short(jfk.terms[h.ti].name))) : 'not listed'; };
+    const ans = $('answer'); ans.textContent = '';
+    ans.appendChild(el('p', null, 'Our airport guide lists which airlines use which terminal at ' + covered.length + ' of ' + DATA.length + ' US airports, ' + pairs + ' airline-and-airport pairs in all. At JFK, for example, it lists Delta in ' + jw('Delta Air Lines') + ', American in ' + jw('American Airlines') + ' and JetBlue in ' + jw('JetBlue Airways') + '; assignments change, so check your boarding pass before you leave.'));
+
+    const idx = $('idx'); idx.textContent = '';
+    DATA.forEach(a => {
+      const d = el('details'); d.appendChild(el('summary', null, a.code + ', ' + a.city + ': ' + a.name));
+      if (!a.hasList) d.appendChild(el('p', null, 'Our guide names ' + [...new Set(a.terms.map(t => short(t.name)))].join(', ') + ' but does not list which airlines use ' + (a.terms.length === 1 ? 'it' : 'each one') + '.'));
+      else a.terms.forEach(t => {
+        const p = el('p'); p.appendChild(el('span', 'tn', t.name + ': '));
+        const names = [...new Set(t.list)];
+        p.appendChild(document.createTextNode((names.length ? names.join(', ') : 'no airlines listed') + (t.extra.length ? (names.length ? '; ' : '. ') + 'also: ' + t.extra.join('; ') : '') + (/closed/i.test(t.status) ? ' (status: ' + t.status + ')' : '')));
+        d.appendChild(p);
+      });
+      idx.appendChild(d);
+    });
+
+    const PICK = ['ATL|Delta Air Lines', 'EWR|United Airlines', 'JFK|JetBlue Airways'];
+    const ex = PICK.map(k => multi.find(e => e.a.code + '|' + e.rec.name === k)).filter(Boolean).concat(multi).slice(0, 3).map(e => e.rec.name + ' at ' + e.a.code + ' (' + listJoin(e.rec.hits.map(h => short(e.a.terms[h.ti].name))) + ')');
+    const Q = {
+      multi: 'In our guide, ' + multi.length + ' of the ' + pairs + ' airline-and-airport pairs list the airline in more than one terminal, for example ' + listJoin(ex) + '. Usually international flights, a regional partner or a terminal move explains it. The finder shows every terminal the guide lists; your boarding pass says which one your flight uses.',
+      skipped: skipped.length ? 'Our guide names the terminals but does not list which airlines use them at ' + listJoin(skipped.map(a => a.city + ' (' + a.code + ')')) + '. The finder says so for these airports instead of guessing; check your boarding pass or the airport\'s website.' : 'Every airport in our guide has an airline list.',
+      dates: 'Our airport guide was checked on ' + dates() + '. Airlines move between terminals, and several airports (JFK and EWR among them) are rebuilding terminals, so check your boarding pass or the airline before you leave.'
+    };
+    document.querySelectorAll('#faq [data-q]').forEach(p => { const k = p.dataset.q; if (Q[k]) p.textContent = Q[k]; else { const [c, n, b] = k.split('|'); p.textContent = whereSentence(c, n, b); } });
+    document.querySelectorAll('[data-stat=dates]').forEach(s => { s.textContent = dates(); });
+    const src = $('src'); src.textContent = '';
+    src.appendChild(el('li', null, 'Data date: our airport guide, checked ' + dates() + '.'));
+    src.appendChild(el('li', null, 'Coverage: ' + covered.length + ' of ' + DATA.length + ' airports have airline lists by terminal, covering ' + brands + ' airlines. ' + (skipped.length ? 'No airline list: ' + skipped.map(a => a.code).join(', ') + '.' : '')));
+    const ld = {'@context':'https://schema.org','@type':'FAQPage', mainEntity:[...document.querySelectorAll('#faq details')].map(d => ({'@type':'Question', name:d.querySelector('summary').textContent.trim(), acceptedAnswer:{'@type':'Answer', text:d.querySelector('p').textContent.trim()}}))};
+    $('faq-ld').textContent = JSON.stringify(ld);
+  }
+
+  $('ap-input').value = apLabel(current());
+  render();
+  fillStatic();
+}
+</script>
+</body>
+</html>

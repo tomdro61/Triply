@@ -13,6 +13,11 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  // The tool pages' build scripts are plain Node CommonJS, run by hand (rebuild-all.sh) and never bundled.
+  {
+    files: ["scripts/tool-pages/source/build/**/*.js"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
   // A destructuring where only some names are reassigned may stay `let`.
   // No `files`: this also turns prefer-const on for .js/.mjs scripts.
   {

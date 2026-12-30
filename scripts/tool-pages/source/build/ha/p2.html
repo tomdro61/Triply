@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airport amenities guide</title>
+<meta name="claude:search" content="Wifi, lounges, luggage storage and pet relief areas at 44 big US airports, from Triply's airport guide. Pick an airport to see its wifi network and cost, each lounge with location, hours and who can get in, whether you can leave bags at the airport, and where the pet relief areas are. A table compares free wifi, bag storage, pet areas and lounges across all 44 airports.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Does the airport have free wifi, luggage storage, pet relief areas or a lounge you can get into? Check 44 US airports, terminal by terminal, from our airport guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Wifi, Lounges, Luggage Storage and Pet Areas at 44 US Airports","dateModified":"2026-12-11","author":{"@type":"Organization","name":"Triply"},"publisher":{"@type":"Organization","name":"Triply","url":"https://www.triplypro.com"}}
+</script>
+<script type="application/ld+json" id="faq-ld">
+{{FAQLD}}
+</script>
+{{CSS}}
+</head>
+<body>
+<main>
+<article>
+<h1>Wifi, Lounges, Luggage Storage and Pet Areas at 44 US Airports</h1>
+<p class="dek">Pick an airport to see its wifi, every lounge with who can get in, whether you can leave bags there, and where to take a dog before the flight.</p>
+
+<div class="answer"><p>Our guide lists free wifi at <span data-stat="nWifi">{{S:nWifi}}</span> of <span data-stat="nAirports">{{S:nAirports}}</span> big US airports and pet relief areas at <span data-stat="nPets">{{S:nPets}}</span>. Leaving bags is harder: <span data-stat="nBagNo">{{S:nBagNo}}</span> airports say there is no luggage storage inside, and only <span data-stat="bagYes">{{S:bagYes}}</span> list some.</p></div>
+
+<section class="tool" aria-labelledby="tool-h">
+  <h2 id="tool-h" style="margin-top:0;font-size:20px">Amenities at one airport</h2>
+  <div class="field">
+    <label class="label" for="ap-input" id="ap-label">Airport</label>
+    <div class="combo">
+      <input id="ap-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="ap-list"
+        placeholder="Type a code or city, e.g. EWR or Newark">
+      <ul id="ap-list" role="listbox" aria-labelledby="ap-label" hidden></ul>
+    </div>
+  </div>
+
+  <div class="result" aria-live="polite">
+    <p class="headline" id="headline">Loading the guide...</p>
+    <dl class="facts" id="facts"></dl>
+    <p class="fine" id="checked"></p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Amenity">
+    <button type="button" role="tab" id="tab-wifi" aria-controls="panel" data-tab="wifi">Wifi</button>
+    <button type="button" role="tab" id="tab-lounges" aria-controls="panel" data-tab="lounges">Lounges</button>
+    <button type="button" role="tab" id="tab-luggage" aria-controls="panel" data-tab="luggage">Luggage storage</button>
+    <button type="button" role="tab" id="tab-pets" aria-controls="panel" data-tab="pets">Pets</button>
+  </div>
+  <div class="panel" id="panel" role="tabpanel" tabindex="0"></div>
+
+  <div class="park">
+    <p class="fine" id="park-line"></p>
+    <div class="actions"><a class="btn" id="cta" href="https://www.triplypro.com">See today's prices on Triply</a></div>
+  </div>
+  <noscript><p>The tool needs JavaScript. The table below compares every airport.</p></noscript>
+</section>
+
+<h2>Free wifi, bag storage, pet areas and lounges at 44 airports</h2>
+<p>One line per airport, read only where our guide says so plainly. "Not confirmed" means the guide had a note we had not yet checked; "See details" means the guide has text but no plain yes or no.</p>
+<table class="stack" id="facts-table">
+  <thead><tr><th scope="col">Airport</th><th scope="col">Free wifi</th><th scope="col">Bag storage at the airport</th><th scope="col">Pet relief areas</th><th scope="col">Lounges listed</th></tr></thead>
+  <tbody id="facts-body">{{FACTSTABLE}}</tbody>
+</table>
+<p class="fine">From our airport guide, checked <span data-stat="gDates">{{S:gDates}}</span>.</p>
+
+<h2>How it works: the guide's own notes, airport by airport</h2>
+<p>Our airport guide keeps notes on each airport's wifi, lounges, luggage storage and pet relief areas. Pick an airport and each tab shows those notes as lists, in the guide's words, grouped the way the guide groups them (by terminal or concourse, or before and after security).</p>
+<p>The quick facts at the top, and the table above, only say "Free" or "No" when the note says so in plain words. Where the guide flagged a note as unchecked, we say "Not confirmed" or tag the line "Not yet confirmed".</p>
+
+<h2>What the details mean: check before you rely on them</h2>
+<h3>Lounges change often</h3>
+<p>Hours, day-pass prices and who gets in change with airline and card programs. Check the lounge operator's site before you go, especially for day passes.</p>
+<h3>Luggage storage near the airport</h3>
+<p>Where the airport has no storage, the guide names bag storage services that keep bags at partner shops and hotels nearby. We show them as the guide names them; Triply has no tie to them.</p>
+<h3>Pet relief areas</h3>
+<p>Areas are listed before or after security where the guide says which. Areas after security save a trip back through screening.</p>
+
+<h2>Questions people ask</h2>
+<div id="faq">
+<details><summary>Do US airports have free wifi?</summary><p data-faq="1">Most do. Our guide lists free wifi at <span data-stat="nWifi">{{S:nWifi}}</span> of <span data-stat="nAirports">{{S:nAirports}}</span> airports; some cap a session or a day. <span data-stat="wifiNote">{{S:wifiNote}}</span> Pick the airport in the tool for its network name and how to log in.</p></details>
+<details><summary>Can I store luggage at the airport?</summary><p data-faq="2">Usually not inside the terminal. Our guide says there is no luggage storage at <span data-stat="nBagNo">{{S:nBagNo}}</span> airports<span data-stat="bagNote">{{S:bagNote}}</span> Storage is listed at <span data-stat="bagYes">{{S:bagYes}}</span>. Elsewhere the guide names bag storage services at shops and hotels nearby.</p></details>
+<details><summary>Where are the pet relief areas?</summary><p data-faq="3">Our guide lists pet relief areas at <span data-stat="nPets">{{S:nPets}}</span> airports, often both before and after security. The most are at <span data-stat="petTop">{{S:petTop}}</span>. Open the Pets tab for the exact spots.</p></details>
+<details><summary>Can I use an airport lounge without status?</summary><p data-faq="4">Often, yes. At <span data-stat="nOpen">{{S:nOpen}}</span> airports our guide lists at least one lounge that takes Priority Pass, sells a day pass or lets you pay at the door. Open the Lounges tab to see who can get into each one.</p></details>
+<details><summary>Which airports have the most lounges?</summary><p data-faq="5">Our guide lists lounges at <span data-stat="nLounges">{{S:nLounges}}</span> airports. The longest lists are at <span data-stat="loungeTop">{{S:loungeTop}}</span>, counting spas and restaurants that take lounge passes.</p></details>
+<details><summary>How current is this?</summary><p data-faq="6">It comes from our airport guide, checked <span data-stat="gDates">{{S:gDates}}</span>. Lounge hours and wifi terms change, so check the airport's or lounge operator's site before you travel.</p></details>
+</div>
+
+<h2>Sources and method</h2>
+<ul class="sources">
+  <li>Wifi, lounges, luggage storage and pet relief areas: Triply's airport guide, checked <span data-stat="gDates">{{S:gDates}}</span>. Text is shown in the guide's words; em dashes in the guide are shown as commas.</li>
+  <li>Quick facts: "Free" wifi only where the guide's cost note says free; bag storage "No" only where it says there is none; pet areas counted only where the guide gives a number.</li>
+  <li>Lines the guide flagged as unchecked are tagged "Not yet confirmed"; our own research notes are left out.</li>
+  <li>Lounge counts include every named lounge, spa or restaurant in the guide's lounge list, once each.</li>
+</ul>
+</article>
+</main>
+<script type="application/json" id="airport-data">{{DATA}}</script>
+<script>
+{
+{{JS}}
+}
+</script>
+</body>
+</html>
