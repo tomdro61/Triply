@@ -14,16 +14,18 @@
  *   const patch = { content, ...stampField({ factsChanged: facts.changed, reason: '…' }) }
  */
 
+import { decodeEntities } from './faq-text.js'
+
 export function stampRequested(argv: string[] = process.argv): boolean {
   return argv.includes('--stamp')
 }
 
 /** Sentences that carry a figure ($, C$, a number, a time) — the "facts" W1.7 compares. Tag-stripped, whitespace-normalised, lower-cased. */
 export function factSentences(text: string): string[] {
-  const clean = text
+  const noTags = text
     .replace(/<\/(?:p|h[1-6]|li|td|th|tr|blockquote|div)>/gi, '. ') // a block boundary ends a sentence, as lexicalText does
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&mdash;/g, '—').replace(/&ndash;/g, '–').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
+    .replace(/<[a-z/!][^>]*>/gi, ' ') // a tag, not "<1 mile"
+  const clean = decodeEntities(noTags) // decoding a code is not a fact change
     .replace(/\.{2,}/g, '.')
     .replace(/\s+/g, ' ')
     .trim()

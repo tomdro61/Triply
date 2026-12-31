@@ -21,6 +21,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import { findPostBySlug, updatePost } from './payload.js'
 import { lintArticle, formatLint } from './lint.js'
+import { mergeFaqs } from './faq-text.js'
 import { htmlToLexical } from './html-to-lexical.js'
 import { loadRecord, saveRecord } from './perf-snapshot.js'
 import type { PerfChange } from './perf-snapshot.js'
@@ -177,7 +178,7 @@ export async function applyRecommendations(
       } else if (r.type === 'faq-additions' && r.faqItems?.length) {
         const existingFaq = Array.isArray(post.faqItems) ? post.faqItems : []
         const preEdit = { faqItems: JSON.parse(JSON.stringify(existingFaq)) }
-        const merged = [...existingFaq, ...r.faqItems.map((f) => ({ question: f.question, answer: f.answer }))]
+        const merged = mergeFaqs(existingFaq, r.faqItems)
         console.log(`  ✎ faq-additions (+${r.faqItems.length} → ${merged.length} total)`)
         r.faqItems.forEach((f) => console.log(`      Q: ${f.question}`))
         updateData = { faqItems: merged, ...stampField({ factsChanged: false, reason: 'FAQ items added — not a fact change' }) }

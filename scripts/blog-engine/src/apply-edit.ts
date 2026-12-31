@@ -85,6 +85,7 @@ import { lexicalToHtml, countNodesOfType, readUploadValue } from './lexical-to-h
 import { lintArticle, formatLint, stripTags, loadApprovedCodes, loadApprovedOffers, loadApprovedOfferFigures, priceCheck, collectMoneyFigures, PROMO_WORD, type LintFinding, type ApprovedOffer } from './lint.js'
 // P3 price check + allow-list live in lint.ts (generate uses them too, W1.8 P3c); re-exported for callers and tests.
 export { priceCheck, collectMoneyFigures } from './lint.js'
+import { faqText } from './faq-text.js'
 import { stampField, factsDiff, lexicalText, type FactsDiff } from './stamp.js'
 import { bookingPathFor, airportFullName, SITE_BASE_URL } from './booking-links.js'
 import { loadParkingLots, airportPageLots } from './airport-data.js'
@@ -104,7 +105,7 @@ const ReplaceOpSchema = z.union([
 ])
 export type ReplaceOp = z.infer<typeof ReplaceOpSchema>
 
-const FaqItem = z.object({ question: z.string().min(1), answer: z.string().min(1) }).strict()
+const FaqItem = z.object({ question: z.string().min(1).pipe(faqText), answer: z.string().min(1).pipe(faqText) }).strict()
 export const EditSchema = z
   .object({
     fields: z
