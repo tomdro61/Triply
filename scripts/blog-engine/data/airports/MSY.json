@@ -104,11 +104,11 @@
     },
     "hotelShuttles": "Triply's MSY lots: Hilton New Orleans Airport (901 Airline Dr) runs a 24/7 shuttle every 15 minutes; Comfort Inn New Orleans Airport South (St. Rose) runs on demand only 6-11 AM and 5-11 PM; DoubleTree New Orleans Airport (Veterans Memorial Blvd) has no shuttle — take Uber/Lyft. Hotel shuttles pick up outside Baggage Claim Doors 1-5 (B5)."
   },
-  "parkingRates": "On-airport (daily max, per flymsy.com): Economy Garage $12 (remote, 24/7 shuttle), Surface Lot $20, Long Term Garage $22, Short Term Garage $26, Valet $36 (6 AM-12 AM). Billed per half hour ($3 per additional half hour; Economy $2). First half hour free in Short Term and Surface. Credit card only. Off-site via Triply: Comfort Inn New Orleans Airport South ~$8.95/day, Hilton New Orleans Airport ~$8.95/day, DoubleTree New Orleans Airport ~$9.00/day (no shuttle).",
+  "parkingRates": "On-airport (daily max, per flymsy.com): Economy Garage $12 (remote, 24/7 shuttle), Surface Lot $20, Long Term Garage $22, Short Term Garage $26, Valet $36 (6 AM-12 AM). Billed per half hour ($3 per additional half hour in the Surface Lot, Long Term Garage and Short Term Garage). First half hour free in Short Term and Surface. Credit card only. Off-site via Triply: Comfort Inn New Orleans Airport South ~$8.95/day, Hilton New Orleans Airport ~$8.95/day, DoubleTree New Orleans Airport ~$9.00/day (no shuttle).",
   "onAirportParking": {
     "economyGarage": {
       "name": "MSY Economy Garage",
-      "rate": "$12/day max ($4 first half hour, $2 each additional half hour)",
+      "rate": "$12/day max ($4 first half hour)",
       "dailyMax": 12,
       "lastVerified": "2026-10-16",
       "source": "https://flymsy.com/economy-parking",

@@ -380,7 +380,14 @@ ul, ol { padding-left: 22px; }
     const g = GROUPS.find(x => x.id === el.metro.value) || GROUPS[0];
     if (!g) return;
     const v = parseFloat(el.days.value);
-    const days = isFinite(v) ? Math.round(Math.min(60, Math.max(1, v))) : 1;
+    if (!isFinite(v)) {
+      // A blank field is a question, not a 1: show nothing priced until it is filled in.
+      $('verdict').textContent = 'Type your trip length to compare.';
+      $('airports').replaceChildren();
+      save();
+      return;
+    }
+    const days = Math.round(Math.min(60, Math.max(1, v)));
     const dayWord = days === 1 ? ' day' : ' days';
     const includeNo = el.noshuttle.checked;
     const { items, ranked, winner } = compare(g, days, includeNo);

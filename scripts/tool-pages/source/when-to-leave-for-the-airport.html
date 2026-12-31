@@ -247,7 +247,7 @@ li{margin-bottom:6px}
   const $ = id => document.getElementById(id);
   const radio = n => (document.querySelector('input[name="'+n+'"]:checked') || {}).value;
   const setRadio = (n, v) => { const el = document.querySelector('input[name="'+n+'"][value="'+v+'"]'); if (el) el.checked = true; };
-  const num = (id, d) => { const v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? Math.round(v) : d; };
+  const num = id => { const v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? Math.round(v) : null; };
 
   let state = {};
   try { state = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { state = {}; }
@@ -323,11 +323,11 @@ li{margin-bottom:6px}
   }
 
   function compute() {
-    const [hh, mi] = ($('dep').value || '08:30').split(':').map(Number);
-    const D = (isFinite(hh) ? hh : 8) * 60 + (isFinite(mi) ? mi : 30);
+    const [hh, mi] = $('dep').value.split(':').map(Number);
+    const D = hh * 60 + mi;
     const type = radio('type') || 'dom', bag = radio('bag') === 'yes', pre = radio('pre') === 'yes';
     const park = radio('park') || 'offsite';
-    const drive = num('drive', 25), sec = num('sec', pre ? 15 : 30), buf = num('buf', DEF_BUF[park]);
+    const drive = num('drive'), sec = num('sec'), buf = num('buf');
     const gate = D - GATE;
     const secStart = gate - sec;
     const terminal = Math.min(D - RULE[type], secStart);
@@ -342,6 +342,22 @@ li{margin-bottom:6px}
     renderLotBox(r.park);
     const bl = $('buf-l'); bl.firstChild.textContent = r.park === 'offsite' ? 'Shuttle buffer ' : r.park === 'economy' ? 'Lot bus to terminal ' : 'Walk from garage to terminal ';
     $('buf-h').textContent = r.park === 'offsite' ? "Our planning default, check the lot's shuttle times." : 'Our planning default; change it for your airport.';
+
+    $('chk').textContent = 'Lot details and prices checked ' + fmtDate(a.checked);
+    const url = a.url;
+    $('cta').href = url; $('cta').textContent = "See today's prices at " + a.code + ' on Triply';
+    $('aptlink').href = url; $('aptlink').textContent = 'Compare off-airport lots at ' + a.code + ' on Triply';
+
+    const missing = [!isFinite(r.D) && 'flight departure time', r.drive == null && 'drive time', r.sec == null && 'security time',
+      r.buf == null && (r.park === 'offsite' ? 'shuttle buffer' : r.park === 'economy' ? 'lot bus time' : 'walk to the terminal')].filter(Boolean);
+    $('copy').hidden = missing.length > 0;
+    if (missing.length) {
+      // A blank field is a question, not a default: no times until it is filled in.
+      $('head').textContent = 'Type your ' + (missing.length > 1 ? missing.slice(0, -1).join(', ') + ' and ' : '') + missing[missing.length - 1] + ' to see when to leave.';
+      ['headsub', 'tl', 'warns', 'copied'].forEach(id => { $(id).textContent = ''; });
+      plan = '';
+      return;
+    }
 
     $('head').textContent = 'Leave home by ' + fmt(r.leave);
     $('headsub').textContent = (r.type === 'intl' ? 'International' : 'Domestic') + ' flight at ' + fmt(r.D) + ', ' + a.code + ', ' +
@@ -381,11 +397,6 @@ li{margin-bottom:6px}
     else if (r.park === 'offsite' && l && /no shuttle/i.test(l.shuttle)) warn('This lot lists times with no shuttle or no shuttle at all. Check that one runs at ' + fmt(r.parkAt) + ', or plan another way to the terminal.');
     if (r.leave < 0) warn('You would leave the evening before. Consider an earlier night at the airport or a later flight.');
 
-    $('chk').textContent = 'Lot details and prices checked ' + fmtDate(a.checked);
-    const url = a.url;
-    $('cta').href = url; $('cta').textContent = "See today's prices at " + a.code + ' on Triply';
-    $('aptlink').href = url; $('aptlink').textContent = 'Compare off-airport lots at ' + a.code + ' on Triply';
-
     state = {dep: $('dep').value, type: r.type, bag: r.bag ? 'yes' : 'no', pre: r.pre ? 'yes' : 'no', drive: r.drive, sec: r.sec, park: r.park,
       buf: r.buf, apt: a.code, lot: l ? l.slug : state.lot};
     save();
@@ -411,14 +422,16 @@ li{margin-bottom:6px}
   document.querySelectorAll('input[name="type"],input[name="bag"]').forEach(el => el.addEventListener('change', render));
 
   $('copy').addEventListener('click', () => {
-    const done = () => { $('copied').textContent = 'Plan copied'; setTimeout(() => { $('copied').textContent = ''; }, 2500); };
+    const say = text => { const s = $('copied'); if (s) s.textContent = text; }; // no status line: the page was left
+    const done = ok => { say(ok ? 'Plan copied' : 'Copy failed: select the plan and copy it'); if (ok) setTimeout(() => say(''), 2500); };
     const fallback = () => {
-      const ta = document.createElement('textarea'); ta.value = plan; ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { $('copied').textContent = 'Copy failed: select the plan and copy it'; }
-      document.body.removeChild(ta);
+      try {
+        const ta = document.createElement('textarea'); ta.value = plan; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); ta.remove(); done(ok);
+      } catch (e) { done(false); }
     };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(plan).then(done, fallback); else fallback();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(plan).then(() => done(true)).catch(fallback); else fallback();
   });
 
   render();

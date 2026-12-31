@@ -563,9 +563,9 @@ table.lengths tr.hl td:first-child small{color:var(--coral-ink);font-weight:600}
 
   // copy
   $('copy').addEventListener('click', () => {
-    const done = ok => { $('copy-status').textContent = ok ? 'Copied' : 'Copy failed. Select the text above instead.'; };
+    const done = ok => { const s = $('copy-status'); if (s) s.textContent = ok ? 'Copied' : 'Copy failed. Select the text above instead.'; }; // no status line: the page was left
     const fallback = () => { try { const t = document.createElement('textarea'); t.value = lastText; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); done(ok); } catch (e) { done(false); } };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(lastText).then(() => done(true), fallback); else fallback();
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(lastText).then(() => done(true)).catch(fallback); else fallback();
   });
 
   // trip length

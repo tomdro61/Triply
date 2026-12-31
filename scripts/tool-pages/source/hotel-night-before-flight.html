@@ -127,7 +127,7 @@ function clock(mins){ // minutes from midnight, may be negative (previous day)
   return prev?t+" the night before":t;
 }
 function cheapest(a,days){return a.lots.filter(l=>l.f&&!(l.m>days)).sort((x,y)=>x.r-y.r)[0]||null}
-const num=(el,lo,hi,def)=>{const v=parseFloat($(el).value);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):def};
+const num=(el,lo,hi)=>{const v=parseFloat($(el).value);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):null};
 
 $("#ap").innerHTML=DATA.map(a=>`<option value="${esc(a.c)}">${esc(a.city)} (${esc(a.c)})</option>`).join("");
 let saved={};try{saved=JSON.parse(localStorage.getItem("triply-psf")||"{}")}catch(e){}
@@ -136,8 +136,17 @@ for(const k of ["flight","drive","days","ready"])if(saved[k]!=null)$("#"+k).valu
 
 function draw(){
   const a=DATA.find(x=>x.c===$("#ap").value)||DATA[0];
-  const days=Math.round(num("#days",1,30,7)), drive=num("#drive",0,600,90), ready=num("#ready",0,180,45);
-  const fv=/^(\d{1,2}):(\d{2})/.exec($("#flight").value||"06:30"); const flight=fv?(+fv[1])*60+(+fv[2]):390;
+  $("#cta").href=a.u; $("#cta").textContent=`See parking at ${a.c} on Triply`;
+  const daysIn=num("#days",1,30), drive=num("#drive",0,600), ready=num("#ready",0,180), fv=/^(\d{1,2}):(\d{2})/.exec($("#flight").value);
+  const missing=[!fv&&"flight time",drive==null&&"drive time",daysIn==null&&"days parked",ready==null&&"time to get ready"].filter(Boolean);
+  if(missing.length){ // a blank field is a question, not a default: no times or prices until it is filled in
+    $("#wakeA").textContent="-"; $("#wakeB").textContent="-";
+    for(const id of ["costA","costB","how","hotels"])$("#"+id).textContent="";
+    $("#optA").classList.remove("win"); $("#optB").classList.remove("win");
+    $("#verdict").textContent=`Type your ${missing.length>1?missing.slice(0,-1).join(", ")+" and ":""}${missing[missing.length-1]} to compare.`;
+    return;
+  }
+  const days=Math.round(daysIn), flight=(+fv[1])*60+(+fv[2]);
   try{localStorage.setItem("triply-psf",JSON.stringify({ap:a.c,flight:$("#flight").value,drive,days,ready}))}catch(e){}
   const wakeB=flight-a.arr-SHUTTLE-ready, wakeA=wakeB-drive;
   $("#wakeA").textContent=clock(wakeA); $("#wakeB").textContent=clock(wakeB);
@@ -161,7 +170,6 @@ function draw(){
   $("#optA").classList.toggle("win",wakeA>=4*60); $("#optB").classList.toggle("win",wakeA<4*60);
   const d=dateText(a.d);
   $("#how").textContent=`Arrive ${a.arr} minutes before your flight (${a.c} guide: "${a.arrText||"2 hours before departure"}"), plus ${SHUTTLE} minutes for the shuttle and your ${Math.round(ready)} minutes to get ready.${d?` Parking rates checked ${d}.`:""}`;
-  $("#cta").href=a.u; $("#cta").textContent=`See parking at ${a.c} on Triply`;
   const hl=a.lots.filter(l=>l.h&&l.f&&!(l.m>days)).sort((x,y)=>x.r-y.r);
   $("#hotels").innerHTML=hl.length?`<h3 style="margin-top:16px">Hotel lots at ${esc(a.c)} you can book for parking only</h3><ul class="hotels">${hl.map(l=>`<li>${esc(l.n)}: ${rate(l.r)} a day${l.m>1?`, ${l.m}-day minimum`:""}</li>`).join("")}</ul>`:"";
 }
