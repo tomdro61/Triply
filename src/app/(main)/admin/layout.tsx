@@ -20,6 +20,7 @@ import {
   LifeBuoy,
   Scale,
   Newspaper,
+  ClipboardList,
 } from "lucide-react";
 import { isAdminEmail } from "@/config/admin";
 
@@ -119,6 +120,7 @@ export default function AdminLayout({
     { href: "/admin/accounting", icon: Calculator, label: "Accounting" },
     { href: "/admin/bookings", icon: Ticket, label: "Bookings" },
     { href: "/admin/support", icon: LifeBuoy, label: "Support" },
+    { href: "/admin/board", icon: ClipboardList, label: "Board" },
     { href: "/admin/disputes", icon: Scale, label: "Disputes" },
     { href: "/admin/chats", icon: MessageCircle, label: "Chat Sessions" },
     { href: "/admin/partners", icon: Users, label: "Partners" },
