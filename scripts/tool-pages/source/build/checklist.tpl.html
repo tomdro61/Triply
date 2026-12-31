@@ -136,7 +136,7 @@ const setAp=c=>{const a=AP.find(x=>x[0]===c)||AP[0];$("#ap").value=a[0];$("#cta"
 $("#ap").addEventListener("change",e=>setAp(e.target.value));
 setAp(st._ap||"EWR");
 $("#reset").addEventListener("click",()=>{const ap=st._ap;st={_ap:ap};save();draw();$("#msg").textContent="Ticks cleared."});
-$("#copy").addEventListener("click",async()=>{const txt="Airport parking checklist\n"+STEPS.map((g,gi)=>g[0]+"\n"+g[1].map((s,si)=>`${st[`c${gi}-${si}`]?"[x]":"[ ]"} ${s[0]}`).join("\n")).join("\n\n");try{await navigator.clipboard.writeText(txt);$("#msg").textContent="Copied."}catch(e){$("#msg").textContent="Copy was blocked; select the list and copy it instead."}});
+$("#copy").addEventListener("click",async()=>{const txt="Airport parking checklist\n"+STEPS.map((g,gi)=>g[0]+"\n"+g[1].map((s,si)=>`${st[`c${gi}-${si}`]?"[x]":"[ ]"} ${s[0]}`).join("\n")).join("\n\n");let ok=true;try{await navigator.clipboard.writeText(txt)}catch(e){ok=false}const m=$("#msg");if(m)m.textContent=ok?"Copied.":"Copy was blocked; select the list and copy it instead."});
 draw();
 }
 </script>

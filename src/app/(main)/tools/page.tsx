@@ -39,7 +39,7 @@ export default function ToolsHubPage() {
             <ul id="list">
               {TOOLS.map((t) => (
                 <li key={t.slug}>
-                  {/* No prefetch: each tool page carries ~100-200 KB of data. */}
+                  {/* No prefetch: 20 long pages, and opening one also loads its data.json (0-182 KB of data). */}
                   <Link href={toolPath(t.slug)} prefetch={false}>
                     <b>{t.name}</b>
                     <span>{t.blurb}</span>

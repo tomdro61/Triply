@@ -1,4 +1,5 @@
-/**
+// @ts-check
+/*
  * Converts the standalone tool articles (one self-contained .html file each,
  * plus the hub index.html) into the /tools section's data modules.
  *
@@ -44,6 +45,14 @@ import vm from "node:vm";
 import crypto from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
+/** @import { JsonLdObject, ToolDataBlock, ToolHub, ToolPage, ToolSummary } from "../../src/lib/tools/types" */
+/**
+ * @typedef {{ type: "group", name: string, prelude: string, children: CssNode[] }
+ *   | { type: "at", name: string, prelude: string, body: string }
+ *   | { type: "rule", selector: string, body: string }} CssNode
+ * @typedef {{ type: "compound" | "comb", value: string }} SelectorToken
+ */
+
 export const WRAPPER_CLASS = "tool-page";
 const SCOPE = `.${WRAPPER_CLASS}`;
 export const TOOLS_PATH = "/tools";
@@ -66,6 +75,7 @@ const RESERVED_SLUGS = new Set(["index", "hub", "types"]);
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export class ConvertError extends Error {
+  /** @param {string} message */
   constructor(message) {
     super(message);
     this.name = "ConvertError";
@@ -76,8 +86,15 @@ export class ConvertError extends Error {
 // Small text helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** @param {unknown} e */
+function reason(e) {
+  return e instanceof Error ? e.message : String(e);
+}
+
+/** @type {Record<string, string>} */
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
+/** @param {string} s */
 export function decodeEntities(s) {
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
     if (e[0] === "#") {
@@ -88,15 +105,21 @@ export function decodeEntities(s) {
   });
 }
 
+/** @param {string} s */
 function stripTags(s) {
   return s.replace(/<[^>]*>/g, "");
 }
 
+/** @param {string} s */
 function oneLine(s) {
   return s.replace(/\s+/g, " ").trim();
 }
 
-/** Index just past the string literal that opens at s[i]. */
+/**
+ * Index just past the string literal that opens at s[i].
+ * @param {string} s
+ * @param {number} i
+ */
 function endOfString(s, i) {
   const q = s[i];
   for (let j = i + 1; j < s.length; j++) {
@@ -109,7 +132,11 @@ function endOfString(s, i) {
   throw new ConvertError(`unterminated string in: ${s.slice(i, i + 60)}`);
 }
 
-/** Split on `sep` where it is not inside (), [] or a string. */
+/**
+ * Split on `sep` where it is not inside (), [] or a string.
+ * @param {string} s
+ * @param {string} sep
+ */
 export function splitTopLevel(s, sep) {
   const out = [];
   let depth = 0;
@@ -135,6 +162,7 @@ export function splitTopLevel(s, sep) {
   return out;
 }
 
+/** @param {string} s @param {number} openIndex @param {string} open @param {string} close */
 function matchingClose(s, openIndex, open, close) {
   let depth = 0;
   for (let i = openIndex; i < s.length; i++) {
@@ -160,6 +188,7 @@ function matchingClose(s, openIndex, open, close) {
 // CSS
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** @param {string} css */
 function stripCssComments(css) {
   let out = "";
   for (let i = 0; i < css.length; i++) {
@@ -184,8 +213,13 @@ function stripCssComments(css) {
 /**
  * Parse CSS (comments already stripped) into rules, grouping at-rules
  * (@media, @supports, @layer and @container blocks) and other at-rules.
+ * @param {string} css
+ * @param {number} [start]
+ * @param {number} [end]
+ * @returns {CssNode[]}
  */
 export function parseCss(css, start = 0, end = css.length) {
+  /** @type {CssNode[]} */
   const nodes = [];
   let i = start;
   while (i < end) {
@@ -233,7 +267,9 @@ export function parseCss(css, start = 0, end = css.length) {
 
 const ROOTISH = /^(?::root|html|body)$/i;
 
+/** @param {string} sel */
 function tokenizeSelector(sel) {
+  /** @type {SelectorToken[]} */
   const tokens = [];
   let cur = "";
   let depth = 0;
@@ -277,11 +313,15 @@ function tokenizeSelector(sel) {
   return tokens;
 }
 
+/** @param {SelectorToken[]} tokens */
 function joinTokens(tokens) {
   return tokens.map((t) => (t.type === "comb" ? (t.value === " " ? " " : ` ${t.value} `) : t.value)).join("");
 }
 
-/** Scope one complex selector under the wrapper. */
+/**
+ * Scope one complex selector under the wrapper.
+ * @param {string} sel
+ */
 export function scopeSelector(sel) {
   const tokens = tokenizeSelector(sel.trim());
   if (tokens.length === 0) throw new ConvertError("empty selector");
@@ -312,6 +352,7 @@ export function scopeSelector(sel) {
   return `${SCOPE} ${joinTokens(tokens)}`;
 }
 
+/** @param {string} value */
 function replaceLightDark(value) {
   let v = value;
   for (;;) {
@@ -325,12 +366,14 @@ function replaceLightDark(value) {
   }
 }
 
+/** @param {string} value */
 function replaceFonts(value) {
   return value.replace(/(["']?)\b(Poppins|Inter)\b\1/g, (_m, _q, name) =>
     name === "Poppins" ? "var(--font-poppins)" : "var(--font-inter)"
   );
 }
 
+/** @param {string} body @param {Map<string, string>} keyframes */
 function transformDeclarations(body, keyframes) {
   const out = [];
   for (const raw of splitTopLevel(body, ";")) {
@@ -354,6 +397,7 @@ function transformDeclarations(body, keyframes) {
   return out.join(";");
 }
 
+/** @param {CssNode[]} nodes @param {Map<string, string>} map */
 function collectKeyframes(nodes, map) {
   for (const n of nodes) {
     if (n.type === "group") collectKeyframes(n.children, map);
@@ -366,6 +410,7 @@ function collectKeyframes(nodes, map) {
   return map;
 }
 
+/** @param {CssNode[]} nodes @param {Map<string, string>} keyframes @returns {string[]} */
 function transformNodes(nodes, keyframes) {
   const out = [];
   for (const n of nodes) {
@@ -415,7 +460,10 @@ function transformNodes(nodes, keyframes) {
  */
 const RESET_CSS = `@layer ${WRAPPER_CLASS}-reset{${SCOPE} *,${SCOPE} *::before,${SCOPE} *::after,${SCOPE} ::placeholder,${SCOPE} ::file-selector-button{all:revert}}`;
 
-/** Scope a page's CSS under the wrapper. Throws ConvertError on anything it can't scope safely. */
+/**
+ * Scope a page's CSS under the wrapper. Throws ConvertError on anything it can't scope safely.
+ * @param {string} css
+ */
 export function scopeCss(css) {
   const nodes = parseCss(stripCssComments(css.replace(/\r\n?/g, "\n")));
   const keyframes = collectKeyframes(nodes, new Map());
@@ -425,12 +473,16 @@ export function scopeCss(css) {
   return result;
 }
 
-/** Every selector in `css` starts with the wrapper class; no dark mode left. */
+/**
+ * Every selector in `css` starts with the wrapper class; no dark mode left.
+ * @param {string} css
+ */
 export function assertCssScoped(css) {
   if (/prefers-color-scheme\s*:\s*dark|light-dark\(/i.test(css)) {
     throw new ConvertError("dark-mode CSS left after scoping");
   }
   if (/<\/style|<!--/i.test(css)) throw new ConvertError('CSS contains "</style" or "<!--"');
+  /** @param {CssNode[]} nodes */
   const check = (nodes) => {
     for (const n of nodes) {
       if (n.type === "group") check(n.children);
@@ -455,16 +507,25 @@ export function assertCssScoped(css) {
 
 const SITE_URL_RE = /https?:(\\?)\/\1\/(?:www\.)?triplypro\.com(?![\w.-])(\\?\/)?/gi;
 
-/** https://www.triplypro.com/x -> /x (also inside JSON, where "/" may be written "\/"). */
+/**
+ * https://www.triplypro.com/x -> /x (also inside JSON, where "/" may be written "\/").
+ * @param {string} text
+ */
 export function rewriteSiteUrls(text) {
   return text.replace(SITE_URL_RE, (_m, _esc, slash) => slash || "/");
 }
 
+/** @param {string} text */
 export function hasAbsoluteSiteUrl(text) {
   return new RegExp(SITE_URL_RE.source, "i").test(text);
 }
 
-/** index.html -> /tools, <slug>.html -> /tools/<slug>. Refuses a link to a page that isn't in the set. */
+/**
+ * index.html -> /tools, <slug>.html -> /tools/<slug>. Refuses a link to a page that isn't in the set.
+ * @param {string} text
+ * @param {Set<string>} slugs
+ * @param {string} where
+ */
 export function rewritePageLinks(text, slugs, where) {
   return text.replace(/(?<![\w/.:%-])([a-z0-9][a-z0-9-]*)\.html(?![\w-])/gi, (m, name) => {
     if (name === "index") return TOOLS_PATH;
@@ -473,7 +534,10 @@ export function rewritePageLinks(text, slugs, where) {
   });
 }
 
-/** A ".html" left anywhere that isn't part of an absolute URL. */
+/**
+ * A ".html" left anywhere that isn't part of an absolute URL.
+ * @param {string} text
+ */
 function findRelativeHtml(text) {
   const re = /\.html(?![\w-])/gi;
   let m;
@@ -500,6 +564,7 @@ const MISSED_LISTENER_RE = /\b(?:document|window)\b[\w\s.?[\]"'`]*addEventListen
 /**
  * document/window.addEventListener(...) and a bare addEventListener(...) ->
  * __tp.listen(<target>, ...), so a remount can remove them.
+ * @param {string} js
  */
 export function rewriteGlobalListeners(js) {
   if (/\b(?:let|const|var|function|class)\s+addEventListener\b|[(,]\s*addEventListener\s*[,)=]/.test(js)) {
@@ -515,6 +580,7 @@ export function rewriteGlobalListeners(js) {
 
 // Patterns, not a parser: they catch the ways a page script is normally written, so an honest
 // mistake stops the build. The sources are ours and reviewed; this is not a sandbox.
+/** @type {[RegExp, string][]} */
 const SCRIPT_REFUSALS = [
   [/\b(?:window|document|self|globalThis)(?:\s*\??\.\s*\w+)*\s*\??\.\s*on[a-z]+\s*(?:\|\||&&|\?\?)?=(?!=)/, "an on<event> = handler on a global object"],
   [/(?<![.\w$-])on(?:scroll|resize|click|key\w+|mouse\w+|pointer\w+|touch\w+|load|unload|beforeunload|pageshow|pagehide|popstate|hashchange|message|focus|blur|error|storage)\s*(?:\|\||&&|\?\?)?=(?![=>"'])/, "a bare on<event> = handler (window's)"],
@@ -534,6 +600,7 @@ const SCRIPT_REFUSALS = [
   [/__tp\b|__TRIPLY_TOOL__/, "the runtime's reserved names __tp / __TRIPLY_TOOL__"],
 ];
 
+/** @param {string} js @param {Set<string>} slugs @param {string} where */
 function convertScript(js, slugs, where) {
   let out = js.replace(/\r\n?/g, "\n").trim();
   for (const [re, what] of SCRIPT_REFUSALS) {
@@ -551,7 +618,7 @@ function convertScript(js, slugs, where) {
   try {
     new vm.Script(`(function (${SCOPE_PARAMS.join(", ")}) {\n${out}\n})`, { filename: where });
   } catch (e) {
-    throw new ConvertError(`${where}: the script does not compile inside the tool wrapper: ${e.message}`);
+    throw new ConvertError(`${where}: the script does not compile inside the tool wrapper: ${reason(e)}`);
   }
   return out;
 }
@@ -560,7 +627,10 @@ function convertScript(js, slugs, where) {
 // HTML
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Every attribute of a tag as [name, decoded value], in order (a repeated attribute appears twice). */
+/**
+ * Every attribute of a tag as [name, decoded value], in order (a repeated attribute appears twice).
+ * @param {string} src
+ */
 function attrList(src) {
   const attrs = [];
   const re = /([^\s=/>"']+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
@@ -571,6 +641,7 @@ function attrList(src) {
   return attrs;
 }
 
+/** @param {string} src @returns {Record<string, string>} */
 export function parseAttrs(src) {
   return Object.fromEntries(attrList(src));
 }
@@ -580,6 +651,7 @@ const FORBIDDEN_TAGS = /<\s*(link|meta|base|iframe|frame|frameset|object|embed|a
 const URL_ATTRS = new Set(["href", "xlink:href", "src", "action", "formaction", "poster", "srcset", "cite", "background", "data", "ping"]);
 const TAG_RE = /<([a-z][^\s/>]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/gi;
 
+/** @param {string} name @param {string} value @param {string} where */
 function checkAttr(name, value, where) {
   // "</noscript>" inside an attribute ends a <noscript> early, and what follows becomes live markup.
   if (value.includes("</")) throw new ConvertError(`${where}: a closing tag inside the ${name} attribute`);
@@ -602,6 +674,8 @@ function checkAttr(name, value, where) {
 /**
  * The markup without its comments. What is checked is what ships: browsers end a comment in
  * more ways than "-->" ("<!-->", "--!>"), so none is left for the two to disagree about.
+ * @param {string} html
+ * @param {string} where
  */
 function stripComments(html, where) {
   const out = html.replace(/<!--[\s\S]*?-->/g, "");
@@ -609,6 +683,7 @@ function stripComments(html, where) {
   return out;
 }
 
+/** @param {string} markup @param {string} where */
 function checkBodyHtml(markup, where) {
   const tag = FORBIDDEN_TAGS.exec(markup);
   if (tag) throw new ConvertError(`${where}: <${tag[1]}> in the page body`);
@@ -623,11 +698,14 @@ function checkBodyHtml(markup, where) {
   if (read !== opened) throw new ConvertError(`${where}: ${opened - read} tag(s) that can't be read (an unclosed quote or a stray "<")`);
 }
 
+/** @param {string} html */
 function collectIds(html) {
   return [...html.matchAll(/\sid\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
 }
 
+/** @param {string} html */
 function extractScripts(html) {
+  /** @type {{ attrs: Record<string, string>, content: string }[]} */
   const scripts = [];
   const rest = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_m, attrs, content) => {
     scripts.push({ attrs: parseAttrs(attrs), content });
@@ -636,7 +714,9 @@ function extractScripts(html) {
   return { scripts, rest };
 }
 
+/** @param {string} html */
 function extractStyles(html) {
+  /** @type {string[]} */
   const styles = [];
   const rest = html.replace(/<style\b([^>]*)>([\s\S]*?)<\/style\s*>/gi, (_m, attrs, content) => {
     const a = parseAttrs(attrs);
@@ -647,6 +727,7 @@ function extractStyles(html) {
   return { styles, rest };
 }
 
+/** @param {string} html @param {string} where */
 function splitDocument(html, where) {
   const src = html.replace(/\r\n?/g, "\n");
   const bodyOpen = /<body\b[^>]*>/i.exec(src);
@@ -660,6 +741,7 @@ function splitDocument(html, where) {
 
 // Search titles (the layout appends " | Triply"). The source pages' own <title>s are short
 // labels ("When to Leave"); these carry the phrase people search for. Keep under ~52 chars.
+/** @type {Record<string, string>} */
 export const SEO_TITLES = {
   "24-hour-airport-shuttle-parking": "24-Hour Airport Shuttle Parking at 44 Airports",
   "airport-amenities-guide": "Airport Wifi, Lounges, Bag Storage and Pet Areas",
@@ -683,6 +765,7 @@ export const SEO_TITLES = {
   "which-terminal-is-my-airline": "Which Terminal Is My Airline? Terminal Finder",
 };
 
+/** @param {string} head @param {string} where */
 function readHead(head, where) {
   const t = /<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(head);
   const title = t ? oneLine(decodeEntities(t[1])).replace(/\s*[|–—-]\s*Triply\s*$/i, "") : "";
@@ -696,17 +779,20 @@ function readHead(head, where) {
   return { title, description };
 }
 
+/** @param {JsonLdObject} obj @param {string} where */
 function ldText(obj, where) {
   const text = JSON.stringify(obj);
   if (/<\/script|<!--/i.test(text)) throw new ConvertError(`${where}: JSON-LD contains "</script" or "<!--"`);
   return text;
 }
 
+/** @param {JsonLdObject} obj */
 function ldTypes(obj) {
   const t = obj["@type"];
   return Array.isArray(t) ? t : [t];
 }
 
+/** @param {string} html @param {string} slug @param {Set<string>} slugs @returns {ToolPage} */
 export function convertToolPage(html, slug, slugs) {
   const where = `${slug}.html`;
   if (!SLUG_RE.test(slug) || RESERVED_SLUGS.has(slug)) throw new ConvertError(`${where}: "${slug}" can't be a tool slug`);
@@ -721,6 +807,7 @@ export function convertToolPage(html, slug, slugs) {
 
   let articleLd = null;
   let faqLd = null;
+  /** @type {ToolDataBlock[]} */
   const data = [];
   let mainScript = null;
   for (const s of [...headScripts, ...bodyScripts]) {
@@ -731,7 +818,7 @@ export function convertToolPage(html, slug, slugs) {
       try {
         obj = JSON.parse(s.content);
       } catch (e) {
-        throw new ConvertError(`${where}: JSON-LD does not parse: ${e.message}`);
+        throw new ConvertError(`${where}: JSON-LD does not parse: ${reason(e)}`);
       }
       const types = ldTypes(obj);
       if (types.includes("FAQPage")) {
@@ -758,7 +845,7 @@ export function convertToolPage(html, slug, slugs) {
       try {
         JSON.parse(text);
       } catch (e) {
-        throw new ConvertError(`${where}: embedded data #${id} is not valid JSON: ${e.message}`);
+        throw new ConvertError(`${where}: embedded data #${id} is not valid JSON: ${reason(e)}`);
       }
       data.push({ id, type: "application/json", text });
     } else if (type === "" || type === "text/javascript" || type === "application/javascript") {
@@ -824,6 +911,7 @@ export function convertToolPage(html, slug, slugs) {
   return { slug, title, description, h1, dateModified, css, bodyHtml, script, data, articleLd, faqLd };
 }
 
+/** @param {string} html @param {Set<string>} slugs */
 export function convertHub(html, slugs) {
   const where = "index.html";
   const { head, body } = splitDocument(html, where);
@@ -846,7 +934,7 @@ export function convertHub(html, slugs) {
   try {
     list = JSON.parse(m[1]);
   } catch (e) {
-    throw new ConvertError(`${where}: the tool list is not plain JSON: ${e.message}`);
+    throw new ConvertError(`${where}: the tool list is not plain JSON: ${reason(e)}`);
   }
   const entries = new Map();
   for (const row of list) {
@@ -865,7 +953,11 @@ export function convertHub(html, slugs) {
 // Output
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** A string literal; multi-line text becomes an array of lines so diffs stay line by line. */
+/**
+ * A string literal; multi-line text becomes an array of lines so diffs stay line by line.
+ * @param {string} s
+ * @param {number} indent
+ */
 function tsString(s, indent) {
   const lines = s.split("\n");
   if (lines.length === 1) return JSON.stringify(s);
@@ -873,10 +965,12 @@ function tsString(s, indent) {
   return `[\n${lines.map((l) => `${pad}${JSON.stringify(l)},`).join("\n")}\n${" ".repeat(indent)}].join("\\n")`;
 }
 
+/** @param {unknown} v @param {number} indent */
 function tsValue(v, indent) {
   return JSON.stringify(v, null, 2).replace(/\n/g, `\n${" ".repeat(indent)}`);
 }
 
+/** @param {string} sourceLabel */
 function header(sourceLabel) {
   return [
     `${GENERATED_MARKER} from ${sourceLabel}.`,
@@ -884,10 +978,12 @@ function header(sourceLabel) {
   ].join("\n");
 }
 
+/** @param {string} text */
 function sha(text) {
   return crypto.createHash("sha256").update(text).digest("hex").slice(0, 12);
 }
 
+/** @param {ToolPage} tool @param {string} sourceLabel */
 export function renderToolModule(tool, sourceLabel) {
   const data = tool.data
     .map(
@@ -916,6 +1012,7 @@ export default tool;
 `;
 }
 
+/** @param {ToolHub} hub @param {string} sourceLabel */
 function renderHubModule(hub, sourceLabel) {
   return `${header(sourceLabel)}
 import type { ToolHub } from "@/lib/tools/types";
@@ -929,6 +1026,7 @@ export const TOOL_HUB: ToolHub = {
 `;
 }
 
+/** @param {ToolSummary[]} summaries */
 function renderIndexModule(summaries) {
   const rows = summaries
     .map(
@@ -961,12 +1059,19 @@ ${loaders}
 `;
 }
 
-/** Line endings depend on the checkout, so they are evened out: the same source gives the same output everywhere. */
+/**
+ * Line endings depend on the checkout, so they are evened out: the same source gives the same output everywhere.
+ * @param {string} file
+ */
 function readSource(file) {
   return fs.readFileSync(file, "utf8").replace(/\r\n?/g, "\n");
 }
 
-/** The generated files in outDir that differ from `files`: changed, missing, or left over from a deleted page. */
+/**
+ * The generated files in outDir that differ from `files`: changed, missing, or left over from a deleted page.
+ * @param {string} outDir
+ * @param {Map<string, string>} files
+ */
 export function staleOutput(outDir, files) {
   const onDisk = fs.existsSync(outDir) ? fs.readdirSync(outDir).filter((f) => f.endsWith(".ts")) : [];
   const stale = onDisk.filter((f) => !files.has(f) && readSource(path.join(outDir, f)).startsWith(GENERATED_MARKER));
@@ -976,7 +1081,10 @@ export function staleOutput(outDir, files) {
   return stale.sort();
 }
 
-/** Convert a source folder. Pure: returns the files to write, throws ConvertError on any refusal. */
+/**
+ * Convert a source folder. Pure: returns the files to write, throws ConvertError on any refusal.
+ * @param {string} sourceDir
+ */
 export function convertFolder(sourceDir) {
   if (!fs.existsSync(sourceDir) || !fs.statSync(sourceDir).isDirectory()) {
     throw new ConvertError(`not a folder: ${sourceDir}`);
@@ -1007,13 +1115,15 @@ export function convertFolder(sourceDir) {
     if (!(e instanceof ConvertError)) throw e;
     errors.push(e.message);
   }
-  if (errors.length) throw new ConvertError(`${errors.length} problem(s):\n  - ${errors.join("\n  - ")}`);
+  if (errors.length || !hub) throw new ConvertError(`${errors.length} problem(s):\n  - ${errors.join("\n  - ")}`);
 
+  /** @type {string[]} */
   const warnings = [];
   const bySlug = new Map(tools.map((t) => [t.tool.slug, t.tool]));
   const ordered = [...hub.entries.keys(), ...[...slugs].filter((s) => !hub.entries.has(s)).sort()];
   const summaries = ordered.map((slug) => {
     const t = bySlug.get(slug);
+    if (!t) throw new ConvertError(`${slug}.html was not converted`);
     const entry = hub.entries.get(slug);
     if (!entry) warnings.push(`${slug}.html is not in the hub's list (index.html); listed by its own title and description`);
     return {
@@ -1034,6 +1144,7 @@ export function convertFolder(sourceDir) {
   return { files: out, summaries, warnings, tools: tools.map((t) => t.tool) };
 }
 
+/** @param {string} outDir @param {Map<string, string>} files */
 function writeOutput(outDir, files) {
   fs.mkdirSync(outDir, { recursive: true });
   const removed = [];
