@@ -85,7 +85,7 @@ import { lexicalToHtml, countNodesOfType, readUploadValue } from './lexical-to-h
 import { lintArticle, formatLint, stripTags, loadApprovedCodes, loadApprovedOffers, loadApprovedOfferFigures, priceCheck, collectMoneyFigures, PROMO_WORD, type LintFinding, type ApprovedOffer } from './lint.js'
 // P3 price check + allow-list live in lint.ts (generate uses them too, W1.8 P3c); re-exported for callers and tests.
 export { priceCheck, collectMoneyFigures } from './lint.js'
-import { faqText } from './faq-text.js'
+import { faqKey, faqText } from './faq-text.js'
 import { stampField, factsDiff, lexicalText, type FactsDiff } from './stamp.js'
 import { bookingPathFor, airportFullName, SITE_BASE_URL } from './booking-links.js'
 import { loadParkingLots, airportPageLots } from './airport-data.js'
@@ -553,8 +553,8 @@ export function applyEdit(post: PostLike, edit: EditSpec): EditResult {
     if (!same) {
       after.faqItems = next
       patch.faqItems = next
-      const had = new Set((post.faqItems || []).map((x) => `${x.question}\u0000${x.answer}`))
-      fieldText.push(...next.filter((x) => !had.has(`${x.question}\u0000${x.answer}`)).map((x) => `${x.question} ${x.answer}`))
+      const had = new Set((post.faqItems || []).map(faqKey))
+      fieldText.push(...next.filter((x) => !had.has(faqKey(x))).map((x) => `${x.question} ${x.answer}`))
     }
   }
   // The airport's booking page, so no section (and no insert at "end") runs into the trailing booking CTA.
@@ -861,7 +861,7 @@ export function checkEdit(post: PostLike, res: EditResult, edit: EditSpec, known
   const f = edit.fields || {}
   const seo = res.patch.seo as { metaTitle?: string; metaDescription?: string } | undefined
   const faqNew = res.patch.faqItems
-    ? (res.patch.faqItems as { question: string; answer: string }[]).filter((x) => !(post.faqItems || []).some((o) => o.question === x.question && o.answer === x.answer))
+    ? (res.patch.faqItems as { question: string; answer: string }[]).filter((x) => !(post.faqItems || []).some((o) => faqKey(o) === faqKey(x)))
     : undefined
   const fresh = [
     ...after.errors.filter((e) => !old.has(key(e))),
