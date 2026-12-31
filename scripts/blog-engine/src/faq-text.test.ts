@@ -1,17 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 
 process.env.ANTHROPIC_API_KEY ||= 'test-dummy'
 process.env.PAYLOAD_API_KEY ||= 'test-dummy'
 process.env.PAYLOAD_CMS_URL ||= 'http://cms.invalid'
 const { decodeEntities, plainFaqText, mergeFaqs } = await import('./faq-text.js')
 const { WriteResultSchema } = await import('./claude.js')
-const { editIsLive } = await import('./perf-apply.js')
+const { applyRecommendations, editIsLive } = await import('./perf-apply.js')
 const { createPost, updatePost } = await import('./payload.js')
-const { factsDiff } = await import('./stamp.js')
+const { factSentences, factsDiff } = await import('./stamp.js')
 const { lintArticle } = await import('./lint.js')
 const { Rec } = await import('./perf-recommend.js')
-const { EditSchema } = await import('./apply-edit.js')
+const { applyEdit, checkEdit, EditSchema } = await import('./apply-edit.js')
 
 const coded = [{ question: 'Is Park &amp;amp; Ride &quot;Full&quot;?', answer: 'The airport&#39;s lot isn&#x27;t.' }]
 const plain = [{ question: 'Is Park & Ride "Full"?', answer: "The airport's lot isn't." }]
@@ -66,7 +67,7 @@ test('adding an FAQ to a post whose old FAQs hold codes is recognised as live af
 })
 
 test('codes that are not text are left as written', () => {
-  for (const s of ['&#00;', '&#55357;', '&#xd83d;']) assert.equal(decodeEntities(s), s)
+  for (const s of ['&#00;', '&#55357;', '&#xd83d;', '&#127;', '&#129;', '&#x9d;']) assert.equal(decodeEntities(s), s)
 })
 
 test('FAQs added to an existing post are plain text', () => {
@@ -78,4 +79,100 @@ test('apply-edit FAQ fields are plain text, and an empty one is still refused', 
   assert.deepEqual(EditSchema.parse({ fields: { faqItems: coded } }).fields?.faqItems, plain)
   assert.equal(EditSchema.safeParse({ fields: { faqItems: [{ question: '', answer: 'a' }] } }).success, false)
   assert.equal(EditSchema.safeParse({ fields: { faqItems: [{ ...plain[0], extra: 1 }] } }).success, false)
+})
+
+test('codes 128 to 159 read as browsers read them', () => {
+  assert.equal(decodeEntities('The lot&#146;s &#147;best&#148; rate &#150; $9 &#x97; &#128;8'), 'The lot\u2019s \u201cbest\u201d rate \u2013 $9 \u2014 \u20ac8')
+})
+
+test('real tags are removed and their words kept; a bare "<" is not a tag', () => {
+  assert.equal(plainFaqText('See <a href="https://x.test/?a=1&amp;b=2">our <strong>JFK</strong> page</a>.'), 'See our JFK page.')
+  assert.equal(plainFaqText('<p>Yes.</p><p>It is<br/>free.</p>'), 'Yes. It is free.')
+  for (const s of ['Lots <1 mile away cost $9; >5 miles, less', 'x < y']) assert.equal(plainFaqText(s), s)
+  // Words that only look like a tag stay on the page, escaped.
+  assert.equal(plainFaqText('Stays <a mile away> are fine'), 'Stays &lt;a mile away> are fine')
+  // A tag written in codes is still a tag; so is one with a bare attribute.
+  assert.equal(plainFaqText('&lt;a href=&quot;/parking/jfk&quot;&gt;JFK lots&lt;/a&gt;'), 'JFK lots')
+  assert.equal(plainFaqText('<a href="/x" download>Map</a> <font color="red">now</font>'), 'Map now')
+  // Never turned into an empty required field.
+  assert.equal(plainFaqText('<br>'), '&lt;br>')
+})
+
+test('cleaning twice changes nothing more', () => {
+  for (const s of ['&lt;/script&gt;', '&amp;lt;b&amp;gt;', '<<b>b>', '<p>A &amp;amp; B</p>', '&#146;', '<br>', '&lt;br&gt;', '&lt;p&gt;A&lt;/p&gt;', '<b>&lt;</b>b>', 'Lot is &lt;1 mile', '<a mile away>', '</script>']) {
+    const once = plainFaqText(s)
+    assert.equal(plainFaqText(once), once, s)
+  }
+})
+
+test('an encoded </script> is saved so it cannot end the JSON-LD script', async (t) => {
+  const sent: { faqItems: unknown }[] = []
+  t.mock.method(globalThis, 'fetch', async (_url: string, init: RequestInit) => {
+    sent.push(JSON.parse(String(init.body)))
+    return new Response(JSON.stringify({ doc: { id: 1 } }), { status: 200 })
+  })
+  const faqItems = [{ question: 'Q?', answer: 'a &lt;/script&gt; b' }]
+  await createPost({ title: 'T', faqItems })
+  await updatePost('1', { faqItems })
+  assert.deepEqual(sent.map((b) => b.faqItems), Array(2).fill([{ question: 'Q?', answer: 'a &lt;/script> b' }]))
+})
+
+test('factSentences keeps "<1 mile"', () => {
+  assert.deepEqual(factSentences('Lots <1 mile away cost $9; >5 miles cost $7.'), ['lots <1 mile away cost $9; >5 miles cost $7'])
+})
+
+const livePost = (faqItems: { question: string; answer: string }[]) => ({
+  id: 1, slug: 'jfk-lots', title: 'JFK lots', faqItems,
+  content: { root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text: 'Body.' }] }] } },
+})
+
+test('apply-edit: a live FAQ kept as is, but for its codes, is not new material', () => {
+  const live = livePost([{ question: 'Rate?', answer: 'It&#39;s $99/day.' }]) as unknown as Parameters<typeof applyEdit>[0]
+  const edit = EditSchema.parse({ fields: { faqItems: [{ question: 'Rate?', answer: "It's $99/day." }, { question: 'New?', answer: 'Yes.' }] } }) as Parameters<typeof applyEdit>[1]
+  const res = applyEdit(live, edit)
+  assert.equal(res.fieldText.includes('$99'), false)
+  assert.ok(res.fieldText.includes('New?'))
+  // $99 is not a known rate, but it was already live: the edit is not blocked for it.
+  assert.equal(JSON.stringify(checkEdit(live, res, edit, new Set([1000])).blockers).includes('99'), false)
+})
+
+test('apply-edit: an old claim in a live FAQ with codes does not block resending it clean', () => {
+  const blockersFor = (question: string, answer: string) => {
+    const live = livePost([{ question, answer }]) as unknown as Parameters<typeof applyEdit>[0]
+    const edit = EditSchema.parse({ fields: { faqItems: [{ question, answer }, { question: 'New?', answer: 'Yes.' }] } }) as Parameters<typeof applyEdit>[1]
+    return checkEdit(live, applyEdit(live, edit), edit, new Set([1000])).blockers.filter((b) => JSON.stringify(b).includes('saving'))
+  }
+  assert.deepEqual(blockersFor("What's the deal?", 'Save up to 60% off.'), [])
+  assert.deepEqual(blockersFor('What&#39;s the deal?', 'Save up to 60% off.'), [])
+  // The claim is still caught when it is new.
+  const live = livePost(plain) as unknown as Parameters<typeof applyEdit>[0]
+  const edit = EditSchema.parse({ fields: { faqItems: [...plain, { question: "What's the deal?", answer: 'Save up to 60% off.' }] } }) as Parameters<typeof applyEdit>[1]
+  assert.ok(JSON.stringify(checkEdit(live, applyEdit(live, edit), edit, new Set([1000])).blockers).includes('saving'))
+})
+
+test('applyRecommendations saves the merged FAQs clean, old ones included', async (t) => {
+  const patched: Record<string, unknown>[] = []
+  t.mock.method(Math, 'random', () => 0.99) // never flags a spot audit, so no audit file
+  t.mock.method(console, 'log', () => {})
+  t.mock.method(console, 'warn', () => {})
+  // The perf record lives in memory: nothing is read from or written to data/.
+  let record = JSON.stringify({ slug: 'jfk-lots', snapshots: [], changes: [] })
+  const { existsSync, readFileSync, writeFileSync } = fs
+  const mine = (p: unknown) => String(p).includes('jfk-lots')
+  t.mock.method(fs, 'existsSync', (p: string) => mine(p) || existsSync(p))
+  t.mock.method(fs, 'readFileSync', (p: string, o: 'utf-8') => (mine(p) ? record : readFileSync(p, o)))
+  t.mock.method(fs, 'writeFileSync', (p: string, body: string) => { if (mine(p)) record = body; else writeFileSync(p, body) })
+  t.mock.method(globalThis, 'fetch', async (_url: string, init?: RequestInit) => {
+    if (init?.method === 'PATCH') { patched.push(JSON.parse(String(init.body))); return new Response('{}', { status: 400 }) }
+    // The save went through although its answer was an error: the re-read shows the clean FAQs. updatePost cleans too,
+    // so only this comparison shows whether the merge itself was clean.
+    const faqItems = patched.length ? (patched[0].faqItems as typeof plain) : coded
+    return new Response(JSON.stringify({ docs: [livePost(faqItems)] }), { status: 200 })
+  })
+  const rec = Rec.parse({ type: 'faq-additions', tier: 'A', rationale: 'r', confidence: 'high', autoApply: true, faqItems: [{ question: 'New?', answer: 'It&#39;s free.' }] })
+  const out = await applyRecommendations('jfk-lots', [rec] as Parameters<typeof applyRecommendations>[1], true)
+  assert.equal(out.applied, 1)
+  assert.deepEqual(patched[0].faqItems, [...plain, { question: 'New?', answer: "It's free." }])
+  // The rollback copy keeps the live text exactly as it was.
+  assert.deepEqual(JSON.parse(record).changes[0].preEdit.faqItems, coded)
 })

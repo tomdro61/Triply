@@ -85,7 +85,7 @@ import { lexicalToHtml, countNodesOfType, readUploadValue } from './lexical-to-h
 import { lintArticle, formatLint, stripTags, loadApprovedCodes, loadApprovedOffers, loadApprovedOfferFigures, priceCheck, collectMoneyFigures, PROMO_WORD, type LintFinding, type ApprovedOffer } from './lint.js'
 // P3 price check + allow-list live in lint.ts (generate uses them too, W1.8 P3c); re-exported for callers and tests.
 export { priceCheck, collectMoneyFigures } from './lint.js'
-import { faqText } from './faq-text.js'
+import { mergeFaqs, faqKey, faqText } from './faq-text.js'
 import { stampField, factsDiff, lexicalText, type FactsDiff } from './stamp.js'
 import { bookingPathFor, airportFullName, SITE_BASE_URL } from './booking-links.js'
 import { loadParkingLots, airportPageLots } from './airport-data.js'
@@ -553,8 +553,8 @@ export function applyEdit(post: PostLike, edit: EditSpec): EditResult {
     if (!same) {
       after.faqItems = next
       patch.faqItems = next
-      const had = new Set((post.faqItems || []).map((x) => `${x.question}\u0000${x.answer}`))
-      fieldText.push(...next.filter((x) => !had.has(`${x.question}\u0000${x.answer}`)).map((x) => `${x.question} ${x.answer}`))
+      const had = new Set((post.faqItems || []).map(faqKey))
+      fieldText.push(...next.filter((x) => !had.has(faqKey(x))).map((x) => `${x.question} ${x.answer}`))
     }
   }
   // The airport's booking page, so no section (and no insert at "end") runs into the trailing booking CTA.
@@ -837,7 +837,10 @@ export function checkEdit(post: PostLike, res: EditResult, edit: EditSpec, known
     faqItems: p.faqItems, keyword: post.slug.replace(/-/g, ' '), slug: post.slug, isNew: false,
     knownFigures: known ? [...known].map((c) => c / 100) : undefined,
   })
-  const before = lintOf(post), after = lintOf(res.after)
+  // FAQs are compared as they read, not as they are stored: a finding quotes the question, so a live one still holding
+  // codes ("What&#39;s…") would otherwise look new once the edit resends it clean.
+  const readable = (p: PostLike): PostLike => (p.faqItems ? { ...p, faqItems: mergeFaqs(p.faqItems, []) } : p)
+  const before = lintOf(readable(post)), after = lintOf(readable(res.after))
   const key = (e: LintFinding) => `${e.rule}|${e.message}`
   // Baseline = EVERY error in the live post, not just the first match per rule: the lint reports one match
   // per rule (with the matched text in the message), so fixing block A would surface an untouched old claim
@@ -861,7 +864,7 @@ export function checkEdit(post: PostLike, res: EditResult, edit: EditSpec, known
   const f = edit.fields || {}
   const seo = res.patch.seo as { metaTitle?: string; metaDescription?: string } | undefined
   const faqNew = res.patch.faqItems
-    ? (res.patch.faqItems as { question: string; answer: string }[]).filter((x) => !(post.faqItems || []).some((o) => o.question === x.question && o.answer === x.answer))
+    ? (res.patch.faqItems as { question: string; answer: string }[]).filter((x) => !(post.faqItems || []).some((o) => faqKey(o) === faqKey(x)))
     : undefined
   const fresh = [
     ...after.errors.filter((e) => !old.has(key(e))),
