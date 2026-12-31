@@ -42,6 +42,7 @@ export function directLotToUnified(lot: DirectLot, airport: Airport, window: Dir
     source: "direct",
     sourceId: String(lot.payloadId),
     airportCode: lot.airportCode,
+    timeZone: lot.timezone,
 
     name: lot.name,
     slug: lot.slug,
@@ -113,9 +114,5 @@ export function directLotToUnified(lot: DirectLot, airport: Airport, window: Dir
     checkoutOpen: isDirectCheckoutOpen(),
 
     extraFields: [],
-    // Left undefined on purpose: the booking widget then shows Triply's own
-    // "Free cancellation up to 24h before", which is the policy direct bookings
-    // get (eligibility.ts, Phase 5).
-    cancellationPolicies: undefined,
   };
 }

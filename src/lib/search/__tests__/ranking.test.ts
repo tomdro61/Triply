@@ -1,12 +1,15 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import type { UnifiedLot } from "@/types/lot";
+import { unmetMinimumStay } from "@/lib/lots/min-stay";
 import {
+  bookableFirst,
   compareByTotal,
   compareByTotalDesc,
   lotTotal,
   lowestTotalLot,
   pickMostBookedLot,
   rankRecommended,
+  sortOnScreen,
 } from "../ranking";
 import { sortLots } from "@/lib/reslab/search";
 import { flagSwitch } from "@/lib/direct/__tests__/flag-switch";
@@ -181,5 +184,81 @@ describe("lowestTotalLot", () => {
     flagSwitch.open = true;
     const direct = { ...lot(900, 10, 1), id: "direct-1", source: "direct" as const };
     expect(lowestTotalLot([...JFK, direct], { resultComplete: true })?.id).toBe("direct-1");
+  });
+});
+
+// Audit 2026-11-06 item 1: live JFK Nov 20–24 listed Bolt Parking (minimum 6
+// days) on a 5-day search, priced, with a dead Reserve button.
+describe("minimum stay", () => {
+  function withStay(base: UnifiedLot, days: number, min?: number): UnifiedLot {
+    return { ...base, minimumBookingDays: min, pricing: base.pricing && { ...base.pricing, numberOfDays: days } };
+  }
+  const bolt = withStay(lot(900, 50, 2.3), 5, 6); // cheapest, but needs 6 days
+  const okA = withStay(lot(901, 80, 1.0), 5, 2);
+  const okB = withStay(lot(902, 120, 0.5), 5);
+
+  it("unmetMinimumStay: flags only a stay shorter than the minimum", () => {
+    expect(unmetMinimumStay(bolt)).toBe(6);
+    expect(unmetMinimumStay(okA)).toBeNull();
+    expect(unmetMinimumStay(okB)).toBeNull();
+    expect(unmetMinimumStay(withStay(lot(903, 50, 1), 6, 6))).toBeNull(); // exactly the minimum
+    expect(unmetMinimumStay({ minimumBookingDays: 6, pricing: undefined })).toBeNull(); // unpriced: never guessed
+  });
+
+  it("bookableFirst keeps each group's order", () => {
+    expect(bookableFirst([bolt, okB, okA]).map((l) => l.id)).toEqual(["reslab-902", "reslab-901", "reslab-900"]);
+  });
+
+  it("every sort puts the unbookable lot last, even when it would naturally come first", () => {
+    // Cheapest (wins price_asc) and best rated (wins rating):
+    const cheap = { ...bolt, rating: 5 };
+    for (const sort of ["price_asc", "rating"] as const) {
+      const out = sortLots([cheap, okA, okB], sort, { recommended: false });
+      expect(out[out.length - 1].id).toBe("reslab-900");
+    }
+    // Closest and dearest (wins distance, price_desc, and the distance fallback
+    // of "popularity" with ranking off):
+    const near = withStay(lot(904, 500, 0.1), 5, 6);
+    for (const sort of ["price_desc", "distance", "popularity"] as const) {
+      const out = sortLots([near, okA, okB], sort, { recommended: false });
+      expect(out[out.length - 1].id).toBe("reslab-904");
+    }
+    expect(rankRecommended([bolt, okA, okB], null).map((l) => l.id)).toEqual(["reslab-901", "reslab-902", "reslab-900"]);
+  });
+
+  it("the search page's own re-sort does the same, and keeps the server's order for Recommended", () => {
+    const cheap = { ...bolt, rating: 5 };
+    const near = withStay(lot(904, 500, 0.1), 5, 6);
+    for (const [short, sort] of [
+      [cheap, "price_asc"],
+      [cheap, "rating"],
+      [near, "price_desc"],
+      [near, "distance"],
+      [near, "popularity"],
+    ] as const) {
+      const out = sortOnScreen([short, okB, okA], sort);
+      expect(out[out.length - 1].id).toBe(short.id);
+    }
+    // The whole order, so dropping any one sort fails.
+    const x = { ...withStay(lot(911, 90, 3), 1, 6), rating: 3 };
+    const y = { ...withStay(lot(912, 50, 2), 1, 6), rating: 5 };
+    const z = { ...withStay(lot(913, 70, 1), 1, 6), rating: 4 };
+    const order = (sort: Parameters<typeof sortOnScreen>[1]) => sortOnScreen([x, y, z], sort).map((l) => l.id);
+    expect(order("price_asc")).toEqual([y.id, z.id, x.id]);
+    expect(order("price_desc")).toEqual([x.id, z.id, y.id]);
+    expect(order("rating")).toEqual([y.id, z.id, x.id]);
+    expect(order("distance")).toEqual([z.id, y.id, x.id]);
+    expect(sortOnScreen([okB, okA], "popularity").map((l) => l.id)).toEqual([okB.id, okA.id]);
+    expect(sortOnScreen([okB, okA], "price_asc").map((l) => l.id)).toEqual([okA.id, okB.id]);
+  });
+
+  it("never gets 'Lowest total'", () => {
+    expect(lowestTotalLot([bolt, okA, okB], { resultComplete: true })?.id).toBe("reslab-901");
+    expect(lowestTotalLot([bolt], { resultComplete: true })).toBeNull();
+  });
+
+  it("is never pinned as 'Most booked'", () => {
+    const counts = new Map([[900, 20], [901, 2]]);
+    expect(pickMostBookedLot([bolt, okA, okB], [900, 901, 902], counts)).toBeNull();
   });
 });

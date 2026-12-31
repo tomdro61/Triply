@@ -37,7 +37,8 @@ describe("directLotToUnified", () => {
       extraFields: [],
     });
     expect(u.reslabLocationId).toBeUndefined();
-    expect(u.cancellationPolicies).toBeUndefined();
+    // The zone checkout snapshots onto the booking, so the cancel line matches the gate.
+    expect(u.timeZone).toBe(lotOf().timezone);
   });
 
   it("prices the searched window through computeDirectQuote (5 days × $9.95, 10.375 % tax)", () => {

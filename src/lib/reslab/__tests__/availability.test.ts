@@ -20,6 +20,7 @@ vi.mock("@/lib/reslab/client", async () => {
 import { deriveAvailability, limitedSpotsTag, LIMITED_SPOTS_THRESHOLD } from "../availability";
 import { getLotFromReslab } from "../get-lot";
 import { transformLocation } from "../search";
+import { checkoutCancelTerms } from "@/lib/cancellation/free-cancel-window";
 import type { ReslabLocation, ReslabMinPriceResponse } from "@/lib/reslab/client";
 
 const FROM = "2026-10-01 10:00:00";
@@ -182,5 +183,35 @@ describe("limitedSpotsTag — the lot page only claims scarcity for chosen dates
   it("shows nothing for an available or sold-out lot", () => {
     expect(limitedSpotsTag("available", chosen)).toBeUndefined();
     expect(limitedSpotsTag("unavailable", chosen)).toBeUndefined();
+  });
+});
+
+describe("checkout's cancellation line on a ResLab lot, which arrives with no airportCode (#175)", () => {
+  // Fri Nov 6, 2026, 2 PM in New York.
+  const now = new Date("2026-11-06T19:00:00Z");
+  const withZone = { ...location(7), timezone: { id: 1, name: "Eastern", code: "America/New_York" } };
+  const terms = async (checkIn: string, checkInTime: string) => {
+    reslabMock.getLocation.mockResolvedValue(withZone);
+    reslabMock.getMinPrice.mockResolvedValue(minPrice({ sold_out: false, available_spots: 40 }));
+    const lot = await getLotFromReslab(7, FROM, TO);
+    if (!lot) throw new Error("no lot");
+    expect(lot.airportCode).toBeUndefined();
+    return checkoutCancelTerms({ checkIn, checkInTime, timeZone: lot.timeZone, parkGuardOffered: true, now });
+  };
+
+  it("three days out: the free cancellation badge", async () => {
+    expect((await terms("2026-11-09", "2:00 PM")).showFreeCancellation).toBe(true);
+  });
+
+  it("20 hours out: not cancellable online", async () => {
+    expect(await terms("2026-11-07", "10:00 AM")).toEqual({
+      showFreeCancellation: false,
+      shortNoticeCancelText: "Not cancellable online (check-in is under 24 hours away)",
+      canCancelOnline: false,
+    });
+  });
+
+  it("search lots carry the same zone (the slider's line)", () => {
+    expect(transformLocation(withZone, null, 42.0, -71.0, { kind: "usd" }).timeZone).toBe("America/New_York");
   });
 });

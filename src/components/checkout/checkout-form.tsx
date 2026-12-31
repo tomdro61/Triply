@@ -36,7 +36,8 @@ import {
   trackCheckoutStepView,
   trackCheckoutValidationError,
 } from "@/lib/analytics/gtag";
-import { bucketCheckoutFailure, deviceToday, fieldList, isPricedLoad, leadDays } from "@/lib/analytics/checkout-funnel";
+import { bucketCheckoutFailure, fieldList, isPricedLoad } from "@/lib/analytics/checkout-funnel";
+import { checkoutCancelTerms } from "@/lib/cancellation/free-cancel-window";
 import { markPurchaseToTrack } from "@/lib/analytics/purchase-once";
 import { postAuthActionFor, reservationRequestHeaders } from "@/lib/checkout/post-auth-outcome";
 import { saveRecoveryMarker } from "@/lib/checkout/recovery-marker";
@@ -106,9 +107,6 @@ export function CheckoutForm({
   const router = useRouter();
   const supabase = createClient();
   const [currentStep, setCurrentStep] = useState<CheckoutStep>("details");
-  // Two or more calendar days out (the visitor's date — display only; the
-  // 24 h cancellation gate is enforced server-side in the lot's time zone).
-  const [showFreeCancellation] = useState(() => (leadDays(checkIn, deviceToday()) ?? 0) >= 2);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
@@ -133,6 +131,21 @@ export function CheckoutForm({
   // charge is in US dollars, and no protection plan is offered.
   const converted = isConvertedCheckout(lot, costData);
   const protectionHidden = !PARK_GUARD_ON_CONVERTED_LOTS && converted;
+  // Display only: the 24 h cancellation gate is enforced server-side in the lot's
+  // time zone (lib/cancellation); the rule is checkoutCancelTerms.
+  const [clock, setClock] = useState(() => Date.now());
+  // Checkout can stay open past the lot's cutoff: re-read the clock each minute.
+  useEffect(() => {
+    const timer = setInterval(() => setClock(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  const { showFreeCancellation, shortNoticeCancelText, canCancelOnline } = checkoutCancelTerms({
+    checkIn,
+    checkInTime,
+    timeZone: lot.timeZone,
+    parkGuardOffered: !protectionHidden,
+    now: new Date(clock),
+  });
   const [directTerms, setDirectTerms] = useState<DirectCheckoutTerms | null>(
     isDirect ? (costData?.direct ?? null) : null
   );
@@ -1401,6 +1414,9 @@ export function CheckoutForm({
               onNext={handleCustomerNext}
               errors={customerErrors}
               showFreeCancellation={showFreeCancellation}
+              shortNoticeCancelText={shortNoticeCancelText}
+              canCancelOnline={canCancelOnline}
+              parkGuardOffered={!protectionHidden}
             />
           )}
 
@@ -1550,6 +1566,8 @@ export function CheckoutForm({
           promoLocked={clientSecret !== null ? "payment" : isCreatingPaymentIntent ? "creating" : null}
           vehicleEstimate={vehicleEstimate}
           showFreeCancellation={showFreeCancellation}
+          shortNoticeCancelText={shortNoticeCancelText}
+          parkGuardOffered={!protectionHidden}
         />
       </div>
     </div>

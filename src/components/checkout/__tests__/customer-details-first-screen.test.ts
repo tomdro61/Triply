@@ -111,7 +111,8 @@ describe("CheckoutTripStrip", () => {
 });
 
 describe("CustomerDetailsStep first screen", () => {
-  const render = (showFreeCancellation: boolean) =>
+  const CLOSED = "Not cancellable online (check-in is under 24 hours away)";
+  const render = (showFreeCancellation: boolean, shortNoticeCancelText = CLOSED, parkGuardOffered = true) =>
     renderToStaticMarkup(
       createElement(CustomerDetailsStep, {
         data: { firstName: "", lastName: "", email: "", phone: "" },
@@ -119,6 +120,9 @@ describe("CustomerDetailsStep first screen", () => {
         onNext: () => {},
         errors: {},
         showFreeCancellation,
+        shortNoticeCancelText,
+        canCancelOnline: showFreeCancellation || shortNoticeCancelText !== CLOSED,
+        parkGuardOffered,
       })
     );
 
@@ -147,5 +151,26 @@ describe("CustomerDetailsStep first screen", () => {
 
   it("drops every free-cancellation line when the booking can't use it", () => {
     expect(render(false)).not.toMatch(/Free cancellation/i);
+  });
+
+  it("says what applies instead, under the button, when the badge is hidden (#175)", () => {
+    const closed = render(false);
+    expect(closed.indexOf(CLOSED)).toBeGreaterThan(closed.indexOf("Continue to Vehicle Info"));
+    const dated = "Free cancellation until Thu, Dec 31, 6:30 PM (lot time). Park Guard protection plans are partly non-refundable.";
+    const open = render(false, dated);
+    expect(open.indexOf(dated)).toBeGreaterThan(open.indexOf("Continue to Vehicle Info"));
+    // Still cancellable: how to do it, and the policy. Closed: neither.
+    expect(open).toContain("Cancel online from your Triply account");
+    expect(open).toContain('href="/terms#cancellation"');
+    expect(closed).not.toContain("Cancel online from");
+  });
+
+  it("the badge's Park Guard caveat shows only where Park Guard is sold", () => {
+    expect(render(true)).toContain("Park Guard protection plans");
+    expect(render(true, CLOSED, false)).not.toContain("Park Guard");
+  });
+
+  it("shows the short-notice line only when the badge is hidden", () => {
+    expect(render(true)).not.toContain(CLOSED);
   });
 });

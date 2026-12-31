@@ -101,6 +101,7 @@ function transformLocationToLot(
     source: "reslab",
     sourceId: String(location.id),
     reslabLocationId: location.id,
+    timeZone: location.timezone?.code,
     ...lotFxFields(currency),
 
     name: location.name,
@@ -176,13 +177,6 @@ function transformLocationToLot(
       inputType: f.input_type,
       perCar: Boolean(f.per_car),
     })),
-
-    cancellationPolicies: location.cancellation_policies
-      .filter((p) => p.type === "parking")
-      .map((p) => ({
-        numberOfDays: p.number_of_days,
-        percentage: p.percentage,
-      })),
   };
 }
 

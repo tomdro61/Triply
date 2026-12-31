@@ -70,6 +70,7 @@ import {
 import {
   compareByTotal,
   compareByTotalDesc,
+  bookableFirst,
   lowestTotalLot,
   pickMostBookedLot,
   rankRecommended,
@@ -156,6 +157,7 @@ export function transformLocation(
     source: "reslab",
     sourceId: String(location.id),
     reslabLocationId: location.id,
+    timeZone: location.timezone?.code,
     ...lotFxFields(currency),
 
     name: location.name,
@@ -234,13 +236,6 @@ export function transformLocation(
       inputType: f.input_type,
       perCar: Boolean(f.per_car),
     })),
-
-    cancellationPolicies: (location.cancellation_policies || [])
-      .filter((p) => p.type === "parking")
-      .map((p) => ({
-        numberOfDays: p.number_of_days,
-        percentage: p.percentage,
-      })),
   };
 }
 
@@ -249,10 +244,11 @@ export function transformLocation(
  *
  * Price sorts compare the total the card shows (customerTotalFromPricing via
  * compareByTotal), not the per-day `minPrice`, so "Lowest Price" and the
- * "Lowest total" badge always agree. Unpriced lots sort last either way.
+ * "Lowest total" badge always agree. Unpriced lots sort last either way. Every
+ * order then moves lots below their minimum stay to the end (bookableFirst).
  *
  * `popularity` is the "Recommended" option: with `recommended: true`, the pinned
- * booking leader (pickMostBookedLot, chosen by the caller) then cheapest-first;
+ * booking leader (pickMostBookedLot, chosen by the caller), then cheapest-first;
  * with `recommended: false` (SEARCH_RECOMMENDED_RANKING=off), the old distance
  * order. Explicit on purpose — a sorter must not read the environment.
  */
@@ -282,6 +278,7 @@ export function sortLots(
     case "popularity":
     default:
       if (ranking.recommended) {
+        // rankRecommended already puts bookable lots first.
         return rankRecommended(sorted, ranking.pinnedId);
       }
       sorted.sort(
@@ -291,7 +288,7 @@ export function sortLots(
       break;
   }
 
-  return sorted;
+  return bookableFirst(sorted);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

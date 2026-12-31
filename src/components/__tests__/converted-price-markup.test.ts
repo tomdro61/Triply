@@ -163,6 +163,8 @@ const summary = (usdLabel: boolean) =>
     onApplyPromo: async () => ({ ok: true as const }),
     onRemovePromo: noop,
     showFreeCancellation: true,
+    shortNoticeCancelText: "Not cancellable online (check-in is under 24 hours away)",
+    parkGuardOffered: false,
     usdLabel,
   });
 

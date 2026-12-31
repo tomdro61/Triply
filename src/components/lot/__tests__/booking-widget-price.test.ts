@@ -118,3 +118,13 @@ describe("BookingWidget price states", () => {
     expect(html).not.toContain("$76.10");
   });
 });
+
+describe("BookingWidget cancellation line", () => {
+  it("is outside the desktop-only block, and the server render gives the rule, never a dated cutoff", () => {
+    const html = render({ kind: "as_loaded" });
+    const line = html.indexOf("Online cancellation closes 24 hours before check-in");
+    expect(line).toBeGreaterThan(-1);
+    expect(line).toBeLessThan(html.indexOf("hidden lg:block"));
+    expect(html).not.toContain("Free cancellation until");
+  });
+});

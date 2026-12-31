@@ -12,6 +12,7 @@ import {
   BookingWidget,
   LotReviews,
 } from "@/components/lot";
+import { amenitiesUnlessNoShuttle } from "@/lib/lots/shuttle-status";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getAirportBySlug } from "@/config/airports";
 import { getLotById } from "@/lib/reslab/get-lot";
@@ -249,7 +250,7 @@ async function LotPageContent({ params, searchParams }: LotPageProps) {
               />
               <LotOverview lot={lot} />
               <LotReviews reviews={lot.reviews} />
-              <LotAmenities amenities={lot.amenities} />
+              <LotAmenities amenities={amenitiesUnlessNoShuttle(lot.amenities, lot.shuttleInfo?.summary)} />
               <LotLocation lot={lot} />
             </div>
 
@@ -340,7 +341,7 @@ export async function generateMetadata({ params, searchParams }: LotPageProps) {
     };
   }
 
-  const description = `Book ${lot.name} near ${airport.name}. ${lot.description?.slice(0, 150) || "Secure, affordable airport parking with free shuttle service."}`;
+  const description = `Book ${lot.name} near ${airport.name}. ${lot.description?.slice(0, 150) || "Compare rates and book airport parking online."}`;
   const ogImage = lot.photos?.[0]?.url || "/opengraph-image";
 
   return {

@@ -53,6 +53,8 @@ export interface UnifiedLot {
    * `lot.id.split("-")[0]` derivation, which only ever yielded "RESLAB".
    */
   airportCode?: string;
+  /** The lot's own IANA zone (ResLab `timezone.code`, or the direct lot's). Unset when the source has none. */
+  timeZone?: string;
 
   name: string;
   slug: string;
@@ -136,12 +138,6 @@ export interface UnifiedLot {
     type: string;
     inputType: string;
     perCar: boolean;
-  }[];
-
-  // Cancellation policy
-  cancellationPolicies?: {
-    numberOfDays: number;
-    percentage: number;
   }[];
 }
 
