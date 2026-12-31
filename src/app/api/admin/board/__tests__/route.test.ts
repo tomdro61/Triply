@@ -201,6 +201,7 @@ describe("PATCH", () => {
     expect((await patch({ status: "done", expectedUpdatedAt: state.updatedAt })).status).toBe(404);
     expect((await patch({ status: "done", expectedUpdatedAt: state.updatedAt }, "nope")).status).toBe(400);
     expect((await patch({ expectedUpdatedAt: state.updatedAt })).status).toBe(400);
+    expect((await patch({ status: "done", expectedUpdatedAt: "yesterday" })).status).toBe(400);
     expect((await patch({ link: "javascript:x", expectedUpdatedAt: state.updatedAt })).status).toBe(400);
     expect((await patch({ link: "HTTPS://example.com", expectedUpdatedAt: state.updatedAt })).status).toBe(400);
     expect((await patch({ link: "https://e.com/" + "a".repeat(2000), expectedUpdatedAt: state.updatedAt })).status).toBe(400);

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Airport to downtown distances</title>
+<meta name="claude:search" content="How far each of 44 big US airports is from downtown and other places nearby, with miles, drive time, train or bus time and taxi or rideshare fares from Triply's airport guide. Pick an airport to see every place as a row and a bar chart of miles. A drive and park helper shows the drive time and the cheapest Triply off-airport lot with free airport transport for your trip length.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How far is the airport from downtown? Miles, drive time, train or bus time and fares from 44 US airports to downtown and nearby places, plus the cheapest place to park if you drive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"How Far Is the Airport From Downtown? Miles, Drive Times and Transit at 44 US Airports","dateModified":"2026-12-11","author":{"@type":"Organization","name":"Triply"},"publisher":{"@type":"Organization","name":"Triply","url":"https://www.triplypro.com"}}
+</script>
+<script type="application/ld+json" id="faq-ld">
+{{FAQLD}}
+</script>
+{{CSS}}
+</head>
+<body>
+<main>
+<article>
+<h1>How Far Is the Airport From Downtown? 44 US Airports</h1>
+<p class="dek">Pick an airport to see how far it is from downtown and every other place in our airport guide, how long the drive takes, the train or bus option and what a taxi or rideshare costs.</p>
+
+<div class="answer"><p>The median big US airport in our guide is <span data-stat="medMiles">{{S:medMiles}}</span> miles from downtown, from <span data-stat="minMiles">{{S:minMiles}}</span> miles at <span data-stat="closest">{{S:closest}}</span> to <span data-stat="farthest">{{S:farthest}}</span>. The drive to the city center runs from <span data-stat="fastDrive">{{S:fastDrive}}</span> at <span data-stat="fastCode">{{S:fastCode}}</span> to <span data-stat="slowDrive">{{S:slowDrive}}</span> at <span data-stat="slowCode">{{S:slowCode}}</span>, and at <span data-stat="nQuick">{{S:nQuick}}</span> airports the train or bus time is shorter than the slow end of the drive.</p></div>
+
+<section class="tool" aria-labelledby="tool-h">
+  <h2 id="tool-h" style="margin-top:0;font-size:20px">Distances and travel times from one airport</h2>
+  <div class="field">
+    <label class="label" for="ap-input" id="ap-label">Airport</label>
+    <div class="combo">
+      <input id="ap-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+        aria-autocomplete="list" aria-expanded="false" aria-controls="ap-list"
+        placeholder="Type a code or city, e.g. EWR or Newark">
+      <ul id="ap-list" role="listbox" aria-labelledby="ap-label" hidden></ul>
+    </div>
+  </div>
+
+  <div class="result" aria-live="polite">
+    <p class="headline" id="headline">Loading the guide...</p>
+    <p class="fine" id="summary"></p>
+    <p class="fine" id="checked"></p>
+  </div>
+
+  <h3 id="rows-h">Every place in our guide</h3>
+  <table class="stack places">
+    <thead><tr><th scope="col">Place</th><th scope="col" class="num">Miles</th><th scope="col">By car</th><th scope="col">Train or bus</th><th scope="col">Taxi or rideshare</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="fine" id="rows-note"></p>
+
+  <h3 id="bars-h">Miles from the airport, nearest first</h3>
+  <ul class="bars" id="bars" aria-labelledby="bars-h"></ul>
+
+  <div class="drive" aria-labelledby="drive-h">
+    <h3 id="drive-h">Drive and park</h3>
+    <p class="fine">Driving yourself? Pick where you start and how long you'll be away. We show the drive time from our guide and the cheapest Triply off-airport lot with free airport transport for that trip.</p>
+    <div class="field">
+      <label class="label" for="place">Starting from</label>
+      <select id="place"></select>
+    </div>
+    <div class="field">
+      <label class="label" for="days">Trip length</label>
+      <div class="days-row">
+        <input id="days" type="range" min="1" max="30" step="1" value="5" aria-describedby="days-out">
+        <output id="days-out" class="days-out" for="days">5 days</output>
+      </div>
+      <div class="chips" role="group" aria-label="Common trip lengths">
+        <button type="button" class="chip" data-days="3">3 days</button>
+        <button type="button" class="chip" data-days="5">5 days</button>
+        <button type="button" class="chip" data-days="7">7 days</button>
+        <button type="button" class="chip" data-days="14">14 days</button>
+      </div>
+    </div>
+    <div class="field">
+      <label class="check" for="incl"><input type="checkbox" id="incl"> Include lots without free airport transport</label>
+    </div>
+    <div class="result" aria-live="polite">
+      <p class="headline" id="dp-drive"></p>
+      <p class="headline" id="dp-lot"></p>
+      <p class="warn" id="dp-warn" hidden></p>
+      <p class="fine" id="dp-meta"></p>
+      <p class="fine" id="dp-checked"></p>
+      <div class="actions">
+        <a class="btn" id="cta" href="https://www.triplypro.com">See today's prices on Triply</a>
+      </div>
+    </div>
+  </div>
+  <noscript><p>The tool needs JavaScript. The table below shows the distance to downtown for every airport.</p></noscript>
+</section>
+
+<h2>Airport to downtown at 44 airports</h2>
+<p>Miles from each airport to its city center and the drive and train or bus time our guide gives for that trip, nearest first. Rows marked "Approximate" were not yet confirmed when we wrote the guide.</p>
+<table class="stack" id="city-table">
+  <thead><tr><th scope="col">Airport</th><th scope="col">To</th><th scope="col" class="num">Miles</th><th scope="col">By car</th><th scope="col">Train or bus</th></tr></thead>
+  <tbody id="city-body">{{CITYTABLE}}</tbody>
+</table>
+<p class="fine">From our airport guide, checked <span data-stat="gDates">{{S:gDates}}</span>.</p>
+
+<h2>How it works: each row is a line from our airport guide</h2>
+<p>Our airport guide keeps a short note for each trip from the airport to downtown and to other places people often head for: neighborhoods, stadiums, nearby cities and, at some airports, the streets where Triply's lots sit. The tool turns each note into a row.</p>
+<p>Where the note plainly gives miles, they go in the Miles column and on the bar chart. Drive times, train or bus times and taxi or rideshare fares go in their own columns, in the guide's words. Anything else in the note, such as the road to take, appears under the place name. If a note gives no miles, the row still shows its text but has no bar.</p>
+<p>The drive and park helper takes the drive time for the place you pick and finds the cheapest Triply lot at that airport for your trip length, counting only lots with free airport transport unless you tick the box.</p>
+
+<h2>What the numbers mean: typical ranges, not a timetable</h2>
+<h3>Drive times are ranges</h3>
+<p>A drive of "30-60 min" means the guide saw that spread with normal traffic. Rush hour, game days and bad weather can push past the top of the range.</p>
+<h3>Fares and transit</h3>
+<p>Train, bus, taxi and rideshare fares are the figures in our guide when it was checked. Rideshare prices move with demand, so treat them as a guide to the size of the fare.</p>
+<h3>Rows marked "Approximate"</h3>
+<p>Some notes were flagged in our guide as not yet confirmed. We show them with an "Approximate" tag. Places whose note had no usable figure are left out.</p>
+<h3>Parking prices</h3>
+<p>The lot price is the lot's daily rate on Triply when we checked, times your days. Triply prices are before taxes, and live prices may differ.</p>
+
+<h2>Questions people ask</h2>
+<div id="faq">
+<details><summary>How far is the airport from downtown?</summary><p data-faq="1">For the <span data-stat="nCity">{{S:nCity}}</span> airports where our guide gives the miles, the median is <span data-stat="medMiles">{{S:medMiles}}</span> miles. The closest are <span data-stat="closest">{{S:closest}}</span>, <span data-stat="minMiles">{{S:minMiles}}</span> miles from downtown; the farthest are <span data-stat="farthest">{{S:farthest}}</span>. Pick your airport in the tool for its figure.</p></details>
+<details><summary>How long does it take to drive to the airport?</summary><p data-faq="2">From the city center, the drive times in our guide run from <span data-stat="fastDrive">{{S:fastDrive}}</span> at <span data-stat="fastCode">{{S:fastCode}}</span> to <span data-stat="slowDrive">{{S:slowDrive}}</span> at <span data-stat="slowCode">{{S:slowCode}}</span>. These are typical ranges; leave extra time at rush hour.</p></details>
+<details><summary>Is the train or bus faster than driving to the airport?</summary><p data-faq="3">Our guide gives a train or bus time to the city center for <span data-stat="nTransit">{{S:nTransit}}</span> airports. At <span data-stat="nQuick">{{S:nQuick}}</span> of them that time is shorter than the slow end of the drive: <span data-stat="quickList">{{S:quickList}}</span>.</p></details>
+<details><summary>How much is a taxi or rideshare from the airport to downtown?</summary><p data-faq="4">The rideshare fares to the city center in our guide run from about <span data-stat="fareCheap">{{S:fareCheap}}</span> to <span data-stat="fareDear">{{S:fareDear}}</span>. Some airports also have a flat taxi fare to downtown; the tool shows it where our guide has it.</p></details>
+<details><summary>If I drive to the airport, where should I park?</summary><p data-faq="5">For a 5-day trip, the cheapest Triply off-airport lot with free airport transport costs <span data-stat="lotMin">{{S:lotMin}}</span> to <span data-stat="lotMax">{{S:lotMax}}</span> across the <span data-stat="lotN">{{S:lotN}}</span> airports where we list one (median <span data-stat="lotMed">{{S:lotMed}}</span>), at the rates we checked. Use the drive and park helper for your airport and trip length.</p></details>
+<details><summary>Are these times live?</summary><p data-faq="6">No. They come from our airport guide, checked <span data-stat="gDates">{{S:gDates}}</span>. Check a live map for traffic on the day you travel.</p></details>
+</div>
+
+<h2>Sources and method</h2>
+<ul class="sources">
+  <li>Distances, drive times, train or bus times and fares: Triply's airport guide, checked <span data-stat="gDates">{{S:gDates}}</span>. Each figure is shown in the guide's words; em dashes in the guide are shown as commas.</li>
+  <li>Miles are read from a note only when it starts with a mileage. Ranges are drawn at their midpoint on the bar chart.</li>
+  <li>The city center row for each airport is the guide's first "downtown", "midtown", "uptown" or "center city" entry, or the guide's distance-from-city note when there is none.</li>
+  <li>Parking: each off-airport lot's daily rate before taxes, as listed on Triply when checked (<span data-stat="pDates">{{S:pDates}}</span>), with its distance, shuttle details and any minimum stay. A lot counts as having free airport transport when its listing offers a free shuttle, or a valet, driver or free ride to the terminal, and names no fee.</li>
+</ul>
+</article>
+</main>
+<script type="application/json" id="airport-data">{{DATA}}</script>
+<script>
+{
+{{JS}}
+}
+</script>
+</body>
+</html>

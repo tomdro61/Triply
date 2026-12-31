@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* The /tools pages' generated data (~3 MB of article text and class names
+ * scoped to .tool-page) is not Tailwind markup: don't scan it for utilities. */
+@source not "../data/tools";
+
 @custom-variant dark (&:is(.dark *));
 
 /* Triply Brand Colors

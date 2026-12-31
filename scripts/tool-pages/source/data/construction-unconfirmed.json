@@ -1,0 +1,41 @@
+{
+ "checked": "2026-12-11",
+ "airports": {
+  "ATL": {
+   "verdict": "unverified",
+   "sources": {
+    "construction": "https://next.atl.com/about-atlnext/"
+   }
+  },
+  "BDL": {
+   "verdict": "unverified",
+   "sources": {
+    "construction": "https://bradleyairport.com/about/planning/"
+   }
+  },
+  "BOS": {
+   "verdict": "unverified",
+   "sources": {
+    "construction": "https://www.massport.com/logan-airport/getting-to-logan/roadway-and-construction-updates"
+   }
+  },
+  "FLL": {
+   "verdict": "unverified",
+   "sources": {
+    "construction": "https://www.broward.org/airport/Community/MasterPlan"
+   }
+  },
+  "ORD": {
+   "verdict": "unverified",
+   "sources": {
+    "construction": "https://www.ord21.com/Pages/ORDNext.aspx"
+   }
+  },
+  "SFO": {
+   "verdict": "unverified",
+   "sources": {
+    "construction": "https://www.flysfo.com/runway-project"
+   }
+  }
+ }
+}

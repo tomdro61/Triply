@@ -54,7 +54,7 @@ export const patchItemSchema = z
     status: z.enum(BOARD_STATUSES).optional(),
     // The item's updated_at as the page last loaded it: a save made after
     // someone else's is refused (409) instead of silently erasing theirs.
-    expectedUpdatedAt: z.string().min(1).max(64),
+    expectedUpdatedAt: z.string().max(64).datetime({ offset: true }),
   })
   .strict()
   .refine((b) => Object.keys(b).length > 1, { message: "Nothing to update" });
