@@ -8,6 +8,7 @@ import { buildAnalyzePrompt } from './prompts/analyze.js'
 import { buildWritePrompt, getWritingRulesBlock, getAirportDataBlock, getExternalLinksBlock, PROMPT_VERSION } from './prompts/write-switch.js'
 export { PROMPT_VERSION }
 import { buildEditPrompt } from './prompts/edit.js'
+import { faqText } from './faq-text.js'
 import type { QueueItem } from './queue.js'
 import type { ScrapedArticle } from './scraper.js'
 import type { AirportData } from './airport-data.js'
@@ -88,7 +89,7 @@ function truncateAtWord(text: string, max: number): string {
   return text.slice(0, max - 3).replace(/\s\S*$/, '...')
 }
 
-const WriteResultSchema = z.object({
+export const WriteResultSchema = z.object({
   title: z.string().transform(s => truncateAtWord(s, 80)),
   html: z.string(),
   excerpt: z.string(),
@@ -96,7 +97,7 @@ const WriteResultSchema = z.object({
   metaDescription: z.string().transform(s => truncateAtWord(s, 160)),
   earlyCta: z.string().optional(),
   closingCta: z.string().optional(),
-  faqItems: z.array(z.object({ question: z.string(), answer: z.string() })),
+  faqItems: z.array(z.object({ question: faqText, answer: faqText })),
   suggestedCategory: z.string(),
 })
 

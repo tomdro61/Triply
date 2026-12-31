@@ -1,5 +1,6 @@
 import { env } from './config.js'
 import { withRetry } from './retry.js'
+import { withPlainFaqs } from './faq-text.js'
 
 const headers = {
   'Content-Type': 'application/json',
@@ -76,7 +77,7 @@ async function createUnlessExists(collection: '/posts' | '/categories' | '/tags'
 
 // Posts
 export async function createPost(data: Record<string, unknown>) {
-  return createUnlessExists('/posts', typeof data.slug === 'string' ? data.slug : null, data)
+  return createUnlessExists('/posts', typeof data.slug === 'string' ? data.slug : null, withPlainFaqs(data))
 }
 
 export async function getPostById(id: string) {
@@ -86,7 +87,7 @@ export async function getPostById(id: string) {
 export async function updatePost(id: string, data: Record<string, unknown>) {
   return payloadFetch(`/posts/${id}`, {
     method: 'PATCH',
-    body: JSON.stringify(data),
+    body: JSON.stringify(withPlainFaqs(data)),
   })
 }
 

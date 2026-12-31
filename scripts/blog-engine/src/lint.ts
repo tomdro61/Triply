@@ -306,7 +306,7 @@ export function lintArticle(input: LintInput): LintResult {
   if (input.knownPrices) {
     const known = new Set(input.knownPrices.map((n) => Math.round(n * 100)))
     const fieldText = [input.title, input.metaTitle, input.metaDescription, input.excerpt,
-      ...(input.faqItems || []).map((f) => `${f.question} ${stripTags(f.answer)}`)].filter(Boolean).join('\n')
+      ...(input.faqItems || []).map((f) => `${f.question} ${stripTags(f.answer.replace(/<(?![a-z/!])/gi, ' '))}`)].filter(Boolean).join('\n') // "<1 mile" is not a tag
     const perDay = input.knownDailyPrices ? new Set(input.knownDailyPrices.map((n) => Math.round(n * 100))) : undefined
     const sourced = input.knownSourcedPrices ? new Set(input.knownSourcedPrices.map((n) => Math.round(n * 100))) : undefined
     const bad = priceCheck(input.html, fieldText, known, perDay, sourced)

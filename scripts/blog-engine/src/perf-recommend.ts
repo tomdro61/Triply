@@ -26,13 +26,14 @@ import type { SerpAnalysis } from './perf-serp.js'
 import { findPostBySlug } from './payload.js'
 import { lexicalToHtml } from './lexical-to-html.js'
 import { parseJsonResponse } from './claude.js'
+import { faqText } from './faq-text.js'
 import { loadParkingLots, unverifiedTitlePrice } from './airport-data.js'
 
 const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY })
 const MODEL = PERF_MODEL
 
-const FaqItem = z.object({ question: z.string(), answer: z.string() })
-const Rec = z.object({
+const FaqItem = z.object({ question: faqText, answer: faqText })
+export const Rec = z.object({
   type: z.enum(['title-meta', 'quick-answer', 'faq-additions', 'flag']),
   tier: z.enum(['A', 'B', 'C']),
   rationale: z.string(),
