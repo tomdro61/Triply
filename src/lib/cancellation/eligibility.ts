@@ -10,8 +10,8 @@ import { TZDate } from "@date-fns/tz";
  * a tz-less airport-local wall-clock TIMESTAMP. Getting the parse wrong lets a
  * customer inside the 24h window slip through (or blocks one who shouldn't be).
  *
- * The gate is computed SERVER-SIDE only; the client never runs this (its clock
- * and timezone are both untrustworthy).
+ * The decision is made SERVER-SIDE only (the client's clock and timezone are both
+ * untrustworthy). Pages show the same rule with free-cancel-window.ts, display only.
  */
 
 export type CancelReason = "ok" | "within_24h" | "unknown_timezone" | "bad_timestamp";

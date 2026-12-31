@@ -91,9 +91,10 @@ export function zonedWallClock(
  * The instant (epoch ms) at which the wall clock in `timeZone` reads
  * `date` + `secondsOfDay`. The inverse of zonedWallClock, for SUPPLIER
  * timestamps that carry their own zone (LiteAPI cancellation deadlines, e.g.
- * `timezone: "GMT"`) — never for booking times, which stay literal strings.
- * In a DST gap the result is the first valid instant after it; in an overlap,
- * the earlier one. Throws on an invalid zone (callers validate first).
+ * `timezone: "GMT"`), and for the cancellation cutoff shown before booking
+ * (free-cancel-window.ts, display only). Never to store or send a booking time:
+ * those stay literal strings. In a DST gap the result is an instant before the
+ * gap (2:30 AM → 1:30 AM standard time); in an overlap, the earlier one. Throws on an invalid zone (callers validate first).
  */
 export function zonedWallTimeToEpochMs(date: string, secondsOfDay: number, timeZone: string): number {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);

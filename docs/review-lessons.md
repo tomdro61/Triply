@@ -233,6 +233,13 @@ a human.
 
 One entry per reviewed PR: what the review found, by lesson number. Newest first.
 
+- **Booking truth, #175 (Vin; self-review Dec 28, Tom's review Dec 30, our fixes Dec 30):**
+  - Dec 28, lesson 1: checkout promised free cancellation by the visitor's calendar when the lot's cutoff had passed; a "24/7" label on a shuttle that skips Sundays; "No Shuttle Service" read as unknown.
+  - Lesson 13 (High): checkout read the lot's airport to find its time zone, but checkout's ResLab lots carry no airport, so every one showed the vague line. The tests built their own window and never a lot the way checkout gets one. The lot now carries its own zone; tests take the lot from the ResLab answer to the rule, and check that each page passes it.
+  - Lesson 7 (High): two shuttle parsers, and the card asked the airport page's only when it was itself unsure, so a card said "24/7" for a shuttle that had stopped. Now the airport page's parser can veto the card's, and the two are compared on every string in both test files.
+  - Lesson 1: a browser west of the lot picked the second 1:30 AM on the night clocks go back, an hour later than the server; the server-rendered lot page could print a cutoff already past; phones never saw the line; the Park Guard caveat showed where Park Guard isn't sold.
+  - Our review of those fixes, lesson 1 (High): the card still turned an exception into hours ("Not running 12 AM - 4 AM" → "Shuttle midnight–4 AM"), part of the week into daily hours, and the parking's or phone's 24/7 into the shuttle's. It took four passes: each one fixed by listing bad words let new ones through, until the card accepted only the plain forms real lots use. All made-up wordings, none among the 281 live summaries. Any exception, day or other subject now means the card says nothing, and what each live summary shows is a snapshot.
+  - Same review: falling back to the airport's zone promised a cutoff the server refuses when the lot has no zone (removed); a phone in map view got a blank map, with no way back, when a search found no lots.
 - **Blog-engine airport data, Dec 14 refresh, #234 (Vin; our data review Dec 18, his must-fixes, our fixes and a pass 2 Dec 29):** data files only; reviewed for what reaches the writer's prompt (`write.ts`, `write-v2.ts`), not for JSON shape.
   - Lesson 2: figures the prompt printed that no current source holds: a lot note calling a pre-tax rate "all-in", savings rows on old rates (MCI, SEA, SAN), closed terminals printed as "Name ()", research markers ("verify", "TBD") printed as facts, closures that ended with 2026.
   - Lessons 14 and 15: our own fix commit said "the savings rows and summary follow" the new SEA rates; pass 2 found the summary's second sentence and four rows still on $222, a removed SAN lot still in the shuttle line, and LGA Terminal A's closure gone from everything the writer sees. When a fact is removed or a rate changes, grep the whole file for the old figure and the old name before committing.
@@ -537,9 +544,6 @@ One entry per reviewed PR: what the review found, by lesson number. Newest first
   - Lesson 1: reply wording.
   - Lesson 12: Resend key reuse.
   - Lesson 8: staging tickets.
-- **#175 booking truth (Dec 28):**
-  - Lesson 1: checkout promised free cancellation by the visitor's calendar when the lot's cutoff had passed.
-  - Lesson 1: a "24/7" label on a shuttle that skips Sundays, and "No Shuttle Service" read as unknown.
 - **#150 disputes 2 (Nov 5):**
   - Lesson 1: "the customer ticked".
   - Lesson 3: fraud-alert lease.

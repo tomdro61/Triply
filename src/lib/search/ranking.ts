@@ -9,9 +9,9 @@
  *
  * Recommended = the airport's clear booking leader first (rules in
  * pickMostBookedLot), then everything else cheapest-first by the total the
- * card shows. Plan: notes/2026-10-08-search-recommended-sort-plan.md.
+ * card shows, with lots the stay is too short to book last. Plan: notes/2026-10-08-search-recommended-sort-plan.md.
  */
-import type { UnifiedLot } from "@/types/lot";
+import type { SortOption, UnifiedLot } from "@/types/lot";
 import { customerTotalFromPricing } from "@/lib/utils/service-fee";
 import { DIRECT_BOOKING_OPEN } from "@/lib/direct/flag";
 import { unmetMinimumStay } from "@/lib/lots/min-stay";
@@ -30,7 +30,10 @@ export function lotTotal(lot: UnifiedLot): number {
   return customerTotalFromPricing(lot.pricing) ?? Number.POSITIVE_INFINITY;
 }
 
-/** Cheapest total first; then closest; then id, so the order is deterministic. */
+/**
+ * Cheapest total first; then closest; then id, so the order is deterministic. Doesn't
+ * look at minimum stays: callers finish with bookableFirst.
+ */
 export function compareByTotal(a: UnifiedLot, b: UnifiedLot): number {
   const ta = lotTotal(a);
   const tb = lotTotal(b);
@@ -41,7 +44,7 @@ export function compareByTotal(a: UnifiedLot, b: UnifiedLot): number {
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
-/** Most expensive total first; unpriced lots still last. */
+/** Most expensive total first; unpriced lots still last. Callers finish with bookableFirst. */
 export function compareByTotalDesc(a: UnifiedLot, b: UnifiedLot): number {
   const fa = Number.isFinite(lotTotal(a));
   const fb = Number.isFinite(lotTotal(b));
@@ -59,6 +62,31 @@ export function bookableFirst(lots: readonly UnifiedLot[]): UnifiedLot[] {
   const short: UnifiedLot[] = [];
   for (const l of lots) (unmetMinimumStay(l) === null ? ok : short).push(l);
   return [...ok, ...short];
+}
+
+/**
+ * The search page's own re-sort, for instant feedback. Same keys as the server's
+ * sortLots; "Recommended" keeps the order the server sent (only it knows the pin).
+ */
+export function sortOnScreen(lots: readonly UnifiedLot[], sortBy: SortOption): UnifiedLot[] {
+  const sorted = [...lots];
+  switch (sortBy) {
+    case "price_asc":
+      sorted.sort(compareByTotal);
+      break;
+    case "price_desc":
+      sorted.sort(compareByTotalDesc);
+      break;
+    case "rating":
+      sorted.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+      break;
+    case "distance":
+      sorted.sort((a, b) => (a.distanceFromAirport ?? 999) - (b.distanceFromAirport ?? 999));
+      break;
+    default:
+      break;
+  }
+  return bookableFirst(sorted);
 }
 
 function median(values: number[]): number | null {
@@ -110,7 +138,8 @@ export function pickMostBookedLot(
 }
 
 /**
- * The pinned lot (by id) first, then everything else cheapest-first. A pinnedId
+ * The pinned lot (by id) first, then everything else cheapest-first, with lots below
+ * their minimum stay last. A pinnedId
  * that is not among `lots` pins nothing — this never adds a lot to the results.
  */
 export function rankRecommended(lots: readonly UnifiedLot[], pinnedId: string | null): UnifiedLot[] {

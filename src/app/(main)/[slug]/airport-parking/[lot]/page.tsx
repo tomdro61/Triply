@@ -12,6 +12,7 @@ import {
   BookingWidget,
   LotReviews,
 } from "@/components/lot";
+import { amenitiesUnlessNoShuttle } from "@/lib/lots/shuttle-status";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getAirportBySlug } from "@/config/airports";
 import { getLotById } from "@/lib/reslab/get-lot";
@@ -249,7 +250,7 @@ async function LotPageContent({ params, searchParams }: LotPageProps) {
               />
               <LotOverview lot={lot} />
               <LotReviews reviews={lot.reviews} />
-              <LotAmenities amenities={lot.amenities} />
+              <LotAmenities amenities={amenitiesUnlessNoShuttle(lot.amenities, lot.shuttleInfo?.summary)} />
               <LotLocation lot={lot} />
             </div>
 

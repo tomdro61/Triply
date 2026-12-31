@@ -15,6 +15,11 @@ describe("nearbyAirports", () => {
     for (const x of out) expect(x.miles).toBeLessThanOrEqual(NEARBY_MAX_MILES);
   });
 
+  it("a remote airport has none: the cap is a drive, not a flight", () => {
+    expect(NEARBY_MAX_MILES).toBeLessThanOrEqual(400);
+    expect(nearbyAirports("HNL", 5).filter((x) => x.miles > 400)).toEqual([]);
+  });
+
   it("never offers a seaport", () => {
     expect(nearbyAirports("FLL", 5).map((x) => x.airport.code)).not.toContain("POE");
   });

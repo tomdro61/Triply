@@ -16,7 +16,8 @@ import { MobileMapCard } from "@/components/search/mobile-map-card";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { UnifiedLot, SortOption } from "@/types/lot";
 import { getAirportByCode } from "@/config/airports";
-import { bookableFirst, compareByTotal, compareByTotalDesc } from "@/lib/search/ranking";
+import { sortOnScreen } from "@/lib/search/ranking";
+import { emptyStateKind, isIncompleteAnswer } from "@/lib/search/empty-state";
 import { NoLotsHere } from "@/components/search/no-lots-here";
 import { trackSelectItem } from "@/lib/analytics/gtag";
 import { trackSearch } from "@/lib/analytics/track-search";
@@ -181,13 +182,8 @@ function SearchPageContent() {
         );
         setPricedAirport(typeof data.airport?.code === "string" ? data.airport.code : null);
         setPartialResults(data.reslabUnavailable === true);
-        setIncompleteResults(
-          data.reslabUnavailable === true ||
-            data.directUnavailable === true ||
-            data.listIncomplete === true ||
-            data.degraded === true
-        );
-        if (data.closedForToday === true && (data.results?.length ?? 0) === 0) {
+        setIncompleteResults(isIncompleteAnswer(data));
+        if (data.closedForToday === true && !isIncompleteAnswer(data) && (data.results?.length ?? 0) === 0) {
           setDateError(
             "No lots near this airport can take a booking for the rest of today. Try a check-in date of tomorrow."
           );
@@ -219,32 +215,13 @@ function SearchPageContent() {
   }, [sortBy]);
 
   // Sort lots client-side for instant feedback
-  const sortedLots = useMemo(() => {
-    const sorted = [...lots];
-    switch (sortBy) {
-      // Same key as the server's price sorts and the "Lowest total" badge: the
-      // total the card shows (src/lib/search/ranking.ts), not the per-day rate.
-      case "price_asc":
-        sorted.sort(compareByTotal);
-        break;
-      case "price_desc":
-        sorted.sort(compareByTotalDesc);
-        break;
-      case "rating":
-        sorted.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-        break;
-      case "distance":
-        sorted.sort(
-          (a, b) =>
-            (a.distanceFromAirport ?? 999) - (b.distanceFromAirport ?? 999)
-        );
-        break;
-      default:
-        break;
-    }
-    // Lots the stay can't book (below their minimum) always come last.
-    return bookableFirst(sorted);
-  }, [lots, sortBy]);
+  const sortedLots = useMemo(() => sortOnScreen(lots, sortBy), [lots, sortBy]);
+
+  // With no lots, a phone in map view shows the list instead: the message is there, and
+  // the button back to the list only appears beside lots.
+  const phoneMap = mobileView === "map" && sortedLots.length > 0;
+
+  const emptyState = emptyStateKind({ incomplete: incompleteResults, airport: pricedAirport });
 
   const handleSearch = () => {
     // Update URL params
@@ -368,11 +345,11 @@ function SearchPageContent() {
               hoveredId={hoveredId}
               onHover={setHoveredId}
               onSelect={openFromList}
-              className={mobileView === "map" ? "hidden lg:block" : ""}
+              className={phoneMap ? "hidden lg:block" : ""}
               partialResults={partialResults}
               onRetry={retrySearch}
               emptyState={
-                incompleteResults ? (
+                emptyState === "incomplete" ? (
                   // Some inventory wasn't read: an empty list is not "nothing
                   // here", so say so and offer a retry (lesson 5).
                   <div className="text-center py-12 px-4">
@@ -387,7 +364,7 @@ function SearchPageContent() {
                     </button>
                     )}
                   </div>
-                ) : pricedAirport ? (
+                ) : emptyState === "no_lots" && pricedAirport ? (
                   // The airport and dates the empty answer was for.
                   <NoLotsHere
                     airportCode={pricedAirport}
@@ -405,7 +382,7 @@ function SearchPageContent() {
           )}
 
           {/* Mobile: Map View */}
-          {mobileView === "map" && !loading && !loadError && !dateError && (
+          {phoneMap && !loading && !loadError && !dateError && (
             <div className="lg:hidden w-full h-full relative">
               <SearchMap
                 lots={sortedLots}

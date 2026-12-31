@@ -33,7 +33,7 @@ import { PriceFooter } from "@/components/lot/price-footer";
 import { bookableCheckinTimes, stillBookableCheckinTime } from "@/lib/utils/time";
 import { VehicleSizeModal } from "@/components/lot/vehicle-size-modal";
 import { directReserveQuote, surchargeRangeText } from "@/lib/direct/vehicle-display";
-import { shuttleStatus, shuttleTimeWarning } from "@/lib/lots/shuttle-status";
+import { amenitiesBesideShuttle, shuttleStatus, shuttleTimeWarning } from "@/lib/lots/shuttle-status";
 import { ShuttleChip } from "@/components/shared/shuttle-chip";
 import { freeCancelText, freeCancelWindow } from "@/lib/cancellation/free-cancel-window";
 import { trackBookingTimeChange, trackLotView } from "@/lib/analytics/gtag";
@@ -98,7 +98,9 @@ export function ProductDetailSlider({
     [lot.pricing, lot.dueAtLocationAmount]
   );
 
-  const airport = getAirportByCode(airportCode);
+  // The airport this lot was found for; the header may show one not searched yet.
+  const airport = getAirportByCode(lot.airportCode ?? airportCode);
+  const amenities = amenitiesBesideShuttle(lot.amenities, lot.shuttleInfo?.summary);
 
   // Same rule as the lot page's BookingWidget: for a check-in today, hide
   // slots already past (or inside the lot's notice period) at the airport —
@@ -176,7 +178,8 @@ export function ProductDetailSlider({
   const cancelWindow = freeCancelWindow(
     localCheckIn,
     selectedCheckInTime,
-    airport?.timezone,
+    // The lot's own zone, never the header's airport: that can be edited after the search.
+    lot.timeZone,
     clock === null ? null : new Date(clock)
   );
   // Warn (never block: some lots take after-hours drop-offs) when a chosen time
@@ -336,8 +339,8 @@ export function ProductDetailSlider({
                   </span>
                 </div>
               )}
-              <div className={`${cancelWindow.kind !== "closed" ? "text-green-600" : "text-gray-600"} font-medium flex items-center`}>
-                {cancelWindow.kind !== "closed" ? (
+              <div className={`${cancelWindow.kind === "open" ? "text-green-600" : "text-gray-600"} font-medium flex items-center`}>
+                {cancelWindow.kind === "open" ? (
                   <Check size={14} className="mr-1" />
                 ) : (
                   <AlertCircle size={14} className="mr-1" />
@@ -490,11 +493,11 @@ export function ProductDetailSlider({
           )}
 
           {/* Amenities Section */}
-          {lot.amenities.length > 0 && (
+          {amenities.length > 0 && (
             <div>
               <h3 className="font-bold text-gray-900 mb-4 text-lg">Amenities</h3>
               <div className="grid grid-cols-2 gap-y-4 gap-x-6">
-                {lot.amenities.map((amenity) => (
+                {amenities.map((amenity) => (
                   <div key={amenity.id} className="flex items-center text-gray-700">
                     <div className="w-8 h-8 rounded-full bg-gray-50 border border-gray-100 flex items-center justify-center mr-3 shrink-0">
                       <Check size={14} className="text-brand-orange stroke-[3]" />

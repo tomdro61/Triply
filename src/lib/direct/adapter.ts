@@ -42,6 +42,7 @@ export function directLotToUnified(lot: DirectLot, airport: Airport, window: Dir
     source: "direct",
     sourceId: String(lot.payloadId),
     airportCode: lot.airportCode,
+    timeZone: lot.timezone,
 
     name: lot.name,
     slug: lot.slug,
@@ -113,9 +114,5 @@ export function directLotToUnified(lot: DirectLot, airport: Airport, window: Dir
     checkoutOpen: isDirectCheckoutOpen(),
 
     extraFields: [],
-    // Left undefined on purpose. No screen reads it any more: the slider, lot
-    // page and checkout state Triply's own 24 h rule for every lot
-    // (lib/cancellation/free-cancel-window.ts, same gate as eligibility.ts).
-    cancellationPolicies: undefined,
   };
 }

@@ -165,8 +165,13 @@ export function BookingWidget({
 
   // The real promise for the chosen check-in: dated cutoff, or "not cancellable
   // online" once inside 24 h (lib/cancellation/free-cancel-window.ts). The
-  // clock stays null until mount, so the server render never claims "closed".
-  const cancelWindow = freeCancelWindow(checkIn, selectedCheckInTime, airportTimeZone, clock === null ? null : new Date(clock));
+  // clock stays null until mount: the server render states only the rule.
+  const cancelWindow = freeCancelWindow(
+    checkIn,
+    selectedCheckInTime,
+    lot.timeZone,
+    clock === null ? null : new Date(clock)
+  );
   const cancellationText = freeCancelText(cancelWindow);
 
   const timesMissing = !selectedCheckInTime || !checkOutTime;
@@ -483,6 +488,11 @@ export function BookingWidget({
                 {shuttleWarning}
               </p>
             )}
+            {/* Under the times it depends on, so phones see it too (Reserve is desktop-only). */}
+            <p className="text-xs text-gray-600 font-medium flex items-start gap-1">
+              <Shield size={12} className={`flex-shrink-0 mt-0.5 ${cancelWindow.kind === "open" ? "text-green-500" : "text-gray-400"}`} />
+              {cancellationText}
+            </p>
           </div>
         )}
       </DateRangePicker>
@@ -511,10 +521,6 @@ export function BookingWidget({
         >
           Reserve Now
         </button>
-        <div className="flex items-center justify-center text-sm text-gray-500 font-medium">
-          <Shield size={14} className={`mr-1.5 ${cancelWindow.kind !== "closed" ? "text-green-500" : "text-gray-400"}`} />
-          {cancellationText}
-        </div>
       </div>
 
       {/* Share */}

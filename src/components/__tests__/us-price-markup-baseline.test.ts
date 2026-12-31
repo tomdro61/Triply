@@ -127,6 +127,7 @@ const summary = (extra: Partial<Parameters<typeof OrderSummary>[0]> = {}) =>
     onRemovePromo: noop,
     showFreeCancellation: true,
     shortNoticeCancelText: "Not cancellable online (check-in is under 24 hours away)",
+    parkGuardOffered: true,
     usdLabel: false,
     ...extra,
   });

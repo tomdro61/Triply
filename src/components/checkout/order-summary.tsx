@@ -43,10 +43,13 @@ interface OrderSummaryProps {
     tripTotalCents: number;
   } | null;
   /** Same gate as the details step's line (checkout-form `showFreeCancellation`):
-   *  a same-day or next-day booking can't be cancelled online, so no badge. */
+   *  hidden when check-in is under two calendar days away or the lot's cutoff has
+   *  passed. A next-day booking may still be cancellable; the text below says until when. */
   showFreeCancellation: boolean;
   /** Shown instead when the badge is hidden (checkout-form `shortNoticeCancelText`). */
   shortNoticeCancelText: string;
+  /** Park Guard is sold on this lot, so its refund caveat applies. */
+  parkGuardOffered: boolean;
   /** The lot's price is converted from Canadian dollars: every amount reads
    *  "US$" and the total row "Total (USD)". Required: no default. */
   usdLabel: boolean;
@@ -67,6 +70,7 @@ export function OrderSummary({
   vehicleEstimate = null,
   showFreeCancellation,
   shortNoticeCancelText,
+  parkGuardOffered,
   usdLabel,
 }: OrderSummaryProps) {
   const sign = currencySign(usdLabel);
@@ -291,7 +295,7 @@ export function OrderSummary({
             <Shield size={18} className="text-green-600" />
             <div className="text-sm">
               <p className="font-medium text-green-800">Free Cancellation</p>
-              <p className="text-green-600 text-xs">Up to 24 hours before check-in · Park Guard plans partly non-refundable</p>
+              <p className="text-green-600 text-xs">Up to 24 hours before check-in{parkGuardOffered && " · Park Guard plans partly non-refundable"}</p>
             </div>
           </div>
         </div>

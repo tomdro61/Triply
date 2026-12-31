@@ -63,6 +63,8 @@ describe("checkout forms are masked in Clarity recordings (the Privacy page says
         errors: {},
         showFreeCancellation: false,
         shortNoticeCancelText: "Not cancellable online (check-in is under 24 hours away)",
+        canCancelOnline: false,
+        parkGuardOffered: true,
       })
     );
     expect(html).toMatch(/^<form[^>]*data-clarity-mask="true"/);

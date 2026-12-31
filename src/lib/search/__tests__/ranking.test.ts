@@ -9,6 +9,7 @@ import {
   lowestTotalLot,
   pickMostBookedLot,
   rankRecommended,
+  sortOnScreen,
 } from "../ranking";
 import { sortLots } from "@/lib/reslab/search";
 import { flagSwitch } from "@/lib/direct/__tests__/flag-switch";
@@ -223,6 +224,32 @@ describe("minimum stay", () => {
       expect(out[out.length - 1].id).toBe("reslab-904");
     }
     expect(rankRecommended([bolt, okA, okB], null).map((l) => l.id)).toEqual(["reslab-901", "reslab-902", "reslab-900"]);
+  });
+
+  it("the search page's own re-sort does the same, and keeps the server's order for Recommended", () => {
+    const cheap = { ...bolt, rating: 5 };
+    const near = withStay(lot(904, 500, 0.1), 5, 6);
+    for (const [short, sort] of [
+      [cheap, "price_asc"],
+      [cheap, "rating"],
+      [near, "price_desc"],
+      [near, "distance"],
+      [near, "popularity"],
+    ] as const) {
+      const out = sortOnScreen([short, okB, okA], sort);
+      expect(out[out.length - 1].id).toBe(short.id);
+    }
+    // The whole order, so dropping any one sort fails.
+    const x = { ...withStay(lot(911, 90, 3), 1, 6), rating: 3 };
+    const y = { ...withStay(lot(912, 50, 2), 1, 6), rating: 5 };
+    const z = { ...withStay(lot(913, 70, 1), 1, 6), rating: 4 };
+    const order = (sort: Parameters<typeof sortOnScreen>[1]) => sortOnScreen([x, y, z], sort).map((l) => l.id);
+    expect(order("price_asc")).toEqual([y.id, z.id, x.id]);
+    expect(order("price_desc")).toEqual([x.id, z.id, y.id]);
+    expect(order("rating")).toEqual([y.id, z.id, x.id]);
+    expect(order("distance")).toEqual([z.id, y.id, x.id]);
+    expect(sortOnScreen([okB, okA], "popularity").map((l) => l.id)).toEqual([okB.id, okA.id]);
+    expect(sortOnScreen([okB, okA], "price_asc").map((l) => l.id)).toEqual([okA.id, okB.id]);
   });
 
   it("never gets 'Lowest total'", () => {

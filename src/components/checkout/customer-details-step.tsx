@@ -10,14 +10,17 @@ interface CustomerDetailsStepProps {
   onNext: () => void;
   errors: Partial<Record<keyof CustomerDetails, string>>;
   /**
-   * Show "Free cancellation up to 24 hours before check-in". Only when the
-   * check-in is at least two calendar days away: a same-day or next-day
-   * booking can't use it, so the line would mislead. (The policy is Terms §5;
-   * the 24 h gate itself is enforced server-side in lib/cancellation.)
+   * Show "Free cancellation up to 24 hours before check-in". Only when the check-in
+   * is two or more calendar days away AND the lot's own clock says the cutoff hasn't
+   * passed (checkoutCancelTerms). Policy: Terms §5; the server enforces the gate.
    */
   showFreeCancellation: boolean;
-  /** Shown instead when the badge is hidden: the dated cutoff, or "Not cancellable online". */
+  /** Shown instead when the badge is hidden: the dated cutoff, the rule alone, or "Not cancellable online". */
   shortNoticeCancelText: string;
+  /** Online cancellation is still open: say how, and link the policy. */
+  canCancelOnline: boolean;
+  /** Park Guard is sold on this lot, so its refund caveat applies. */
+  parkGuardOffered: boolean;
 }
 
 export function CustomerDetailsStep({
@@ -27,6 +30,8 @@ export function CustomerDetailsStep({
   errors,
   showFreeCancellation,
   shortNoticeCancelText,
+  canCancelOnline,
+  parkGuardOffered,
 }: CustomerDetailsStepProps) {
   const handleChange = (field: keyof CustomerDetails, value: string) => {
     onChange({ ...data, [field]: value });
@@ -195,10 +200,11 @@ export function CustomerDetailsStep({
       </button>
 
 
-      {showFreeCancellation && (
+      {(showFreeCancellation || canCancelOnline) && (
         <p className="text-xs text-gray-500">
-          Free cancellation up to 24 hours before check-in. Cancel online from your Triply account (booking as a
-          guest? sign up later with this email). Park Guard protection plans are partly non-refundable.{" "}
+          {showFreeCancellation ? "Free cancellation up to 24 hours before check-in" : shortNoticeCancelText.replace(/\.$/, "")}.
+          {" "}Cancel online from your Triply account (booking as a guest? sign up later with this email).
+          {showFreeCancellation && parkGuardOffered && " Park Guard protection plans are partly non-refundable."}{" "}
           <Link
             href="/terms#cancellation"
             target="_blank"
@@ -210,7 +216,7 @@ export function CustomerDetailsStep({
           </Link>
         </p>
       )}
-      {!showFreeCancellation && (
+      {!showFreeCancellation && !canCancelOnline && (
         <p className="text-xs text-gray-500">{shortNoticeCancelText}</p>
       )}
     </form>

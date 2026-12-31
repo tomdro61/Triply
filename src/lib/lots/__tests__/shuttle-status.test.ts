@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   amenitiesBesideShuttle,
+  amenitiesUnlessNoShuttle,
   formatMinutes,
   outsideShuttleHours,
   shuttleHoursText,
@@ -10,8 +11,9 @@ import {
   shuttleTimeWarning,
 } from "../shuttle-status";
 
-// Every string below is a real ResLab shuttleInfo.summary from the live search
-// snapshot of 2026-11-06 (246 lots, 70 airports).
+// The first groups are real ResLab shuttleInfo.summary strings from the live search
+// snapshot of 2026-11-06 (246 lots, 70 airports). The review-regression groups are made
+// up to probe wording a lot could use. Every real summary: shuttle-parsers-agree.test.ts.
 
 describe("shuttleStatus — no shuttle", () => {
   it.each([
@@ -130,14 +132,9 @@ describe("shuttleStatus — review regressions (2026-11-06): never a wrong defin
   });
 
   it("'24 hours' notice is a booking rule, not 24/7 service", () => {
-    expect(shuttleStatus("Shuttle requires 24 hours advance notice. Shuttle runs 6 AM to 11 PM.")).toEqual({
-      kind: "hours",
-      windows: [{ start: 360, end: 1380 }],
-    });
-    expect(shuttleStatus("6 AM - 10 PM. Call 24 hours in advance to book a pickup.")).toEqual({
-      kind: "hours",
-      windows: [{ start: 360, end: 1320 }],
-    });
+    // The airport page's parser doesn't know this wording, so the card states no hours either.
+    expect(shuttleStatus("Shuttle requires 24 hours advance notice. Shuttle runs 6 AM to 11 PM.").kind).toBe("unknown");
+    expect(shuttleStatus("6 AM - 10 PM. Call 24 hours in advance to book a pickup.").kind).toBe("unknown");
     expect(shuttleStatus("On demand with 24 hours' notice").kind).toBe("unknown");
   });
 
@@ -304,6 +301,16 @@ describe("amenitiesBesideShuttle", () => {
     expect(amenitiesBesideShuttle(amenities, "Shuttle to the terminal (about 10 min)")).toEqual(amenities);
     expect(amenitiesBesideShuttle(amenities, undefined)).toEqual(amenities);
   });
+  it("the lot page keeps it for a running shuttle and drops it when there is none", () => {
+    for (const s of ["24/7 every 15 minutes", "Shuttle to the terminal (about 10 min)", undefined]) expect(amenitiesUnlessNoShuttle(amenities, s)).toEqual(amenities);
+    for (const s of ["No shuttle", "Shuttle temporarily suspended"]) expect(amenitiesUnlessNoShuttle(amenities, s), s).toEqual([{ displayName: "24/7 Front Desk" }]);
+  });
+  it("drops it when the airport page says there is no shuttle, even with no chip", () => {
+    for (const s of ["Shuttle runs 5 AM - 11 PM. Shuttle discontinued.", "There is no shuttle", "Shuttle: none"]) {
+      expect(shuttleLabel(shuttleStatus(s)), s).toBeNull();
+      expect(amenitiesBesideShuttle(amenities, s), s).toEqual([{ displayName: "24/7 Front Desk" }]);
+    }
+  });
 });
 
 describe("a negative about something else is not a missing shuttle", () => {
@@ -318,5 +325,134 @@ describe("a negative about something else is not a missing shuttle", () => {
   it("24/7 with closed days is not all day", () => {
     expect(shuttleStatus("Shuttle runs 24/7, closed Sundays").kind).toBe("unknown");
     expect(shuttleStatus("Shuttle runs 24/7. No service on Sundays.").kind).toBe("unknown");
+  });
+});
+
+describe("shuttleStatus — Tom's review of #175: hours, 24/7 or a stop that isn't the shuttle's", () => {
+  it.each([
+    "Office hours 5 AM - 11 PM. Shuttle on request.",
+    "Parking 5 AM - 11 PM. Shuttle every 30 minutes.",
+    "Lot open 24/7, shuttle on request",
+    "24/7 parking, shuttle on demand",
+    "Shuttle may be suspended during severe weather",
+    "Shuttle service may be suspended.",
+    "Shuttle suspended on weekends",
+    "No shuttle 12 AM - 12 AM",
+    "Shuttle runs 5 AM - 11 PM. Shuttle discontinued.",
+    "Shuttle runs 24/7. Shuttle out of service until further notice.",
+    "Airport/cruise shuttle no longer offered. Pick-ups at the lot 24/7.",
+  ])("%s → unknown", (s) => {
+    expect(shuttleStatus(s)).toEqual({ kind: "unknown" });
+  });
+
+  it("24/7 on some days only is limited hours", () => {
+    expect(shuttleStatus("24/7 on demand Mon-Fri")).toEqual({ kind: "hours", windows: null });
+  });
+
+  it.each(["Shuttle every 15 minutes, 24/7", "Free shuttle 24/7 from the lot"])("%s is still 24/7", (s) => {
+    expect(shuttleStatus(s)).toEqual({ kind: "all_day" });
+  });
+});
+
+describe("shuttleStatus — our review of the #175 fixes: made-up wordings that got a wrong definite answer", () => {
+  it.each([
+    // The gap is not the hours; an exception leaves the hours unknown.
+    "Shuttle every 20 minutes. Not running 12 AM - 4 AM.",
+    "Shuttle every 20 minutes. Out of service 12 AM - 4 AM.",
+    "Shuttle runs 24/7. Not running after midnight.",
+    "Shuttle runs 24/7. Out of service on holidays.",
+    "Shuttle runs 5 AM - 11 PM. Not available on Sundays.",
+    "12:00 AM - 12:00 AM: Shuttle runs every 20 minutes. Not running on weekends.",
+    // The cruise shuttle is another shuttle.
+    "Airport shuttle every 30 minutes. Cruise shuttle runs 7 AM - 3 PM.",
+    "Cruise shuttle suspended. Airport shuttle every 30 minutes.",
+    // The 24/7 is the parking's, the hotel's or the phone's.
+    "24/7 parking with shuttle every 30 minutes",
+    "Lot is 24/7 and shuttle runs every 30 minutes",
+    "24/7 hotel, shuttle on demand",
+    "Call 24/7 for shuttle",
+    "Please call for pick-up within 24 hours of arrival",
+    "24/7 on demand. Shuttle runs between 5 AM and 11 PM.",
+    // The range is only part of the service, or the phone's hours.
+    "Shuttle every 30 minutes, on demand 11 PM - 5 AM",
+    "Shuttle on demand. Call 8 AM - 5 PM.",
+    "Parking 5 AM - 11 PM with shuttle every 30 minutes",
+    // Not stopped, or not for good.
+    "Hourly shuttle suspended; now on demand",
+    "Shuttle is no longer suspended and runs every 30 minutes",
+    "Shuttle suspended on Dec 25",
+    "No shuttle reservation needed. Call when you land.",
+    "Shuttle no longer stops at Terminal B",
+    "Shuttle not available for groups over 10",
+    "Shuttle runs every 30 minutes until further notice",
+    "No shuttle, except Fri-Sun every 30 minutes",
+    "11:00 PM - 4:00 AM: No shuttle. Shuttle runs at other times.",
+    // A departure outside the stated rows.
+    "5:00 AM - 11:00 PM: Shuttle runs every 1 hour. first shuttle to the airport departs at 4:30 AM",
+    // Pass 2: a stop that is about something else, or only part of the service.
+    "Due to construction, shuttle picks up at Zone B until further notice.",
+    "Masks are no longer required on the shuttle.",
+    "Shuttle no longer requires a reservation",
+    "Airport shuttle provided. Child seats are not available on the shuttle.",
+    "We do not have a shuttle schedule. Call when you arrive.",
+    "No shuttle booking required, just show up",
+    "Shuttle stop is down the hall from baggage claim",
+    "No shuttle overnight",
+    "No shuttle. Sunday service only",
+    "Free shuttle to terminal, valet service is temporarily suspended",
+    "Shuttle was suspended but has returned",
+    "Overnight shuttle suspended",
+    // Pass 2: part of the service is not its hours.
+    "Shuttle runs every 20 minutes. 12 AM - 4 AM on demand.",
+    "Every 15 minutes, every 30 minutes 11 PM - 5 AM",
+    "On demand 11 PM - 5 AM, every 20 minutes during the day",
+    "To airport: 4 AM - 10 AM. From airport: on demand",
+    "Shuttle runs every 30 min 5 AM - 11 PM and 24 hour on demand",
+    "Shuttle on demand. Average wait 4 PM - 7 PM is 20 minutes",
+    "5 AM - 10 PM every 20 minutes, every hour to midnight",
+    "Shuttle runs 5 AM - 10 PM every hour and at 11:30 PM",
+    "Shuttle on demand, must reserve 24 hours in advance",
+    // Pass 3: a condition, a second schedule, or no hours at all.
+    "If the shuttle is unavailable, call us and we will send a taxi",
+    "When the shuttle is not running, please call the front desk",
+    "Shuttle not available, unless requested at check in",
+    "10:00 PM - 5:00 AM: Shuttle runs on demand. Every 15 minutes during the day.",
+    "Shuttle every 15 minutes Mon - Fri, every 30 minutes Sat and Sun",
+    "24/7 Mon - Sun every 15 minutes",
+    // Pass 4: a time or place in front of the stop limits it.
+    "At night the shuttle is unavailable. Call a cab",
+    "Overnight, the shuttle is not available",
+    "For Terminal B the shuttle is not available",
+    "At night we do not have a shuttle",
+    "Shuttle suspended, overnight only",
+    "Shuttle not available: late nights",
+    "24/7 every 15 minutes, Sun - Sat",
+    "5:00 AM - 11:00 PM: Shuttle runs every 30 minutes. 24 hour pick ups on demand",
+    `Shuttle runs 5 AM - 11 PM. ${"every 30 minutes ".repeat(60)}`,
+  ])("%s → unknown", (s) => {
+    expect(shuttleStatus(s)).toEqual({ kind: "unknown" });
+  });
+
+  it.each([
+    "Mon to Fri 5 AM - 11 PM every 30 minutes",
+    "Shuttle runs Sat and Sun 6 AM - 10 PM",
+    "Fri 5 AM - 11 PM: Shuttle runs every 30 minutes.",
+  ])("%s: part of the week is never shown as daily hours", (s) => {
+    expect(shuttleStatus(s)).toEqual({ kind: "hours", windows: null });
+  });
+
+  it("long repeated text is read quickly (a slow match would freeze the page)", () => {
+    const start = performance.now();
+    for (const part of ["shuttle is on demand, ", "shuttle on demand ", "every 30 minutes ", "shuttle service is ", "to and from the airport "]) {
+      shuttleStatus(`${part.repeat(Math.floor(900 / part.length))}pick up 5 AM - 11 PM`);
+      shuttleStatus(`${part.repeat(Math.floor(900 / part.length))}suspended`);
+    }
+    expect(performance.now() - start).toBeLessThan(5000);
+  });
+
+  it("the plain wordings beside them still read", () => {
+    expect(shuttleLabel(shuttleStatus("Shuttle every 30 minutes 5 AM - 11 PM"))).toBe("Shuttle 5 AM–11 PM");
+    expect(shuttleLabel(shuttleStatus("24 hours on the hour pick ups on call"))).toBe("24/7 shuttle");
+    expect(shuttleLabel(shuttleStatus("No shuttle. Please arrange for your own transportation"))).toBe("No shuttle");
   });
 });
