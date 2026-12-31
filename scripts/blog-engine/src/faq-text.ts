@@ -31,8 +31,19 @@ export function decodeEntities(text: string): string {
 }
 
 // A real HTML tag the model wrote: a known name, and attributes only as name=value, so "<a mile away>" is left alone.
-const TAG = /<\/?(a|abbr|b|blockquote|br|code|div|em|h[1-6]|hr|i|li|mark|ol|p|s|small|span|strong|sub|sup|table|tbody|td|th|thead|tr|u|ul)(?:\s+[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>]+))*\s*\/?>/gi
-const BLOCK = /^(?:blockquote|br|div|h[1-6]|hr|li|ol|p|table|tbody|td|th|thead|tr|ul)$/i
+const TAG = /<\/?(a|abbr|b|blockquote|br|code|div|em|font|h[1-6]|hr|i|img|li|mark|ol|p|s|section|small|span|strong|sub|sup|table|tbody|td|th|thead|tr|u|ul)(?:\s+[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>]+)(?:\s+(?:download|hidden|nofollow|reversed))*)*\s*\/?>/gi
+const BLOCK = /^(?:blockquote|br|div|h[1-6]|hr|img|li|ol|p|section|table|tbody|td|th|thead|tr|ul)$/i
+
+/** Tags and codes removed until neither is left: a tag may itself be written in codes ("&lt;b&gt;"). Never empty. */
+function toPlain(text: string): string {
+  let out = text
+  for (let i = 0; i < 20; i++) {
+    const next = decodeEntities(stripTags(out) || out)
+    if (next === out) break
+    out = next
+  }
+  return out
+}
 
 /** Tags removed, their words kept: a block tag leaves a space, an inline one nothing. */
 function stripTags(text: string): string {
@@ -45,7 +56,7 @@ function stripTags(text: string): string {
  * inside a <script> (JSON-LD), where "</script>" would end it. "<1 mile" is fine. Text that is only tags is kept,
  * escaped, so a required field never turns empty.
  */
-export const plainFaqText = (text: string): string => decodeEntities(stripTags(text) || text).replace(/<(?=[a-z/!?])/gi, '&lt;')
+export const plainFaqText = (text: string): string => toPlain(text).replace(/<(?=[a-z/!?])/gi, '&lt;')
 
 /** A plain-text FAQ field, cleaned when it is parsed. */
 export const faqText = z.string().transform(plainFaqText)

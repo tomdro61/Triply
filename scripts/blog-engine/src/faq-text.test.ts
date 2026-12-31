@@ -91,12 +91,15 @@ test('real tags are removed and their words kept; a bare "<" is not a tag', () =
   for (const s of ['Lots <1 mile away cost $9; >5 miles, less', 'x < y']) assert.equal(plainFaqText(s), s)
   // Words that only look like a tag stay on the page, escaped.
   assert.equal(plainFaqText('Stays <a mile away> are fine'), 'Stays &lt;a mile away> are fine')
+  // A tag written in codes is still a tag; so is one with a bare attribute.
+  assert.equal(plainFaqText('&lt;a href=&quot;/parking/jfk&quot;&gt;JFK lots&lt;/a&gt;'), 'JFK lots')
+  assert.equal(plainFaqText('<a href="/x" download>Map</a> <font color="red">now</font>'), 'Map now')
   // Never turned into an empty required field.
   assert.equal(plainFaqText('<br>'), '&lt;br>')
 })
 
 test('cleaning twice changes nothing more', () => {
-  for (const s of ['&lt;/script&gt;', '&amp;lt;b&amp;gt;', '<<b>b>', '<p>A &amp;amp; B</p>', '&#146;', '<br>', 'Lot is &lt;1 mile', '<a mile away>', '</script>']) {
+  for (const s of ['&lt;/script&gt;', '&amp;lt;b&amp;gt;', '<<b>b>', '<p>A &amp;amp; B</p>', '&#146;', '<br>', '&lt;br&gt;', '&lt;p&gt;A&lt;/p&gt;', '<b>&lt;</b>b>', 'Lot is &lt;1 mile', '<a mile away>', '</script>']) {
     const once = plainFaqText(s)
     assert.equal(plainFaqText(once), once, s)
   }
@@ -115,7 +118,7 @@ test('an encoded </script> is saved so it cannot end the JSON-LD script', async 
 })
 
 test('factSentences keeps "<1 mile"', () => {
-  assert.deepEqual(factSentences('Lots <1 mile away cost $9.'), ['lots <1 mile away cost $9'])
+  assert.deepEqual(factSentences('Lots <1 mile away cost $9; >5 miles cost $7.'), ['lots <1 mile away cost $9; >5 miles cost $7'])
 })
 
 const livePost = (faqItems: { question: string; answer: string }[]) => ({
@@ -133,6 +136,20 @@ test('apply-edit: a live FAQ kept as is, but for its codes, is not new material'
   assert.equal(JSON.stringify(checkEdit(live, res, edit, new Set([1000])).blockers).includes('99'), false)
 })
 
+test('apply-edit: an old claim in a live FAQ with codes does not block resending it clean', () => {
+  const blockersFor = (question: string, answer: string) => {
+    const live = livePost([{ question, answer }]) as unknown as Parameters<typeof applyEdit>[0]
+    const edit = EditSchema.parse({ fields: { faqItems: [{ question, answer }, { question: 'New?', answer: 'Yes.' }] } }) as Parameters<typeof applyEdit>[1]
+    return checkEdit(live, applyEdit(live, edit), edit, new Set([1000])).blockers.filter((b) => JSON.stringify(b).includes('saving'))
+  }
+  assert.deepEqual(blockersFor("What's the deal?", 'Save up to 60% off.'), [])
+  assert.deepEqual(blockersFor('What&#39;s the deal?', 'Save up to 60% off.'), [])
+  // The claim is still caught when it is new.
+  const live = livePost(plain) as unknown as Parameters<typeof applyEdit>[0]
+  const edit = EditSchema.parse({ fields: { faqItems: [...plain, { question: "What's the deal?", answer: 'Save up to 60% off.' }] } }) as Parameters<typeof applyEdit>[1]
+  assert.ok(JSON.stringify(checkEdit(live, applyEdit(live, edit), edit, new Set([1000])).blockers).includes('saving'))
+})
+
 test('applyRecommendations saves the merged FAQs clean, old ones included', async (t) => {
   const patched: Record<string, unknown>[] = []
   t.mock.method(Math, 'random', () => 0.99) // never flags a spot audit, so no audit file
@@ -146,8 +163,11 @@ test('applyRecommendations saves the merged FAQs clean, old ones included', asyn
   t.mock.method(fs, 'readFileSync', (p: string, o: 'utf-8') => (mine(p) ? record : readFileSync(p, o)))
   t.mock.method(fs, 'writeFileSync', (p: string, body: string) => { if (mine(p)) record = body; else writeFileSync(p, body) })
   t.mock.method(globalThis, 'fetch', async (_url: string, init?: RequestInit) => {
-    if (init?.method === 'PATCH') { patched.push(JSON.parse(String(init.body))); return new Response(JSON.stringify({ doc: { id: 1 } }), { status: 200 }) }
-    return new Response(JSON.stringify({ docs: [livePost(coded)] }), { status: 200 })
+    if (init?.method === 'PATCH') { patched.push(JSON.parse(String(init.body))); return new Response('{}', { status: 400 }) }
+    // The save went through although its answer was an error: the re-read shows the clean FAQs. updatePost cleans too,
+    // so only this comparison shows whether the merge itself was clean.
+    const faqItems = patched.length ? (patched[0].faqItems as typeof plain) : coded
+    return new Response(JSON.stringify({ docs: [livePost(faqItems)] }), { status: 200 })
   })
   const rec = Rec.parse({ type: 'faq-additions', tier: 'A', rationale: 'r', confidence: 'high', autoApply: true, faqItems: [{ question: 'New?', answer: 'It&#39;s free.' }] })
   const out = await applyRecommendations('jfk-lots', [rec] as Parameters<typeof applyRecommendations>[1], true)
