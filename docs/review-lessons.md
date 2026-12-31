@@ -526,6 +526,9 @@ One entry per reviewed PR: what the review found, by lesson number. Newest first
 - **Hub posts (Nov 5, live CMS, no PR):**
   - Lesson 11: 25 posts edited without review.
   - Lesson 2: ATL said 82% vs the Hourly Deck; the index says 57% vs the Daily decks.
+- **#184 support replies (Dec 28):**
+  - Lesson 1: the evidence PDF said "Cancelled and refunded" for a refund made in Stripe, which cancels nothing at the lot.
+  - Lesson 5: a ticket whose booking was deleted read as "matched" with no details and no warning.
 - **#158 price gate (Nov 5):**
   - Lesson 7: chart captions came from a separate table.
   - Lesson 13: a test that couldn't fail.
