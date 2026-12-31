@@ -233,6 +233,11 @@ a human.
 
 One entry per reviewed PR: what the review found, by lesson number. Newest first.
 
+- **Triply inside ChatGPT and Claude, the MCP server (Dec 17):** about 900 lines with tests, full sweep: five reviewers (silent failures, bugs/API, MCP protocol, types/tests, conventions), then a silent-failure pass on the fixes. Codex SKIPPED: plugin not installed on this machine. No Critical.
+  - Lesson 13 (High): two test casts failed `tsc` while Vitest passed. Run `npm run typecheck`, not only the tests.
+  - Lesson 5 (three reviewers): `directUnavailable` is kept out of `degraded` on purpose, so a check on `degraded` alone shows a list missing direct lots as complete. Check all three flags.
+  - Lesson 1: the AI was told "whole stay" totals while searchParking priced a default 10 AM / 2 PM window, and "pay on triplypro.com" while some lots are pay-at-lot. Each sentence an assistant repeats is a customer sentence.
+  - Lesson 10 (two reviewers): the new surface first reused the chat's kill switch, which exists for Anthropic credit outages; a surface that spends no credit gets its own switch.
 - **Blog-engine airport data, Dec 14 refresh, #234 (Vin; our data review Dec 18, his must-fixes, our fixes and a pass 2 Dec 29):** data files only; reviewed for what reaches the writer's prompt (`write.ts`, `write-v2.ts`), not for JSON shape.
   - Lesson 2: figures the prompt printed that no current source holds: a lot note calling a pre-tax rate "all-in", savings rows on old rates (MCI, SEA, SAN), closed terminals printed as "Name ()", research markers ("verify", "TBD") printed as facts, closures that ended with 2026.
   - Lessons 14 and 15: our own fix commit said "the savings rows and summary follow" the new SEA rates; pass 2 found the summary's second sentence and four rows still on $222, a removed SAN lot still in the shuttle line, and LGA Terminal A's closure gone from everything the writer sees. When a fact is removed or a rate changes, grep the whole file for the old figure and the old name before committing.
