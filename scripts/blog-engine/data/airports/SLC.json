@@ -167,7 +167,7 @@
       "name": "Parking Garage (Hourly/Daily Parking)",
       "rate": "$5.00 per hour",
       "dailyMax": 45,
-      "lastVerified": "2026-09-15",
+      "lastVerified": "2026-12-30",
       "source": "https://slcairport.com/parking-and-transportation/parking/",
       "maxStay": "30 days",
       "serves": "All airlines — direct covered walkway to terminal",
@@ -525,21 +525,21 @@
   "savingsComparison": {
     "scenario": "7-day trip for 2 travelers",
     "onAirport": {
-      "parkingGarage": { "parkingCost": "$245 (7 x $35)", "totalEstimate": "$245" },
-      "lotE": { "parkingCost": "$147 (7 x $21)", "totalEstimate": "$147" },
-      "economyLot": { "parkingCost": "$84 (7 x $12)", "totalEstimate": "$84" },
-      "premiumReserved": { "parkingCost": "$420 (7 x $60)", "totalEstimate": "$420" }
+      "parkingGarage": { "parkingCost": "$315 (7 x $45)", "totalEstimate": "$315" },
+      "lotE": { "parkingCost": "$175 (7 x $25)", "totalEstimate": "$175" },
+      "economyLot": { "parkingCost": "$98 (7 x $14)", "totalEstimate": "$98" },
+      "premiumReserved": { "parkingCost": "$455 (7 x $65)", "totalEstimate": "$455" }
     },
     "offSiteWithShuttle": {
-      "parkNJetArchLot": { "parkingCost": "$45.50 (7 x $6.50 pre-booked)", "savingsVsGarage": "~$200 saved", "caveat": "24/7 shuttle" },
-      "maasAirportParking": { "parkingCost": "$55.65 (7 x $7.95 pre-booked)", "savingsVsGarage": "~$189 saved", "caveat": "24/7 shuttle every 10-15 min" },
-      "theParkingSpot": { "parkingCost": "$69.65 (7 x $9.95 pre-booked)", "savingsVsGarage": "~$175 saved", "caveat": "Shuttle every 5-7 min — best frequency" }
+      "parkNJetArchLot": { "parkingCost": "$45.50 (7 x $6.50 pre-booked)", "savingsVsGarage": "~$269 saved", "caveat": "24/7 shuttle" },
+      "maasAirportParking": { "parkingCost": "$55.65 (7 x $7.95 pre-booked)", "savingsVsGarage": "~$259 saved", "caveat": "24/7 shuttle every 10-15 min" },
+      "theParkingSpot": { "parkingCost": "$69.65 (7 x $9.95 pre-booked)", "savingsVsGarage": "~$245 saved", "caveat": "Shuttle every 5-7 min — best frequency" }
     },
     "publicTransit": {
       "traxRoundTrip": { "costPerPersonRoundTrip": "$5.00", "travelTime": "25 min to downtown SLC", "note": "$2.50 per ride. Cheapest option for downtown-bound travelers." },
       "rideshareRoundTrip": { "costForCouple": "$30-$50 (UberX downtown round trip)", "note": "Cheaper than parking for any length trip if headed downtown" }
     },
-    "keyDifference": "SLC's economy lot at $12/day with free shuttle is excellent value and rarely fills. Off-site lots start at $6.50/day for even more savings. The parking garage at $35/day is expensive but convenient for short trips. TRAX at $2.50 is unbeatable for downtown-bound travelers. For ski trips, compare parking + rental car vs. ski shuttle ($42-65 each way) — shuttle is often more convenient and avoids canyon driving/parking hassles."
+    "keyDifference": "SLC's economy lot at $14/day with free shuttle is excellent value and rarely fills. Off-site lots start at $6.50/day for even more savings. The parking garage at $45/day is expensive but convenient for short trips. TRAX at $2.50 is unbeatable for downtown-bound travelers. For ski trips, compare parking + rental car vs. ski shuttle ($42-65 each way) — shuttle is often more convenient and avoids canyon driving/parking hassles."
   },
   "uniqueFeatures": {
     "theNewSLC": "SLC completed the largest single-airport rebuild in U.S. history — a $5.1 billion project that replaced the entire airport from the ground up. The New SLC features a stunning 909,000 sq ft terminal with floor-to-ceiling windows showcasing the Wasatch Mountains, public art installations reflecting Utah's landscape, and a modern single-terminal design that simplified navigation.",
