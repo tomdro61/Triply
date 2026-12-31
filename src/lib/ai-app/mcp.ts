@@ -51,7 +51,7 @@ const INSTRUCTIONS =
   "Triply (triplypro.com) sells off-airport parking at US and Canadian airports. " +
   "Use search_parking when someone asks about parking at an airport for specific dates; ask for the dates if they did not give them. " +
   "Prices are live totals for the stay including taxes and fees, priced at the drop-off and pick-up times shown, and can change until booked. " +
-  "Always give the customer the lot's bookingUrl: they choose times and book on triplypro.com, never in this chat. A lot marked payAtLot is paid at the lot.";
+  "Always give the customer the lot's bookingUrl: they choose times and book on triplypro.com, never in this chat. For a lot marked payAtLot, part of the total is charged online when booking and the rest is paid at the lot; checkout shows both amounts.";
 
 // ── JSON-RPC ────────────────────────────────────────────────────────────────
 
@@ -268,7 +268,7 @@ function lotSummary(lot: UnifiedLot, url: string) {
     amenities: lot.amenities.slice(0, 5).map((a) => a.displayName),
     ...(lot.rating !== undefined ? { rating: lot.rating } : {}),
     bookable,
-    // The site shows these lots as "Pay at Location" (lot-card.tsx).
+    // The site shows these lots as "Pay at Location" (lot-card.tsx). Our service fee is still charged online.
     payAtLot: lot.dueAtLocation === true,
     ...(bookable ? { bookingUrl: url }
       : {
@@ -342,7 +342,8 @@ async function searchTool(args: unknown, client: AiAppClient, deps: AiAppDeps) {
       pricesNote:
         `Totals include taxes and fees, priced for drop-off ${result.checkinTime} and pick-up ${result.checkoutTime} ` +
         "(for a drop-off today, a lot that can't take that time is priced at its earliest open time); " +
-        "other times can change the price, and prices can change until booked. Book on triplypro.com.",
+        "other times can change the price, and prices can change until booked. " +
+        "Some lots charge extra at the lot for an oversized vehicle. Book on triplypro.com.",
     };
 
     if (lots.length === 0) {
@@ -354,7 +355,7 @@ async function searchTool(args: unknown, client: AiAppClient, deps: AiAppDeps) {
         `${i + 1}. ${l.name}: ${l.totalPrice} total` +
         (l.distanceMiles !== null ? `, ${l.distanceMiles} mi` : "") +
         (l.shuttle ? `, ${l.shuttle}` : "") +
-        (l.payAtLot ? ", pay at the lot" : "") +
+        (l.payAtLot ? ", part paid online when booking, the rest at the lot" : "") +
         ("bookingUrl" in l ? ` — book: ${l.bookingUrl}` : ` — ${l.note}`)
     );
     const text =

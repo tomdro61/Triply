@@ -176,6 +176,7 @@ describe("search_parking", () => {
     expect(r.content[0].text).toContain("$65.95 total");
     // The priced times are stated, since other times can change the total.
     expect(r.content[0].text).toContain("drop-off 10:00 AM and pick-up 2:00 PM");
+    expect(r.content[0].text).toContain("extra at the lot for an oversized vehicle");
     expect(r.structuredContent).toMatchObject({ checkinTime: "10:00 AM", checkoutTime: "2:00 PM" });
     expect(r.content[0].text).toContain(lots[0].bookingUrl as string);
     expect(r.isError).toBeUndefined();
@@ -189,10 +190,10 @@ describe("search_parking", () => {
     });
   });
 
-  it("says when a lot is paid at the lot", async () => {
+  it("says when part of the total is paid at the lot, and part online", async () => {
     const r = result(await handleMcpMessage(call(GOOD), "chatgpt", deps(okSearch([lot({ dueAtLocation: true })]))));
     expect((r.structuredContent as { lots: Record<string, unknown>[] }).lots[0].payAtLot).toBe(true);
-    expect(r.content[0].text).toContain("pay at the lot");
+    expect(r.content[0].text).toContain("part paid online when booking, the rest at the lot");
   });
 
   it("credits Claude when called through the Claude URL", async () => {

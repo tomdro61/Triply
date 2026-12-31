@@ -45,6 +45,9 @@ export function getAirportFromPath(pathname: string): string | null {
  */
 export function getContentGroup(pathname: string): string {
   if (pathname === "/") return "Homepage";
+  // Checked before the airport patterns so /tools/<slug> is never grouped as an airport page.
+  if (pathname === "/tools") return "Tools Hub";
+  if (pathname.startsWith("/tools/")) return "Tool";
   if (/^\/[^/]+\/airport-parking$/.test(pathname)) return "Airport Landing Page";
   if (pathname === "/airport-parking") return "Airport Directory";
   if (/^\/[^/]+\/airport-parking\/.+/.test(pathname)) return "Lot Detail";

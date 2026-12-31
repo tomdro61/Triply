@@ -62,9 +62,22 @@ describe("POST /api/mcp/[client]", () => {
   it("refuses a declared oversize without reading the body", async () => {
     const big = req(ping);
     big.headers.set("content-length", "5000000");
-    const read = vi.spyOn(big, "text");
     expect((await POST(big, ctx("chatgpt"))).status).toBe(413);
-    expect(read).not.toHaveBeenCalled();
+    expect(big.bodyUsed).toBe(false);
+  });
+
+  it("stops reading an undeclared body once it is too large", async () => {
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent >= 1000) return controller.close();
+        sent++;
+        controller.enqueue(new Uint8Array(16 * 1024).fill(120));
+      },
+    });
+    const big = new NextRequest("https://www.triplypro.com/api/mcp/chatgpt", { method: "POST", body, duplex: "half" });
+    expect((await POST(big, ctx("chatgpt"))).status).toBe(413);
+    expect(sent).toBeLessThan(10);
   });
 
   it("is off with its own switch, and the chat's switch leaves it on", async () => {

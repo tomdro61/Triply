@@ -30,6 +30,24 @@ function rpcResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
 }
 
+/** The body as text, or null once it passes `max` bytes: read in chunks, so an undeclared large body is never held. */
+async function readTextUpTo(request: Request, max: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return Buffer.concat(chunks).toString("utf8");
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+}
+
 export async function POST(request: NextRequest, { params }: { params: Promise<{ client: string }> }) {
   const { client } = await params;
   if (!isAiAppClient(client)) return new Response("Not found", { status: 404 });
@@ -48,10 +66,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   }
 
   const tooLarge = () => rpcResponse(rpcError(null, RPC.INVALID_REQUEST, "Request too large"), 413);
-  // Refuse by the declared size before reading; a body without one is still measured in bytes below.
+  // Refuse by the declared size before reading; a body without one is measured as it arrives.
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return tooLarge();
-  const text = await request.text();
-  if (Buffer.byteLength(text) > MAX_BODY_BYTES) return tooLarge();
+  const text = await readTextUpTo(request, MAX_BODY_BYTES);
+  if (text === null) return tooLarge();
   let body: unknown;
   try {
     body = JSON.parse(text);
